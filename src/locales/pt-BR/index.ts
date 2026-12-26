@@ -2,6 +2,7 @@ import type { Termos } from '@/domain/localidade'
 import { ajuda } from './ajuda'
 import { ajustes } from './ajustes'
 import { banco } from './banco'
+import { boasVindas } from './boasVindas'
 import { diario } from './diario'
 import { hoje } from './hoje'
 import { navegacao } from './navegacao'
@@ -14,6 +15,7 @@ export const ptBR = (termos: Termos) => ({
   ajuda: ajuda(),
   ajustes: ajustes(),
   banco: banco(),
+  boasVindas: boasVindas(termos),
   diario: diario(),
   hoje: hoje(termos),
   navegacao: navegacao(),

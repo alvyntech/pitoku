@@ -1,14 +1,14 @@
-import CircleAlert from 'lucide-react-native/icons/circle-alert'
-import { useState } from 'react'
+import { useState, type ComponentRef, type Ref } from 'react'
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
 
-import { Icone } from './Icone'
+import { MensagemDeErro } from './MensagemDeErro'
 import { Texto } from './Texto'
 import { ESPACO, RAIO, TEXTO, TOQUE_MINIMO } from './tokens'
-import { useAnuncioNoIOS } from './useAnuncioNoIOS'
 import { useCores } from './useCores'
 
 type Props = {
+  /** Para levar o foco ao campo, com `focus()`. */
+  ref?: Ref<ComponentRef<typeof TextInput>>
   rotulo: string
   valor: string
   aoMudar: (valor: string) => void
@@ -31,6 +31,7 @@ type Props = {
 }
 
 export function Campo({
+  ref,
   rotulo,
   valor,
   aoMudar,
@@ -42,7 +43,6 @@ export function Campo({
 }: Props) {
   const cores = useCores()
   const [comFoco, setComFoco] = useState(false)
-  useAnuncioNoIOS(erro)
   const borda = erro ? cores.perigo : comFoco ? cores.destaque : cores.contorno
 
   return (
@@ -50,6 +50,7 @@ export function Campo({
       <Texto variante="rotulo">{rotulo}</Texto>
       <TextInput
         {...teclado}
+        ref={ref}
         accessibilityLabel={rotulo}
         accessibilityHint={[erro, ajuda].filter(Boolean).join(' ') || undefined}
         value={valor}
@@ -66,14 +67,7 @@ export function Campo({
           { color: cores.texto, backgroundColor: cores.cartao, borderColor: borda },
         ]}
       />
-      {erro && (
-        <View accessibilityLiveRegion="polite" style={estilos.erro}>
-          <Icone desenho={CircleAlert} cor="perigo" tamanho={18} />
-          <Texto variante="apoio" cor="perigo" estilo={estilos.textoDoErro}>
-            {erro}
-          </Texto>
-        </View>
-      )}
+      {erro && <MensagemDeErro texto={erro} />}
       {ajuda && (
         <Texto variante="apoio" cor="textoSecundario">
           {ajuda}
@@ -97,6 +91,4 @@ const estilos = StyleSheet.create({
     borderRadius: RAIO.campo,
   },
   variasLinhas: { minHeight: 96, textAlignVertical: 'top' },
-  erro: { flexDirection: 'row', gap: ESPACO.p },
-  textoDoErro: { flex: 1 },
 })

@@ -32,7 +32,7 @@ O nome aparece em Montserrat, depois do símbolo, em `--ink`.
 
 ## Personagem
 
-O [passarinho roxo](../assets/passarinho-diario.svg) escreve no diário junto com a família. Aparece nas boas-vindas e no topo da tela Hoje. Não comenta, não cobra e não comemora sequência de dias.
+O [passarinho roxo](../assets/passarinho-diario.svg) escreve no diário junto com a família. Aparece nas boas-vindas e no topo da tela Hoje. Não comenta, não cobra e não comemora sequência de dias. O app usa a versão em PNG, `assets/marca/passarinho.png`, que o `npm run icones` também refaz.
 
 ## Cores
 

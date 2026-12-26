@@ -1,6 +1,6 @@
 # Quem usa o Pitoku na v1
 
-A família registra e prepara a reunião. A escola nunca acessa o app: recebe só o resumo que a família decidir levar. Nada disto foi construído ainda; o diagrama mostra o que a v1 deve cobrir.
+A família registra e prepara a reunião. A escola nunca acessa o app: recebe só o resumo que a família decidir levar. O diagrama mostra o que a v1 deve cobrir. Por enquanto, só dá para criar o diário.
 
 ```mermaid
 flowchart LR

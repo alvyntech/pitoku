@@ -2,7 +2,7 @@
 
 Diário local para famílias acompanharem o plano escolar individualizado (**PEI/PAEE** no Brasil). A família anota em poucos toques o que aconteceu na escola e o que ajudou, e leva um resumo de uma página para a reunião.
 
-**Situação:** protótipo pronto, app no começo: as abas e o menu já abrem, mas as telas ainda são provisórias e nada é guardado. A v1 é a fase 1 do [PRD](docs/prd-pitoku.md), para iOS e Android, em português do Brasil.
+**Situação:** protótipo pronto, app no começo: ele já cria o diário com apelido e ano escolar, mas as abas ainda são provisórias e não guardam registros. A v1 é a fase 1 do [PRD](docs/prd-pitoku.md), para iOS e Android, em português do Brasil.
 
 [Site](https://pitoku.alvyntech.com) · [Protótipo](docs/prototype/README.md) · [Página na Alvyn Tech](https://alvyntech.com/pitoku/) · [Issues da v1](https://github.com/alvyntech/pitoku/issues)
 
@@ -77,7 +77,7 @@ Para instalar uma biblioteca nativa, use `npx expo install <pacote>`.
 | `plugins/` | Ajustes nos projetos nativos, aplicados pelo `expo prebuild` |
 | [`src/locales/`](src/locales/README.md) | Os textos da interface, por idioma |
 | [`src/localidades/`](src/localidades/README.md) | Os termos, as siglas e as fontes de cada lugar. A v1 tem só o Brasil |
-| `assets/marca/` | Ícones e imagem de abertura, gerados por `npm run icones` |
+| `assets/marca/` | Ícones, imagem de abertura e passarinho, gerados por `npm run icones` |
 | `tests/` | Testes do projeto como um todo. Os das regras ficam ao lado delas |
 
 ### Builds no EAS

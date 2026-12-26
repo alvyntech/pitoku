@@ -5,6 +5,7 @@ import { useReduzirMovimento } from '@/design-system/useReduzirMovimento'
 import { useTemaDoFundo } from '@/features/abertura/useTemaDoFundo'
 import { PortaDoBanco } from '@/features/banco/PortaDoBanco'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
+import { PortaDoPerfil } from '@/features/perfil/PortaDoPerfil'
 
 // Quem chega por um link direto, como pitoku://ajuda, também encontra as abas ao voltar.
 export const unstable_settings = { anchor: '(abas)' }
@@ -17,15 +18,17 @@ export default function Layout() {
       <LocalidadeProvider>
         <StatusBar style="auto" />
         <PortaDoBanco>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              // A pilha nativa não consulta “reduzir movimento” por conta própria.
-              animation: reduzirMovimento ? 'none' : undefined,
-            }}
-          >
-            <Stack.Screen name="novo-registro" options={{ presentation: 'modal' }} />
-          </Stack>
+          <PortaDoPerfil>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                // A pilha nativa não consulta “reduzir movimento” por conta própria.
+                animation: reduzirMovimento ? 'none' : undefined,
+              }}
+            >
+              <Stack.Screen name="novo-registro" options={{ presentation: 'modal' }} />
+            </Stack>
+          </PortaDoPerfil>
         </PortaDoBanco>
       </LocalidadeProvider>
     </ThemeProvider>

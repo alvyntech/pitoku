@@ -9,6 +9,7 @@ export const View = peca('View')
 export const Text = peca('Text')
 export const TextInput = peca('TextInput')
 export const Pressable = peca('Pressable')
+export const Image = peca('Image')
 export const KeyboardAvoidingView = peca('KeyboardAvoidingView')
 export const ScrollView = ({ contentContainerStyle, children, ...props }: Props) =>
   createElement(
@@ -32,6 +33,10 @@ export const sistema = {
   fontScale: 1,
   reduzirMovimento: false,
   anuncios: [] as string[],
+  /** O rótulo de cada campo que recebeu foco pelo código. */
+  focos: [] as string[],
+  /** A altura de cada rolagem pedida pelo código. */
+  rolagens: [] as number[],
   largura: 360,
   alertas: [] as Alerta[],
 }
@@ -43,6 +48,7 @@ export const Alert = {
   alert: (titulo: string, mensagem?: string, botoes: BotaoDoAlerta[] = []) =>
     void sistema.alertas.push({ titulo, mensagem, botoes }),
 }
+export const Keyboard = { dismiss: () => {} }
 export const Appearance = { setColorScheme: () => {} }
 export const AccessibilityInfo = {
   isReduceMotionEnabled: async () => sistema.reduzirMovimento,

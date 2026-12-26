@@ -5,7 +5,7 @@ Tudo acontece dentro do aparelho. As telas chamam regras puras, e só a camada d
 ```mermaid
 flowchart TB
     subgraph Aparelho
-        T["Telas: Hoje · Diário · Plano · Reunião · Ajustes · Ajuda"]
+        T["Telas: Boas-vindas · Hoje · Diário · Plano · Reunião · Ajustes · Ajuda"]
         R["Regras: registro · revisão semanal · resumo · cópia"]
         L["Localidade: vocabulário, anos escolares e fontes"]
         D["Dados: repositórios e migrações"]
@@ -26,6 +26,7 @@ flowchart TB
 
 ```mermaid
 flowchart LR
+    V["Boas-vindas"] -->|apelido e ano escolar| H
     subgraph Abas
         H["Hoje"]
         D["Diário"]
@@ -36,6 +37,8 @@ flowchart LR
     Abas -->|menu| A["Ajuda"]
     Abas -->|menu| J["Ajustes"]
 ```
+
+As boas-vindas aparecem só quando não há perfil. Elas não têm rota: ficam na [porta](../../src/features/perfil/PortaDoPerfil.tsx) em volta de todas as telas, então nenhum link passa na frente delas.
 
 Voz do jovem, Perfis da família e Preparar um e-mail são da fase 2 e não têm rota. Um endereço que não existe abre Hoje.
 

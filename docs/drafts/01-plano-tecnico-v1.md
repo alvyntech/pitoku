@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as abas e o menu com telas provisórias, a base de textos e localidades, os componentes visuais e o banco com as regras e os repositórios. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, as abas e o menu com telas provisórias, a base de textos e localidades, os componentes visuais e o banco com as regras e os repositórios. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -35,6 +35,14 @@ A v1 traz só o Brasil. O PRD pede cinco localidades, mas os termos de Ontário,
 - Os textos recebem os termos por parâmetro. Trocar a localidade refaz todos de uma vez, sem reiniciar.
 - O perfil guarda o código da localidade e a posição do ano escolar, e não o nome. Assim a troca muda o que aparece, e não os registros.
 
+## Boas-vindas
+
+Uma tela só, em vez das três do protótipo, para chegar ao primeiro registro em menos de um minuto. **Decided**
+
+- Pede o apelido e o ano escolar. O plano não é pedido: a tela avisa que ele pode ficar para depois.
+- A localidade é a do Brasil, a única da v1, e não é perguntada.
+- Sem perfil, nenhuma outra tela abre. Depois de criar o diário, o app segue para Hoje, a tela inicial.
+
 ## Regras que os testes precisam cobrir
 
 - O resumo abre por “O que funcionou”, mesmo sem exemplos no período.
@@ -46,6 +54,7 @@ A v1 traz só o Brasil. O PRD pede cinco localidades, mas os termos de Ontário,
 - Trocar a localidade muda os termos e não muda registros.
 - O banco aberto responde a `PRAGMA cipher_version`, e o projeto nativo gerado liga o SQLCipher.
 - Sem a chave ou sem o cofre, o app explica e não altera nada.
+- As boas-vindas aparecem só sem perfil, e uma falha de leitura não oferece criar outro diário.
 - Voltar com texto não guardado pergunta antes, e nenhuma tela da fase 2 tem rota.
 - Cores, alvos de toque e textos dos componentes seguem as [convenções](../design/conventions/interface.md) nos dois modos.
 
@@ -58,6 +67,7 @@ A v1 traz só o Brasil. O PRD pede cinco localidades, mas os termos de Ontário,
 | Conferir a chave e o backup em aparelho | O [ADR 0005](../adr/0005-chave-e-backup-do-banco.md) define cada caso, e os testes cobrem a decisão. Falta reinstalar, restaurar e trocar de aparelho de verdade | **Open** |
 | Conferir os componentes em aparelho | Os testes cobrem contraste, tamanho mínimo e regras para letra grande. Falta ver a tela interna no Android e no iPhone, com a maior letra, leitor de tela e teclado aberto ([#10](https://github.com/alvyntech/pitoku/issues/10)) | **Open** |
 | Conferir a navegação em aparelho | Os testes cobrem a pergunta antes de sair, com o Expo Router simulado. Falta ver o Voltar do Android, o gesto do iPhone, o TalkBack e o VoiceOver ([#11](https://github.com/alvyntech/pitoku/issues/11)) | **Open** |
+| Conferir as boas-vindas em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta medir os 60 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)), quando já der para guardar registros, e ver a tela em modo avião, com leitor de tela, letra grande e teclado aberto ([#15](https://github.com/alvyntech/pitoku/issues/15)) | **Open** |
 | Formato da cópia cifrada | O protótipo usa PBKDF2 e AES-GCM. Escolher uma biblioteca mantida, sem escrever criptografia própria | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
 
