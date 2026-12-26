@@ -83,6 +83,7 @@ export function TelaDeComponentes() {
           <Botao tipo="texto" rotulo="Ver diário" aoTocar={semAcao} />
           <Botao tipo="perigo" rotulo="Apagar registro" aoTocar={semAcao} />
           <Botao desativado rotulo="Guardar no diário" icone={Check} aoTocar={semAcao} />
+          <Botao ocupado rotulo="Guardando…" aoTocar={semAcao} />
         </Cartao>
 
         <Cartao>

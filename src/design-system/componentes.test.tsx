@@ -1,8 +1,8 @@
-import { act } from 'react'
+import { act, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Platform, sistema } from '../../tests/apoio/react-native'
-import { achar, estiloDe, renderizar, tocar, todos } from '../../tests/apoio/renderizar'
+import { achar, estiloDe, renderizar, textoDe, tocar, todos } from '../../tests/apoio/renderizar'
 import { AvisoComDesfazer } from './AvisoComDesfazer'
 import { Botao } from './Botao'
 import { Campo } from './Campo'
@@ -69,6 +69,33 @@ describe('Campo', () => {
     )
     expect(estiloDe(todos(tela, 'TextInput')[0]!).borderColor).toBe(CORES.claro.perigo)
     expect(() => achar(tela, 'Text', 'Use até 24.')).not.toThrow()
+  })
+
+  it('anuncia o erro quando ele surge ou muda, uma vez só em cada sistema', async () => {
+    function Horas() {
+      const [valor, setValor] = useState('1')
+      const erro = valor === '' ? 'Diga quantas.' : Number(valor) > 24 ? 'Use até 24.' : undefined
+      return <Campo rotulo="Horas" valor={valor} aoMudar={setValor} erro={erro} />
+    }
+    const digitar = async (...valores: string[]) => {
+      const tela = await renderizar(<Horas />)
+      for (const valor of valores) {
+        const { onChangeText } = todos(tela, 'TextInput')[0]!.props
+        await act(async () => (onChangeText as (valor: string) => void)(valor))
+      }
+      return tela
+    }
+
+    await digitar('2')
+    expect(sistema.anuncios).toEqual([])
+    await digitar('27', '270', '')
+    expect(sistema.anuncios).toEqual(['Use até 24.', 'Diga quantas.'])
+
+    Platform.OS = 'android'
+    const tela = await digitar('27')
+    expect(sistema.anuncios).toHaveLength(2)
+    const avisos = todos(tela, 'View').filter((no) => no.props.accessibilityLiveRegion === 'polite')
+    expect(avisos.map(textoDe)).toEqual(['Use até 24.'])
   })
 
   it('a borda muda com o foco', async () => {

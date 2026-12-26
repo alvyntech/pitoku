@@ -5,6 +5,7 @@ import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
 import { Icone } from './Icone'
 import { Texto } from './Texto'
 import { ESPACO, RAIO, TEXTO, TOQUE_MINIMO } from './tokens'
+import { useAnuncioNoIOS } from './useAnuncioNoIOS'
 import { useCores } from './useCores'
 
 type Props = {
@@ -41,6 +42,7 @@ export function Campo({
 }: Props) {
   const cores = useCores()
   const [comFoco, setComFoco] = useState(false)
+  useAnuncioNoIOS(erro)
   const borda = erro ? cores.perigo : comFoco ? cores.destaque : cores.contorno
 
   return (

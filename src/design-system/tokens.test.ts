@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { contraste } from '../../tests/apoio/contraste'
+import { ESCALAS_ANDROID, spParaDp } from '../../tests/apoio/escala-android'
 import { CORES, TEXTO, TOQUE_MINIMO, type Cor } from './tokens'
 
 // Texto: 4,5:1 (WCAG 1.4.3).
@@ -44,6 +45,23 @@ it('o alvo de toque cobre 48 dp e 44 pt', () => {
   expect(TOQUE_MINIMO).toBeGreaterThanOrEqual(48)
 })
 
-it.each(Object.entries(TEXTO))('a linha do texto %s cabe a letra com folga', (_nome, texto) => {
-  expect(texto.lineHeight / texto.fontSize).toBeGreaterThanOrEqual(1.2)
+it('converte sp como o Android 14', () => {
+  expect(spParaDp(20, 2)).toBe(34)
+  expect(spParaDp(26, 2)).toBeCloseTo(36.67, 2)
 })
+
+// Altura natural da Inter: ascent 1984 e descent 494, em 2048 unidades. Sem lineHeight, é ela que vale.
+const ALTURA_DA_INTER = (1984 + 494) / 2048
+
+it.each(Object.entries(TEXTO))(
+  'a linha do texto %s cabe a letra em toda escala',
+  (_nome, texto) => {
+    if (!('lineHeight' in texto)) return
+    const { fontSize, lineHeight } = texto
+    expect(lineHeight / fontSize).toBeGreaterThanOrEqual(ALTURA_DA_INTER)
+    for (const escala of ESCALAS_ANDROID) {
+      const proporcao = spParaDp(lineHeight, escala) / spParaDp(fontSize, escala)
+      expect(proporcao, `letra em ${escala}`).toBeGreaterThanOrEqual(ALTURA_DA_INTER)
+    }
+  },
+)

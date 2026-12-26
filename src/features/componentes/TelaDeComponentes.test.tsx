@@ -39,6 +39,9 @@ it('a tela mostra todos os componentes', async () => {
   expect(todos(tela, 'TextInput')).toHaveLength(4)
   expect(todos(tela, 'Modal')).toHaveLength(1)
   expect(todos(tela, 'Pressable').length).toBeGreaterThan(15)
+  const estados = todos(tela, 'Pressable').map(({ props }) => props.accessibilityState)
+  expect(estados).toContainEqual({ disabled: true, busy: false })
+  expect(estados).toContainEqual({ disabled: true, busy: true })
 })
 
 it('todo alvo de toque tem pelo menos 48 de lado', async () => {

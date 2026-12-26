@@ -38,5 +38,5 @@ export const Appearance = { setColorScheme: () => {} }
 export const AccessibilityInfo = {
   isReduceMotionEnabled: async () => sistema.reduzirMovimento,
   addEventListener: () => ({ remove: () => {} }),
-  announceForAccessibility: (texto: string) => sistema.anuncios.push(texto),
+  announceForAccessibilityWithOptions: (texto: string) => sistema.anuncios.push(texto),
 }

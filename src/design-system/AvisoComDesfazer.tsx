@@ -1,12 +1,12 @@
 import CircleCheck from 'lucide-react-native/icons/circle-check'
 import X from 'lucide-react-native/icons/x'
-import { useEffect } from 'react'
-import { AccessibilityInfo, Platform, Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
 import { BotaoDeIcone } from './BotaoDeIcone'
 import { Icone } from './Icone'
 import { Texto } from './Texto'
 import { ESPACO, RAIO, TOQUE_MINIMO } from './tokens'
+import { useAnuncioNoIOS } from './useAnuncioNoIOS'
 import { useCores } from './useCores'
 
 type Props = {
@@ -29,11 +29,7 @@ export function AvisoComDesfazer({
   aoFechar,
 }: Props) {
   const cores = useCores()
-
-  // No Android, quem anuncia é o accessibilityLiveRegion, que não existe no iOS.
-  useEffect(() => {
-    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(mensagem)
-  }, [mensagem])
+  useAnuncioNoIOS(mensagem)
 
   return (
     <View style={[estilos.aviso, { backgroundColor: cores.aviso }]}>

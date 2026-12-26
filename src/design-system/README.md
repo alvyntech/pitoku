@@ -6,6 +6,7 @@ Cores, espaços, raios, textos e os componentes que todas as telas usam. Seguem 
 |---|---|
 | `tokens.ts` | Os valores, nos modos claro e escuro |
 | `useCores.ts` | As cores do modo atual |
+| `useAnuncioNoIOS.ts` | Faz o VoiceOver ler uma mensagem que surge na tela |
 | `Texto` | Todo texto. Escolhe a fonte, o peso e a cor |
 | `Botao`, `BotaoDeIcone` | Ações. O de ícone pede um rótulo para o leitor de tela |
 | `Cartao` | Agrupa conteúdo |

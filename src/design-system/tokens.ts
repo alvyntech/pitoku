@@ -62,16 +62,19 @@ export const RAIO = { campo: 12, botao: 13, cartao: 20, folha: 22, etiqueta: 50 
 /** Em dp no Android e pt no iOS. Cobre os 48 dp e os 44 pt pedidos nas convenções. */
 export const TOQUE_MINIMO = 48
 
-// Os pesos disponíveis são os que o expo-font embute, em app.json. O sistema aumenta fontSize e
-// lineHeight juntos, então nenhum texto precisa de altura fixa.
+// Os pesos disponíveis são os que o expo-font embute, em app.json.
+//
+// Com letra grande, o Android 14 aumenta cada valor por uma curva: quanto maior o número, menos ele
+// cresce. O lineHeight, maior que o fontSize, fica para trás e aperta as linhas. Por isso títulos e
+// etiqueta usam a altura natural da fonte, e os outros têm folga para a curva. O teste ao lado confere.
 export const TEXTO = {
-  marca: { fontFamily: 'Montserrat', fontWeight: '600', fontSize: 32, lineHeight: 40 },
-  titulo: { fontFamily: 'Inter', fontWeight: '700', fontSize: 28, lineHeight: 36 },
-  secao: { fontFamily: 'Inter', fontWeight: '700', fontSize: 20, lineHeight: 26 },
+  marca: { fontFamily: 'Montserrat', fontWeight: '600', fontSize: 32 },
+  titulo: { fontFamily: 'Inter', fontWeight: '700', fontSize: 28 },
+  secao: { fontFamily: 'Inter', fontWeight: '700', fontSize: 20 },
   corpo: { fontFamily: 'Inter', fontWeight: '400', fontSize: 16, lineHeight: 24 },
-  rotulo: { fontFamily: 'Inter', fontWeight: '600', fontSize: 15, lineHeight: 21 },
-  apoio: { fontFamily: 'Inter', fontWeight: '400', fontSize: 14, lineHeight: 20 },
-  etiqueta: { fontFamily: 'Inter', fontWeight: '600', fontSize: 13, lineHeight: 17 },
+  rotulo: { fontFamily: 'Inter', fontWeight: '600', fontSize: 15, lineHeight: 23 },
+  apoio: { fontFamily: 'Inter', fontWeight: '400', fontSize: 14, lineHeight: 22 },
+  etiqueta: { fontFamily: 'Inter', fontWeight: '600', fontSize: 13 },
 } as const
 
 export type VarianteDeTexto = keyof typeof TEXTO
