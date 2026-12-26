@@ -55,6 +55,7 @@ Tudo fica em `pitoku.db`, cifrado com SQLCipher ([ADR 0002](../adr/0002-banco-ci
 | Última cópia compartilhada | Pasta temporária do app | Sim, pela senha da cópia | A próxima cópia, Apagar tudo, ou quando o sistema limpar |
 | Cópia escolhida em **Trazer uma cópia** | No iPhone, pasta temporária do app | Sim, pela senha da cópia | Apagar tudo, ou quando o sistema limpar |
 | Marca de que é preciso apagar tudo | Ao lado do banco | Não tem dado da família | O fim do apagar tudo |
+| Modo claro ou escuro e movimento, escolhidos em Ajustes | `pitoku.aparencia.json`, ao lado do banco e fora do backup | Sem cifra. Não tem dado do diário | Apagar tudo |
 | Cor de fundo | Preferências do app | Não tem dado da família | Desinstalar |
 | Imagem da última tela | Área do sistema | **Não sabemos.** Pode mostrar o diário | O sistema decide |
 
@@ -185,7 +186,7 @@ A gravidade e a chance são uma estimativa da equipe, com as medidas de hoje. O 
 
 | Direito | Como a família exerce |
 |---|---|
-| Ver e corrigir | No app. Perfil e registros antigos ainda não podem ser editados: é a [#29](https://github.com/alvyntech/pitoku/issues/29) e a [#19](https://github.com/alvyntech/pitoku/issues/19) |
+| Ver e corrigir | No app. O apelido e o ano escolar mudam em Ajustes. Registros antigos ainda não podem ser editados: é a [#19](https://github.com/alvyntech/pitoku/issues/19) |
 | Levar embora | **Guardar uma cópia**. O arquivo só abre no Pitoku |
 | Apagar | **Apagar tudo**, sem pedir a ninguém. Não temos o que apagar do nosso lado. Um registro sozinho só sai com **Desfazer**, logo depois de guardar: apagar um antigo é a [#19](https://github.com/alvyntech/pitoku/issues/19) |
 | Perguntar ou pedir algo sobre e-mail e beta | `contato@alvyntech.com` |

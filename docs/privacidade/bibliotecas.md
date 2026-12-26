@@ -116,7 +116,7 @@ As de biometria deixam mostrar o pedido de digital ou rosto do sistema. O app n�
 
 ### O que fazer com elas
 
-O app não pede câmera, microfone, localização, contatos, fotos nem notificações. No iPhone, o build de lançamento tira o aviso de rede local, que é do desenvolvimento.
+O app não pede câmera, microfone, localização, contatos, fotos nem notificações. A de notificações é barrada no `app.json`, mesmo se uma biblioteca pedir. No iPhone, o build de lançamento tira o aviso de rede local, que é do desenvolvimento.
 
 **Recomendação:** tirar do build de lançamento as que não são usadas, a começar por `SYSTEM_ALERT_WINDOW` e `INTERNET`. As duas de biometria podem sair com `android.blockedPermissions`: no código do `expo-secure-store`, só o que pede autenticação chega à biometria, e o Pitoku não pede. Sem `INTERNET`, o próprio Android impediria qualquer envio, e o link da Ajuda continuaria abrindo no navegador. O build de desenvolvimento precisa manter `INTERNET` e `SYSTEM_ALERT_WINDOW`. Toda essa mudança pede um teste em aparelho.
 

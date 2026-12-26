@@ -138,9 +138,10 @@ describe('permissões do Android', () => {
       ler('android/app/src/main/AndroidManifest.xml'),
       ...manifestos.map((caminho) => readFileSync(caminho, 'utf8')),
     ].flatMap((manifesto) =>
-      [...manifesto.matchAll(/<uses-permission[^>]*?android:name="([^"]+)"/g)].map(([, nome]) =>
-        nome!.replace(/^android\.permission\./, ''),
-      ),
+      [...manifesto.matchAll(/<uses-permission[^>]*?android:name="([^"]+)"[^>]*>/g)]
+        // As barradas em blockedPermissions aparecem no manifesto só para sair dele.
+        .filter(([pedido]) => !pedido.includes('tools:node="remove"'))
+        .map(([, nome]) => nome!.replace(/^android\.permission\./, '')),
     )
     expect([...new Set(permissoes)].toSorted()).toEqual(
       explicadas('Do projeto e dos pacotes').toSorted(),
