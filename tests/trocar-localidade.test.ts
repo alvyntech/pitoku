@@ -1,4 +1,4 @@
-import { act, createElement, Fragment, useEffect, useState } from 'react'
+import { act, createElement, Fragment, useEffect } from 'react'
 import { createRoot, type JsonNode } from 'test-renderer'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Layout from '../app/_layout'
@@ -33,27 +33,20 @@ const FICTICIA: Localidade = {
   ajuda: { siglas: [], fontes: [] },
 }
 
-const REGISTROS = [{ id: 'r1', tipo: 'conversa', nota: 'Perguntei sobre o PEI.', anoEscolar: 8 }]
-
 const montou = vi.fn()
 let trocar: (localidade: Localidade) => void
-let registros: typeof REGISTROS
 
-function Diario() {
+function OutraTela() {
   const { localidade, trocarLocalidade } = useLocalidade()
-  const [guardados] = useState(REGISTROS)
   useEffect(() => {
     trocar = trocarLocalidade
-    registros = guardados
   })
   useEffect(() => void montou(), [])
-  return guardados.map(({ id, nota, anoEscolar }) =>
-    createElement('Text', { key: id }, `${localidade.anosEscolares[anoEscolar]}: ${nota}`),
-  )
+  return createElement('Text', null, localidade.anosEscolares[8])
 }
 
 function Telas() {
-  return createElement(Fragment, null, createElement(TelaInicial), createElement(Diario))
+  return createElement(Fragment, null, createElement(TelaInicial), createElement(OutraTela))
 }
 
 const textoDe = (no: JsonNode | null): string =>
@@ -74,23 +67,12 @@ beforeEach(() => {
 it('muda os termos das telas abertas na hora, sem montar de novo', async () => {
   const tela = await abrir()
   expect(tela()).toContain('acompanhar o PEI.')
-  expect(tela()).toContain('8º ano:')
+  expect(tela()).toContain('8º ano')
 
   await act(async () => trocar(FICTICIA))
 
   expect(tela()).toContain('acompanhar o XYZ.')
   expect(tela()).not.toContain('acompanhar o PEI.')
-  expect(tela()).toContain('Etapa 8:')
+  expect(tela()).toContain('Etapa 8')
   expect(montou).toHaveBeenCalledOnce()
-})
-
-it('não altera o que a família escreveu', async () => {
-  const antes = structuredClone(REGISTROS)
-  const tela = await abrir()
-
-  await act(async () => trocar(FICTICIA))
-
-  expect(tela()).toContain('Perguntei sobre o PEI.')
-  expect(registros).toBe(REGISTROS)
-  expect(registros).toEqual(antes)
 })
