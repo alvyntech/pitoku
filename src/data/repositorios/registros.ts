@@ -1,6 +1,7 @@
 import type { Data } from '@/domain/data'
 import {
   mesmosDados,
+  mudarRegistro,
   prepararRegistro,
   type DadosDoRegistro,
   type NovoRegistro,
@@ -101,7 +102,7 @@ export function repositorioDeRegistros(conexao: Conexao, { novoId, agora }: Orig
         if (!registro) throw new Error('Nada foi guardado: o registro não existe mais')
 
         const { id: _, perfilId, criadoEm, ...antes } = registro
-        const depois = prepararRegistro({ ...antes, ...mudancas })
+        const depois = mudarRegistro(antes, mudancas)
         if (mesmosDados(antes, depois)) return registro
 
         await conexao.runAsync(

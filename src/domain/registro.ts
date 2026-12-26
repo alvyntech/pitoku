@@ -110,6 +110,15 @@ export function prepararRegistro(dados: NovoRegistro): DadosDoRegistro {
   }
 }
 
+/** Informar só o dia da resposta já basta para a conversa deixar de aguardar. */
+export function mudarRegistro(
+  antes: DadosDoRegistro,
+  mudancas: Partial<DadosDoRegistro>,
+): DadosDoRegistro {
+  const respondida = mudancas.respondidaEm != null ? { aguardandoResposta: false } : {}
+  return prepararRegistro({ ...antes, ...respondida, ...mudancas })
+}
+
 export function mesmosDados(a: DadosDoRegistro, b: DadosDoRegistro): boolean {
   return (Object.keys(a) as (keyof DadosDoRegistro)[]).every((campo) => a[campo] === b[campo])
 }

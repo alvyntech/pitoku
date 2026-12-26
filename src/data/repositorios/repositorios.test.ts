@@ -193,6 +193,23 @@ describe('registros', () => {
     expect(await ids({ tipo: 'conversa', aguardandoResposta: true, ate: '2026-03-05' })).toEqual([])
   })
 
+  it('informar só o dia da resposta tira a conversa das pendentes', async () => {
+    const { registros } = repositorios
+    const { id } = await registros.criar(perfilId, conversa)
+
+    await expect(registros.editar(id, { respondidaEm: 'ontem' })).rejects.toThrow(
+      'Dados inválidos: respondidaEm',
+    )
+    expect(await registros.versoes(id)).toEqual([])
+
+    const respondida = await registros.editar(id, { respondidaEm: '2026-03-07' })
+    expect(respondida).toMatchObject({ aguardandoResposta: false, respondidaEm: '2026-03-07' })
+    expect(await registros.porId(id)).toEqual(respondida)
+    expect(await registros.versoes(id)).toMatchObject([
+      { dados: { aguardandoResposta: true, respondidaEm: null } },
+    ])
+  })
+
   it('editar guarda como estava, com a hora, e a versão mais recente vem primeiro', async () => {
     const { registros } = repositorios
     const original = await registros.criar(perfilId, conversa)
