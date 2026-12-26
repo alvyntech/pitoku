@@ -1,15 +1,12 @@
-import { Pressable, ScrollView, StyleSheet, Text, useColorScheme } from 'react-native'
+import { ScrollView, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import type { FalhaAoAbrir } from '@/data/banco/abertura'
-import { FUNDO } from '@/features/abertura/fundo'
+import { Botao } from '@/design-system/Botao'
+import { Texto } from '@/design-system/Texto'
+import { ESPACO } from '@/design-system/tokens'
+import { useCores } from '@/design-system/useCores'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
-
-// Cores de docs/design/branding/README.md. Os tokens do app substituem estes valores.
-const CORES = {
-  claro: { fundo: FUNDO.claro, texto: '#201c3e', textoSecundario: '#676782' },
-  escuro: { fundo: FUNDO.escuro, texto: '#f4f3ff', textoSecundario: '#b5b4cf' },
-}
 
 interface Props {
   falha: FalhaAoAbrir
@@ -18,32 +15,26 @@ interface Props {
 }
 
 export function TelaBancoIndisponivel({ falha, tentando, aoTentarDeNovo }: Props) {
-  const cores = useColorScheme() === 'dark' ? CORES.escuro : CORES.claro
+  const cores = useCores()
   const { banco } = useTextos()
   const { titulo, paragrafos } = banco.falhas[falha]
 
   return (
     <SafeAreaView style={[estilos.tela, { backgroundColor: cores.fundo }]}>
       <ScrollView contentContainerStyle={estilos.conteudo}>
-        <Text accessibilityRole="header" style={[estilos.titulo, { color: cores.texto }]}>
+        <Texto variante="titulo" cabecalho>
           {titulo}
-        </Text>
+        </Texto>
         {paragrafos.map((paragrafo) => (
-          <Text key={paragrafo} style={[estilos.texto, { color: cores.textoSecundario }]}>
+          <Texto key={paragrafo} cor="textoSecundario">
             {paragrafo}
-          </Text>
+          </Texto>
         ))}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: tentando, busy: tentando }}
-          disabled={tentando}
-          onPress={aoTentarDeNovo}
-          style={[estilos.botao, { backgroundColor: cores.texto }]}
-        >
-          <Text style={[estilos.textoDoBotao, { color: cores.fundo }]}>
-            {tentando ? banco.tentando : banco.tentarDeNovo}
-          </Text>
-        </Pressable>
+        <Botao
+          rotulo={tentando ? banco.tentando : banco.tentarDeNovo}
+          ocupado={tentando}
+          aoTocar={aoTentarDeNovo}
+        />
       </ScrollView>
     </SafeAreaView>
   )
@@ -51,17 +42,5 @@ export function TelaBancoIndisponivel({ falha, tentando, aoTentarDeNovo }: Props
 
 const estilos = StyleSheet.create({
   tela: { flex: 1 },
-  conteudo: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 12 },
-  titulo: { fontSize: 26, fontWeight: '700' },
-  texto: { fontSize: 17, lineHeight: 25 },
-  botao: {
-    minHeight: 48,
-    marginTop: 12,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  textoDoBotao: { fontSize: 17, fontWeight: '600' },
+  conteudo: { flexGrow: 1, justifyContent: 'center', padding: ESPACO.gg, gap: ESPACO.m },
 })

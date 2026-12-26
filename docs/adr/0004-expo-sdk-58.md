@@ -12,4 +12,4 @@ O Tralalá usa o SDK 54, e parte do código dele pode servir ao Pitoku. Em 26/12
 - Código trazido do Tralalá não é copiado direto. Confira antes a documentação da versão 58 de cada biblioteca.
 - O aparelho precisa de Android 7 ou iOS 16.4, no mínimo. Para compilar para iPhone é preciso o Xcode 26.4 ou mais novo ([tabela de versões](https://docs.expo.dev/versions/v58.0.0/)).
 - Bibliotecas nativas entram com `npx expo install`, que escolhe a versão compatível. `npx expo install --check` e `npx expo-doctor` conferem o conjunto.
-- gluestack-ui e NativeWind, propostos no [plano técnico](../drafts/01-plano-tecnico-v1.md#stack), ainda precisam ser testados com esta versão.
+- gluestack-ui e NativeWind, propostos no plano técnico, foram testados com esta versão e ficaram de fora ([ADR 0006](0006-estilos-sem-biblioteca.md)).

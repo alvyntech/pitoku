@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, com uma tela inicial, e a base de textos e localidades. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, com uma tela inicial, a base de textos e localidades e os componentes visuais. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -14,7 +14,7 @@ RF-01 a RF-09: um perfil, plano, registros, revisão semanal, linha do tempo, re
 | Banco | `expo-sqlite` com SQLCipher ([ADR 0002](../adr/0002-banco-cifrado-com-sqlcipher.md)) | **Decided** |
 | Chave do banco | `expo-secure-store` ([ADR 0005](../adr/0005-chave-e-backup-do-banco.md)) | **Decided** |
 | Migrações e consultas | Drizzle ORM, como no Tralalá | **Proposed** |
-| Interface | gluestack-ui e NativeWind, como no Tralalá, com os tokens do Pitoku | **Proposed** |
+| Interface | [Componentes próprios](../../src/design-system/README.md) com `StyleSheet` e os tokens do Pitoku ([ADR 0006](../adr/0006-estilos-sem-biblioteca.md)) | **Decided** |
 | PDF | HTML em `expo-print` (`printToFileAsync`) e `expo-sharing` | **Decided** |
 | Textos | [Arquivos por idioma](../../src/locales/README.md), separados dos [pacotes de localidade](../../src/localidades/README.md), em TypeScript e sem biblioteca | **Decided** |
 | Testes | Vitest nas regras, sem simulador. `test-renderer` onde o comportamento depende do React | **Decided** |
@@ -44,6 +44,7 @@ A v1 traz só o Brasil. O PRD pede cinco localidades, mas os termos de Ontário,
 - Trocar a localidade muda os termos e não muda registros.
 - O banco aberto responde a `PRAGMA cipher_version`, e o projeto nativo gerado liga o SQLCipher.
 - Sem a chave ou sem o cofre, o app explica e não altera nada.
+- Cores, alvos de toque e textos dos componentes seguem as [convenções](../design/conventions/interface.md) nos dois modos.
 
 ## Em aberto
 
@@ -52,6 +53,7 @@ A v1 traz só o Brasil. O PRD pede cinco localidades, mas os termos de Ontário,
 | Identificador do app | O projeto usa `com.alvyntech.pitoku` no iOS e no Android. Ele não muda depois do primeiro envio às lojas e ainda precisa ser confirmado ([#39](https://github.com/alvyntech/pitoku/issues/39)) | **Proposed** |
 | Projeto na conta Expo | O `eas.json` está pronto, mas falta criar o projeto na conta e gravar o `projectId` no `app.json`. Sem isso, o EAS não gera builds | **Open** |
 | Conferir a chave e o backup em aparelho | O [ADR 0005](../adr/0005-chave-e-backup-do-banco.md) define cada caso, e os testes cobrem a decisão. Falta reinstalar, restaurar e trocar de aparelho de verdade | **Open** |
+| Conferir os componentes em aparelho | Os testes cobrem contraste, tamanho mínimo e regras para letra grande. Falta ver a tela interna no Android e no iPhone, com a maior letra, leitor de tela e teclado aberto ([#10](https://github.com/alvyntech/pitoku/issues/10)) | **Open** |
 | Formato da cópia cifrada | O protótipo usa PBKDF2 e AES-GCM. Escolher uma biblioteca mantida, sem escrever criptografia própria | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
 
