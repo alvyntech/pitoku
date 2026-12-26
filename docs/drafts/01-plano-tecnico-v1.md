@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, as metas e os apoios do plano, a revisão semanal dos apoios, as outras abas e o novo registro com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais e o banco com as regras e os repositórios. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, as metas e os apoios do plano, a revisão semanal dos apoios, as outras abas e o novo registro com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios e a cópia cifrada. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -14,6 +14,7 @@ RF-01 a RF-09: um perfil, plano, registros, revisão semanal, linha do tempo, re
 | Banco | `expo-sqlite` com SQLCipher ([ADR 0002](../adr/0002-banco-cifrado-com-sqlcipher.md)) | **Decided** |
 | Chave do banco | `expo-secure-store` ([ADR 0005](../adr/0005-chave-e-backup-do-banco.md)) | **Decided** |
 | Migrações e consultas | SQL direto sobre o `expo-sqlite`, sem ORM ([ADR 0007](../adr/0007-migracoes-em-sql.md)) | **Decided** |
+| Cópia cifrada | scrypt e AES-256-GCM, pelo `react-native-quick-crypto`, em um [formato versionado](../adr/0008-formato-da-copia-cifrada.md). `expo-file-system` escolhe e salva o arquivo, e `expo-sharing` compartilha | **Decided** |
 | Interface | [Componentes próprios](../../src/design-system/README.md) com `StyleSheet` e os tokens do Pitoku ([ADR 0006](../adr/0006-estilos-sem-biblioteca.md)) | **Decided** |
 | Navegação | Expo Router, com abas em JavaScript e [barra própria](../../src/features/navegacao/BarraDeAbas.tsx). A barra pronta trava o tamanho da letra no iPhone e tem altura fixa | **Decided** |
 | Escolher data | Calendário do sistema, com `@react-native-community/datetimepicker`: diálogo no Android, folha no iPhone. Já vem com o tamanho de letra, o idioma e o leitor de tela do aparelho | **Decided** |
@@ -43,6 +44,7 @@ Uma tela só, em vez das três do protótipo, para chegar ao primeiro registro e
 
 - Pede o apelido e o ano escolar. O plano não é pedido: a tela avisa que ele pode ficar para depois.
 - A localidade é a do Brasil, a única da v1, e não é perguntada.
+- **Já tenho uma cópia** traz o diário de outro aparelho, sem criar um antes.
 - Sem perfil, nenhuma outra tela abre. Depois de criar o diário, o app segue para Hoje, a tela inicial.
 
 ## Hoje
@@ -108,7 +110,8 @@ Abre em `/apoios-da-semana`, por um cartão na aba Plano escolar que aparece qua
 - Uma semana sem resposta aparece como não respondida, e a revisão não mostra porcentagem, soma nem cobrança.
 - Editar um registro preserva a versão anterior.
 - Uma migração mantém todos os registros, e uma que falha não muda nada.
-- Uma cópia corrompida ou com senha errada não altera os dados atuais.
+- Uma cópia corrompida, cortada, de uma versão futura ou com senha errada não altera os dados atuais. Uma troca que falha no meio também não.
+- Uma cópia de uma versão antiga abre e passa pelas migrações.
 - Trocar a localidade muda os termos e não muda registros.
 - Todo texto da Ajuda mostra a fonte e a data, abre sem internet e não acusa a escola.
 - O banco aberto responde a `PRAGMA cipher_version`, e o projeto nativo gerado liga o SQLCipher.
@@ -131,10 +134,10 @@ Abre em `/apoios-da-semana`, por um cartão na aba Plano escolar que aparece qua
 | Conferir a Ajuda em aparelho | Os testes cobrem fonte, data e links, com o navegador simulado. Falta abrir em modo avião, tocar nos links e ouvir a tela com TalkBack e VoiceOver ([#23](https://github.com/alvyntech/pitoku/issues/23)) | **Open** |
 | Telefone do MEC e Ministério Público na Ajuda | Ficaram fora. A página do MEC pede uma verificação humana e não foi lida, e cada estado tem o próprio Ministério Público. Entram quando alguém conferir na fonte | **Open** |
 | Conferir as boas-vindas em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta medir os 60 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)), quando já der para guardar registros, e ver a tela em modo avião, com leitor de tela, letra grande e teclado aberto ([#15](https://github.com/alvyntech/pitoku/issues/15)) | **Open** |
+| Conferir a cópia em aparelho | Os testes guardam e restauram com SQLite e OpenSSL de verdade, sem simulador. Falta compilar com a biblioteca nova, levar uma cópia do iPhone para o Android e de volta, tudo em modo avião, medir a derivação em um celular simples e ver as telas com leitor de tela e letra grande ([#27](https://github.com/alvyntech/pitoku/issues/27)) | **Open** |
 | Conferir Hoje em aparelho | O layout foi calculado, e não visto. Falta ver os seis tipos em uma tela de 390 × 844, o calendário do sistema nos dois modos e a tela com leitor de tela e letra grande ([#16](https://github.com/alvyntech/pitoku/issues/16)) | **Open** |
 | Conferir as metas e os apoios em aparelho | Os testes percorrem a aba sobre um SQLite de verdade, sem simulador. Falta ver a folha com o teclado aberto, a pergunta antes de fechar, letra grande e leitor de tela ([#20](https://github.com/alvyntech/pitoku/issues/20), [#21](https://github.com/alvyntech/pitoku/issues/21)) | **Open** |
 | Conferir a revisão semanal em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta ver as respostas com letra grande e ouvir a troca de semana com TalkBack e VoiceOver ([#22](https://github.com/alvyntech/pitoku/issues/22)) | **Open** |
-| Formato da cópia cifrada | O protótipo usa PBKDF2 e AES-GCM. Escolher uma biblioteca mantida, sem escrever criptografia própria | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
 
 ## Estimativa

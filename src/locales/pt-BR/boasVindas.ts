@@ -20,5 +20,6 @@ export const boasVindas = ({ plano }: Termos) => ({
   },
   abrir: 'Abrir diário',
   abrindo: 'Abrindo…',
+  trazerCopia: 'Já tenho uma cópia',
   naoGuardou: 'Não foi possível guardar agora. O que você escreveu continua aqui. Tente de novo.',
 })
