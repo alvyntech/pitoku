@@ -32,6 +32,10 @@ export function useAvisosDoPlano() {
     }
   }
 
+  /** Tira o aviso de falha, que deixa de valer quando algo é guardado. Um Desfazer continua. */
+  const limparFalha = () =>
+    setAtual((anterior) => (anterior.aviso === 'falhou' ? { ...anterior, aviso: null } : anterior))
+
   // A `key` faz o leitor de tela anunciar de novo quando a mensagem se repete.
   const rodape = aviso && (
     <View key={vez} style={estilos.rodape}>
@@ -49,7 +53,7 @@ export function useAvisosDoPlano() {
     </View>
   )
 
-  return { tentar, rodape }
+  return { tentar, limparFalha, rodape }
 }
 
 const estilos = StyleSheet.create({

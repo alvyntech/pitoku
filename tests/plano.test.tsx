@@ -110,7 +110,7 @@ it('preencher o critério retira a pergunta, e apagar o critério a traz de volt
   await adicionar(tela, 'Participar em grupo')
   expect(perguntas(tela)).toBe(1)
 
-  await botao(tela, 'Editar')
+  await botao(tela, 'Editar: Participar em grupo')
   expect(achar(tela, 'TextInput', TEXTO).props.value).toBe('Participar em grupo')
   await escrever(tela, CRITERIO, 'Em 3 de 5 conversas')
   await botao(tela, 'Guardar meta')
@@ -118,7 +118,7 @@ it('preencher o critério retira a pergunta, e apagar o critério a traz de volt
   achar(tela, 'Text', 'Em 3 de 5 conversas')
   expect(await guardadas()).toMatchObject([{ criterio: 'Em 3 de 5 conversas' }])
 
-  await botao(tela, 'Editar')
+  await botao(tela, 'Editar: Participar em grupo')
   await escrever(tela, CRITERIO, '')
   await botao(tela, 'Guardar meta')
   expect(perguntas(tela)).toBe(1)
@@ -128,7 +128,7 @@ it('preencher o critério retira a pergunta, e apagar o critério a traz de volt
 it('arquivar tira a meta e a pergunta do plano, e Desfazer devolve', async () => {
   const tela = await abrir()
   await adicionar(tela, 'Participar em grupo')
-  await botao(tela, 'Arquivar')
+  await botao(tela, 'Arquivar: Participar em grupo')
 
   expect(textoDe(tela)).toContain('Meta arquivada.')
   expect(textoDe(tela)).not.toContain('Participar em grupo')
@@ -144,14 +144,14 @@ it('arquivar tira a meta e a pergunta do plano, e Desfazer devolve', async () =>
 it('mostra as arquivadas sem a pergunta e deixa devolver ao plano', async () => {
   const antes = await abrir()
   await adicionar(antes, 'Participar em grupo')
-  await botao(antes, 'Arquivar')
+  await botao(antes, 'Arquivar: Participar em grupo')
 
   const tela = await abrir()
   await botao(tela, 'Ver 1 meta arquivada')
   achar(tela, 'Text', 'Participar em grupo')
   expect(perguntas(tela)).toBe(0)
 
-  await botao(tela, 'Devolver ao plano')
+  await botao(tela, 'Devolver ao plano: Participar em grupo')
   expect(perguntas(tela)).toBe(1)
   expect(await guardadas()).toMatchObject([{ arquivada: 0 }])
 })
@@ -160,8 +160,8 @@ it('arquivar duas seguidas anuncia as duas', async () => {
   const tela = await abrir()
   await adicionar(tela, 'Participar em grupo')
   await adicionar(tela, 'Pedir uma pausa')
-  await botao(tela, 'Arquivar')
-  await botao(tela, 'Arquivar')
+  await botao(tela, 'Arquivar: Participar em grupo')
+  await botao(tela, 'Arquivar: Pedir uma pausa')
   expect(sistema.anuncios).toEqual(['Meta arquivada.', 'Meta arquivada.'])
 })
 
@@ -207,9 +207,40 @@ it('se não conseguir arquivar, avisa e a meta continua no plano', async () => {
   const tela = await abrir()
   await adicionar(tela, 'Participar em grupo')
   await falharEm('UPDATE')
-  await botao(tela, 'Arquivar')
+  await botao(tela, 'Arquivar: Participar em grupo')
   expect(textoDe(tela)).toContain('Não foi possível guardar agora. Tente de novo.')
   expect(perguntas(tela)).toBe(1)
+})
+
+it.each(['criar', 'editar'])(
+  'o aviso de que não arquivou sai depois de %s uma meta',
+  async (acao) => {
+    const tela = await abrir()
+    await adicionar(tela, 'Participar em grupo')
+    await falharEm('UPDATE')
+    await botao(tela, 'Arquivar: Participar em grupo')
+    expect(textoDe(tela)).toContain('Não foi possível guardar agora.')
+
+    await conexao.execAsync('DROP TRIGGER falha')
+    if (acao === 'criar') {
+      await adicionar(tela, 'Pedir uma pausa')
+    } else {
+      await botao(tela, 'Editar: Participar em grupo')
+      await escrever(tela, CRITERIO, 'Em 3 de 5 conversas')
+      await botao(tela, 'Guardar meta')
+    }
+    expect(todos(tela, 'Modal')).toEqual([])
+    expect(textoDe(tela)).not.toContain('Não foi possível guardar agora.')
+  },
+)
+
+it('guardar pela folha não tira o Desfazer de outra meta', async () => {
+  const tela = await abrir()
+  await adicionar(tela, 'Participar em grupo')
+  await botao(tela, 'Arquivar: Participar em grupo')
+  await adicionar(tela, 'Pedir uma pausa')
+  await botao(tela, 'Desfazer')
+  expect(await guardadas()).toMatchObject([{ arquivada: 0 }, { arquivada: 0 }])
 })
 
 it('se não conseguir ler as metas, avisa e deixa tentar de novo', async () => {

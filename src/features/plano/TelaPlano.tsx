@@ -7,11 +7,11 @@ import { useAvisosDoPlano } from './useAvisosDoPlano'
 /** Uma seção por assunto. Cada uma cuida dos próprios dados e divide o rodapé com as outras. */
 export function TelaPlano() {
   const { plano } = useTextos()
-  const { tentar, rodape } = useAvisosDoPlano()
+  const { tentar, limparFalha, rodape } = useAvisosDoPlano()
 
   return (
     <TelaDeAba titulo={plano.titulo} rodape={rodape}>
-      <SecaoMetas tentar={tentar} />
+      <SecaoMetas tentar={tentar} limparFalha={limparFalha} />
       <EmConstrucao descricao={plano.apoiosEmConstrucao} />
     </TelaDeAba>
   )

@@ -16,7 +16,13 @@ import { FolhaDaMeta } from './FolhaDaMeta'
 import type { Tentar } from './useAvisosDoPlano'
 import { useMetas } from './useMetas'
 
-export function SecaoMetas({ tentar }: { tentar: Tentar }) {
+type Props = {
+  tentar: Tentar
+  /** Chame quando a folha guardar: ela mostra a própria falha e não passa por `tentar`. */
+  limparFalha: () => void
+}
+
+export function SecaoMetas({ tentar, limparFalha }: Props) {
   const textos = useTextos().plano.metas
   const { metas, lerDeNovo, criar, editar, arquivar } = useMetas()
   const [folha, setFolha] = useState<Meta | 'nova' | null>(null)
@@ -52,14 +58,15 @@ export function SecaoMetas({ tentar }: { tentar: Tentar }) {
             tipo="texto"
             icone={Pencil}
             rotulo={textos.editar}
-            dica={textos.dicaDeEditar(meta.texto)}
+            nomeAcessivel={textos.nomeDeEditar(meta.texto)}
             aoTocar={() => setFolha(meta)}
           />
           <Botao
             tipo="texto"
             icone={Archive}
             rotulo={textos.arquivar}
-            dica={textos.dicaDeArquivar(meta.texto)}
+            nomeAcessivel={textos.nomeDeArquivar(meta.texto)}
+            dica={textos.dicaDeArquivar}
             aoTocar={() =>
               void tentar(() => arquivar(meta.id), {
                 mensagem: textos.arquivada,
@@ -92,7 +99,7 @@ export function SecaoMetas({ tentar }: { tentar: Tentar }) {
               tipo="texto"
               icone={ArchiveRestore}
               rotulo={textos.devolver}
-              dica={textos.dicaDeDevolver(meta.texto)}
+              nomeAcessivel={textos.nomeDeDevolver(meta.texto)}
               aoTocar={() => void tentar(() => arquivar(meta.id, false))}
             />
           </CartaoDaMeta>
@@ -101,7 +108,10 @@ export function SecaoMetas({ tentar }: { tentar: Tentar }) {
       {folha !== null && (
         <FolhaDaMeta
           meta={folha === 'nova' ? undefined : folha}
-          aoGuardar={(dados) => (folha === 'nova' ? criar(dados) : editar(folha.id, dados))}
+          aoGuardar={async (dados) => {
+            await (folha === 'nova' ? criar(dados) : editar(folha.id, dados))
+            limparFalha()
+          }}
           aoFechar={() => setFolha(null)}
         />
       )}
