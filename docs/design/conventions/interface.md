@@ -5,9 +5,9 @@ Regras para quem desenha ou programa as telas. As que têm número vêm do [PRD,
 ## Toque, cor e movimento
 
 - Alvo de toque de pelo menos **48 px** (44 pt no iPhone). Em caixas de seleção, a linha inteira é o alvo.
-- Contraste WCAG 2.2 AA nos dois temas. O tema segue o sistema por padrão.
+- Contraste WCAG 2.2 AA nos dois temas. O tema segue o sistema por padrão, e a pessoa pode fixar um em Ajustes.
 - Cor nunca é o único sinal: “Aguardando resposta” tem ícone e texto.
-- Animação curta, que não segura o avanço. Com “reduzir movimento” no sistema, nenhuma.
+- Animação curta, que não segura o avanço. Com movimento reduzido, no sistema ou em Ajustes, nenhuma. Use `useReduzirMovimento`.
 - Sem som.
 - Nada de sequência de dias, contagem regressiva, selo ou lembrete ligado por padrão. Passar semanas sem abrir o app é uso normal.
 

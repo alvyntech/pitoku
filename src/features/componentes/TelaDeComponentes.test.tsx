@@ -4,6 +4,7 @@ import { contraste } from '../../../tests/apoio/contraste'
 import { ancestrais, ehVeu, fundoDe } from '../../../tests/apoio/fundo'
 import { sistema } from '../../../tests/apoio/react-native'
 import { estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
+import { AparenciaProvider } from '@/features/aparencia/AparenciaProvider'
 import { TelaDeComponentes } from './TelaDeComponentes'
 
 // A tela interna tem todos os componentes e estados, então as regras de docs/design/conventions/interface.md
@@ -14,8 +15,15 @@ beforeEach(() => {
   sistema.fontScale = 1
 })
 
+const abrir = () =>
+  renderizar(
+    <AparenciaProvider>
+      <TelaDeComponentes />
+    </AparenciaProvider>,
+  )
+
 async function abrirTudo() {
-  const tela = await renderizar(<TelaDeComponentes />)
+  const tela = await abrir()
   await tocar(tela, 'Pressable', 'Abrir folha')
   return tela
 }
@@ -108,7 +116,7 @@ describe('letra grande', () => {
   it('o ícone cresce com a letra, até o dobro', async () => {
     const tamanhos = async (fontScale: number) => {
       sistema.fontScale = fontScale
-      return todos(await renderizar(<TelaDeComponentes />), 'Svg').map(({ props }) => props.width)
+      return todos(await abrir(), 'Svg').map(({ props }) => props.width)
     }
     const normal = (await tamanhos(1)) as number[]
     expect(await tamanhos(1.5)).toEqual(normal.map((lado) => lado * 1.5))

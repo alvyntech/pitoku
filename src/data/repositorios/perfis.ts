@@ -23,13 +23,14 @@ export function repositorioDePerfis(conexao: Conexao, { novoId, agora }: Origem)
       return perfil
     },
 
-    async editar(id: string, dados: DadosDoPerfil): Promise<void> {
-      const { apelido, anoEscolar, localidade } = prepararPerfil(dados)
+    async editar(id: string, dados: DadosDoPerfil): Promise<Perfil> {
+      const perfil = { id, ...prepararPerfil(dados) }
       await escreverUma(
         conexao,
         'UPDATE perfil SET apelido = ?, ano_escolar = ?, localidade = ? WHERE id = ?',
-        [apelido, anoEscolar, localidade, id],
+        [perfil.apelido, perfil.anoEscolar, perfil.localidade, id],
       )
+      return perfil
     },
   }
 }
