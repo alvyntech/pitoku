@@ -18,6 +18,7 @@ RF-01 a RF-09: um perfil, plano, registros, revisão semanal, linha do tempo, re
 | PDF | HTML em `expo-print` (`printToFileAsync`) e `expo-sharing` | **Decided** |
 | Textos | Arquivos por idioma, separados dos pacotes de localidade | **Decided** |
 | Testes | Vitest nas regras, sem simulador | **Decided** |
+| Verificação | GitHub Actions em cada pull request e na `main`: tipos, lint, formatação, testes e bundle, sem publicar | **Decided** |
 | Builds | EAS, com numeração remota | **Decided** |
 
 ## Estrutura
