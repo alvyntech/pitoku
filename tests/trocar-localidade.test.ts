@@ -9,6 +9,10 @@ import { LOCALIDADE_PADRAO } from '@/localidades'
 const navegador = vi.hoisted(() => ({ Telas: (): React.ReactNode => null }))
 
 vi.mock('react-native', () => ({
+  AccessibilityInfo: {
+    isReduceMotionEnabled: async () => false,
+    addEventListener: () => ({ remove: () => {} }),
+  },
   Pressable: 'Pressable',
   ScrollView: 'ScrollView',
   Text: 'Text',

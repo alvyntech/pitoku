@@ -1,0 +1,26 @@
+import { createElement, Fragment } from 'react'
+import { expect, it, vi } from 'vitest'
+
+import Layout from '../app/_layout'
+import { sistema } from './apoio/react-native'
+import { renderizar, todos } from './apoio/renderizar'
+
+vi.mock('@/data/banco/banco', () => ({ abrirBanco: async () => ({ tipo: 'aberto', banco: {} }) }))
+vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
+vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
+vi.mock('expo-router', () => ({
+  DefaultTheme: { colors: {} },
+  Stack: Object.assign((props: object) => createElement('Stack', props), {
+    Screen: (props: object) => createElement('Screen', props),
+  }),
+  ThemeProvider: Fragment,
+}))
+
+it.each([
+  [true, 'none'],
+  [false, undefined],
+])('com “reduzir movimento” em %s, a animação entre telas é %s', async (reduzir, animation) => {
+  sistema.reduzirMovimento = reduzir
+  const app = await renderizar(<Layout />)
+  expect(todos(app, 'Stack')[0]?.props.screenOptions).toMatchObject({ animation })
+})

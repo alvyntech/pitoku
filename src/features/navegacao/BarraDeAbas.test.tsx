@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { contraste } from '../../../tests/apoio/contraste'
 import { fundoDe } from '../../../tests/apoio/fundo'
 import { Platform, sistema } from '../../../tests/apoio/react-native'
+import { margens } from '../../../tests/apoio/react-native-safe-area-context'
 import { achar, estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { ABAS } from './abas'
@@ -20,6 +21,7 @@ beforeEach(() => {
   sistema.modo = 'light'
   sistema.fontScale = 1
   sistema.largura = 360
+  Object.assign(margens, { left: 0, right: 0 })
   Platform.OS = 'android'
 })
 
@@ -109,6 +111,21 @@ describe('letra grande', () => {
     const [abas] = todos(barra, 'View').filter((no) => no.props.accessibilityRole === 'tablist')
     expect(estiloDe(abas!)).toMatchObject({ flexWrap: 'wrap', maxWidth: '100%' })
     expect(estiloDe(abas!.parent!)).toMatchObject({ flexWrap: 'wrap' })
+  })
+
+  it('em tela larga, vale a largura da barra, e não a da janela', async () => {
+    sistema.largura = 820
+    expect(todos(await abrir(0), 'Svg')).toHaveLength(5)
+    sistema.fontScale = 2.643
+    expect(todos(await abrir(0), 'Svg')).toHaveLength(0)
+  })
+
+  it('as margens laterais da tela contam', async () => {
+    sistema.largura = 640
+    sistema.fontScale = 2
+    expect(todos(await abrir(0), 'Svg')).toHaveLength(5)
+    Object.assign(margens, { left: 48, right: 48 })
+    expect(todos(await abrir(0), 'Svg')).toHaveLength(0)
   })
 
   it('todo item tem pelo menos 48 de lado', async () => {

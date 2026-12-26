@@ -10,7 +10,7 @@ import {
   View,
   type AccessibilityProps,
 } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Icone } from '@/design-system/Icone'
 import { Texto } from '@/design-system/Texto'
@@ -22,6 +22,7 @@ import { ABAS } from './abas'
 /** Largura de “Registrar”, a palavra mais longa da barra, com a letra no tamanho normal. */
 const PALAVRA_MAIS_LONGA = 58
 const COLUNAS = ABAS.length + 1
+const LARGURA_MAXIMA = 640
 
 type Props = Pick<BottomTabBarProps, 'state' | 'emitter' | 'navigateToTab'>
 
@@ -31,10 +32,13 @@ export function BarraDeAbas({ state, emitter, navigateToTab }: Props) {
   const router = useRouter()
   const { navegacao } = useTextos()
   const { width, fontScale } = useWindowDimensions()
+  const margens = useSafeAreaInsets()
+  const largura = Math.min(width - margens.left - margens.right, LARGURA_MAXIMA)
 
   // Quando a letra cresce, cinco colunas partiriam as palavras. Aí os itens ficam sem ícone e
   // ocupam quantas linhas precisarem.
-  const emColunas = (width - 2 * ESPACO.pp) / COLUNAS >= PALAVRA_MAIS_LONGA * fontScale + ESPACO.pp
+  const emColunas =
+    (largura - 2 * ESPACO.pp) / COLUNAS >= PALAVRA_MAIS_LONGA * fontScale + ESPACO.pp
 
   const tocarNaAba = (chave: string, atual: boolean) => {
     const evento = emitter.emit({ type: 'tabPress', target: chave, canPreventDefault: true })
@@ -149,7 +153,7 @@ const estilos = StyleSheet.create({
   itens: {
     flexDirection: 'row',
     width: '100%',
-    maxWidth: 640,
+    maxWidth: LARGURA_MAXIMA,
     alignSelf: 'center',
     padding: ESPACO.pp,
   },
