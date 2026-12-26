@@ -32,9 +32,10 @@ Os [componentes](../../../src/design-system/README.md) já seguem estas regras.
 - Só a data é obrigatória. Uma frase já basta.
 - Todo campo que pede quem participou oferece papéis. Junto ao texto livre fica o lembrete: “Use funções, como ‘direção’ ou ‘colega A’. Evite nomes de outras crianças.”
 - Uma escolha que não é obrigatória pode voltar a “Não informado”.
-- Se o app fechar no meio de um registro, o que foi escrito volta na próxima vez, com um aviso e a opção **Começar outro**.
+- Se o app fechar no meio de um registro novo, o que foi escrito volta na próxima vez, com um aviso e a opção **Começar outro**.
 - Depois de guardar, Hoje confirma e oferece **Desfazer**.
-- Apagar um registro oferece **Desfazer**. Apagar tudo pede duas confirmações.
+- Editar mantém a versão anterior, com data e hora.
+- Apagar um registro oferece **Desfazer**, sem relógio: vale até sair da tela ou fechar o aviso. Apagar tudo pede duas confirmações.
 
 ## Tom
 

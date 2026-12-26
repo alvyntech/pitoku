@@ -27,6 +27,7 @@ export default function Layout() {
               }}
             >
               <Stack.Screen name="novo-registro" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="registro/[id]/editar" options={{ presentation: 'modal' }} />
             </Stack>
           </PortaDoPerfil>
         </PortaDoBanco>

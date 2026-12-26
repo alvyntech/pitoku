@@ -69,7 +69,7 @@ erDiagram
 - A v1 mostra um perfil só, mas as tabelas já apontam para `perfil_id`, para que a fase 2 (RF-10) não exija refazer o banco.
 - Em um registro, a família só precisa informar a data. O tipo vem do botão tocado, e o que não foi informado fica nulo.
 - Tipo, papel, meio e resposta são códigos. O nome que aparece vem dos textos e da localidade.
-- Editar um registro guarda a versão anterior na mesma transação. Apagar o registro apaga também as versões.
+- Editar um registro guarda a versão anterior na mesma transação. Apagar o registro apaga também as versões, na hora. O **Desfazer** fica na memória, e não no banco.
 - O rascunho é um por perfil e sai na mesma transação que guarda o registro.
 - Metas e apoios saem do plano por arquivamento, e não são apagados. As revisões e os registros continuam ligados a eles.
 - Datas usam AAAA-MM-DD, sem fuso. Os campos `criado_em` e `alterado_em` guardam o instante, em UTC.

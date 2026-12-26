@@ -52,5 +52,21 @@ export const diario = () => ({
     naoDesfez: 'Não foi possível desfazer. A conversa continua respondida. Tente de novo.',
     naoLeu: 'Não foi possível abrir o registro agora. Nada foi apagado.',
     ausente: 'Este registro não está no diário.',
+    editar: 'Editar',
+    editado: 'Registro atualizado. Como estava antes continua em versões anteriores.',
+    apagar: 'Apagar registro',
+    dicaDeApagar: 'Apaga na hora. Dá para desfazer antes de sair desta tela.',
+    apagado: 'Registro apagado.',
+    prazo:
+      'Dá para desfazer até você sair desta tela ou fechar o aviso. Depois, o registro e as versões anteriores não voltam.',
+    devolvido: 'O registro voltou ao diário, com as versões anteriores.',
+    naoApagou: 'Não foi possível apagar agora. O registro continua no diário. Tente de novo.',
+    naoDevolveu: 'Não foi possível trazer o registro de volta. Tente de novo antes de sair daqui.',
+    versoes: 'Versões anteriores',
+    verVersoes: (n: number) =>
+      n === 1 ? 'Ver a versão anterior' : `Ver as ${n} versões anteriores`,
+    esconderVersoes: 'Esconder versões anteriores',
+    /** O dia e a hora da edição que mudou esta versão. */
+    ate: (quando: string) => `Como estava até ${quando}`,
   },
 })

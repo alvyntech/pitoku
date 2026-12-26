@@ -2,7 +2,7 @@
 
 Diário local para famílias acompanharem o plano escolar individualizado (**PEI/PAEE** no Brasil). A família anota em poucos toques o que aconteceu na escola e o que ajudou, e leva um resumo de uma página para a reunião.
 
-**Situação:** protótipo pronto, app no começo: ele já cria o diário com apelido e ano escolar, guarda os seis tipos de registro e as metas e os apoios do plano escolar, mostra o diário com filtros, marca por semana quais apoios aconteceram, abre a Ajuda, guarda e restaura uma cópia com senha e apaga tudo. A aba Reunião ainda é provisória. A v1 é a fase 1 do [PRD](docs/prd-pitoku.md), para iOS e Android, em português do Brasil.
+**Situação:** protótipo pronto, app no começo: ele já cria o diário com apelido e ano escolar, guarda os seis tipos de registro e as metas e os apoios do plano escolar, mostra o diário com filtros, edita registros com histórico, apaga com Desfazer, marca por semana quais apoios aconteceram, abre a Ajuda, guarda e restaura uma cópia com senha e apaga tudo. A aba Reunião ainda é provisória. A v1 é a fase 1 do [PRD](docs/prd-pitoku.md), para iOS e Android, em português do Brasil.
 
 [Site](https://pitoku.alvyntech.com) · [Protótipo](docs/prototype/README.md) · [Página na Alvyn Tech](https://alvyntech.com/pitoku/) · [Issues da v1](https://github.com/alvyntech/pitoku/issues)
 
@@ -13,6 +13,7 @@ Diário local para famílias acompanharem o plano escolar individualizado (**PEI
 - Começa com um apelido e o ano escolar, sem conta
 - Registra seis tipos de acontecimento, com só a data obrigatória
 - Guarda metas e apoios do plano, e transforma meta sem critério em pergunta para a reunião
+- Corrige um registro sem perder a versão anterior, e apaga com Desfazer
 - Marca, por semana, quais apoios aconteceram
 - Mostra a linha do tempo, com filtro para o que está aguardando resposta
 - Gera o resumo da reunião em PDF de uma página, que sempre abre pelo que funcionou
