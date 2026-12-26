@@ -43,6 +43,9 @@ export function TelaHoje() {
     return dia === hoje ? guardado.hoje : guardado.outroDia(datas.curta(dia, hoje))
   }
 
+  const abrir = ({ id }: Registro) =>
+    router.navigate({ pathname: '/registro/[id]', params: { id } })
+
   const erroDeEscrita = falha !== null && falha !== 'naoLeu'
 
   return (
@@ -126,10 +129,15 @@ export function TelaHoje() {
         </Cartao>
       )}
       {listas && listas.aguardando.length > 0 && (
-        <Lista titulo={registro.aguardando} registros={listas.aguardando} hoje={hoje} />
+        <Lista
+          titulo={registro.aguardando}
+          registros={listas.aguardando}
+          hoje={hoje}
+          aoAbrir={abrir}
+        />
       )}
       {listas && listas.ultimos.length > 0 && (
-        <Lista titulo={textos.ultimos} registros={listas.ultimos} hoje={hoje}>
+        <Lista titulo={textos.ultimos} registros={listas.ultimos} hoje={hoje} aoAbrir={abrir}>
           <Botao
             tipo="texto"
             rotulo={textos.verDiario}
@@ -153,17 +161,23 @@ type PropsDaLista = {
   titulo: string
   registros: Registro[]
   hoje: Data
+  aoAbrir: (registro: Registro) => void
   children?: React.ReactNode
 }
 
-function Lista({ titulo, registros, hoje, children }: PropsDaLista) {
+function Lista({ titulo, registros, hoje, aoAbrir, children }: PropsDaLista) {
   return (
     <Cartao>
       <Texto variante="secao" cabecalho>
         {titulo}
       </Texto>
       {registros.map((registro) => (
-        <LinhaDoRegistro key={registro.id} registro={registro} hoje={hoje} />
+        <LinhaDoRegistro
+          key={registro.id}
+          registro={registro}
+          hoje={hoje}
+          aoTocar={() => aoAbrir(registro)}
+        />
       ))}
       {children}
     </Cartao>

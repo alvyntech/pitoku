@@ -323,6 +323,19 @@ describe('os registros na tela', () => {
     expect(app.navigate).toHaveBeenCalledWith('/diario')
   })
 
+  it('tocar em um registro abre o detalhe dele', async () => {
+    const { id } = await repositorios.registros.criar(app.perfil.id, {
+      tipo: 'incidente',
+      data: '2026-12-24',
+    })
+    const tela = await abrir()
+    await tocarEm(tela, 'IncidenteOntem')
+    expect(app.navigate).toHaveBeenCalledExactlyOnceWith({
+      pathname: '/registro/[id]',
+      params: { id },
+    })
+  })
+
   it('no primeiro dia, explica como começar', async () => {
     const tela = await abrir()
     expect(cartao(tela, 'O diário está pronto')).toContain('Só a data é obrigatória')
