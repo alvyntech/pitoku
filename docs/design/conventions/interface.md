@@ -1,0 +1,36 @@
+# Convenções da interface
+
+Regras para quem desenha ou programa as telas. As que têm número vêm do [PRD, seção 6.2](../../prd-pitoku.md#62-design-neuroinclusivo), ou do protótipo.
+
+## Toque, cor e movimento
+
+- Alvo de toque de pelo menos **48 px** (44 pt no iPhone). Em caixas de seleção, a linha inteira é o alvo.
+- Contraste WCAG 2.2 AA nos dois temas. O tema segue o sistema por padrão.
+- Cor nunca é o único sinal: “Aguardando resposta” tem ícone e texto.
+- Animação curta, que não segura o avanço. Com “reduzir movimento” no sistema, nenhuma.
+- Sem som.
+- Nada de sequência de dias, contagem regressiva, selo ou lembrete ligado por padrão. Passar semanas sem abrir o app é uso normal.
+
+## Registrar
+
+- O registro mais rápido leva um toque: **Dia completo** é guardado na hora, com **Desfazer**.
+- Só a data é obrigatória. Uma frase já basta.
+- Todo campo que pede quem participou oferece papéis. Junto ao texto livre fica o lembrete: “Use funções, como ‘direção’ ou ‘colega A’. Evite nomes de outras crianças.”
+- Apagar um registro oferece **Desfazer**. Apagar tudo pede duas confirmações.
+
+## Tom
+
+Escreva para alguém cansado, que está com o celular numa mão só. Frases curtas, em português do Brasil, sem jargão.
+
+| Em vez de | Escreva |
+|---|---|
+| Ocorrência | Incidente ou registro |
+| Meta irregular | Meta em aberto |
+| A escola não respondeu | Aguardando resposta |
+| Você não registra há 5 dias | Nada. Não cobre |
+| Descumprimento | O fato, com data |
+
+- Descreva o que aconteceu, sem concluir de quem é a culpa.
+- “Algo que funcionou” vem primeiro onde houver ordem a escolher.
+- Não prometa resultado e não use diagnóstico, “tratamento” ou “terapia”.
+- Os textos passam por revisão de adultos autistas e com TDAH antes da publicação.

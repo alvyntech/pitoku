@@ -1,0 +1,51 @@
+# Plano técnico da v1
+
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Nada foi construído ainda. As etapas estão nas issues do repositório.
+
+## O que a v1 entrega
+
+RF-01 a RF-09: um perfil, plano, registros, revisão semanal, linha do tempo, resumo em PDF, cópia cifrada, apagar tudo e ajuda. Tudo gratuito, sem compra no app, porque o PRD deixa no plano pago só recursos da fase 2.
+
+## Stack
+
+| Camada | Escolha | Status |
+|---|---|---|
+| App | Expo, React Native e TypeScript | **Decided** |
+| Banco | `expo-sqlite` com SQLCipher ([ADR 0002](../adr/0002-banco-cifrado-com-sqlcipher.md)) | **Decided** |
+| Chave do banco | `expo-secure-store` | **Proposed** |
+| Migrações e consultas | Drizzle ORM, como no Tralalá | **Proposed** |
+| Interface | gluestack-ui e NativeWind, como no Tralalá, com os tokens do Pitoku | **Proposed** |
+| PDF | HTML em `expo-print` (`printToFileAsync`) e `expo-sharing` | **Decided** |
+| Textos | Arquivos por idioma, separados dos pacotes de localidade | **Decided** |
+| Testes | Vitest nas regras, sem simulador | **Proposed** |
+| Builds | EAS, com numeração remota | **Proposed** |
+
+## Estrutura
+
+A mesma do Tralalá: `app/` com telas finas, `src/domain/` com regras puras, `src/data/` com banco e repositórios, `src/features/` por funcionalidade. O `domain/` não importa React, Expo nem o banco. Veja [as partes do aplicativo](../diagrams/application.md) e [o banco](../diagrams/database.md).
+
+## Regras que os testes precisam cobrir
+
+- O resumo abre por “O que funcionou”, mesmo sem exemplos no período.
+- O resumo cabe em uma página A4. Quando há seleção, a prévia avisa e o texto completo traz tudo.
+- Toda meta ativa sem critério leva a pergunta ao resumo.
+- Editar um registro preserva a versão anterior.
+- Uma cópia corrompida ou com senha errada não altera os dados atuais.
+- Trocar a localidade muda os termos e não muda registros.
+- O banco aberto responde a `PRAGMA cipher_version`.
+
+## Em aberto
+
+| Tema | Por que importa | Status |
+|---|---|---|
+| Versão do Expo SDK | O Tralalá usa a 54. Em 25/12/2026 a estável é a 58. Começar na estável evita uma migração logo no início, mas o código trazido do Tralalá precisa ser conferido | **Open** |
+| Backup do Android e do iCloud | Pode restaurar o banco sem a chave. É preciso excluir o banco do backup ou tratar a falha ao abrir | **Open** |
+| Reinstalação no iPhone | O Keychain pode manter a chave depois de apagar o app. Definir o que acontece quando há chave sem banco | **Open** |
+| Formato da cópia cifrada | O protótipo usa PBKDF2 e AES-GCM. Escolher uma biblioteca mantida, sem escrever criptografia própria | **Open** |
+| Cofre indisponível | O que o app mostra quando a chave não pode ser lida | **Open** |
+| Localidades canadenses na v1 | O PRD pede as cinco. Os textos do Canadá só foram conferidos em uma fonte por lugar | **Open** |
+| Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
+
+## Estimativa
+
+O plano original previa cerca de 220 horas para a fase 1, com 20 horas por semana de uma pessoa, em três idiomas. A v1 em um idioma tende a custar menos, mas isso não foi reestimado.

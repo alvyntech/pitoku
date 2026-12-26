@@ -1,0 +1,431 @@
+/* As cores repetem docs/design/branding/README.md. */
+@font-face {
+  font-family: "Inter";
+  src: url("fontes/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("fontes/montserrat-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --fundo: #f7f8fc;
+  --branco: #fff;
+  --lavanda: #efeaff;
+  --tinta: #201c3e;
+  --tinta-fraca: #5a5975;
+  --linha: #dadbea;
+  --roxo: #6237e9;
+  --roxo-escuro: #4924b8;
+  --noite: #1e1a3c;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 400 1.125rem/1.6 "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+.marca {
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.125rem, 1.5rem + 2.9vw, 3.5rem);
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 1.4rem + 1.7vw, 2.625rem);
+  line-height: 1.15;
+}
+
+h3 {
+  font-size: 1.1875rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+p {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--roxo-escuro);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--roxo);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.largura {
+  width: min(100% - 40px, 1120px);
+  margin-inline: auto;
+}
+
+.pular {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 1;
+  padding: 12px 18px;
+  background: var(--branco);
+}
+
+.pular:focus {
+  top: 12px;
+}
+
+.miudo,
+figcaption {
+  color: var(--tinta-fraca);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.botao {
+  display: inline-block;
+  padding: 15px 26px;
+  border-radius: 14px;
+  background: var(--roxo);
+  color: var(--branco);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.botao:hover {
+  background: var(--roxo-escuro);
+}
+
+.aparelho img {
+  width: 100%;
+  border: 8px solid var(--noite);
+  border-radius: 44px;
+  background: var(--fundo);
+}
+
+/* ── Abertura ───────────────────────────────────────────────────────────── */
+
+.abertura {
+  overflow: hidden;
+  background: var(--lavanda);
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 20px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.625rem;
+}
+
+.topo a {
+  display: inline-block;
+  padding-block: 12px;
+  color: var(--tinta);
+  font-weight: 550;
+}
+
+.chamada {
+  display: grid;
+  gap: 48px;
+  padding-block: 32px 64px;
+}
+
+.situacao {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: var(--branco);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.lead {
+  margin-top: 22px;
+  font-size: 1.25rem;
+}
+
+.chamada .botao {
+  margin-top: 30px;
+}
+
+.chamada .miudo {
+  margin-top: 14px;
+}
+
+.chamada .aparelho {
+  width: min(100%, 330px);
+  margin-inline: auto;
+}
+
+figcaption {
+  margin-top: 14px;
+  text-align: center;
+}
+
+/* ── Registros ──────────────────────────────────────────────────────────── */
+
+.registros,
+.plano,
+.privacidade {
+  padding-block: clamp(64px, 9vw, 112px);
+}
+
+.intro {
+  margin-top: 14px;
+  font-size: 1.25rem;
+}
+
+.registros ul {
+  display: grid;
+  margin-top: 36px;
+  border-top: 1px solid var(--linha);
+}
+
+.registros li {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-block: 20px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.registros li img {
+  flex: none;
+}
+
+/* ── Reunião ────────────────────────────────────────────────────────────── */
+
+.reuniao {
+  background: var(--noite);
+  color: var(--branco);
+}
+
+.reuniao .largura {
+  display: grid;
+  gap: 48px;
+  padding-block: clamp(64px, 9vw, 112px);
+}
+
+.reuniao p,
+.plano p {
+  margin-top: 20px;
+}
+
+.reuniao p {
+  color: #dcd8f5;
+}
+
+.reuniao figcaption {
+  color: #c5c0e6;
+}
+
+.reuniao figure img {
+  width: 100%;
+  border-radius: 4px;
+}
+
+/* ── Plano ──────────────────────────────────────────────────────────────── */
+
+.plano {
+  display: grid;
+  gap: 48px;
+}
+
+.plano > div {
+  order: -1;
+}
+
+.plano .aparelho {
+  width: min(100%, 330px);
+  margin-inline: auto;
+}
+
+/* ── O que ele não faz ──────────────────────────────────────────────────── */
+
+.limites {
+  background: var(--branco);
+}
+
+.limites .largura {
+  display: grid;
+  gap: 28px;
+  padding-block: clamp(56px, 8vw, 96px);
+}
+
+.limites li {
+  padding-block: 18px;
+  border-top: 1px solid var(--linha);
+  font-size: 1.1875rem;
+}
+
+.limites li:last-child {
+  padding-bottom: 0;
+}
+
+/* ── Privacidade ────────────────────────────────────────────────────────── */
+
+.colunas {
+  display: grid;
+  gap: 20px;
+  margin-top: 24px;
+  font-size: 1.1875rem;
+}
+
+/* ── Convite ────────────────────────────────────────────────────────────── */
+
+.convite {
+  overflow: hidden;
+  background: linear-gradient(var(--lavanda), #dcd9ff);
+}
+
+.convite .largura {
+  padding-top: clamp(56px, 8vw, 96px);
+}
+
+.convite p {
+  margin-top: 18px;
+}
+
+.convite .botao {
+  margin-top: 28px;
+}
+
+.cena {
+  width: max(100%, 680px);
+  max-width: none;
+  margin-top: 24px;
+  /* No celular a cena é maior que a tela: o passarinho fica no meio. */
+  margin-left: min(0px, 50vw - 355px);
+}
+
+/* ── Rodapé ─────────────────────────────────────────────────────────────── */
+
+.rodape .largura {
+  display: grid;
+  gap: 14px;
+  padding-block: 44px 56px;
+}
+
+.aviso {
+  font-weight: 600;
+}
+
+/* ── Telas maiores ──────────────────────────────────────────────────────── */
+
+@media (min-width: 640px) {
+  .registros ul,
+  .colunas {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 56px;
+  }
+}
+
+@media (min-width: 900px) {
+  .chamada {
+    grid-template-columns: 1fr 340px;
+    gap: 72px;
+    align-items: center;
+    padding-block: 24px 72px;
+  }
+
+  .reuniao .largura {
+    grid-template-columns: 5fr 6fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .plano {
+    grid-template-columns: 340px 1fr;
+    gap: 88px;
+    align-items: center;
+  }
+
+  .plano > div {
+    order: 0;
+  }
+
+  .limites .largura {
+    grid-template-columns: 5fr 7fr;
+    gap: 72px;
+  }
+
+  .convite {
+    position: relative;
+  }
+
+  .convite .largura {
+    min-height: 480px;
+    padding-bottom: 72px;
+  }
+
+  .convite .largura > * {
+    position: relative;
+    z-index: 1;
+    max-width: 440px;
+  }
+
+  .cena {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 62%;
+    margin: 0;
+    /* Desfaz o corte reto do gramado à esquerda. */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%);
+    mask-image: linear-gradient(90deg, transparent, #000 22%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
