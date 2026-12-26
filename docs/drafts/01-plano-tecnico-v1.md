@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existe só o projeto Expo, com uma tela inicial. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, com uma tela inicial, e a base de textos e localidades. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -16,14 +16,23 @@ RF-01 a RF-09: um perfil, plano, registros, revisão semanal, linha do tempo, re
 | Migrações e consultas | Drizzle ORM, como no Tralalá | **Proposed** |
 | Interface | gluestack-ui e NativeWind, como no Tralalá, com os tokens do Pitoku | **Proposed** |
 | PDF | HTML em `expo-print` (`printToFileAsync`) e `expo-sharing` | **Decided** |
-| Textos | Arquivos por idioma, separados dos pacotes de localidade | **Decided** |
-| Testes | Vitest nas regras, sem simulador | **Decided** |
+| Textos | [Arquivos por idioma](../../src/locales/README.md), separados dos [pacotes de localidade](../../src/localidades/README.md), em TypeScript e sem biblioteca | **Decided** |
+| Testes | Vitest nas regras, sem simulador. `test-renderer` onde o comportamento depende do React | **Decided** |
 | Verificação | GitHub Actions em cada pull request e na `main`: tipos, lint, formatação, testes e bundle, sem publicar | **Decided** |
 | Builds | EAS, com numeração remota | **Decided** |
 
 ## Estrutura
 
 A mesma do Tralalá: `app/` com telas finas, `src/domain/` com regras puras, `src/data/` com banco e repositórios, `src/features/` por funcionalidade. O `domain/` não importa React, Expo nem o banco, e o lint barra. Veja [as partes do aplicativo](../diagrams/application.md) e [o banco](../diagrams/database.md).
+
+## Localidades na v1
+
+A v1 traz só o Brasil. O PRD pede cinco localidades, mas os termos de Ontário, Colúmbia Britânica, Saskatchewan e Québec foram conferidos em uma fonte por lugar, e um termo errado confundiria a família na conversa com a escola. **Decided**
+
+- Os quatro pacotes não estão no código nem aparecem na escolha. O texto deles está só no protótipo.
+- Cada um entra depois como um arquivo em `src/localidades/`, quando os termos forem revisados. As telas não mudam.
+- Os textos recebem os termos por parâmetro. Trocar a localidade refaz todos de uma vez, sem reiniciar.
+- O perfil guarda o código da localidade e a posição do ano escolar, e não o nome. Assim a troca muda o que aparece, e não os registros.
 
 ## Regras que os testes precisam cobrir
 
@@ -45,7 +54,6 @@ A mesma do Tralalá: `app/` com telas finas, `src/domain/` com regras puras, `sr
 | Reinstalação no iPhone | O Keychain pode manter a chave depois de apagar o app. Definir o que acontece quando há chave sem banco | **Open** |
 | Formato da cópia cifrada | O protótipo usa PBKDF2 e AES-GCM. Escolher uma biblioteca mantida, sem escrever criptografia própria | **Open** |
 | Cofre indisponível | O que o app mostra quando a chave não pode ser lida | **Open** |
-| Localidades canadenses na v1 | O PRD pede as cinco. Os textos do Canadá só foram conferidos em uma fonte por lugar | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
 
 ## Estimativa
