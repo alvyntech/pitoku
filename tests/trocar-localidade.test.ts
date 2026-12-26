@@ -40,7 +40,7 @@ const FICTICIA: Localidade = {
     profissionalDeApoio: 'Apoio de teste',
   },
   anosEscolares: LOCALIDADE_PADRAO.anosEscolares.map((_, posicao) => `Etapa ${posicao}`),
-  ajuda: { siglas: [], fontes: [] },
+  ajuda: { termos: [], canais: [], fontes: [] },
 }
 
 const montou = vi.fn()

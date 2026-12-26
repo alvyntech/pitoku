@@ -34,6 +34,9 @@ export const sistema = {
   anuncios: [] as string[],
   largura: 360,
   alertas: [] as Alerta[],
+  linksAbertos: [] as string[],
+  /** Como em um aparelho sem navegador. */
+  semNavegador: false,
 }
 
 export const Platform = { OS: 'ios' as 'ios' | 'android' }
@@ -42,6 +45,12 @@ export const useWindowDimensions = () => ({ width: sistema.largura, fontScale: s
 export const Alert = {
   alert: (titulo: string, mensagem?: string, botoes: BotaoDoAlerta[] = []) =>
     void sistema.alertas.push({ titulo, mensagem, botoes }),
+}
+export const Linking = {
+  openURL: async (url: string) => {
+    if (sistema.semNavegador) throw new Error('Nenhum app abre este endereço')
+    sistema.linksAbertos.push(url)
+  },
 }
 export const Appearance = { setColorScheme: () => {} }
 export const AccessibilityInfo = {
