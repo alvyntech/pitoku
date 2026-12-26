@@ -18,7 +18,25 @@
     "android": {
       "package": "com.alvyntech.pitoku"
     },
-    "plugins": ["expo-router", "expo-status-bar", "expo-system-ui"],
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-system-ui",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false,
+          "faceIDPermission": false
+        }
+      ],
+      "./plugins/banco-fora-do-backup"
+    ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true

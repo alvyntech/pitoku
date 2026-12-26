@@ -57,7 +57,7 @@ O comando gera a pasta `android/` ou `ios/`, compila, instala o app e abre o ser
 | `npm run typecheck` | Confere os tipos |
 | `npm run lint` | Roda o ESLint |
 | `npm run format:check` | Confere a formatação. `npm run format` corrige |
-| `npm test` | Roda os testes, sem simulador |
+| `npm test` | Roda os testes, sem simulador. Um deles gera os projetos nativos em uma pasta temporária e confere a cifra e o backup |
 
 Para instalar uma biblioteca nativa, use `npx expo install <pacote>`.
 
@@ -69,6 +69,7 @@ Para instalar uma biblioteca nativa, use `npx expo install <pacote>`.
 | [`src/features/`](src/features/README.md) | Telas, componentes e hooks, uma pasta por funcionalidade |
 | [`src/domain/`](src/domain/README.md) | Regras puras. Não importa React, Expo nem o banco, e o lint barra |
 | [`src/data/`](src/data/README.md) | O banco e os repositórios |
+| `plugins/` | Ajustes nos projetos nativos, aplicados pelo `expo prebuild` |
 | `tests/` | Testes do projeto como um todo. Os das regras ficam ao lado delas |
 
 ### Builds no EAS
@@ -81,7 +82,7 @@ O `eas.json` tem os perfis `development` (aparelho e emulador Android), `develop
 |---|---|
 | [PRD](docs/prd-pitoku.md) | Problema, requisitos por fase, privacidade, negócio e validação |
 | [Glossário](docs/GLOSSARY.md) | Os termos do produto e os que evitamos |
-| [Decisões](docs/adr) | Dados só no aparelho, banco cifrado, registrar sem interpretar, Expo SDK 58 |
+| [Decisões](docs/adr) | Dados só no aparelho, banco cifrado, registrar sem interpretar, Expo SDK 58, chave e backup |
 | [Plano técnico da v1](docs/drafts/01-plano-tecnico-v1.md) | Stack, testes e o que está em aberto |
 | [Diagramas](docs/diagrams) | [Uso](docs/diagrams/use-cases.md), [aplicativo](docs/diagrams/application.md), [resumo da reunião](docs/diagrams/meeting-summary.md) e [banco](docs/diagrams/database.md) |
 | [Marca](docs/design/branding/README.md) e [convenções](docs/design/conventions/interface.md) | Símbolo, cores, regras de interface e tom |

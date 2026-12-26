@@ -12,7 +12,7 @@ RF-01 a RF-09: um perfil, plano, registros, revisão semanal, linha do tempo, re
 |---|---|---|
 | App | Expo SDK 58, React Native e TypeScript ([ADR 0004](../adr/0004-expo-sdk-58.md)) | **Decided** |
 | Banco | `expo-sqlite` com SQLCipher ([ADR 0002](../adr/0002-banco-cifrado-com-sqlcipher.md)) | **Decided** |
-| Chave do banco | `expo-secure-store` | **Proposed** |
+| Chave do banco | `expo-secure-store` ([ADR 0005](../adr/0005-chave-e-backup-do-banco.md)) | **Decided** |
 | Migrações e consultas | Drizzle ORM, como no Tralalá | **Proposed** |
 | Interface | gluestack-ui e NativeWind, como no Tralalá, com os tokens do Pitoku | **Proposed** |
 | PDF | HTML em `expo-print` (`printToFileAsync`) e `expo-sharing` | **Decided** |
@@ -32,7 +32,8 @@ A mesma do Tralalá: `app/` com telas finas, `src/domain/` com regras puras, `sr
 - Editar um registro preserva a versão anterior.
 - Uma cópia corrompida ou com senha errada não altera os dados atuais.
 - Trocar a localidade muda os termos e não muda registros.
-- O banco aberto responde a `PRAGMA cipher_version`.
+- O banco aberto responde a `PRAGMA cipher_version`, e o projeto nativo gerado liga o SQLCipher.
+- Sem a chave ou sem o cofre, o app explica e não altera nada.
 
 ## Em aberto
 
@@ -40,10 +41,8 @@ A mesma do Tralalá: `app/` com telas finas, `src/domain/` com regras puras, `sr
 |---|---|---|
 | Identificador do app | O projeto usa `com.alvyntech.pitoku` no iOS e no Android. Ele não muda depois do primeiro envio às lojas e ainda precisa ser confirmado ([#39](https://github.com/alvyntech/pitoku/issues/39)) | **Proposed** |
 | Projeto na conta Expo | O `eas.json` está pronto, mas falta criar o projeto na conta e gravar o `projectId` no `app.json`. Sem isso, o EAS não gera builds | **Open** |
-| Backup do Android e do iCloud | Pode restaurar o banco sem a chave. É preciso excluir o banco do backup ou tratar a falha ao abrir | **Open** |
-| Reinstalação no iPhone | O Keychain pode manter a chave depois de apagar o app. Definir o que acontece quando há chave sem banco | **Open** |
+| Conferir a chave e o backup em aparelho | O [ADR 0005](../adr/0005-chave-e-backup-do-banco.md) define cada caso, e os testes cobrem a decisão. Falta reinstalar, restaurar e trocar de aparelho de verdade | **Open** |
 | Formato da cópia cifrada | O protótipo usa PBKDF2 e AES-GCM. Escolher uma biblioteca mantida, sem escrever criptografia própria | **Open** |
-| Cofre indisponível | O que o app mostra quando a chave não pode ser lida | **Open** |
 | Localidades canadenses na v1 | O PRD pede as cinco. Os textos do Canadá só foram conferidos em uma fonte por lugar | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
 
