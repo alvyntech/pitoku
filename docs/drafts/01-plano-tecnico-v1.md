@@ -51,7 +51,7 @@ Segue a variante A do protótipo, com os seis tipos à vista. **Decided**
 
 - **Dia completo** é guardado no toque, com Desfazer. Um dia que já está como completo não é guardado de novo: a tela avisa.
 - Os outros cinco tipos abrem `/novo-registro` com `tipo` e `data` no endereço. O formulário entra na [#17](https://github.com/alvyntech/pitoku/issues/17).
-- A data vai só até hoje. Quando o dia vira, a tela volta para a data nova.
+- A data vai só até hoje. Quando o dia vira, mesmo com a tela aberta, a data passa para a nova.
 - “Aguardando resposta” lista todas as conversas pendentes, sem contar há quantos dias. “Últimos registros” mostra três.
 - O passarinho aparece menor que no protótipo, ao lado da pergunta. Assim o texto não fica sobre o desenho e sobra altura para os botões.
 
@@ -68,7 +68,7 @@ O teste de [`TelaHoje`](../../src/features/hoje/TelaHoje.test.tsx) monta a tela 
 | Fim da área que rola, com o aviso de Desfazer | 641 |
 | Fim da área que rola, sem o aviso | 729 |
 
-O teste repete a conta com as margens de um Android com três botões e com o apelido mais longo que o campo aceita. Com letra grande, os botões passam para duas colunas ou uma, e a tela rola.
+O teste repete a conta com as margens de um Android com três botões e com o apelido mais longo que o campo aceita. Com outra data, a tela ganha “Voltar para hoje”, e os botões descem: vão até 601, e a área que rola, com o aviso, até 617. Com 59 em cima, a folga cai para 4. Com letra grande, os botões passam para duas colunas ou uma, e a tela rola.
 
 ## Regras que os testes precisam cobrir
 

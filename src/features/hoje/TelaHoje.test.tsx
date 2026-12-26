@@ -165,6 +165,27 @@ describe('Dia completo', () => {
     await tocarEm(tela, 'Desfazer')
     expect(await guardados()).toEqual([])
   })
+
+  it.each(['fechar o aviso', 'sair da aba'])(
+    'o erro ao desfazer não fica na tela depois de %s',
+    async (caminho) => {
+      const tela = await abrir()
+      await tocarEm(tela, 'Dia completo')
+      vi.spyOn(repositorios.registros, 'apagar').mockRejectedValueOnce(new Error('ocupado'))
+      await tocarEm(tela, 'Desfazer')
+      expect(textoDe(tela)).toContain('Não foi possível desfazer.')
+
+      if (caminho === 'fechar o aviso') await tocarEm(tela, 'Fechar aviso')
+      else {
+        let sair: () => void
+        await act(async () => void (sair = app.foco!()))
+        await act(async () => sair())
+        await esperar()
+      }
+      expect(textoDe(tela)).not.toContain('Não foi possível desfazer.')
+      expect(() => achar(tela, 'Pressable', 'Desfazer')).toThrow()
+    },
+  )
 })
 
 it('os outros cinco tipos abrem o formulário com o tipo e a data, sem guardar nada', async () => {
@@ -191,7 +212,7 @@ describe('outra data', () => {
 
     await tocarEm(tela, 'Dia completo')
     expect(await guardados()).toEqual([['dia_completo', '2026-12-23']])
-    expect(tem(tela, 'Dia completo guardado: quarta-feira, 23 de dezembro.')).toBe(true)
+    expect(tem(tela, 'Dia completo de 23 de dez guardado.')).toBe(true)
     await tocarEm(tela, 'Conversa')
     expect(app.navigate.mock.lastCall?.[0]).toMatchObject({ params: { data: '2026-12-23' } })
 
@@ -234,6 +255,19 @@ describe('outra data', () => {
     await act(async () => mudarEstadoDoApp('active'))
     await esperar()
     achar(tela, 'Pressable', 'Sábado, 26 de dezembro')
+  })
+
+  it('com a tela aberta na virada da meia-noite, a data passa para o novo dia', async () => {
+    // Só a data é de mentira: o temporizador da tela corre no relógio de verdade.
+    vi.setSystemTime(new Date(2026, 11, 25, 23, 59, 59, 800))
+    const tela = await abrir()
+    achar(tela, 'Pressable', 'Sexta-feira, 25 de dezembro')
+
+    vi.setSystemTime(new Date(2026, 11, 26))
+    await act(async () => new Promise<void>((seguir) => setTimeout(seguir, 300)))
+    achar(tela, 'Pressable', 'Sábado, 26 de dezembro')
+    await tocarEm(tela, 'Dia completo')
+    expect(await guardados()).toEqual([['dia_completo', '2026-12-26']])
   })
 })
 
@@ -352,6 +386,26 @@ describe('layout calculado com o Yoga', () => {
     const comAviso = calcular()
     expect(comAviso.rolagem.base).toBeLessThan(rolagem.base)
     expect(comAviso.fim).toBeLessThanOrEqual(comAviso.rolagem.base)
+  })
+
+  it.each([
+    ['iPhone, 47 em cima', { top: 47, bottom: 34 }],
+    ['iPhone, 59 em cima', { top: 59, bottom: 34 }],
+    ['Android com três botões', { top: 24, bottom: 48 }],
+  ])('com outra data e o aviso, os seis tipos ainda cabem: %s', async (_nome, bordas) => {
+    Object.assign(margens, bordas)
+    app.perfil.apelido = 'Maria Clara Wandaw'
+    Platform.OS = 'android'
+    const { raiz, calcular } = await abrirComBarra(390, 844)
+    await tocarEm(raiz, 'Sexta-feira, 25 de dezembro')
+    await act(async () => aberturas[0]!.onValueChange(null, new Date(2025, 11, 24)))
+    // Com o ano, a mensagem é a mais longa possível.
+    await tocarEm(raiz, 'Dia completo')
+    expect(tem(raiz, 'Dia completo de 24 de dez de 2025 guardado.')).toBe(true)
+    achar(raiz, 'Pressable', 'Voltar para hoje')
+    achar(raiz, 'Pressable', 'Desfazer')
+    const { rolagem, fim } = calcular()
+    expect(fim).toBeLessThanOrEqual(rolagem.base)
   })
 
   it('a conta acusa quando não cabe', async () => {

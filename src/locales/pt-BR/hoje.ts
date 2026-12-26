@@ -10,7 +10,7 @@ export const hoje = () => ({
   umToque: 'Um toque em Dia completo já guarda.',
   dicaDiaCompleto: 'Guarda na hora. Dá para desfazer.',
   guardado: 'Dia completo guardado.',
-  guardadoEm: (dia: string) => `Dia completo guardado: ${dia}.`,
+  guardadoEm: (dia: string) => `Dia completo de ${dia.toLowerCase()} guardado.`,
   jaGuardado: 'Este dia já está no diário como dia completo.',
   desfeito: 'Registro desfeito.',
   desfazer: 'Desfazer',

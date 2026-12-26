@@ -39,7 +39,7 @@ export function TelaHoje() {
     if (aviso?.tipo === 'jaGuardado') return textos.jaGuardado
     if (aviso?.tipo !== 'guardado') return textos.desfeito
     const dia = aviso.registro.data
-    return dia === hoje ? textos.guardado : textos.guardadoEm(datas.porExtenso(dia, hoje))
+    return dia === hoje ? textos.guardado : textos.guardadoEm(datas.curta(dia, hoje))
   }
 
   const erroDeEscrita = falha !== null && falha !== 'naoLeu'

@@ -50,6 +50,12 @@ export function useHoje() {
     }
   }, [perfilId, registros])
 
+  /** O erro de leitura fica: quem o tira é uma leitura que dê certo. */
+  const fecharAviso = useCallback(() => {
+    setAviso(null)
+    setFalha((atual) => (atual === 'naoLeu' ? atual : null))
+  }, [])
+
   /** Se o dia virou, a data escolhida antes não vale mais. */
   const atualizar = useCallback(() => {
     const hoje = diaDeAgora()
@@ -60,9 +66,22 @@ export function useHoje() {
   // Ao voltar para a tela, outra pode ter mudado os registros. Ao sair, o aviso perde o sentido.
   useFocusEffect(
     useCallback(() => {
+      let virada: ReturnType<typeof setTimeout>
+      const esperarVirada = () => {
+        const agora = new Date()
+        const amanha = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1)
+        virada = setTimeout(() => {
+          atualizar()
+          esperarVirada()
+        }, amanha.getTime() - agora.getTime())
+      }
       atualizar()
-      return () => setAviso(null)
-    }, [atualizar]),
+      esperarVirada()
+      return () => {
+        clearTimeout(virada)
+        fecharAviso()
+      }
+    }, [atualizar, fecharAviso]),
   )
 
   useEffect(() => {
@@ -108,7 +127,7 @@ export function useHoje() {
       setDia(({ hoje }) => ({ hoje, escolhida: escolhida < hoje ? escolhida : null })),
     listas,
     aviso,
-    fecharAviso: () => setAviso(null),
+    fecharAviso,
     falha,
     ler,
     guardarDiaCompleto,
