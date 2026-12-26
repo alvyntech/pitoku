@@ -23,3 +23,5 @@ for(const s of [1024,512,192,180,96,48,32,16]) png(s<=32?'mini':'icone','pitoku-
 // O que o app.json usa.
 mkdirSync(APP,{recursive:true})
 for(const [origem,destino] of Object.entries({'icone':'icone-ios-claro','ios-escuro':'icone-ios-escuro','ios-tingido':'icone-ios-tingido','android-foreground':'icone-android-frente','android-mono':'icone-android-mono','simbolo':'abertura'})) png(origem,APP+destino+'.png',1024)
+// O personagem das boas-vindas, que aparece com até 480 dp de largura.
+png('../assets/passarinho-diario',APP+'passarinho.png',1360)

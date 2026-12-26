@@ -20,7 +20,12 @@ vi.mock('react-native', () => ({
   useColorScheme: () => 'light',
 }))
 vi.mock('react-native-safe-area-context', () => ({ SafeAreaView: 'SafeAreaView' }))
-vi.mock('@/data/banco/banco', () => ({ abrirBanco: async () => ({ tipo: 'aberto', banco: {} }) }))
+vi.mock('expo-crypto', () => ({ randomUUID: () => 'id-1' }))
+// Já com perfil: sem ele, o app abre nas boas-vindas.
+const banco = {
+  getFirstAsync: async () => ({ id: 'p1', apelido: 'Léo', anoEscolar: 8, localidade: 'br' }),
+}
+vi.mock('@/data/banco/banco', () => ({ abrirBanco: async () => ({ tipo: 'aberto', banco }) }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
 vi.mock('expo-router', () => ({

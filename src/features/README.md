@@ -33,6 +33,16 @@ A tela precisa estar empilhada sobre as abas. Formulário em uma `FolhaInferior`
 
 Rota nova entra também na lista de [`tests/rotas.test.tsx`](../../tests/rotas.test.tsx), que barra telas da fase 2.
 
+## O perfil
+
+Todas as rotas ficam dentro de `PortaDoPerfil`, que mostra as boas-vindas enquanto não há perfil. Por isso a tela sempre tem um:
+
+```tsx
+const { id, apelido } = usePerfil()
+const { registros } = useRepositorios()
+const lista = await registros.listar(id)
+```
+
 ## Imports
 
 Importe direto do arquivo, sem `index.ts` que junte tudo. Assim duas pessoas podem trabalhar em funcionalidades diferentes sem mexer nos mesmos arquivos.
