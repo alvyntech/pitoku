@@ -19,7 +19,8 @@ vi.mock('expo-crypto', () => ({ randomUUID: () => `id-${++ultimoId}` }))
 vi.mock('@/data/banco/banco', () => ({
   abrirBanco: async () => ({ tipo: 'aberto', banco: aparelho.banco }),
 }))
-vi.mock('expo-router', () => ({ useRouter: () => ({}), usePreventRemove: () => {} }))
+const navigate = vi.hoisted(() => vi.fn())
+vi.mock('expo-router', () => ({ useRouter: () => ({ navigate }), usePreventRemove: () => {} }))
 
 const PERGUNTA = 'Como vamos saber que esta meta foi alcançada?'
 const TEXTO = 'O que queremos alcançar?'
@@ -343,4 +344,14 @@ it('os exemplos somem quando a pessoa escreve, para um toque não apagar a frase
   expect(() => achar(tela, 'Pressable', 'Pausa em local tranquilo')).toThrow()
   await escrever(tela, APOIO, '')
   achar(tela, 'Pressable', 'Pausa em local tranquilo')
+})
+
+it('com algum apoio, mesmo arquivado, abre a revisão da semana', async () => {
+  const tela = await abrir()
+  expect(() => achar(tela, 'Pressable', 'Revisar apoios')).toThrow()
+  await adicionarApoio(tela, 'Tempo extra')
+  await botao(tela, 'Revisar apoios')
+  expect(navigate).toHaveBeenLastCalledWith('/apoios-da-semana')
+  await botao(tela, 'Arquivar: Tempo extra')
+  achar(tela, 'Pressable', 'Revisar apoios')
 })

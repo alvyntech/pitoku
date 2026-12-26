@@ -33,9 +33,12 @@ export function instanteDe(data: Data): Date {
   return new Date(ano, mes - 1, dia, 12)
 }
 
-export function diaAnterior(data: Data): Data {
+export const diaAnterior = (data: Data): Data => somarDias(data, -1)
+
+/** Com um número negativo, volta no calendário. */
+export function somarDias(data: Data, dias: number): Data {
   const utc = emUtc(conferirData(data))!
-  utc.setUTCDate(utc.getUTCDate() - 1)
+  utc.setUTCDate(utc.getUTCDate() + dias)
   return utc.toISOString().slice(0, 10)
 }
 
