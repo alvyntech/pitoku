@@ -6,7 +6,7 @@ import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 type Props = {
   rotulo: string
-  /** O nome da página, lido pelo leitor de tela. */
+  /** O nome do canal ou da fonte. Diferencia os botões no leitor de tela. */
   destino: string
   url: string
 }
@@ -23,7 +23,8 @@ export function LinkExterno({ rotulo, destino, url }: Props) {
   return (
     <Botao
       rotulo={rotulo}
-      dica={ajuda.fontes.dica(destino)}
+      nomeAcessivel={`${rotulo}: ${destino}`}
+      dica={ajuda.fontes.dica}
       tipo="secundario"
       icone={ExternalLink}
       aoTocar={abrir}

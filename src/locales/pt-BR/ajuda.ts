@@ -14,14 +14,14 @@ export const ajuda = ({ plano }: Termos) => ({
   canais: {
     titulo: 'Canais oficiais',
     descricao: 'Você pode começar pela equipe da escola. Estes são canais públicos, se precisar.',
-    abrir: (nome: string) => `Abrir ${nome}`,
+    abrir: 'Abrir o site',
   },
   fontes: {
     titulo: 'Fontes',
     descricao: 'Esta tela funciona sem internet. Só os links precisam de conexão.',
     abrir: 'Abrir a página',
-    /** Para o leitor de tela, que lê os botões fora do cartão. */
-    dica: (nome: string) => `${nome}. Abre no navegador e precisa de internet.`,
+    /** Para o leitor de tela. */
+    dica: 'Abre no navegador e precisa de internet.',
   },
   fonte: (nome: string, trecho?: string) => `Fonte: ${trecho ? `${nome}, ${trecho}` : nome}.`,
   conferidaEm: (data: string) => `Conferida em ${data.split('-').reverse().join('/')}.`,

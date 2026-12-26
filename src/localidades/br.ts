@@ -132,6 +132,7 @@ export const br: Localidade = {
         explicacao:
           'Canal nacional para situações graves de violação de direitos humanos. Funciona 24 horas, todos os dias. Também atende em Libras, pelo site.',
         contatos: ['Telefone: 100', 'WhatsApp: (61) 99611-0100'],
+        site: disque100.url,
         fonte: disque100,
       },
     ],

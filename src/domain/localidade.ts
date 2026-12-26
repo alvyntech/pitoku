@@ -37,7 +37,7 @@ export type Canal = Origem & {
   explicacao: string
   /** Telefones e outros contatos, escritos para funcionar mesmo sem internet. */
   contatos?: readonly string[]
-  /** Quando o canal atende por um endereço que não é o da fonte. */
+  /** Quando o canal atende pela internet. Pode ser o mesmo endereço da fonte. */
   site?: string
 }
 

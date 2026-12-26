@@ -58,7 +58,7 @@ describe('sem internet', () => {
 
   it('o link que não abre mostra o endereço', async () => {
     sistema.semNavegador = true
-    await tocar(await abrir(), 'Pressable', 'Abrir Fala.BR')
+    await tocar(await abrir(), 'Pressable', 'Abrir o site: Fala.BR')
     expect(sistema.alertas).toMatchObject([{ titulo: 'Não deu para abrir o link' }])
     expect(sistema.alertas[0]!.mensagem).toContain('https://falabr.cgu.gov.br/')
   })
@@ -73,6 +73,29 @@ it('cada fonte e cada site abre o próprio endereço, e avisa que precisa de int
   }
   const esperados = [...canais.flatMap(({ site }) => site ?? []), ...fontes.map(({ url }) => url)]
   expect(sistema.linksAbertos).toEqual(esperados)
+})
+
+it('cada link tem um nome só dele no leitor de tela, que começa pelo texto do botão', async () => {
+  const links = todos(await abrir(), 'Pressable').filter((no) => textoDe(no).startsWith('Abrir'))
+  const nomes = links.map((no) => no.props.accessibilityLabel as string)
+  links.forEach((link, i) => expect(nomes[i]).toMatch(new RegExp(`^${textoDe(link)}: .`)))
+  expect(new Set(nomes).size).toBe(links.length)
+  for (const { nome } of fontes) expect(nomes).toContain(`Abrir a página: ${nome}`)
+})
+
+it('o nome de cada palavra, canal e fonte é um cabeçalho', async () => {
+  const cabecalhos = todos(await abrir(), 'Text')
+    .filter((no) => no.props.accessibilityRole === 'header')
+    .map(textoDe)
+  for (const { sigla, nome } of termos) {
+    expect(cabecalhos).toContain(sigla ? `${sigla} · ${nome}` : nome)
+  }
+  for (const { nome } of [...canais, ...fontes]) expect(cabecalhos).toContain(nome)
+})
+
+it('o Disque 100 leva ao site, onde fica o atendimento em Libras', async () => {
+  await tocar(await abrir(), 'Pressable', 'Abrir o site: Disque 100')
+  expect(sistema.linksAbertos).toEqual(['https://www.gov.br/mdh/pt-br/ondh'])
 })
 
 it.each(['light', 'dark'] as const)('tem contraste AA no modo %s', async (modo) => {

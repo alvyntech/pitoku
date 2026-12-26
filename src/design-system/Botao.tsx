@@ -25,6 +25,8 @@ const DESATIVADO: Aparencia = { fundo: 'suave', pressionado: 'suave', texto: 'te
 
 type Props = {
   rotulo: string
+  /** O nome para o leitor de tela, quando o `rotulo` se repete na tela. Comece pelo próprio `rotulo`. */
+  nomeAcessivel?: string
   aoTocar: () => void
   tipo?: keyof typeof APARENCIAS
   icone?: LucideIcon
@@ -37,6 +39,7 @@ type Props = {
 
 export function Botao({
   rotulo,
+  nomeAcessivel,
   aoTocar,
   tipo = 'primario',
   icone,
@@ -51,6 +54,7 @@ export function Botao({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={nomeAcessivel}
       accessibilityHint={dica}
       accessibilityState={{ disabled: parado, busy: ocupado }}
       disabled={parado}

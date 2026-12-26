@@ -45,7 +45,7 @@ export function TelaAjuda() {
               <Texto key={contato}>{contato}</Texto>
             ))}
             <DeOndeVeio {...origem} />
-            {site && <LinkExterno rotulo={ajuda.canais.abrir(nome)} destino={nome} url={site} />}
+            {site && <LinkExterno rotulo={ajuda.canais.abrir} destino={nome} url={site} />}
           </Cartao>
         ))}
       </Secao>
@@ -53,7 +53,9 @@ export function TelaAjuda() {
       <Secao titulo={ajuda.fontes.titulo} descricao={ajuda.fontes.descricao}>
         {fontes.map(({ nome, url, consultadaEm }) => (
           <Cartao key={url}>
-            <Texto variante="rotulo">{nome}</Texto>
+            <Texto variante="rotulo" cabecalho>
+              {nome}
+            </Texto>
             <Texto variante="apoio" cor="textoSecundario">
               {`${url.split('/')[2]}\n${ajuda.conferidaEm(consultadaEm)}`}
             </Texto>
