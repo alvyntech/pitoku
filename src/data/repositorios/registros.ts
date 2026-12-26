@@ -82,7 +82,23 @@ export function repositorioDeRegistros(conexao: Conexao, { novoId, agora }: Orig
       return linhas.map(daLinha)
     },
 
-    async criar(perfilId: string, novo: NovoRegistro): Promise<Registro> {
+    async temDiaCompleto(perfilId: string, data: Data): Promise<boolean> {
+      const linha = await conexao.getFirstAsync(
+        "SELECT 1 FROM registro WHERE perfil_id = ? AND tipo = 'dia_completo' AND data = ?",
+        [perfilId, data],
+      )
+      return linha !== null
+    },
+
+    /**
+     * Com `doRascunho`, o rascunho sai do banco na mesma transação. Se o app fechar no meio, fica um
+     * ou outro, e nunca os dois.
+     */
+    async criar(
+      perfilId: string,
+      novo: NovoRegistro,
+      { doRascunho = false } = {},
+    ): Promise<Registro> {
       const dados = prepararRegistro(novo)
       const registro = { id: novoId(), perfilId, ...dados, criadoEm: agora().toISOString() }
       await escreverUma(
@@ -91,6 +107,10 @@ export function repositorioDeRegistros(conexao: Conexao, { novoId, agora }: Orig
            respondida_em, apoio_id, id, perfil_id, criado_em)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [...valoresDe(dados), registro.id, perfilId, registro.criadoEm],
+        async () => {
+          if (doRascunho)
+            await conexao.runAsync('DELETE FROM rascunho WHERE perfil_id = ?', [perfilId])
+        },
       )
       return registro
     },

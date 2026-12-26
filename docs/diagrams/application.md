@@ -37,6 +37,7 @@ flowchart LR
     end
     H -->|outros cinco tipos| N["Novo registro"]
     Abas -->|Registrar| N
+    N -->|guardado, com Desfazer| H
     P -->|Revisar apoios| S["Apoios da semana"]
     Abas -->|menu| A["Ajuda"]
     Abas -->|menu| J["Ajustes"]

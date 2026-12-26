@@ -14,8 +14,10 @@ function emUtc(data: Data): Date | null {
   return utc.toISOString().slice(0, 10) === data ? utc : null
 }
 
+export const dataValida = (data: string): boolean => emUtc(data) !== null
+
 export function conferirData(data: Data, campo = 'data'): Data {
-  if (!emUtc(data)) throw new DadosInvalidos(campo)
+  if (!dataValida(data)) throw new DadosInvalidos(campo)
   return data
 }
 
