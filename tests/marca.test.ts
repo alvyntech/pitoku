@@ -86,6 +86,22 @@ describe('imagens da marca', () => {
   })
 })
 
+it('o passarinho das boas-vindas corresponde ao SVG', () => {
+  const largura = 1360
+  const png = ler('assets/marca/passarinho.png')
+  const altura = png.readUInt32BE(20)
+  const feito = desenhar(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${largura}" height="${altura}"><image width="${largura}" height="${altura}" href="data:image/png;base64,${png.toString('base64')}"/></svg>`,
+  )
+  const esperado = new Resvg(ler('docs/design/assets/passarinho-diario.svg').toString(), {
+    fitTo: { mode: 'width', value: largura },
+    font: { loadSystemFonts: false },
+  }).render()
+  expect([png.readUInt32BE(16), altura]).toEqual([largura, esperado.height])
+  const diferentes = esperado.pixels.filter((valor, i) => Math.abs(feito[i]! - valor) > 3).length
+  expect(diferentes, 'rode npm run icones').toBe(0)
+})
+
 describe('Android', () => {
   // Das camadas de 108 dp, toda máscara mostra ao menos o círculo central de 66 dp.
   it.each([foregroundImage, monochromeImage])('nenhuma máscara corta %s', (png) => {

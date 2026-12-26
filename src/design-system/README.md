@@ -11,6 +11,7 @@ Cores, espaços, raios, textos e os componentes que todas as telas usam. Seguem 
 | `Botao`, `BotaoDeIcone` | Ações. O de ícone pede um rótulo para o leitor de tela |
 | `Cartao` | Agrupa conteúdo |
 | `Campo` | Texto digitado, com ajuda e erro |
+| `MensagemDeErro` | Um erro por escrito. O `Campo` já usa; fora dele, serve para o que não deu para guardar |
 | `ListaDeOpcoes` | Uma escolha, ou várias com `varias` |
 | `Etiqueta` | Uma situação, como “Aguardando resposta” |
 | `AvisoComDesfazer` | Confirma o que foi feito e deixa voltar atrás |

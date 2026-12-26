@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as abas e o menu com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais e o banco com as regras e os repositórios. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, as abas e o menu com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais e o banco com as regras e os repositórios. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -36,6 +36,14 @@ A v1 traz só o Brasil. O PRD pede cinco localidades, mas os termos de Ontário,
 - A Ajuda vem inteira no app. Cada texto mostra a fonte e a data, e [quem prepara a versão confere tudo](../../src/localidades/README.md#conferir-as-fontes) antes de cada envio às lojas, em janeiro e em julho.
 - O perfil guarda o código da localidade e a posição do ano escolar, e não o nome. Assim a troca muda o que aparece, e não os registros.
 
+## Boas-vindas
+
+Uma tela só, em vez das três do protótipo, para chegar ao primeiro registro em menos de um minuto. **Decided**
+
+- Pede o apelido e o ano escolar. O plano não é pedido: a tela avisa que ele pode ficar para depois.
+- A localidade é a do Brasil, a única da v1, e não é perguntada.
+- Sem perfil, nenhuma outra tela abre. Depois de criar o diário, o app segue para Hoje, a tela inicial.
+
 ## Regras que os testes precisam cobrir
 
 - O resumo abre por “O que funcionou”, mesmo sem exemplos no período.
@@ -48,6 +56,7 @@ A v1 traz só o Brasil. O PRD pede cinco localidades, mas os termos de Ontário,
 - Todo texto da Ajuda mostra a fonte e a data, abre sem internet e não acusa a escola.
 - O banco aberto responde a `PRAGMA cipher_version`, e o projeto nativo gerado liga o SQLCipher.
 - Sem a chave ou sem o cofre, o app explica e não altera nada.
+- As boas-vindas aparecem só sem perfil, e uma falha de leitura não oferece criar outro diário.
 - Voltar com texto não guardado pergunta antes, e nenhuma tela da fase 2 tem rota.
 - Cores, alvos de toque e textos dos componentes seguem as [convenções](../design/conventions/interface.md) nos dois modos.
 
@@ -62,6 +71,7 @@ A v1 traz só o Brasil. O PRD pede cinco localidades, mas os termos de Ontário,
 | Conferir a navegação em aparelho | Os testes cobrem a pergunta antes de sair, com o Expo Router simulado. Falta ver o Voltar do Android, o gesto do iPhone, o TalkBack e o VoiceOver ([#11](https://github.com/alvyntech/pitoku/issues/11)) | **Open** |
 | Conferir a Ajuda em aparelho | Os testes cobrem fonte, data e links, com o navegador simulado. Falta abrir em modo avião, tocar nos links e ouvir a tela com TalkBack e VoiceOver ([#23](https://github.com/alvyntech/pitoku/issues/23)) | **Open** |
 | Telefone do MEC e Ministério Público na Ajuda | Ficaram fora. A página do MEC pede uma verificação humana e não foi lida, e cada estado tem o próprio Ministério Público. Entram quando alguém conferir na fonte | **Open** |
+| Conferir as boas-vindas em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta medir os 60 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)), quando já der para guardar registros, e ver a tela em modo avião, com leitor de tela, letra grande e teclado aberto ([#15](https://github.com/alvyntech/pitoku/issues/15)) | **Open** |
 | Formato da cópia cifrada | O protótipo usa PBKDF2 e AES-GCM. Escolher uma biblioteca mantida, sem escrever criptografia própria | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
 
