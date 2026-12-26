@@ -20,6 +20,8 @@ export type FalhaAoAbrir =
   | 'banco-ilegivel'
   /** O diário foi guardado por uma versão mais nova do app, que esta não sabe ler. */
   | 'banco-mais-novo'
+  /** A família pediu para apagar tudo, e uma parte ainda está no aparelho. */
+  | 'apagar-incompleto'
 
 export type Abertura<Conexao> =
   { tipo: 'aberto'; banco: Conexao } | { tipo: 'falha'; falha: FalhaAoAbrir }

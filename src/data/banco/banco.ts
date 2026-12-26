@@ -3,9 +3,12 @@ import { File, FileMode } from 'expo-file-system'
 import * as Cofre from 'expo-secure-store'
 import { defaultDatabaseDirectory, openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite'
 
+import * as apagamento from '../apagar/apagamento'
+import * as arquivos from '../apagar/arquivos'
 import { abrirBancoCifrado, type Abertura, type Partes } from './abertura'
 import { estadoPeloInicio, TAMANHO_DO_INICIO } from './arquivo'
 import { comandoDaChave, GRAVAR_PRIMEIRA_PAGINA, PROVAR_LEITURA, VERSAO_DA_CIFRA } from './comandos'
+import { emTransacao } from './conexao'
 import { migrar } from './migrar'
 
 export type Banco = SQLiteDatabase
@@ -79,6 +82,42 @@ const partes: Partes<Banco> = {
   fecharBanco: (banco) => banco.closeAsync(),
 }
 
+/** O diário aberto. Fica aqui até fechar, para que uma nova tentativa de apagar ainda o alcance. */
+let aberto: Banco | null = null
+
+const partesDoApagamento: apagamento.PartesDoApagamento = {
+  marcar: arquivos.marcar,
+  marcado: arquivos.marcado,
+  desmarcar: arquivos.desmarcar,
+
+  async fecharBanco() {
+    if (!aberto) return
+    // Espera a escrita que estiver na fila. Fechar no meio dela daria erro.
+    await emTransacao(aberto, async () => undefined).catch(() => undefined)
+    await aberto.closeAsync()
+    aberto = null
+  },
+
+  async apagarChave() {
+    await Cofre.deleteItemAsync(NOME_DA_CHAVE, OPCOES_DO_COFRE)
+    if ((await partes.lerChave()) !== null) throw new Error('A chave continua no cofre')
+  },
+
+  apagarBanco: () => arquivos.apagarArquivosDoBanco(NOME_DO_BANCO),
+
+  apagarTemporarios: arquivos.apagarTemporarios,
+}
+
+// Termina antes o que ficou pela metade: sem a chave, o resto pareceria um diário que não abre.
+async function abrir(): Promise<Abertura<Banco>> {
+  if (!(await apagamento.terminarApagamento(partesDoApagamento))) {
+    return { tipo: 'falha', falha: 'apagar-incompleto' }
+  }
+  const abertura = await abrirBancoCifrado(partes)
+  if (abertura.tipo === 'aberto') aberto = abertura.banco
+  return abertura
+}
+
 let emAndamento: Promise<Abertura<Banco>> | null = null
 
 /**
@@ -86,7 +125,7 @@ let emAndamento: Promise<Abertura<Banco>> | null = null
  * criar duas chaves. Depois de uma falha, a próxima chamada tenta de novo.
  */
 export function abrirBanco(): Promise<Abertura<Banco>> {
-  emAndamento ??= abrirBancoCifrado(partes).then(
+  emAndamento ??= abrir().then(
     (abertura) => {
       if (abertura.tipo === 'falha') emAndamento = null
       return abertura
@@ -97,4 +136,13 @@ export function abrirBanco(): Promise<Abertura<Banco>> {
     },
   )
   return emAndamento
+}
+
+/**
+ * Registra que a família confirmou apagar tudo. Quem apaga é a próxima chamada de `abrirBanco`, que
+ * depois cria um diário vazio. Se rejeitar, nada mudou.
+ */
+export async function pedirApagamento(): Promise<void> {
+  await apagamento.pedirApagamento(partesDoApagamento)
+  emAndamento = null
 }
