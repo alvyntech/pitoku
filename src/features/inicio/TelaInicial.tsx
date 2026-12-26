@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, Text, useColorScheme } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 // Cores de docs/design/branding/README.md. Os tokens do app substituem estes valores.
 const CORES = {
@@ -9,16 +10,15 @@ const CORES = {
 
 export function TelaInicial() {
   const cores = useColorScheme() === 'dark' ? CORES.escuro : CORES.claro
+  const { inicio } = useTextos()
 
   return (
     <SafeAreaView style={[estilos.tela, { backgroundColor: cores.fundo }]}>
       <ScrollView contentContainerStyle={estilos.conteudo}>
         <Text accessibilityRole="header" style={[estilos.titulo, { color: cores.texto }]}>
-          Pitoku
+          {inicio.titulo}
         </Text>
-        <Text style={[estilos.texto, { color: cores.textoSecundario }]}>
-          O diário escolar da família. O app ainda está em construção.
-        </Text>
+        <Text style={[estilos.texto, { color: cores.textoSecundario }]}>{inicio.descricao}</Text>
       </ScrollView>
     </SafeAreaView>
   )
