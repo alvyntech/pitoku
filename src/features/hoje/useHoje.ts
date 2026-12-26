@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router'
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 
@@ -32,6 +32,9 @@ export function useHoje() {
   const ultimaLeitura = useRef(0)
   const guardando = useRef(false)
   const data = dia.escolhida ?? dia.hoje
+  // O formulário volta para cá com o id do que guardou.
+  const { guardado } = useLocalSearchParams<{ guardado?: string }>()
+  const router = useRouter()
 
   const ler = useCallback(async () => {
     const leitura = ++ultimaLeitura.current
@@ -91,6 +94,23 @@ export function useHoje() {
     return () => escuta.remove()
   }, [atualizar])
 
+  useEffect(() => {
+    if (!guardado) return
+    let montado = true
+    registros.porId(guardado).then(
+      (registro) => {
+        if (!montado) return
+        if (registro) setAviso({ tipo: 'guardado', registro })
+        // Sem isto, refazer a tela mais tarde confirmaria de novo.
+        router.setParams({ guardado: undefined })
+      },
+      () => undefined, // Já está guardado. Só o aviso não aparece.
+    )
+    return () => {
+      montado = false
+    }
+  }, [guardado, registros, router])
+
   /** Uma escrita por vez: dois toques seguidos não guardam o mesmo dia duas vezes. */
   async function escrever(seFalhar: Falha, acao: () => Promise<Aviso>) {
     if (guardando.current) return
@@ -108,8 +128,7 @@ export function useHoje() {
 
   const guardarDiaCompleto = () =>
     escrever('naoGuardou', async () => {
-      const filtro = { tipo: 'dia_completo', de: data, ate: data, limite: 1 } as const
-      if ((await registros.listar(perfilId, filtro)).length > 0) return { tipo: 'jaGuardado', data }
+      if (await registros.temDiaCompleto(perfilId, data)) return { tipo: 'jaGuardado', data }
       const registro = await registros.criar(perfilId, { tipo: 'dia_completo', data })
       return { tipo: 'guardado', registro }
     })

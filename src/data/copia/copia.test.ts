@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import type { FalhaDaCopia } from '@/domain/copia'
 import type { Conexao } from '../banco/conexao'
+import { novoRascunho } from '@/domain/rascunho'
 import { conexaoDeTeste } from '../banco/conexao-de-teste'
 import { migrar } from '../banco/migrar'
 import { MIGRACOES } from '../banco/migracoes'
@@ -29,7 +30,7 @@ async function novoBanco(prefixo: string) {
 }
 
 async function diarioDoLeo() {
-  const { conexao, perfis, metas, apoios, registros, revisoes } = await novoBanco('leo-')
+  const { conexao, perfis, metas, apoios, rascunhos, registros, revisoes } = await novoBanco('leo-')
   const { id } = await perfis.criar({ apelido: 'Léo', anoEscolar: 8, localidade: 'br' })
   await metas.criar(id, { texto: 'Pedir uma pausa', criterio: 'Em 3 de 5 vezes' })
   await metas.arquivar((await metas.criar(id, { texto: 'Participar em grupo' })).id)
@@ -48,6 +49,7 @@ async function diarioDoLeo() {
     aguardandoResposta: true,
   })
   await registros.editar(conversa.id, { respondidaEm: '2026-03-07' })
+  await rascunhos.guardar(id, { ...novoRascunho('incidente', '2026-03-10'), nota: 'O sinal ' })
   return conexao
 }
 
@@ -58,7 +60,15 @@ async function diarioDaBia() {
   return conexao
 }
 
-const TABELAS = ['perfil', 'meta', 'apoio', 'revisao_semanal', 'registro', 'registro_versao']
+const TABELAS = [
+  'perfil',
+  'meta',
+  'apoio',
+  'revisao_semanal',
+  'registro',
+  'registro_versao',
+  'rascunho',
+]
 const retrato = (conexao: Conexao) =>
   Promise.all(TABELAS.map((tabela) => conexao.getAllAsync(`SELECT rowid, * FROM ${tabela}`, [])))
 

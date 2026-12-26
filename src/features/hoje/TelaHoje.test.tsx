@@ -23,12 +23,15 @@ import { TelaHoje } from './TelaHoje'
 // A tela sobre um SQLite de verdade. A navegação e o calendário do sistema são de mentira.
 const app = vi.hoisted(() => ({
   navigate: vi.fn(),
+  setParams: vi.fn(),
+  guardado: undefined as string | undefined,
   foco: undefined as undefined | (() => () => void),
   repositorios: undefined as unknown,
   perfil: { id: '', apelido: 'Léo' },
 }))
 vi.mock('expo-router', () => ({
-  useRouter: () => ({ navigate: app.navigate }),
+  useRouter: () => app,
+  useLocalSearchParams: () => ({ guardado: app.guardado }),
   useFocusEffect: (efeito: () => () => void) => {
     app.foco = efeito
     useEffect(efeito, [efeito])
@@ -65,6 +68,7 @@ beforeEach(async () => {
   })
   app.perfil = { id, apelido: 'Léo' }
   app.repositorios = repositorios
+  app.guardado = undefined
   aberturas.length = 0
   Object.assign(sistema, { modo: 'light', fontScale: 1, largura: 390, anuncios: [] })
   Object.assign(margens, { top: 47, right: 0, bottom: 34, left: 0 })
@@ -199,6 +203,29 @@ it('os outros cinco tipos abrem o formulário com o tipo e a data, sem guardar n
     })
   }
   expect(await guardados()).toEqual([])
+})
+
+describe('ao voltar do formulário', () => {
+  it.each([
+    ['2026-12-25', 'Registro guardado.'],
+    ['2026-12-23', 'Registro de 23 de dez guardado.'],
+  ])('confirma o registro de %s e oferece Desfazer', async (data, mensagem) => {
+    const { id } = await repositorios.registros.criar(app.perfil.id, { tipo: 'incidente', data })
+    app.guardado = id
+    const tela = await abrir()
+    expect(tem(tela, mensagem)).toBe(true)
+    expect(app.setParams).toHaveBeenCalledExactlyOnceWith({ guardado: undefined })
+
+    await tocarEm(tela, 'Desfazer')
+    expect(await guardados()).toEqual([])
+    expect(tem(tela, 'Registro desfeito.')).toBe(true)
+  })
+
+  it('um endereço com um id que não existe não confirma nada', async () => {
+    app.guardado = 'nenhum'
+    const tela = await abrir()
+    expect(() => achar(tela, 'Pressable', 'Fechar aviso')).toThrow()
+  })
 })
 
 describe('outra data', () => {

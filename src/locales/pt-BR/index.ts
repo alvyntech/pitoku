@@ -24,6 +24,6 @@ export const ptBR = (termos: Termos) => ({
   hoje: hoje(),
   navegacao: navegacao(),
   plano: plano(termos),
-  registro: registro(),
+  registro: registro(termos),
   reuniao: reuniao(),
 })

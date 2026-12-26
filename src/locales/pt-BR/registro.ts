@@ -1,4 +1,5 @@
-import type { TipoDeRegistro } from '@/domain/registro'
+import type { Termos } from '@/domain/localidade'
+import type { Meio, Papel, TipoDeRegistro } from '@/domain/registro'
 
 /** `nome` cabe no botão, `titulo` abre o registro e `quando` explica o tipo. */
 const tipos: Record<TipoDeRegistro, { nome: string; titulo: string; quando: string }> = {
@@ -34,13 +35,70 @@ const tipos: Record<TipoDeRegistro, { nome: string; titulo: string; quando: stri
   },
 }
 
-export const registro = () => ({
+/** A pergunta do texto livre. Descreve um fato, sem pedir conclusão. */
+const perguntas: Record<TipoDeRegistro, string> = {
+  dia_completo: 'Observação',
+  dia_encurtado: 'Observação',
+  ficar_em_casa: 'Motivo informado pela escola',
+  incidente: 'O que aconteceu?',
+  conversa: 'O que vocês conversaram?',
+  funcionou: 'O que ajudou?',
+}
+
+const meios: Record<Meio, string> = {
+  whatsapp: 'WhatsApp',
+  email: 'E-mail',
+  ligacao: 'Ligação',
+  bilhete: 'Bilhete',
+  reuniao: 'Reunião',
+  pessoalmente: 'Pessoalmente',
+}
+
+const papeis = (termos: Termos): Record<Papel, string> => ({
+  professor: 'Professor(a)',
+  professor_especializado: termos.professorEspecializado,
+  profissional_de_apoio: termos.profissionalDeApoio,
+  direcao: 'Direção',
+  coordenacao: 'Coordenação',
+  secretaria: 'Secretaria',
+  colega_a: 'Colega A',
+  outro: 'Outro',
+})
+
+export const registro = (termos: Termos) => ({
   titulo: 'Novo registro',
-  descricao:
-    'Por enquanto, só dá para guardar Dia completo, na tela Hoje. Se quiser experimentar o campo, use um exemplo inventado.',
-  oQueAconteceu: 'O que aconteceu?',
+  escolhaOTipo: 'O que você quer guardar?',
+  trocarTipo: 'Trocar o tipo',
+  data: 'Data',
+  soAData: 'Só a data é obrigatória.',
+  horasFora: 'Horas fora da escola',
+  exemploDeHoras: 'Ex.: 1,5',
+  horasInvalidas: 'Escreva um número de 0 a 24, como 1,5.',
+  quemParticipou: 'Quem participou?',
+  quemPediu: 'Quem fez o pedido?',
+  meio: 'Meio da conversa',
+  apoio: 'Qual apoio ajudou?',
+  naoInformado: 'Não informado',
+  resposta: 'Resposta da escola',
+  perguntas,
+  papeis: papeis(termos),
+  meios,
   exemplo: 'Uma frase já basta.',
   lembreteDeNomes: 'Use funções, como “direção” ou “colega A”. Evite nomes de outras crianças.',
   aguardando: 'Aguardando resposta',
+  guardar: 'Guardar no diário',
+  guardando: 'Guardando…',
+  naoGuardou: 'Não foi possível guardar agora. O que você escreveu continua aqui. Tente de novo.',
+  confiraAsHoras: 'Confira as horas fora da escola para guardar.',
+  naoLeu: 'Não foi possível abrir o novo registro agora. Nada foi apagado.',
+  tentarDeNovo: 'Tentar de novo',
+  recuperado: 'Você já tinha começado este registro. Pode continuar de onde parou.',
+  comecarOutro: 'Começar outro',
+  descartar: {
+    titulo: 'Começar outro registro?',
+    mensagem: 'O que está neste ainda não foi guardado e vai se perder.',
+    ficar: 'Continuar este',
+    sair: 'Começar outro',
+  },
   tipos,
 })
