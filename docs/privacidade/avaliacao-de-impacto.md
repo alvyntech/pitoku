@@ -35,13 +35,15 @@ Tudo fica em `pitoku.db`, cifrado com SQLCipher ([ADR 0002](../adr/0002-banco-ci
 
 | Tabela | O que guarda | Para quê | Até quando |
 |---|---|---|---|
-| `perfil` | Apelido, ano escolar e país | Reconhecer o diário e usar as palavras certas | Apagar tudo |
-| `meta` | A meta e o critério, copiados do plano | Lembrar o que foi combinado | Apagar tudo. Sair do plano só arquiva |
-| `apoio` | O apoio combinado com a escola | O mesmo | Apagar tudo. Sair do plano só arquiva |
-| `revisao_semanal` | Sim, Em parte, Não ou Não sei, por apoio e semana | Ver o que aconteceu com cada apoio | A família tirar a resposta, ou Apagar tudo |
-| `registro` | Tipo, data, horas fora, papel, meio, resposta pendente, apoio que ajudou e texto livre | O diário | Desfazer, ou Apagar tudo |
-| `registro_versao` | Como o registro era antes de cada edição | Não perder o que já foi escrito | O registro ser apagado, ou Apagar tudo |
-| `rascunho` | O registro que está sendo escrito | Não perder o texto se o app fechar | Guardar, sair sem guardar, ou Apagar tudo |
+| `perfil` | Apelido, ano escolar e país | Reconhecer o diário e usar as palavras certas | Apagar tudo ou trocar por uma cópia |
+| `meta` | A meta e o critério, copiados do plano | Lembrar o que foi combinado | Apagar tudo ou trocar por uma cópia. Sair do plano só arquiva |
+| `apoio` | O apoio combinado com a escola | O mesmo | Apagar tudo ou trocar por uma cópia. Sair do plano só arquiva |
+| `revisao_semanal` | Sim, Em parte, Não ou Não sei, por apoio e semana | Ver o que aconteceu com cada apoio | A família tirar a resposta, Apagar tudo ou trocar por uma cópia |
+| `registro` | Tipo, data, horas fora, papel, meio, resposta pendente, apoio que ajudou e texto livre | O diário | Desfazer, logo depois de guardar. Depois, Apagar tudo ou trocar por uma cópia |
+| `registro_versao` | Como o registro era antes de cada edição | Não perder o que já foi escrito | O registro ser apagado, Apagar tudo ou trocar por uma cópia |
+| `rascunho` | O registro que está sendo escrito | Não perder o texto se o app fechar | Guardar, sair sem guardar, Apagar tudo ou trocar por uma cópia |
+
+**Trocar por uma cópia** é o que **Trazer uma cópia** faz: apaga o diário deste aparelho e põe o da cópia no lugar, com o que ela tiver.
 
 **O que o app não pede:** nome completo, data de nascimento, documento, foto, laudo, diagnóstico, nome da escola, e-mail, telefone ou localização. Nada impede que a família escreva isso no texto livre.
 
@@ -185,7 +187,7 @@ A gravidade e a chance são uma estimativa da equipe, com as medidas de hoje. O 
 |---|---|
 | Ver e corrigir | No app. Perfil e registros antigos ainda não podem ser editados: é a [#29](https://github.com/alvyntech/pitoku/issues/29) e a [#19](https://github.com/alvyntech/pitoku/issues/19) |
 | Levar embora | **Guardar uma cópia**. O arquivo só abre no Pitoku |
-| Apagar | **Apagar tudo**, sem pedir a ninguém. Não temos o que apagar do nosso lado |
+| Apagar | **Apagar tudo**, sem pedir a ninguém. Não temos o que apagar do nosso lado. Um registro sozinho só sai com **Desfazer**, logo depois de guardar: apagar um antigo é a [#19](https://github.com/alvyntech/pitoku/issues/19) |
 | Perguntar ou pedir algo sobre e-mail e beta | `contato@alvyntech.com` |
 
 O jovem também tem direitos sobre o que se escreve dele. A v1 é usada pela família e não tem um espaço dele: a Voz do jovem é da fase 2.
@@ -193,6 +195,7 @@ O jovem também tem direitos sobre o que se escreve dele. A v1 é usada pela fam
 ## O que falta conferir
 
 - [ ] Captura de rede com um build de lançamento, no Android e no iPhone ([como fazer](bibliotecas.md#a-captura-de-rede))
+- [ ] As permissões no manifesto final do build de lançamento do Android ([quais esperamos](bibliotecas.md#permissões-no-android))
 - [ ] Publicar a política e ver que abre sem script nem cookie
 - [ ] Backup e troca de aparelho de verdade, nos dois sistemas
 - [ ] O que sobra depois de Apagar tudo, e a imagem em apps recentes ([#28](https://github.com/alvyntech/pitoku/issues/28))

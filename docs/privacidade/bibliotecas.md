@@ -13,7 +13,7 @@ Auditoria de 26/12/2026, sobre as versões do `package-lock.json`. Foram olhadas
 | Endereços da internet em `src/` e `app/` | Só os canais oficiais e as fontes da Ajuda, em `src/localidades/`. Abrem no navegador, com um toque |
 | Endereços no bundle exportado de iOS e Android | Os da Ajuda. Os outros são comentários, mensagens de erro e caminhos que só valem no Expo Go ou no desenvolvimento |
 | Arquivos `PrivacyInfo.xcprivacy` das bibliotecas que têm um | Todos declaram que não coletam nem rastreiam |
-| Permissões no `AndroidManifest.xml` gerado | Veja [abaixo](#permissões-no-android) |
+| Permissões no Android, pelos manifestos do projeto e das bibliotecas | Veja [abaixo](#permissões-no-android) |
 | Atualização do app pela internet, fora das lojas | Desligada: `expo-updates` não está instalado |
 
 ## Bibliotecas que o projeto escolheu
@@ -88,7 +88,11 @@ No iPhone, o `expo-constants` ainda traz uma classe antiga que criaria um númer
 
 ## Permissões no Android
 
-O manifesto gerado declara cinco. Um teste acusa se mudar.
+O manifesto final junta o do projeto, os dos pacotes e os das bibliotecas que o Gradle baixa. **Ele ainda não foi gerado**, porque isso pede o Android SDK. As tabelas vêm da leitura de cada parte.
+
+### Do projeto e dos pacotes
+
+Um teste compara esta tabela com o projeto gerado e com o manifesto de lançamento de cada pacote ligado ao app.
 
 | Permissão | De onde vem | O Pitoku usa? |
 |---|---|---|
@@ -98,14 +102,29 @@ O manifesto gerado declara cinco. Um teste acusa se mudar.
 | `READ_EXTERNAL_STORAGE`, até o Android 12 | `expo-file-system` | Não. A pasta é escolhida na tela do sistema |
 | `WRITE_EXTERNAL_STORAGE`, até o Android 12 | `expo-file-system` | Não, pelo mesmo motivo |
 
+### Das bibliotecas que o Gradle baixa
+
+**O teste não vê estas nem acusa uma nova.** Elas foram achadas ao abrir os manifestos publicados das dependências que os pacotes pedem e das que elas trazem, sem as do build de desenvolvimento.
+
+| Permissão | De onde vem | O Pitoku usa? |
+|---|---|---|
+| `USE_BIOMETRIC` | `androidx.biometric` 1.1.0, pelo `expo-secure-store` | Não. O app [não pede biometria](../adr/0005-chave-e-backup-do-banco.md) |
+| `USE_FINGERPRINT`, o nome antigo da mesma permissão | `androidx.biometric` 1.1.0, pelo `expo-secure-store` | Não, pelo mesmo motivo |
+| `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, com o nome do app na frente | `androidx.core` | É interna: impede outros apps de mandar avisos ao Pitoku. Não dá acesso a nada |
+
+As de biometria deixam mostrar o pedido de digital ou rosto do sistema. O app não recebe a digital nem a imagem do rosto.
+
+### O que fazer com elas
+
 O app não pede câmera, microfone, localização, contatos, fotos nem notificações. No iPhone, o build de lançamento tira o aviso de rede local, que é do desenvolvimento.
 
-**Recomendação:** tirar do build de lançamento as que não são usadas, a começar por `SYSTEM_ALERT_WINDOW` e `INTERNET`. Sem `INTERNET`, o próprio Android impediria qualquer envio, e o link da Ajuda continuaria abrindo no navegador. O build de desenvolvimento precisa manter as duas, e a mudança pede um teste em aparelho.
+**Recomendação:** tirar do build de lançamento as que não são usadas, a começar por `SYSTEM_ALERT_WINDOW` e `INTERNET`. As duas de biometria podem sair com `android.blockedPermissions`: no código do `expo-secure-store`, só o que pede autenticação chega à biometria, e o Pitoku não pede. Sem `INTERNET`, o próprio Android impediria qualquer envio, e o link da Ajuda continuaria abrindo no navegador. O build de desenvolvimento precisa manter `INTERNET` e `SYSTEM_ALERT_WINDOW`. Toda essa mudança pede um teste em aparelho.
 
 ## O que esta auditoria não alcança
 
 - Ela lê o código. Só a captura de rede mostra o que o app faz.
-- As bibliotecas do Gradle e do CocoaPods que cada pacote baixa ao compilar não foram abertas uma a uma. Os arquivos de build dos pacotes não pedem nenhuma de medição, fora o leitor de QR do desenvolvimento.
+- O manifesto final do Android. Antes de cada envio às lojas, confira as permissões do APK ou AAB de lançamento com `apkanalyzer manifest permissions` ou no Google Play Console, e corrija as tabelas [acima](#permissões-no-android).
+- O código das bibliotecas do Gradle e do CocoaPods que cada pacote baixa ao compilar não foi lido. Das do Gradle, só os manifestos foram abertos. Os arquivos de build dos pacotes não pedem nenhuma de medição, fora o leitor de QR do desenvolvimento.
 - Google, Apple e o teclado do aparelho estão fora do app. Veja a [avaliação de impacto](avaliacao-de-impacto.md#o-que-o-pitoku-não-controla).
 
 ## A captura de rede

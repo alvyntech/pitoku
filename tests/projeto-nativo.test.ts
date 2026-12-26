@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -11,6 +19,18 @@ const raiz = fileURLToPath(new URL('..', import.meta.url))
 const NAO_COPIAR = ['.git', '.claude', '.expo', 'node_modules', 'android', 'ios', 'dist']
 let projeto: string
 const ler = (caminho: string) => readFileSync(join(projeto, caminho), 'utf8')
+
+const ligadas = (comando: 'resolve' | 'react-native-config', plataforma: string) =>
+  JSON.parse(
+    execFileSync(
+      process.execPath,
+      [
+        join(raiz, 'node_modules/expo-modules-autolinking/bin/expo-modules-autolinking.js'),
+        ...[comando, '--platform', plataforma, '--json'],
+      ],
+      { cwd: projeto, encoding: 'utf8' },
+    ),
+  )
 
 beforeAll(() => {
   projeto = mkdtempSync(join(tmpdir(), 'pitoku-nativo-'))
@@ -41,15 +61,7 @@ describe('SQLCipher', () => {
 
   // O binário pronto que vem no pacote usa o SQLite comum.
   it.each(['android', 'ios'])('o expo-sqlite é compilado do código em %s', (plataforma) => {
-    const saida = execFileSync(
-      process.execPath,
-      [
-        join(raiz, 'node_modules/expo-modules-autolinking/bin/expo-modules-autolinking.js'),
-        ...['resolve', '--platform', plataforma, '--json'],
-      ],
-      { cwd: projeto, encoding: 'utf8' },
-    )
-    expect(JSON.parse(saida).configuration.buildFromSource).toContain('expo-sqlite')
+    expect(ligadas('resolve', plataforma).configuration.buildFromSource).toContain('expo-sqlite')
   })
 })
 
@@ -84,11 +96,56 @@ it('não pede Face ID, que o app não usa', () => {
   expect(ler('ios/Pitoku/Info.plist')).not.toContain('NSFaceIDUsageDescription')
 })
 
-// Um pacote novo pode trazer uma permissão sozinho. Mudou? Reveja docs/privacidade/bibliotecas.md.
-it('o Android declara só as permissões que a página de bibliotecas explica', () => {
-  const manifesto = ler('android/app/src/main/AndroidManifest.xml')
-  const permissoes = [...manifesto.matchAll(/android\.permission\.(\w+)/g)].map(([, nome]) => nome)
+// Mudou? Reveja docs/privacidade/bibliotecas.md. Isto lê o projeto gerado e os pacotes ligados a ele.
+// As bibliotecas que o Gradle baixa também trazem permissões, que só aparecem no APK ou no AAB.
+describe('permissões do Android', () => {
   const pagina = readFileSync(join(raiz, 'docs/privacidade/bibliotecas.md'), 'utf8')
-  const explicadas = [...pagina.matchAll(/^\| `([A-Z_]+)`/gm)].map(([, nome]) => nome)
-  expect(permissoes.toSorted()).toEqual(explicadas.toSorted())
+  const explicadas = (titulo: string) => {
+    const secao = pagina.split(`\n### ${titulo}\n`)[1]?.split(/\n##+ /)[0] ?? ''
+    return [...secao.matchAll(/^\| `([A-Z_]+)`/gm)].map(([, nome]) => nome!)
+  }
+
+  it('o projeto e os pacotes pedem só as que a página de bibliotecas explica', () => {
+    const doExpo = ligadas('resolve', 'android') as {
+      modules: { projects: { sourceDir: string }[] }[]
+    }
+    const doReactNative = ligadas('react-native-config', 'android') as {
+      dependencies: Record<string, { platforms: { android?: { sourceDir: string } | null } }>
+    }
+    const pastas = [
+      ...doExpo.modules.flatMap(({ projects }) => projects.map(({ sourceDir }) => sourceDir)),
+      ...Object.values(doReactNative.dependencies).flatMap(
+        ({ platforms }) => platforms.android?.sourceDir ?? [],
+      ),
+    ]
+    const manifestos = pastas
+      .flatMap((pasta) => ['main', 'release'].map((tipo) => join(pasta, 'src', tipo)))
+      .map((pasta) => join(pasta, 'AndroidManifest.xml'))
+      .filter((caminho) => existsSync(caminho))
+    // Sem isto, uma mudança no autolinking deixaria o teste passar sem ler nenhum pacote.
+    expect(manifestos.some((caminho) => caminho.includes('expo-file-system'))).toBe(true)
+
+    const permissoes = [
+      ler('android/app/src/main/AndroidManifest.xml'),
+      ...manifestos.map((caminho) => readFileSync(caminho, 'utf8')),
+    ].flatMap((manifesto) =>
+      [...manifesto.matchAll(/<uses-permission[^>]*?android:name="([^"]+)"/g)].map(([, nome]) =>
+        nome!.replace(/^android\.permission\./, ''),
+      ),
+    )
+    expect([...new Set(permissoes)].toSorted()).toEqual(
+      explicadas('Do projeto e dos pacotes').toSorted(),
+    )
+  })
+
+  it('a página explica as de biometria enquanto o cofre trouxer essa biblioteca', () => {
+    const gradle = readFileSync(
+      join(raiz, 'node_modules/expo-secure-store/android/build.gradle'),
+      'utf8',
+    )
+    const doGradle = explicadas('Das bibliotecas que o Gradle baixa')
+    for (const permissao of ['USE_BIOMETRIC', 'USE_FINGERPRINT']) {
+      expect(doGradle.includes(permissao)).toBe(gradle.includes('androidx.biometric:biometric:'))
+    }
+  })
 })
