@@ -4,6 +4,7 @@ import { Alert } from 'react-native'
 
 import { Botao } from '@/design-system/Botao'
 import { Cartao } from '@/design-system/Cartao'
+import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
 import { dataDe, dataValida } from '@/domain/data'
 import { ehTipo, temConteudo } from '@/domain/rascunho'
@@ -54,6 +55,12 @@ export function TelaNovoRegistro() {
 
   return (
     <TelaEmpilhada modal titulo={textos.titulo}>
+      {acoes.naoLeu && (
+        <>
+          <MensagemDeErro texto={textos.naoLeu} />
+          <Botao tipo="secundario" rotulo={textos.tentarDeNovo} aoTocar={acoes.lerDeNovo} />
+        </>
+      )}
       {!acoes.lendo && (rascunho === null || trocando) && (
         <>
           <Texto>{textos.escolhaOTipo}</Texto>

@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { act } from 'react'
+import { act, useEffect, useState } from 'react'
 import type { TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -95,11 +95,21 @@ afterEach(() => {
 // O banco de teste responde em outra volta do laço de eventos.
 const esperar = () => act(async () => new Promise<void>((seguir) => setTimeout(seguir, 25)))
 
+/** Tira a tela da pilha, como o Expo Router faz depois de sair. */
+let fecharTela: () => void
+function Pilha() {
+  const [aberta, setAberta] = useState(true)
+  useEffect(() => {
+    fecharTela = () => setAberta(false)
+  }, [])
+  return aberta && <TelaNovoRegistro />
+}
+
 async function abrir(tipo?: string, data?: string) {
   app.pedido = { tipo, data }
   const tela = await renderizar(
     <LocalidadeProvider>
-      <TelaNovoRegistro />
+      <Pilha />
     </LocalidadeProvider>,
   )
   await esperar()
@@ -403,11 +413,42 @@ describe('fechar o app à força', () => {
     expect(await rascunho()).toMatchObject({ nota: 'O sinal tocou' })
   })
 
-  it('se o rascunho não puder ser lido, dá para começar um registro', async () => {
-    vi.spyOn(repositorios.rascunhos, 'ler').mockRejectedValueOnce(new Error('ilegível'))
+  it('se o rascunho não puder ser lido, avisa, não grava por cima e deixa tentar de novo', async () => {
+    await escrever(await abrir('conversa'), 'O que vocês conversaram?', 'Texto longo antigo')
+    await religarApp()
+    const ler = vi.spyOn(repositorios.rascunhos, 'ler')
+    ler.mockRejectedValueOnce(new Error('ilegível')).mockRejectedValueOnce(new Error('ilegível'))
+
     const tela = await abrir('incidente')
-    await guardar(tela)
-    expect(await guardados()).toHaveLength(1)
+    for (const tentativa of [1, 2]) {
+      expect(ler).toHaveBeenCalledTimes(tentativa)
+      achar(tela, 'Text', 'Não foi possível abrir o novo registro agora. Nada foi apagado.')
+      expect(campos(tela)).toEqual([])
+      expect(textoDe(tela)).not.toContain('Guardar no diário')
+      await tocarEm(tela, 'Tentar de novo')
+    }
+
+    expect(textoDe(tela)).not.toContain('Não foi possível')
+    expect(textoDe(tela)).toContain('Você já tinha começado este registro.')
+    expect(achar(tela, 'TextInput', 'O que vocês conversaram?').props.value).toBe(
+      'Texto longo antigo',
+    )
+    expect(await rascunho()).toMatchObject({ tipo: 'conversa', nota: 'Texto longo antigo' })
+  })
+
+  it('trocar para um tipo que esconde os campos não os tira do rascunho', async () => {
+    const tela = await abrir('dia_encurtado')
+    await escrever(tela, 'Horas fora da escola', '1,5')
+    await tocarEm(tela, 'Trocar o tipo')
+    await tocarEm(tela, 'Dia completo')
+    expect(app.protegida).toBe(false)
+
+    await religarApp()
+
+    const outra = await abrir()
+    await tocarEm(outra, 'Trocar o tipo')
+    await tocarEm(outra, 'Dia encurtado')
+    expect(achar(outra, 'TextInput', 'Horas fora da escola').props.value).toBe('1,5')
   })
 })
 
@@ -419,6 +460,36 @@ describe('sair', () => {
     expect(app.sair).toHaveBeenCalledOnce()
     expect(sistema.alertas).toEqual([])
     expect(await rascunho()).toBeNull()
+  })
+
+  it.each(['na hora', 'depois de reabrir o app'])(
+    'só com campos que o tipo não mostra, sai sem perguntar e sem rascunho: %s',
+    async (quando) => {
+      let tela = await abrir('dia_encurtado')
+      await escrever(tela, 'Horas fora da escola', '1,5')
+      await tocarEm(tela, 'Trocar o tipo')
+      await tocarEm(tela, 'Dia completo')
+      expect(await rascunho()).toMatchObject({ tipo: 'dia_completo', horasFora: '1,5' })
+      if (quando !== 'na hora') {
+        await religarApp()
+        tela = await abrir()
+      }
+
+      await tocarEm(tela, 'Fechar')
+      await act(async () => fecharTela())
+      await esperar()
+
+      expect(app.sair).toHaveBeenCalledOnce()
+      expect(sistema.alertas).toEqual([])
+      expect(await rascunho()).toBeNull()
+    },
+  )
+
+  it('se a tela fechar sem a pergunta, o que está à vista continua no rascunho', async () => {
+    await escrever(await abrir('incidente'), NOTA, 'Exemplo inventado')
+    await act(async () => fecharTela())
+    await esperar()
+    expect(await rascunho()).toMatchObject({ nota: 'Exemplo inventado' })
   })
 
   it('com texto, pergunta antes de sair e fica se a pessoa quiser continuar', async () => {

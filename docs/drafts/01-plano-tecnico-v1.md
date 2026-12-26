@@ -89,6 +89,8 @@ O sistema pode fechar o app sem avisar, como em uma ligação longa. Por isso o 
 
 - Fica na tabela `rascunho` do banco cifrado, um por perfil. É tão sensível quanto um registro, então não pode ir para um arquivo ou uma preferência sem cifra. Como está no banco, a cópia cifrada também o leva.
 - Ao abrir um novo registro, o rascunho aparece como estava, mesmo que a pessoa toque em outro tipo, e um aviso explica. **Começar outro** pergunta antes de descartar.
+- Se não der para ler o rascunho, a tela avisa e oferece **Tentar de novo**, sem abrir o formulário. Um formulário vazio gravaria por cima do que já existe.
+- Os campos que o tipo atual não mostra também ficam no rascunho. Se só restarem eles, a tela fecha sem perguntar, e o rascunho é apagado.
 - Guardar tira o rascunho na mesma transação que cria o registro. Nunca ficam os dois.
 - **Sair sem guardar** apaga o rascunho: a pessoa já escolheu perder o texto.
 - Só o tipo e a data não formam um rascunho.

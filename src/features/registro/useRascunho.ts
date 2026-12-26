@@ -26,28 +26,34 @@ export function useRascunho(tipo: TipoDeRegistro | null, data: Data, hoje: Data)
   const [estado, setEstado] = useState<Estado | null>(null)
   const [problema, setProblema] = useState<Problema | null>(null)
   const [guardando, setGuardando] = useState(false)
+  const [naoLeu, setNaoLeu] = useState(false)
+  const [tentativa, setTentativa] = useState(0)
   const ocupado = useRef(false)
   const rascunho = estado?.rascunho ?? null
 
   useEffect(() => {
     let montado = true
-    // Se não der para ler, a pessoa começa um registro novo.
-    void rascunhos
-      .ler(perfilId)
-      .catch(() => null)
-      .then((lido) => {
+    rascunhos.ler(perfilId).then(
+      (lido) => {
         if (!montado) return
+        setNaoLeu(false)
         if (!lido) {
           return setEstado({ rascunho: tipo && novoRascunho(tipo, data), recuperado: false })
         }
         // O relógio do aparelho pode ter voltado, e o calendário só vai até hoje.
-        const dia = lido.data < hoje ? lido.data : hoje
-        setEstado({ rascunho: { ...lido, data: dia }, recuperado: true })
-      })
+        const rascunho = { ...lido, data: lido.data < hoje ? lido.data : hoje }
+        gravador.recuperar(rascunho)
+        setEstado({ rascunho, recuperado: true })
+      },
+      // Uma falha não é “sem rascunho”: um formulário vazio gravaria por cima do que já existe.
+      () => montado && setNaoLeu(true),
+    )
     return () => {
       montado = false
     }
-  }, [rascunhos, perfilId, tipo, data, hoje])
+  }, [rascunhos, gravador, perfilId, tipo, data, hoje, tentativa])
+
+  useEffect(() => () => gravador.fechar(), [gravador])
 
   function mudar(mudancas: Partial<Rascunho>) {
     if (!rascunho || ocupado.current) return
@@ -110,6 +116,8 @@ export function useRascunho(tipo: TipoDeRegistro | null, data: Data, hoje: Data)
 
   return {
     lendo: estado === null,
+    naoLeu: estado === null && naoLeu,
+    lerDeNovo: () => setTentativa((anterior) => anterior + 1),
     rascunho,
     recuperado: estado?.recuperado ?? false,
     problema,

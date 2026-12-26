@@ -41,14 +41,22 @@ export const pede = (
   campo: 'papel' | 'meio' | 'horasFora' | 'aguardandoResposta' | 'apoioId',
 ): boolean => CAMPOS_DO_TIPO[tipo].includes(campo)
 
-/** Há algo que se perderia? O tipo e a data não contam: um toque os traz de volta. */
+const CAMPOS_OPCIONAIS = ['papel', 'meio', 'horasFora', 'aguardandoResposta', 'apoioId'] as const
+
+/** Os campos com algo escrito, mesmo os que o tipo não mostra. A nota fica de fora: todo tipo a tem. */
+const preenchidos = (rascunho: Rascunho) =>
+  CAMPOS_OPCIONAIS.filter((campo) => {
+    const valor = rascunho[campo]
+    return typeof valor === 'string' ? valor.trim() !== '' : valor === true
+  })
+
+/** Há algo à vista que se perderia? O tipo e a data não contam: um toque os traz de volta. */
 export const temConteudo = (rascunho: Rascunho): boolean =>
-  rascunho.nota.trim() !== '' ||
-  (pede(rascunho, 'papel') && rascunho.papel !== null) ||
-  (pede(rascunho, 'meio') && rascunho.meio !== null) ||
-  (pede(rascunho, 'horasFora') && rascunho.horasFora.trim() !== '') ||
-  (pede(rascunho, 'aguardandoResposta') && rascunho.aguardandoResposta) ||
-  (pede(rascunho, 'apoioId') && rascunho.apoioId !== null)
+  rascunho.nota.trim() !== '' || preenchidos(rascunho).some((campo) => pede(rascunho, campo))
+
+/** Como `temConteudo`, mas conta também o que volta se a pessoa trocar de tipo outra vez. */
+export const temAlgoEscrito = (rascunho: Rascunho): boolean =>
+  rascunho.nota.trim() !== '' || preenchidos(rascunho).length > 0
 
 /** Lê “1,5” ou “1.5”. Em branco é nulo. */
 export function lerHoras(texto: string): number | null {

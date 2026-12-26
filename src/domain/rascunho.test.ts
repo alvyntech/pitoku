@@ -6,6 +6,7 @@ import {
   lerRascunho,
   novoRascunho,
   registroDoRascunho,
+  temAlgoEscrito,
   temConteudo,
   type Rascunho,
 } from './rascunho'
@@ -90,6 +91,7 @@ describe('há algo que se perderia', () => {
   it('não, com só o tipo e a data', () => {
     for (const tipo of TIPOS_DE_REGISTRO) expect(temConteudo(novoRascunho(tipo, data))).toBe(false)
     expect(temConteudo({ ...novoRascunho('incidente', data), nota: ' \n ' })).toBe(false)
+    expect(temAlgoEscrito({ ...novoRascunho('incidente', data), nota: ' \n ' })).toBe(false)
   })
 
   it.each([
@@ -103,6 +105,8 @@ describe('há algo que se perderia', () => {
     expect(temConteudo({ ...novoRascunho(tipo, data), ...campo })).toBe(true)
     // Dia completo só tem a nota. O que ele não mostra não segura a pessoa na tela.
     expect(temConteudo({ ...novoRascunho('dia_completo', data), ...campo })).toBe('nota' in campo)
+    // Mas continua escrito, e volta com o tipo anterior.
+    expect(temAlgoEscrito({ ...novoRascunho('dia_completo', data), ...campo })).toBe(true)
   })
 })
 

@@ -90,6 +90,8 @@ export const registro = (termos: Termos) => ({
   guardando: 'Guardando…',
   naoGuardou: 'Não foi possível guardar agora. O que você escreveu continua aqui. Tente de novo.',
   confiraAsHoras: 'Confira as horas fora da escola para guardar.',
+  naoLeu: 'Não foi possível abrir o novo registro agora. Nada foi apagado.',
+  tentarDeNovo: 'Tentar de novo',
   recuperado: 'Você já tinha começado este registro. Pode continuar de onde parou.',
   comecarOutro: 'Começar outro',
   descartar: {
