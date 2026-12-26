@@ -1,7 +1,7 @@
 // Troca o React Native nos testes de componentes (veja vitest.config.mts). Cada peça vira um elemento
 // com o mesmo nome e as mesmas props, o bastante para conferir estilos, papéis e toques sem simulador.
 // Não mede layout: para uma estimativa há o medir.ts, e a palavra final é do aparelho.
-import { createElement } from 'react'
+import { createElement, Fragment, type ReactNode } from 'react'
 
 import { peca, type Props } from './peca'
 
@@ -19,6 +19,43 @@ export const ScrollView = ({ contentContainerStyle, children, ...props }: Props)
   )
 export const Modal = ({ visible, ...props }: Props) =>
   visible ? createElement('Modal', props) : null
+
+type PropsDaLista = Props & {
+  sections: { data: unknown[] }[]
+  keyExtractor: (item: unknown) => string
+  renderItem: (item: { item: unknown }) => ReactNode
+  renderSectionHeader: (secao: { section: unknown }) => ReactNode
+  ListHeaderComponent: ReactNode
+}
+/** Monta todos os itens. A de verdade só monta os que estão perto da tela. */
+export const SectionList = ({
+  sections,
+  keyExtractor,
+  renderItem,
+  renderSectionHeader,
+  ListHeaderComponent,
+  contentContainerStyle,
+  ...props
+}: PropsDaLista) =>
+  createElement(
+    'SectionList',
+    props,
+    createElement(
+      'View',
+      { style: contentContainerStyle },
+      ListHeaderComponent,
+      sections.map((section, i) =>
+        createElement(
+          Fragment,
+          { key: i },
+          renderSectionHeader({ section }),
+          section.data.map((item) =>
+            createElement(Fragment, { key: keyExtractor(item) }, renderItem({ item })),
+          ),
+        ),
+      ),
+    ),
+  )
 
 export const StyleSheet = {
   create: <T,>(estilos: T) => estilos,

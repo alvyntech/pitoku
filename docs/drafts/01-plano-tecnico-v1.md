@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, as metas e os apoios do plano, a revisão semanal dos apoios, as outras abas com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada e o apagar tudo. As regras do resumo da reunião também existem, ainda sem tela. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros e o detalhe de cada registro, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião provisória, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada e o apagar tudo. As regras do resumo da reunião também existem, ainda sem tela. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -95,6 +95,17 @@ O sistema pode fechar o app sem avisar, como em uma ligação longa. Por isso o 
 - **Sair sem guardar** apaga o rascunho: a pessoa já escolheu perder o texto.
 - Só o tipo e a data não formam um rascunho.
 
+## Diário
+
+A linha do tempo do RF-06, do mais recente ao mais antigo, com um título por dia. **Decided**
+
+- São dois filtros: **Aguardando resposta** e um tipo por vez. Eles valem juntos, e **Limpar filtros** tira os dois com um toque. A busca por texto do protótipo ficou fora, porque o PRD não a pede.
+- Só conversas aguardam resposta. Se os dois filtros não combinam, a lista vazia explica isso.
+- A tela lê todos os registros que passam pelos filtros, e uma `SectionList` monta só os que estão perto da tela. O título do dia não fica preso no topo, porque com letra grande cobriria os registros.
+- Tocar em um registro, aqui ou em Hoje, abre `/registro/[id]`, com tudo o que foi informado.
+- **Marcar como respondida** fica no detalhe. O dia já vem como hoje e pode ser outro, desde o dia da conversa. A conversa sai das pendências, continua no diário e a tela oferece **Desfazer**.
+- Marcar e desfazer são edições: cada uma guarda a versão anterior.
+
 ## Metas
 
 Ficam na aba Plano escolar, que é montada por seções: metas e apoios. **Decided**
@@ -166,6 +177,7 @@ Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](.
 - Um apoio arquivado sai da próxima revisão e continua nas anteriores.
 - Uma semana sem resposta aparece como não respondida, e a revisão não mostra porcentagem, soma nem cobrança.
 - Editar um registro preserva a versão anterior.
+- Os filtros do diário valem juntos, também com 1.000 registros, e uma conversa respondida sai das pendências e continua no diário.
 - Uma migração mantém todos os registros, e uma que falha não muda nada.
 - Uma cópia corrompida, cortada, de uma versão futura ou com senha errada não altera os dados atuais. Uma troca que falha no meio também não.
 - Uma cópia de uma versão antiga abre e passa pelas migrações.
@@ -199,6 +211,7 @@ Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](.
 | Conferir o apagar tudo em aparelho | Os testes usam um cofre e um disco simulados. Falta ver, no Android e no iPhone, que não sobra arquivo no espaço do app nem chave no cofre, conferir se o sistema guardou imagens de tela com o diário ([ADR 0009](../adr/0009-apagar-tudo-com-marca.md)), fechar o app no meio, repetir em modo avião e ouvir as telas com leitor de tela ([#28](https://github.com/alvyntech/pitoku/issues/28)) | **Open** |
 | Conferir Hoje em aparelho | O layout foi calculado, e não visto. Falta ver os seis tipos em uma tela de 390 × 844, o calendário do sistema nos dois modos e a tela com leitor de tela e letra grande ([#16](https://github.com/alvyntech/pitoku/issues/16)) | **Open** |
 | Conferir o novo registro em aparelho | Os testes percorrem os seis tipos sobre um SQLite em arquivo, com outra conexão no lugar do app reaberto. Falta fechar o app à força com o banco cifrado, receber uma ligação no meio do texto, ver a volta para Hoje, o teclado, a letra grande e o leitor de tela ([#17](https://github.com/alvyntech/pitoku/issues/17)), e medir os 20 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)) | **Open** |
+| Conferir o Diário em aparelho | Os testes conferem os filtros e a consulta com 1.000 registros fictícios em um SQLite sem cifra, e montam a lista sem medir a rolagem. Falta rolar 1.000 registros com o banco cifrado em um celular simples e ver a tela com leitor de tela e letra grande ([#18](https://github.com/alvyntech/pitoku/issues/18)) | **Open** |
 | Conferir as metas e os apoios em aparelho | Os testes percorrem a aba sobre um SQLite de verdade, sem simulador. Falta ver a folha com o teclado aberto, a pergunta antes de fechar, letra grande e leitor de tela ([#20](https://github.com/alvyntech/pitoku/issues/20), [#21](https://github.com/alvyntech/pitoku/issues/21)) | **Open** |
 | Conferir a revisão semanal em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta ver as respostas com letra grande e ouvir a troca de semana, pelos botões e pelo histórico, com TalkBack e VoiceOver ([#22](https://github.com/alvyntech/pitoku/issues/22)) | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
