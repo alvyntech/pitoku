@@ -20,8 +20,6 @@ vi.mock('react-native', () => ({
   useColorScheme: () => 'light',
 }))
 vi.mock('react-native-safe-area-context', () => ({ SafeAreaView: 'SafeAreaView' }))
-vi.mock('@/features/copia/arquivos', () => ({}))
-vi.mock('@/data/copia/memoria', () => ({}))
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id-1' }))
 // Já com perfil: sem ele, o app abre nas boas-vindas.
 const banco = {

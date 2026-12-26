@@ -16,8 +16,6 @@ const aparelho = vi.hoisted(() => ({
   Telas: (): React.ReactNode => null,
 }))
 let ultimoId = 0
-vi.mock('@/features/copia/arquivos', () => ({}))
-vi.mock('@/data/copia/memoria', () => ({}))
 vi.mock('expo-crypto', () => ({ randomUUID: () => `id-${++ultimoId}` }))
 vi.mock('@/data/banco/banco', () => ({
   abrirBanco: async () => ({ tipo: 'aberto', banco: aparelho.banco }),

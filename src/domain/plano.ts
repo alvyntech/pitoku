@@ -38,3 +38,14 @@ export function prepararApoio({ texto }: DadosDoApoio): DadosDoApoio {
 export function metaEmAberto({ criterio }: Pick<Meta, 'criterio'>): boolean {
   return criterio === null
 }
+
+/**
+ * A pergunta que a família leva à escola sobre uma meta em aberto, ou nulo. O texto vem pronto e é o
+ * mesmo para toda meta: o app não avalia o que está escrito nela (ADR 0003).
+ */
+export function perguntaDaMeta(
+  meta: Pick<Meta, 'criterio' | 'arquivada'>,
+  pergunta: string,
+): string | null {
+  return !meta.arquivada && metaEmAberto(meta) ? pergunta : null
+}

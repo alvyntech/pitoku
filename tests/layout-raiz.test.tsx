@@ -5,8 +5,6 @@ import Layout from '../app/_layout'
 import { sistema } from './apoio/react-native'
 import { renderizar, todos } from './apoio/renderizar'
 
-vi.mock('@/features/copia/arquivos', () => ({}))
-vi.mock('@/data/copia/memoria', () => ({}))
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id-1' }))
 // Já com perfil: sem ele, o app abre nas boas-vindas.
 const banco = {
