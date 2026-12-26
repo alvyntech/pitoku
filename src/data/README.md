@@ -15,6 +15,7 @@ await registros.criar(perfilId, { tipo: 'dia_completo', data: '2026-03-02' })
 
 - Os dados passam pelas regras de `src/domain/` antes de entrar. O que não pode ser guardado dá `DadosInvalidos`, com o nome do campo.
 - Toda escrita passa por `emTransacao()`, em `banco/conexao.ts`. Uma escrita fora dela pode ser desfeita junto com outra.
+- O registro que ainda está sendo escrito fica em `rascunhos`, também no banco cifrado. `registros.criar(perfilId, dados, { doRascunho: true })` guarda e tira o rascunho juntos.
 - `registros.editar()` guarda sozinho a versão anterior.
 
 ## Mudar as tabelas

@@ -9,8 +9,14 @@ export const hoje = () => ({
   pergunta: (apelido: string) => `Como foi o dia de ${apelido}?`,
   umToque: 'Um toque em Dia completo já guarda.',
   dicaDiaCompleto: 'Guarda na hora. Dá para desfazer.',
-  guardado: 'Dia completo guardado.',
-  guardadoEm: (dia: string) => `Dia completo de ${dia.toLowerCase()} guardado.`,
+  diaCompleto: {
+    hoje: 'Dia completo guardado.',
+    outroDia: (dia: string) => `Dia completo de ${dia.toLowerCase()} guardado.`,
+  },
+  registro: {
+    hoje: 'Registro guardado.',
+    outroDia: (dia: string) => `Registro de ${dia.toLowerCase()} guardado.`,
+  },
   jaGuardado: 'Este dia já está no diário como dia completo.',
   desfeito: 'Registro desfeito.',
   desfazer: 'Desfazer',

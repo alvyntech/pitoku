@@ -28,15 +28,18 @@ export function usePerguntaAntesDeSair() {
  * Enquanto `temTextoNaoGuardado` for verdadeiro, toda forma de fechar a tela pergunta antes: o botão
  * de voltar, o Voltar do Android e o gesto do iPhone. A tela precisa estar empilhada sobre as abas.
  *
+ * `aoDescartar` roda quando a pessoa escolhe sair sem guardar.
+ *
  * Devolve `liberarSaida`: chame depois de guardar e antes de navegar.
  */
-export function useConfirmarSaida(temTextoNaoGuardado: boolean) {
+export function useConfirmarSaida(temTextoNaoGuardado: boolean, aoDescartar?: () => void) {
   const perguntar = usePerguntaAntesDeSair()
   const [liberada, setLiberada] = useState(false)
 
   const desligar = usePreventRemove(temTextoNaoGuardado && !liberada, ({ repeat }) =>
     perguntar(() => {
       setLiberada(true)
+      aoDescartar?.()
       repeat()
     }),
   )

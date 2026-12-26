@@ -2,9 +2,9 @@ import { DatabaseSync } from 'node:sqlite'
 
 import type { Conexao } from './conexao'
 
-/** Um SQLite de verdade, em memória, com a mesma interface do expo-sqlite. Só para testes. */
-export function conexaoDeTeste(): Conexao {
-  const banco = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false })
+/** Um SQLite de verdade, em memória ou em um arquivo, com a mesma interface do expo-sqlite. Só para testes. */
+export function conexaoDeTeste(arquivo = ':memory:'): Conexao {
+  const banco = new DatabaseSync(arquivo, { enableForeignKeyConstraints: false })
   // No aparelho, cada comando termina depois. A espera deixa duas operações se cruzarem aqui também.
   const depois = async <T>(acao: () => T): Promise<T> => {
     await new Promise((seguir) => setImmediate(seguir))

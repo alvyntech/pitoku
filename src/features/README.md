@@ -29,6 +29,8 @@ async function guardar() {
 }
 ```
 
+O segundo parâmetro roda quando a pessoa escolhe sair sem guardar. O novo registro o usa para apagar o rascunho.
+
 A tela precisa estar empilhada sobre as abas. Formulário em uma `FolhaInferior` se fecha sem trocar de tela: nele, chame `usePerguntaAntesDeSair` no `aoFechar`. Trocar de aba não apaga o que foi escrito.
 
 Rota nova entra também na lista de [`tests/rotas.test.tsx`](../../tests/rotas.test.tsx), que barra telas da fase 2.
@@ -43,7 +45,9 @@ Rota nova entra também na lista de [`tests/rotas.test.tsx`](../../tests/rotas.t
 | `LinhaDoRegistro` | Um registro em uma lista |
 | `DesenhoDoTipo` | Só o desenho do tipo |
 
-A rota `/novo-registro` recebe `tipo` e `data` quando a pessoa vem de Hoje.
+A rota `/novo-registro` recebe `tipo` e `data` quando a pessoa vem de Hoje. Depois de guardar, ela volta para `/` com o id em `guardado`, e Hoje mostra o aviso com Desfazer.
+
+Os campos de cada tipo vêm de `CAMPOS_DO_TIPO`, em `src/domain/registro.ts`. `useRascunho` guarda no banco cifrado o que está sendo escrito.
 
 ## O perfil
 
