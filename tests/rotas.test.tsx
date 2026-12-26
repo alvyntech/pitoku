@@ -57,7 +57,7 @@ it('o app só tem as rotas da v1', () => {
     [
       ...['_layout', '+not-found', '(abas)/_layout'],
       ...ABAS.map(({ rota }) => `(abas)/${rota}`),
-      ...['ajuda', 'ajustes', 'guardar-copia', 'novo-registro', 'trazer-copia'],
+      ...['ajuda', 'ajustes', 'apoios-da-semana', 'guardar-copia', 'novo-registro', 'trazer-copia'],
       'componentes', // Só em desenvolvimento.
     ].sort(),
   )

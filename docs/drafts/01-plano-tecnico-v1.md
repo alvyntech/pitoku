@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, as metas e os apoios do plano, as outras abas com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios e a cópia cifrada. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, as metas e os apoios do plano, a revisão semanal dos apoios, as outras abas com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios e a cópia cifrada. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -110,7 +110,18 @@ Dividem a aba com as metas e usam a mesma seção e a mesma folha, com os textos
 
 - Só a frase é obrigatória. A seção explica o que é um apoio com a sigla do plano na localidade.
 - A folha de criar oferece quatro exemplos. Tocar em um só preenche o campo. Eles somem quando a pessoa escreve a própria frase, e os que já estão no plano não voltam a aparecer.
-- Um apoio arquivado sai das semanas sem resposta e continua nas que a família já respondeu. A tela da revisão semanal deve usar esta regra, `apoiosDaRevisao`.
+- Um apoio arquivado sai das semanas sem resposta e continua nas que a família já respondeu. A revisão semanal usa esta regra, `apoiosDaRevisao`.
+
+## Revisão semanal
+
+Abre em `/apoios-da-semana`, por um cartão na aba Plano escolar que aparece quando há algum apoio. **Decided**
+
+- A semana vai de segunda a domingo, no calendário do aparelho, e é guardada pela segunda-feira. Se ela vira com a tela aberta, a tela passa para a nova. Quem está vendo uma semana antiga continua nela.
+- Cada resposta é guardada no toque. Outro toque troca, e **Tirar resposta** deixa o apoio como estava. A resposta de um apoio arquivado pode ser trocada, mas não tirada: sem ela, o apoio sairia da semana.
+- Dá para voltar a qualquer semana, e nunca passar da atual. Não há prazo para responder.
+- “Semanas anteriores” vai da semana passada até a primeira com resposta, oito por vez, com a palavra marcada em cada apoio. Um apoio sem resposta não aparece ali, porque pode ter sido criado depois daquela semana. Ao abrir a semana, dá para responder a todos os apoios ativos. Uma semana inteira sem resposta aparece só como “Não respondida”. Antes da primeira resposta, a lista não aparece.
+- O protótipo mostra “1 de 3 apoios revisados”, uma porcentagem e uma barra. Elas ficaram fora: parecem nota, e o [ADR 0003](../adr/0003-registrar-sem-interpretar.md) não permite.
+- O app não lembra de responder. O cartão do plano também não diz que falta.
 
 ## Regras que os testes precisam cobrir
 
@@ -119,6 +130,7 @@ Dividem a aba com as metas e usam a mesma seção e a mesma folha, com os textos
 - Toda meta ativa sem critério mostra a pergunta no plano e a leva ao resumo.
 - Arquivar uma meta não apaga registros nem revisões.
 - Um apoio arquivado sai da próxima revisão e continua nas anteriores.
+- Uma semana sem resposta aparece como não respondida, e a revisão não mostra porcentagem, soma nem cobrança.
 - Editar um registro preserva a versão anterior.
 - Uma migração mantém todos os registros, e uma que falha não muda nada.
 - Uma cópia corrompida, cortada, de uma versão futura ou com senha errada não altera os dados atuais. Uma troca que falha no meio também não.
@@ -152,6 +164,7 @@ Dividem a aba com as metas e usam a mesma seção e a mesma folha, com os textos
 | Conferir Hoje em aparelho | O layout foi calculado, e não visto. Falta ver os seis tipos em uma tela de 390 × 844, o calendário do sistema nos dois modos e a tela com leitor de tela e letra grande ([#16](https://github.com/alvyntech/pitoku/issues/16)) | **Open** |
 | Conferir o novo registro em aparelho | Os testes percorrem os seis tipos sobre um SQLite em arquivo, com outra conexão no lugar do app reaberto. Falta fechar o app à força com o banco cifrado, receber uma ligação no meio do texto, ver a volta para Hoje, o teclado, a letra grande e o leitor de tela ([#17](https://github.com/alvyntech/pitoku/issues/17)), e medir os 20 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)) | **Open** |
 | Conferir as metas e os apoios em aparelho | Os testes percorrem a aba sobre um SQLite de verdade, sem simulador. Falta ver a folha com o teclado aberto, a pergunta antes de fechar, letra grande e leitor de tela ([#20](https://github.com/alvyntech/pitoku/issues/20), [#21](https://github.com/alvyntech/pitoku/issues/21)) | **Open** |
+| Conferir a revisão semanal em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta ver as respostas com letra grande e ouvir a troca de semana, pelos botões e pelo histórico, com TalkBack e VoiceOver ([#22](https://github.com/alvyntech/pitoku/issues/22)) | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
 
 ## Estimativa

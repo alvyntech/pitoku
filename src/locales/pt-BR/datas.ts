@@ -1,4 +1,5 @@
 import { diaAnterior, diaDaSemana, type Data } from '@/domain/data'
+import { fimDaSemana } from '@/domain/revisao'
 
 const DIAS = [
   'domingo',
@@ -28,12 +29,25 @@ const partes = (data: Data) => data.split('-').map(Number) as [number, number, n
 const doAno = (data: Data, hoje: Data) =>
   data.slice(0, 4) === hoje.slice(0, 4) ? '' : ` de ${partes(data)[0]}`
 
+const diaEMes = (data: Data) => {
+  const [, mes, dia] = partes(data)
+  return `${dia === 1 ? '1º' : dia} de ${MESES[mes - 1]}`
+}
+
 // O ano só aparece quando não é o atual.
 export const datas = () => ({
   porExtenso(data: Data, hoje: Data) {
-    const [, mes, dia] = partes(data)
-    const diaDoMes = dia === 1 ? '1º' : dia
-    return `${DIAS[diaDaSemana(data)]}, ${diaDoMes} de ${MESES[mes - 1]}${doAno(data, hoje)}`
+    return `${DIAS[diaDaSemana(data)]}, ${diaEMes(data)}${doAno(data, hoje)}`
+  },
+  /** De segunda a domingo, a partir da segunda-feira. O que os dois dias têm em comum aparece uma vez. */
+  semana(segunda: Data, hoje: Data) {
+    const domingo = fimDaSemana(segunda)
+    const fim = `${diaEMes(domingo)}${doAno(domingo, hoje)}`
+    if (segunda.slice(0, 4) !== domingo.slice(0, 4))
+      return `${diaEMes(segunda)} de ${partes(segunda)[0]} a ${diaEMes(domingo)} de ${partes(domingo)[0]}`
+    if (segunda.slice(0, 7) !== domingo.slice(0, 7)) return `${diaEMes(segunda)} a ${fim}`
+    const dia = partes(segunda)[2]
+    return `${dia === 1 ? '1º' : dia} a ${fim}`
   },
   curta(data: Data, hoje: Data) {
     if (data === hoje) return 'Hoje'
