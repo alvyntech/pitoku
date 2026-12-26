@@ -4,6 +4,7 @@ import { Botao } from '@/design-system/Botao'
 import { Cartao } from '@/design-system/Cartao'
 import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
+import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
 import type { Data } from '@/domain/data'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
@@ -14,9 +15,17 @@ import { useSemana } from './useSemana'
 
 /** Um toque por apoio, guardado na hora. Não há soma, nota nem lembrete (ADR 0003). */
 export function TelaSemana() {
-  const { semana: textos } = useTextos()
+  const { semana: textos, datas } = useTextos()
   const { hoje, semana, itens, historico, ...revisao } = useSemana()
   const [vindasDoHistorico, setVindasDoHistorico] = useState(0)
+
+  const periodo = datas.semana(semana, hoje)
+  // Ao abrir, o leitor de tela já lê o título. O aviso é só para quando a semana muda. Ele fica aqui, e
+  // não na TrocaDeSemana, porque a `key` abaixo a refaz e ela não saberia que a semana mudou.
+  const [aoAbrir] = useState(periodo)
+  const [mudou, setMudou] = useState(false)
+  if (!mudou && periodo !== aoAbrir) setMudou(true)
+  useAnuncioNoIOS(mudou ? periodo : undefined)
 
   const abrirDoHistorico = (outra: Data) => {
     revisao.irPara(outra)
@@ -27,8 +36,7 @@ export function TelaSemana() {
     // A `key` refaz a tela no topo: o histórico fica embaixo, longe das respostas da semana aberta.
     <TelaEmpilhada key={vindasDoHistorico} titulo={textos.titulo}>
       <TrocaDeSemana
-        hoje={hoje}
-        semana={semana}
+        periodo={periodo}
         ehAtual={revisao.ehAtual}
         aoVoltar={revisao.irParaAnterior}
         aoAvancar={revisao.irParaSeguinte}

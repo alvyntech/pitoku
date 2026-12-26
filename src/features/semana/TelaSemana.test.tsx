@@ -188,6 +188,17 @@ it('volta e corrige outra semana, e não passa da atual', async () => {
   expect(tem(tela, 'Esta semana')).toBe(true)
 })
 
+it('abrir uma semana pelo histórico também avisa no VoiceOver', async () => {
+  await repositorios.revisoes.responder(tempo, '2026-12-07', 'sim')
+  const tela = await abrir()
+  await botao(tela, 'Rever ou corrigir: 7 a 13 de dezembro de 2026')
+  expect(marcadas(tela, 'Tempo extra')).toEqual(['Sim'])
+  expect(sistema.anuncios).toEqual(['7 a 13 de dezembro de 2026'])
+  await botao(tela, 'Rever ou corrigir: 14 a 20 de dezembro de 2026')
+  await botao(tela, 'Voltar para esta semana')
+  expect(sistema.anuncios.slice(1)).toEqual(['14 a 20 de dezembro de 2026', ESTA])
+})
+
 it('o histórico conta em palavras, e uma semana vazia aparece como não respondida', async () => {
   await repositorios.revisoes.responder(tempo, '2026-12-07', 'sim')
   await repositorios.revisoes.responder(pausa, '2026-12-23', 'nao_sei')
@@ -200,7 +211,7 @@ it('o histórico conta em palavras, e uma semana vazia aparece como não respond
     '14 a 20 de dezembro de 2026',
     '7 a 13 de dezembro de 2026',
   ])
-  expect(cartao(tela, semanas[0]!)).toContain('Tempo extra: Sem respostaPausa: Não sei')
+  expect(cartao(tela, semanas[0]!)).toBe(`${semanas[0]}Pausa: Não seiRever ou corrigir`)
   expect(cartao(tela, semanas[1]!)).toBe(`${semanas[1]}Não respondidaRever ou corrigir`)
 
   await botao(tela, `Rever ou corrigir: ${semanas[1]}`)
@@ -263,6 +274,21 @@ it('se não der para guardar, avisa no apoio, não marca, e outro toque tenta de
   await responder(tela, 'Pausa', 'Sim')
   expect(tem(tela, NAO_GUARDOU)).toBe(false)
   expect(marcadas(tela, 'Pausa')).toEqual(['Sim'])
+})
+
+it('em toques seguidos, o aviso some se só o primeiro não foi guardado', async () => {
+  const tela = await abrir()
+  vi.spyOn(repositorios.revisoes, 'responder').mockRejectedValueOnce(new Error('cheio'))
+  await act(async () => {
+    for (const resposta of ['Sim', 'Não']) {
+      const { onPress } = achar(grupo(tela, 'Pausa'), 'Pressable', resposta).props
+      ;(onPress as () => void)()
+    }
+  })
+  await esperar()
+  expect(marcadas(tela, 'Pausa')).toEqual(['Não'])
+  expect(await guardadas()).toMatchObject([{ resposta: 'nao' }])
+  expect(tem(tela, NAO_GUARDOU)).toBe(false)
 })
 
 it('se não der para ler, avisa em vez de parecer vazio, e deixa tentar de novo', async () => {

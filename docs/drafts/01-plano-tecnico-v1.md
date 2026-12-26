@@ -96,7 +96,7 @@ Abre em `/apoios-da-semana`, por um cartão na aba Plano escolar que aparece qua
 - A semana vai de segunda a domingo, no calendário do aparelho, e é guardada pela segunda-feira. Se ela vira com a tela aberta, a tela passa para a nova. Quem está vendo uma semana antiga continua nela.
 - Cada resposta é guardada no toque. Outro toque troca, e **Tirar resposta** deixa o apoio como estava. A resposta de um apoio arquivado pode ser trocada, mas não tirada: sem ela, o apoio sairia da semana.
 - Dá para voltar a qualquer semana, e nunca passar da atual. Não há prazo para responder.
-- “Semanas anteriores” vai da semana passada até a primeira com resposta, oito por vez, com a palavra marcada em cada apoio. Uma semana inteira sem resposta aparece só como “Não respondida”. Antes da primeira resposta, a lista não aparece.
+- “Semanas anteriores” vai da semana passada até a primeira com resposta, oito por vez, com a palavra marcada em cada apoio. Um apoio sem resposta não aparece ali, porque pode ter sido criado depois daquela semana. Ao abrir a semana, dá para responder a todos os apoios ativos. Uma semana inteira sem resposta aparece só como “Não respondida”. Antes da primeira resposta, a lista não aparece.
 - O protótipo mostra “1 de 3 apoios revisados”, uma porcentagem e uma barra. Elas ficaram fora: parecem nota, e o [ADR 0003](../adr/0003-registrar-sem-interpretar.md) não permite.
 - O app não lembra de responder. O cartão do plano também não diz que falta.
 
@@ -137,7 +137,7 @@ Abre em `/apoios-da-semana`, por um cartão na aba Plano escolar que aparece qua
 | Conferir a cópia em aparelho | Os testes guardam e restauram com SQLite e OpenSSL de verdade, sem simulador. Falta compilar com a biblioteca nova, levar uma cópia do iPhone para o Android e de volta, tudo em modo avião, medir a derivação em um celular simples e ver as telas com leitor de tela e letra grande ([#27](https://github.com/alvyntech/pitoku/issues/27)) | **Open** |
 | Conferir Hoje em aparelho | O layout foi calculado, e não visto. Falta ver os seis tipos em uma tela de 390 × 844, o calendário do sistema nos dois modos e a tela com leitor de tela e letra grande ([#16](https://github.com/alvyntech/pitoku/issues/16)) | **Open** |
 | Conferir as metas e os apoios em aparelho | Os testes percorrem a aba sobre um SQLite de verdade, sem simulador. Falta ver a folha com o teclado aberto, a pergunta antes de fechar, letra grande e leitor de tela ([#20](https://github.com/alvyntech/pitoku/issues/20), [#21](https://github.com/alvyntech/pitoku/issues/21)) | **Open** |
-| Conferir a revisão semanal em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta ver as respostas com letra grande e ouvir a troca de semana com TalkBack e VoiceOver ([#22](https://github.com/alvyntech/pitoku/issues/22)) | **Open** |
+| Conferir a revisão semanal em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta ver as respostas com letra grande e ouvir a troca de semana, pelos botões e pelo histórico, com TalkBack e VoiceOver ([#22](https://github.com/alvyntech/pitoku/issues/22)) | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
 
 ## Estimativa

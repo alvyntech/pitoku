@@ -38,10 +38,7 @@ export function Historico({ semanas, hoje, aoRever }: Props) {
             {itens.length === 0 && <Texto>{textos.naoRespondida}</Texto>}
             {itens.map(({ apoio, resposta }) => (
               <Texto key={apoio.id}>
-                {textos.historico.item(
-                  apoio.texto,
-                  resposta === null ? textos.naoRespondido : textos.respostas[resposta],
-                )}
+                {textos.historico.item(apoio.texto, textos.respostas[resposta])}
               </Texto>
             ))}
             <Botao

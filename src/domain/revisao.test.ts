@@ -61,6 +61,14 @@ it('o histórico vai da semana passada à primeira com resposta, com as vazias n
   ])
 })
 
+it('um apoio sem resposta não entra nas semanas do histórico', () => {
+  const apoios = [apoio('tempo'), apoio('criado depois')]
+  const historico = historicoDasSemanas(apoios, [revisao('tempo', '2026-12-28')], '2027-01-06')
+  expect(historico).toEqual([
+    { semana: '2026-12-28', itens: [{ apoio: apoio('tempo'), resposta: 'sim' }] },
+  ])
+})
+
 it('sem resposta em semanas anteriores, não há histórico', () => {
   expect(historicoDasSemanas([apoio('tempo')], [], '2027-01-06')).toEqual([])
   const destaSemana = [revisao('tempo', '2027-01-04')]

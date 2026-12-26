@@ -7,8 +7,8 @@ export type ItemDaRevisao = { apoio: Apoio; resposta: Resposta | null }
 export type SemanaDoHistorico = {
   /** A segunda-feira da semana. */
   semana: Data
-  /** Vazio quando a semana inteira ficou sem resposta. */
-  itens: ItemDaRevisao[]
+  /** Só os apoios com resposta. Vazio quando a semana inteira ficou sem nenhuma. */
+  itens: { apoio: Apoio; resposta: Resposta }[]
 }
 
 /** O domingo que fecha a semana deste dia. */
@@ -34,15 +34,15 @@ export function revisaoDaSemana(
 
 /**
  * As semanas antes da atual, da mais recente até a primeira com resposta. As que ficaram sem resposta
- * no meio também entram. Só organiza o que a família marcou: não soma nem compara (ADR 0003).
+ * no meio também entram. Um apoio sem resposta não aparece na semana: ele pode ter sido criado depois
+ * dela. Só organiza o que a família marcou: não soma nem compara (ADR 0003).
  */
 export function historicoDasSemanas(
   apoios: readonly Apoio[],
   revisoes: readonly RevisaoSemanal[],
   hoje: Data,
 ): SemanaDoHistorico[] {
-  const respondidas = new Set(revisoes.map(({ semana }) => semana))
-  const primeira = [...respondidas].sort()[0]
+  const primeira = revisoes.map(({ semana }) => semana).sort()[0]
   if (!primeira) return []
 
   const historico: SemanaDoHistorico[] = []
@@ -51,7 +51,9 @@ export function historicoDasSemanas(
     semana >= primeira;
     semana = somarDias(semana, -7)
   ) {
-    const itens = respondidas.has(semana) ? revisaoDaSemana(apoios, revisoes, semana) : []
+    const itens = revisaoDaSemana(apoios, revisoes, semana).flatMap(({ apoio, resposta }) =>
+      resposta === null ? [] : [{ apoio, resposta }],
+    )
     historico.push({ semana, itens })
   }
   return historico

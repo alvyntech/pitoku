@@ -79,10 +79,13 @@ export function useSemana() {
   /** Os toques entram na fila do banco e nenhum se perde. Nulo deixa o apoio sem resposta. */
   async function responder(apoioId: string, resposta: Resposta | null) {
     const chave = chaveDaFalha(semana, apoioId)
-    setFalhas((atuais) => atuais.filter((outra) => outra !== chave))
+    const tirarFalha = () => setFalhas((atuais) => atuais.filter((outra) => outra !== chave))
+    tirarFalha()
     try {
       if (resposta === null) await repositorioDeRevisoes.limpar(apoioId, semana)
       else await repositorioDeRevisoes.responder(apoioId, semana, resposta)
+      // Em toques seguidos, o anterior pode ter falhado depois que este começou.
+      tirarFalha()
       ultimaLeitura.current++
       setDados(
         (atual) =>
