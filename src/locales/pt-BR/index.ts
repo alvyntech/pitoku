@@ -1,6 +1,7 @@
 import type { Termos } from '@/domain/localidade'
 import { ajuda } from './ajuda'
 import { ajustes } from './ajustes'
+import { apagar } from './apagar'
 import { banco } from './banco'
 import { boasVindas } from './boasVindas'
 import { copia } from './copia'
@@ -11,11 +12,13 @@ import { navegacao } from './navegacao'
 import { plano } from './plano'
 import { registro } from './registro'
 import { reuniao } from './reuniao'
+import { semana } from './semana'
 
 // Uma linha por funcionalidade, em ordem alfabética.
 export const ptBR = (termos: Termos) => ({
   ajuda: ajuda(termos),
   ajustes: ajustes(),
+  apagar: apagar(),
   banco: banco(),
   boasVindas: boasVindas(termos),
   copia: copia(),
@@ -26,4 +29,5 @@ export const ptBR = (termos: Termos) => ({
   plano: plano(termos),
   registro: registro(termos),
   reuniao: reuniao(),
+  semana: semana(),
 })

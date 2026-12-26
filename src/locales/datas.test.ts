@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 
 import { datas } from './pt-BR/datas'
 
-const { porExtenso, curta } = datas()
+const { porExtenso, curta, semana } = datas()
 const HOJE = '2026-12-25'
 
 it.each([
@@ -20,4 +20,15 @@ it.each([
   ['2025-12-24', '24 de dez de 2025'],
 ])('%s na lista é %s', (data, texto) => {
   expect(curta(data, HOJE)).toBe(texto)
+})
+
+it.each([
+  ['2026-12-21', '21 a 27 de dezembro'],
+  ['2026-06-01', '1º a 7 de junho'],
+  ['2026-10-26', '26 de outubro a 1º de novembro'],
+  ['2025-12-15', '15 a 21 de dezembro de 2025'],
+  ['2025-09-29', '29 de setembro a 5 de outubro de 2025'],
+  ['2026-12-28', '28 de dezembro de 2026 a 3 de janeiro de 2027'],
+])('a semana de %s é %s', (segunda, texto) => {
+  expect(semana(segunda, HOJE)).toBe(texto)
 })

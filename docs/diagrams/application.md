@@ -39,11 +39,14 @@ flowchart LR
     Abas -->|Registrar| N
     N -->|guardado, com Desfazer| H
     D & H -->|toque em um registro| E["Registro"]
+    P -->|Revisar apoios| S["Apoios da semana"]
     Abas -->|menu| A["Ajuda"]
     Abas -->|menu| J["Ajustes"]
     J --> G["Guardar uma cópia"]
     J --> C["Trazer uma cópia"]
     C -->|diário trocado| H
+    J --> X["Apagar tudo"]
+    X -->|duas confirmações| V
     V -->|já tenho uma cópia| H
 ```
 

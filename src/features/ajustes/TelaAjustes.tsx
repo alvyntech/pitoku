@@ -1,3 +1,4 @@
+import { CartaoDeApagar } from '@/features/apagar/CartaoDeApagar'
 import { CartaoDaCopia } from '@/features/copia/CartaoDaCopia'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { EmConstrucao } from '@/features/navegacao/EmConstrucao'
@@ -10,6 +11,7 @@ export function TelaAjustes() {
     <TelaEmpilhada titulo={ajustes.titulo}>
       <CartaoDaCopia />
       <EmConstrucao descricao={ajustes.descricao} />
+      <CartaoDeApagar />
     </TelaEmpilhada>
   )
 }

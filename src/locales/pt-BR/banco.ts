@@ -40,6 +40,13 @@ const falhas: Record<FalhaAoAbrir, TextoDaFalha> = {
       'Instale a versão mais recente do Pitoku para abrir o diário.',
     ],
   },
+  'apagar-incompleto': {
+    titulo: 'Falta terminar de apagar',
+    paragrafos: [
+      'Uma parte do que o app guardou ainda está neste aparelho.',
+      'Tente de novo. Se continuar, feche o app e abra outra vez: ele termina de apagar antes de começar um diário novo.',
+    ],
+  },
   'arquivo-legivel': {
     titulo: 'O arquivo do diário está sem proteção',
     paragrafos: [
