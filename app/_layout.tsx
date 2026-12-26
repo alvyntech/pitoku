@@ -2,6 +2,7 @@ import { Stack, ThemeProvider } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 
 import { useTemaDoFundo } from '@/features/abertura/useTemaDoFundo'
+import { PortaDoBanco } from '@/features/banco/PortaDoBanco'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 
 export default function Layout() {
@@ -9,7 +10,9 @@ export default function Layout() {
     <ThemeProvider value={useTemaDoFundo()}>
       <LocalidadeProvider>
         <StatusBar style="auto" />
-        <Stack screenOptions={{ headerShown: false }} />
+        <PortaDoBanco>
+          <Stack screenOptions={{ headerShown: false }} />
+        </PortaDoBanco>
       </LocalidadeProvider>
     </ThemeProvider>
   )

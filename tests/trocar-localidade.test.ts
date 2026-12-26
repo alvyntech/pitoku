@@ -10,12 +10,14 @@ import { LOCALIDADE_PADRAO } from '@/localidades'
 const navegador = vi.hoisted(() => ({ Telas: (): React.ReactNode => null }))
 
 vi.mock('react-native', () => ({
+  Pressable: 'Pressable',
   ScrollView: 'ScrollView',
   Text: 'Text',
   StyleSheet: { create: (estilos: object) => estilos },
   useColorScheme: () => 'light',
 }))
 vi.mock('react-native-safe-area-context', () => ({ SafeAreaView: 'SafeAreaView' }))
+vi.mock('@/data/banco/banco', () => ({ abrirBanco: async () => ({ tipo: 'aberto', banco: {} }) }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
 vi.mock('expo-router', () => ({
