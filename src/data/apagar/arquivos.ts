@@ -48,7 +48,8 @@ function temDados(item: File | Directory): boolean {
 
 /**
  * Esvazia as pastas de arquivos temporários. O sistema também usa essas pastas e pode não deixar apagar
- * o que é dele. Isso não conta como falha, desde que não sobre nada da família.
+ * o que é dele. Isso só conta como falha se sobrar um arquivo de `TEM_DADOS`. Imagens de tela do sistema
+ * não contam, e elas podem mostrar o diário: veja o ADR 0009.
  */
 export async function apagarTemporarios(): Promise<void> {
   const pastas = [
