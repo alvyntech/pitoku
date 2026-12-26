@@ -59,6 +59,8 @@ const { registros } = useRepositorios()
 const lista = await registros.listar(id)
 ```
 
+Para mudar o apelido ou o ano, chame `useEditarPerfil()`. As telas abertas mostram o valor novo sem serem refeitas.
+
 Quem troca o diário inteiro, como a cópia, chama `useRecarregarDiario()` no fim: ele lê o perfil de novo e refaz as telas abertas.
 
 ## Imports

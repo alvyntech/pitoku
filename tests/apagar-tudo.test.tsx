@@ -24,6 +24,7 @@ const router = vi.hoisted(() => ({ navigate: vi.fn(), dismissTo: vi.fn() }))
 const CASA = '/app'
 const PASTA = `${CASA}/Documents/SQLite`
 const BANCO = `${PASTA}/pitoku.db`
+const APARENCIA = `${PASTA}/pitoku.aparencia.json`
 const MARCA = `${PASTA}/pitoku.apagando`
 const CACHE = `${CASA}/Library/Caches`
 
@@ -114,6 +115,14 @@ vi.mock('expo-file-system', async () => {
     create() {
       if (aparelho.discoCheio) throw new Error('disco cheio')
       aparelho.disco.set(this.caminho, '')
+    }
+    textSync() {
+      const conteudo = aparelho.disco.get(this.caminho)
+      if (typeof conteudo !== 'string') throw new Error('não existe')
+      return conteudo
+    }
+    writeSync(conteudo: string) {
+      aparelho.disco.set(this.caminho, conteudo)
     }
     open = () => ({ readBytes: async () => new Uint8Array(16).fill(7), close: () => {} })
   }
@@ -250,12 +259,10 @@ it('em Ajustes, o toque só abre a tela', async () => {
   await appComDiario()
   const antes = guardado()
   const { TelaAjustes } = await import('@/features/ajustes/TelaAjustes')
-  const { LocalidadeProvider } = await import('@/features/localidade/LocalidadeProvider')
-  const ajustes = await renderizar(
-    <LocalidadeProvider>
-      <TelaAjustes />
-    </LocalidadeProvider>,
-  )
+  const { default: Layout } = await import('../app/_layout')
+  aparelho.Telas = TelaAjustes
+  const ajustes = await renderizar(<Layout />)
+  await ate(ajustes, 'Ver como apagar tudo')
   await tocar(ajustes, 'Pressable', 'Ver como apagar tudo')
   expect(router.navigate).toHaveBeenLastCalledWith('/apagar-tudo')
   expect(guardado()).toEqual(antes)
@@ -308,6 +315,34 @@ it.each([
   await ate(app, 'Abrir diário')
   await esperaAparelhoVazio(antiga)
   expect(sistema.alertas.at(-1)?.titulo).toBe('Tudo foi apagado')
+})
+
+it('leva junto a aparência escolhida, e o app volta a seguir o aparelho na hora', async () => {
+  const app = await appComDiario()
+  aparelho.disco.set(APARENCIA, JSON.stringify({ tema: 'escuro', movimento: 'reduzido' }))
+  const reaberto = await abrirApp('O diário de Léo')
+  expect(sistema.modoFixado).toBe('dark')
+  const antiga = chave()
+  await confirmar(reaberto)
+  await ate(reaberto, 'Abrir diário')
+  await esperaAparelhoVazio(antiga)
+  expect(sistema.modoFixado).toBe('auto')
+  expect(textoDe(app)).toContain('a aparência escolhida em Ajustes')
+})
+
+it('se o app fechar no meio, também esquece a aparência ao terminar', async () => {
+  const app = await appComDiario()
+  aparelho.disco.set(APARENCIA, JSON.stringify({ tema: 'escuro', movimento: 'reduzido' }))
+  aparelho.presos.add(BANCO)
+  aparelho.presos.add(APARENCIA)
+  await confirmar(app)
+  await ate(app, 'Falta terminar de apagar')
+  expect(caminhos()).toContain(APARENCIA)
+
+  aparelho.presos.clear()
+  await abrirApp('Abrir diário')
+  expect(caminhos()).toEqual([BANCO])
+  expect(sistema.modoFixado).toBe('auto')
 })
 
 it('se o app fechar no meio, termina antes de abrir o próximo diário', async () => {
