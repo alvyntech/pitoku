@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, as metas e os apoios do plano, a revisão semanal dos apoios, as outras abas com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios e a cópia cifrada. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, as metas e os apoios do plano, a revisão semanal dos apoios, as outras abas com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada e o apagar tudo. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -123,6 +123,14 @@ Abre em `/apoios-da-semana`, por um cartão na aba Plano escolar que aparece qua
 - O protótipo mostra “1 de 3 apoios revisados”, uma porcentagem e uma barra. Elas ficaram fora: parecem nota, e o [ADR 0003](../adr/0003-registrar-sem-interpretar.md) não permite.
 - O app não lembra de responder. O cartão do plano também não diz que falta.
 
+## Apagar tudo
+
+Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](../adr/0009-apagar-tudo-com-marca.md). **Decided**
+
+- São dois passos depois de Ajustes: o botão da tela e a pergunta do sistema. O toque em Ajustes só abre a tela.
+- A tela diz o que sai e o que fica, e oferece **Guardar uma cópia** antes. A cópia é um convite, e não uma condição.
+- No fim, o app volta às boas-vindas e avisa que tudo foi apagado.
+
 ## Regras que os testes precisam cobrir
 
 - O resumo abre por “O que funcionou”, mesmo sem exemplos no período.
@@ -139,6 +147,7 @@ Abre em `/apoios-da-semana`, por um cartão na aba Plano escolar que aparece qua
 - Todo texto da Ajuda mostra a fonte e a data, abre sem internet e não acusa a escola.
 - O banco aberto responde a `PRAGMA cipher_version`, e o projeto nativo gerado liga o SQLCipher.
 - Sem a chave ou sem o cofre, o app explica e não altera nada.
+- Apagar tudo pede duas confirmações, não deixa banco, chave nem arquivo temporário da família e termina na próxima abertura se o app fechar no meio.
 - As boas-vindas aparecem só sem perfil, e uma falha de leitura não oferece criar outro diário.
 - Dia completo é guardado com um toque, uma vez por dia, e pode ser desfeito.
 - Os seis tipos aparecem sem rolar em 390 × 844, e Hoje não mostra sequência de dias nem cobrança.
@@ -161,6 +170,7 @@ Abre em `/apoios-da-semana`, por um cartão na aba Plano escolar que aparece qua
 | Telefone do MEC e Ministério Público na Ajuda | Ficaram fora. A página do MEC pede uma verificação humana e não foi lida, e cada estado tem o próprio Ministério Público. Entram quando alguém conferir na fonte | **Open** |
 | Conferir as boas-vindas em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta medir os 60 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)), quando já der para guardar registros, e ver a tela em modo avião, com leitor de tela, letra grande e teclado aberto ([#15](https://github.com/alvyntech/pitoku/issues/15)) | **Open** |
 | Conferir a cópia em aparelho | Os testes guardam e restauram com SQLite e OpenSSL de verdade, sem simulador. Falta compilar com a biblioteca nova, levar uma cópia do iPhone para o Android e de volta, tudo em modo avião, medir a derivação em um celular simples e ver as telas com leitor de tela e letra grande ([#27](https://github.com/alvyntech/pitoku/issues/27)) | **Open** |
+| Conferir o apagar tudo em aparelho | Os testes usam um cofre e um disco simulados. Falta ver, no Android e no iPhone, que não sobra arquivo no espaço do app nem chave no cofre, conferir se o sistema guardou imagens de tela com o diário ([ADR 0009](../adr/0009-apagar-tudo-com-marca.md)), fechar o app no meio, repetir em modo avião e ouvir as telas com leitor de tela ([#28](https://github.com/alvyntech/pitoku/issues/28)) | **Open** |
 | Conferir Hoje em aparelho | O layout foi calculado, e não visto. Falta ver os seis tipos em uma tela de 390 × 844, o calendário do sistema nos dois modos e a tela com leitor de tela e letra grande ([#16](https://github.com/alvyntech/pitoku/issues/16)) | **Open** |
 | Conferir o novo registro em aparelho | Os testes percorrem os seis tipos sobre um SQLite em arquivo, com outra conexão no lugar do app reaberto. Falta fechar o app à força com o banco cifrado, receber uma ligação no meio do texto, ver a volta para Hoje, o teclado, a letra grande e o leitor de tela ([#17](https://github.com/alvyntech/pitoku/issues/17)), e medir os 20 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)) | **Open** |
 | Conferir as metas e os apoios em aparelho | Os testes percorrem a aba sobre um SQLite de verdade, sem simulador. Falta ver a folha com o teclado aberto, a pergunta antes de fechar, letra grande e leitor de tela ([#20](https://github.com/alvyntech/pitoku/issues/20), [#21](https://github.com/alvyntech/pitoku/issues/21)) | **Open** |

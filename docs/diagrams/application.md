@@ -44,6 +44,8 @@ flowchart LR
     J --> G["Guardar uma cópia"]
     J --> C["Trazer uma cópia"]
     C -->|diário trocado| H
+    J --> X["Apagar tudo"]
+    X -->|duas confirmações| V
     V -->|já tenho uma cópia| H
 ```
 

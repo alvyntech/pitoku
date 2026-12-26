@@ -28,6 +28,7 @@ O banco cifrado do [ADR 0002](0002-banco-cifrado-com-sqlcipher.md) depende de um
 | O arquivo não pode ser lido ou criado | Erro ao ler ou ao criar, por falta de espaço, por exemplo | Explica e oferece tentar de novo |
 | O diário é de uma versão mais nova do app | Uma versão do banco que o app não conhece | Explica, não altera nada e pede a versão mais recente ([ADR 0007](0007-migracoes-em-sql.md)) |
 | Build sem SQLCipher | `cipher_version` vazio, ou um banco novo que saiu legível | Recusa antes de gravar e pede a versão mais recente do app |
+| Apagar tudo foi interrompido | A marca ao lado do banco | Termina de apagar e começa um diário vazio ([ADR 0009](0009-apagar-tudo-com-marca.md)) |
 | Já havia um arquivo legível | O cabeçalho comum do SQLite | Recusa antes de gravar e explica que o arquivo está sem proteção |
 
 **Opções consideradas**
@@ -39,7 +40,7 @@ O banco cifrado do [ADR 0002](0002-banco-cifrado-com-sqlcipher.md) depende de um
 **Consequências**
 
 - Quem reinstala o app ou troca de aparelho sem a cópia cifrada perde o diário. O app diz isso em Ajustes e na tela de guardar a cópia.
-- As boas-vindas e os Ajustes trazem uma cópia ([ADR 0008](0008-formato-da-copia-cifrada.md)). A tela de falha ainda não tem um caminho para recomeçar ou trazer uma cópia, porque isso pede apagar o arquivo que não abre. Ele depende de [#28](https://github.com/alvyntech/pitoku/issues/28) e deve sempre partir de um toque da família.
+- As boas-vindas e os Ajustes trazem uma cópia ([ADR 0008](0008-formato-da-copia-cifrada.md)). A tela de falha ainda não tem um caminho para recomeçar ou trazer uma cópia, porque isso pede apagar o arquivo que não abre. O [ADR 0009](0009-apagar-tudo-com-marca.md) já define como apagar. Falta decidir como oferecer isso sem risco de perder um diário que ainda abriria, e deve sempre partir de um toque da família.
 - No Android, o próprio `expo-secure-store` remove uma entrada que não consegue mais decifrar. Ela já não servia, e o app trata o caso como banco sem chave.
 - O `expo-sqlite` é sempre compilado do código. O binário pronto do pacote usa o SQLite comum, sem cifra.
 - Preferências guardadas fora do banco também não entram no backup do Android.
