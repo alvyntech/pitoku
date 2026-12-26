@@ -4,7 +4,7 @@ Diário local para famílias acompanharem o plano escolar individualizado (**PEI
 
 **Situação:** protótipo pronto, app ainda não começado. A v1 é a fase 1 do [PRD](docs/prd-pitoku.md), para iOS e Android, em português do Brasil.
 
-[Site](https://pitoku.alvyntech.com) · [Protótipo](docs/prototype/README.md) · [Issues da v1](https://github.com/alvyntech/pitoku/issues)
+[Site](https://pitoku.alvyntech.com) · [Protótipo](docs/prototype/README.md) · [Página na Alvyn Tech](https://alvyntech.com/pitoku/) · [Board](https://github.com/orgs/alvyntech/projects/11) · [Issues da v1](https://github.com/alvyntech/pitoku/issues)
 
 ![Hoje, Novo registro, Plano escolar e Reunião no protótipo](docs/design/media/telas-do-prototipo.png)
 
