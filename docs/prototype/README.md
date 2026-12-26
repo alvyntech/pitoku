@@ -25,7 +25,7 @@ No GitHub, use **Download raw file** e abra o HTML no navegador. `index.html` e 
 | Apoios da semana | RF-05 | Sim |
 | Reunião, PDF e texto | RF-07 | Sim |
 | Ajustes, cópia cifrada, apagar tudo | RF-08 | Sim |
-| Localidade | RF-02 | Sim |
+| Localidade | RF-02 | Sim, só o Brasil |
 | Ajuda | RF-09 | Sim |
 | Perfis da família | RF-10 | Não, fase 2 |
 | Voz do jovem | RF-12 | Não, fase 2 |

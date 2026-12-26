@@ -78,5 +78,5 @@ Arquivo `.pitoku` com o diário inteiro, protegido por uma senha que a família 
 _Evite_: backup na nuvem, sincronização
 
 **Localidade**:
-Pacote de vocabulário, anos escolares, textos de ajuda e fontes de um lugar: Brasil, Ontário, Colúmbia Britânica, Saskatchewan ou Québec. Não é o idioma da interface.
+Pacote de vocabulário, anos escolares, textos de ajuda e fontes de um lugar: Brasil, Ontário, Colúmbia Britânica, Saskatchewan ou Québec. Não é o idioma da interface. A v1 traz só o Brasil.
 _Evite_: idioma, região

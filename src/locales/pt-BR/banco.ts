@@ -5,12 +5,9 @@ interface TextoDaFalha {
   paragrafos: string[]
 }
 
-export const TENTAR_DE_NOVO = 'Tentar de novo'
-export const TENTANDO = 'Tentando…'
-
 const NADA_FOI_APAGADO = 'Nada foi apagado.'
 
-export const TEXTOS_DA_FALHA: Record<FalhaAoAbrir, TextoDaFalha> = {
+const falhas: Record<FalhaAoAbrir, TextoDaFalha> = {
   'cofre-indisponivel': {
     titulo: 'Não foi possível ler a chave do diário',
     paragrafos: [
@@ -51,3 +48,9 @@ export const TEXTOS_DA_FALHA: Record<FalhaAoAbrir, TextoDaFalha> = {
     ],
   },
 }
+
+export const banco = () => ({
+  tentarDeNovo: 'Tentar de novo',
+  tentando: 'Tentando…',
+  falhas,
+})

@@ -2,12 +2,13 @@ import { Pressable, ScrollView, StyleSheet, Text, useColorScheme } from 'react-n
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import type { FalhaAoAbrir } from '@/data/banco/abertura'
-import { TENTANDO, TENTAR_DE_NOVO, TEXTOS_DA_FALHA } from './textos'
+import { FUNDO } from '@/features/abertura/fundo'
+import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 // Cores de docs/design/branding/README.md. Os tokens do app substituem estes valores.
 const CORES = {
-  claro: { fundo: '#f7f8fc', texto: '#201c3e', textoSecundario: '#676782' },
-  escuro: { fundo: '#131321', texto: '#f4f3ff', textoSecundario: '#b5b4cf' },
+  claro: { fundo: FUNDO.claro, texto: '#201c3e', textoSecundario: '#676782' },
+  escuro: { fundo: FUNDO.escuro, texto: '#f4f3ff', textoSecundario: '#b5b4cf' },
 }
 
 interface Props {
@@ -18,7 +19,8 @@ interface Props {
 
 export function TelaBancoIndisponivel({ falha, tentando, aoTentarDeNovo }: Props) {
   const cores = useColorScheme() === 'dark' ? CORES.escuro : CORES.claro
-  const { titulo, paragrafos } = TEXTOS_DA_FALHA[falha]
+  const { banco } = useTextos()
+  const { titulo, paragrafos } = banco.falhas[falha]
 
   return (
     <SafeAreaView style={[estilos.tela, { backgroundColor: cores.fundo }]}>
@@ -39,7 +41,7 @@ export function TelaBancoIndisponivel({ falha, tentando, aoTentarDeNovo }: Props
           style={[estilos.botao, { backgroundColor: cores.texto }]}
         >
           <Text style={[estilos.textoDoBotao, { color: cores.fundo }]}>
-            {tentando ? TENTANDO : TENTAR_DE_NOVO}
+            {tentando ? banco.tentando : banco.tentarDeNovo}
           </Text>
         </Pressable>
       </ScrollView>

@@ -74,6 +74,8 @@ Para instalar uma biblioteca nativa, use `npx expo install <pacote>`.
 | [`src/domain/`](src/domain/README.md) | Regras puras. Não importa React, Expo nem o banco, e o lint barra |
 | [`src/data/`](src/data/README.md) | O banco e os repositórios |
 | `plugins/` | Ajustes nos projetos nativos, aplicados pelo `expo prebuild` |
+| [`src/locales/`](src/locales/README.md) | Os textos da interface, por idioma |
+| [`src/localidades/`](src/localidades/README.md) | Os termos, as siglas e as fontes de cada lugar. A v1 tem só o Brasil |
 | `assets/marca/` | Ícones e imagem de abertura, gerados por `npm run icones` |
 | `tests/` | Testes do projeto como um todo. Os das regras ficam ao lado delas |
 
