@@ -16,10 +16,12 @@ type Props = {
   children: ReactNode
   /** Para a tela que sobe por cima das outras: troca a seta por um X. */
   modal?: boolean
+  /** Fica depois da área que rola, como o aviso com Desfazer. */
+  rodape?: ReactNode
 }
 
 /** A moldura das telas que abrem por cima das abas, com o botão de voltar. */
-export function TelaEmpilhada({ titulo, children, modal = false }: Props) {
+export function TelaEmpilhada({ titulo, children, modal = false, rodape }: Props) {
   const cores = useCores()
   const router = useRouter()
   const { navegacao } = useTextos()
@@ -51,6 +53,7 @@ export function TelaEmpilhada({ titulo, children, modal = false }: Props) {
           </Texto>
           {children}
         </ScrollView>
+        {rodape}
       </KeyboardAvoidingView>
     </SafeAreaView>
   )

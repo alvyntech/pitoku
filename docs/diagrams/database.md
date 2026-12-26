@@ -49,7 +49,7 @@ erDiagram
         text meio "código"
         real horas_fora
         bool aguardando_resposta
-        text respondida_em "data"
+        text respondida_em "data da resposta"
         text apoio_id FK
         text criado_em
     }

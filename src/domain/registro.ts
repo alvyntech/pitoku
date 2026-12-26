@@ -39,7 +39,7 @@ export type DadosDoRegistro = {
   meio: Meio | null
   horasFora: number | null
   aguardandoResposta: boolean
-  /** O dia em que a família marcou a conversa como respondida. */
+  /** O dia em que a escola respondeu à conversa, informado pela família. */
   respondidaEm: Data | null
   apoioId: string | null
 }

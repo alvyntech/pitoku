@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router'
 import CircleQuestionMark from 'lucide-react-native/icons/circle-question-mark'
 import Menu from 'lucide-react-native/icons/menu'
 import Settings from 'lucide-react-native/icons/settings'
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactElement, type ReactNode } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
@@ -16,13 +16,16 @@ import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 type Props = {
   titulo: string
-  children: ReactNode
   /** Fica depois da área que rola, como o aviso com Desfazer. */
   rodape?: ReactNode
-}
+} & (
+  | { children: ReactNode; lista?: undefined }
+  /** Para uma lista longa, que rola sozinha. Ela recebe o título para pôr no começo. */
+  | { lista: (titulo: ReactElement) => ReactNode; children?: undefined }
+)
 
 /** A moldura das quatro abas: menu no topo, título e conteúdo que rola. */
-export function TelaDeAba({ titulo, children, rodape }: Props) {
+export function TelaDeAba({ titulo, children, lista, rodape }: Props) {
   const cores = useCores()
   const router = useRouter()
   const { navegacao } = useTextos()
@@ -32,6 +35,12 @@ export function TelaDeAba({ titulo, children, rodape }: Props) {
     setMenuAberto(false)
     router.navigate(rota)
   }
+
+  const cabecalho = (
+    <Texto variante="titulo" cabecalho>
+      {titulo}
+    </Texto>
+  )
 
   return (
     <SafeAreaView
@@ -48,12 +57,14 @@ export function TelaDeAba({ titulo, children, rodape }: Props) {
           {navegacao.marca}
         </Texto>
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.conteudo}>
-        <Texto variante="titulo" cabecalho>
-          {titulo}
-        </Texto>
-        {children}
-      </ScrollView>
+      {lista ? (
+        lista(cabecalho)
+      ) : (
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.conteudo}>
+          {cabecalho}
+          {children}
+        </ScrollView>
+      )}
       {rodape}
 
       <FolhaInferior

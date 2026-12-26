@@ -2,6 +2,7 @@ import { peca } from './peca'
 
 export type Abertura = {
   value: Date
+  minimumDate?: Date
   maximumDate: Date
   onValueChange: (evento: unknown, data: Date) => void
 }
