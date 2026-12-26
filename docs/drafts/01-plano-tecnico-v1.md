@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, com uma tela inicial, e a base de textos e localidades. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, com uma tela inicial, a base de textos e localidades, e o banco com as regras e os repositórios. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -13,7 +13,7 @@ RF-01 a RF-09: um perfil, plano, registros, revisão semanal, linha do tempo, re
 | App | Expo SDK 58, React Native e TypeScript ([ADR 0004](../adr/0004-expo-sdk-58.md)) | **Decided** |
 | Banco | `expo-sqlite` com SQLCipher ([ADR 0002](../adr/0002-banco-cifrado-com-sqlcipher.md)) | **Decided** |
 | Chave do banco | `expo-secure-store` ([ADR 0005](../adr/0005-chave-e-backup-do-banco.md)) | **Decided** |
-| Migrações e consultas | Drizzle ORM, como no Tralalá | **Proposed** |
+| Migrações e consultas | SQL direto sobre o `expo-sqlite`, sem ORM ([ADR 0007](../adr/0007-migracoes-em-sql.md)) | **Decided** |
 | Interface | gluestack-ui e NativeWind, como no Tralalá, com os tokens do Pitoku | **Proposed** |
 | PDF | HTML em `expo-print` (`printToFileAsync`) e `expo-sharing` | **Decided** |
 | Textos | [Arquivos por idioma](../../src/locales/README.md), separados dos [pacotes de localidade](../../src/localidades/README.md), em TypeScript e sem biblioteca | **Decided** |
@@ -40,6 +40,7 @@ A v1 traz só o Brasil. O PRD pede cinco localidades, mas os termos de Ontário,
 - O resumo cabe em uma página A4. Quando há seleção, a prévia avisa e o texto completo traz tudo.
 - Toda meta ativa sem critério leva a pergunta ao resumo.
 - Editar um registro preserva a versão anterior.
+- Uma migração mantém todos os registros, e uma que falha não muda nada.
 - Uma cópia corrompida ou com senha errada não altera os dados atuais.
 - Trocar a localidade muda os termos e não muda registros.
 - O banco aberto responde a `PRAGMA cipher_version`, e o projeto nativo gerado liga o SQLCipher.
