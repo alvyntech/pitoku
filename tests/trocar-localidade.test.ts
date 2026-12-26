@@ -17,7 +17,12 @@ vi.mock('react-native', () => ({
 }))
 vi.mock('react-native-safe-area-context', () => ({ SafeAreaView: 'SafeAreaView' }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
-vi.mock('expo-router', () => ({ Stack: () => createElement(navegador.Telas) }))
+vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
+vi.mock('expo-router', () => ({
+  DefaultTheme: { colors: {} },
+  Stack: () => createElement(navegador.Telas),
+  ThemeProvider: Fragment,
+}))
 
 // Um lugar inventado, só para provar a troca. Não é uma localidade do app.
 const FICTICIA: Localidade = {
