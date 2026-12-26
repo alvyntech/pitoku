@@ -7,18 +7,44 @@
     "platforms": ["ios", "android"],
     "orientation": "default",
     "userInterfaceStyle": "automatic",
+    "icon": "./assets/marca/icone-ios-claro.png",
     "ios": {
       "bundleIdentifier": "com.alvyntech.pitoku",
       "supportsTablet": true,
+      "icon": {
+        "light": "./assets/marca/icone-ios-claro.png",
+        "dark": "./assets/marca/icone-ios-escuro.png",
+        "tinted": "./assets/marca/icone-ios-tingido.png"
+      },
       "infoPlist": {
         "CFBundleDevelopmentRegion": "pt-BR",
         "CFBundleLocalizations": ["pt-BR"]
       }
     },
     "android": {
-      "package": "com.alvyntech.pitoku"
+      "package": "com.alvyntech.pitoku",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/marca/icone-android-frente.png",
+        "monochromeImage": "./assets/marca/icone-android-mono.png",
+        "backgroundColor": "#ffffff"
+      }
     },
-    "plugins": ["expo-router", "expo-status-bar", "expo-system-ui"],
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-system-ui",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/marca/abertura.png",
+          "imageWidth": 160,
+          "backgroundColor": "#f7f8fc",
+          "dark": {
+            "backgroundColor": "#131321"
+          }
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
