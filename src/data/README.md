@@ -17,6 +17,7 @@ await registros.criar(perfilId, { tipo: 'dia_completo', data: '2026-03-02' })
 - Toda escrita passa por `emTransacao()`, em `banco/conexao.ts`. Uma escrita fora dela pode ser desfeita junto com outra.
 - O registro que ainda está sendo escrito fica em `rascunhos`, também no banco cifrado. `registros.criar(perfilId, dados, { doRascunho: true })` guarda e tira o rascunho juntos.
 - `registros.editar()` guarda sozinho a versão anterior.
+- `registros.apagar()` tira o registro e as versões do banco na hora e devolve o que saiu. Para desfazer, passe isso a `registros.devolver()`. Não guarde em outro lugar: quem apaga espera que não fique nada.
 
 ## A cópia cifrada
 

@@ -1,6 +1,8 @@
-import { useLocalSearchParams } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import Check from 'lucide-react-native/icons/check'
 import Clock3 from 'lucide-react-native/icons/clock-3'
+import Pencil from 'lucide-react-native/icons/pencil'
+import Trash2 from 'lucide-react-native/icons/trash-2'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
@@ -17,16 +19,28 @@ import type { Registro } from '@/domain/registro'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
 import { DesenhoDoTipo } from '@/features/registro/DesenhoDoTipo'
+import { Fatos } from './Fatos'
 import { useRegistro } from './useRegistro'
+import { VersoesAnteriores } from './VersoesAnteriores'
 
-/** Tudo o que foi guardado em um registro. O que não foi informado não aparece. */
+/** Tudo o que foi guardado em um registro, com as versões anteriores, Editar e Apagar. */
 export function TelaRegistro() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { diario, registro: textosDoRegistro, hoje: textosDeHoje } = useTextos()
   const textos = diario.registro
+  const router = useRouter()
   const { lido, hoje, falha, aviso, ...acoes } = useRegistro(id)
   const registro = lido?.registro
   const erroDeEscrita = falha !== null && falha !== 'naoLeu'
+  const apoioDe = (apoioId: string | null) =>
+    lido?.apoios.find((apoio) => apoio.id === apoioId)?.texto ?? null
+
+  const desfazer =
+    aviso === 'marcada'
+      ? acoes.desfazerResposta
+      : aviso === 'apagado' && acoes.podeDevolver
+        ? acoes.devolver
+        : undefined
 
   return (
     <TelaEmpilhada
@@ -39,7 +53,7 @@ export function TelaRegistro() {
               <AvisoComDesfazer
                 mensagem={textos[aviso]}
                 textoDesfazer={textosDeHoje.desfazer}
-                aoDesfazer={aviso === 'marcada' ? () => void acoes.desfazer() : undefined}
+                aoDesfazer={desfazer && (() => void desfazer())}
                 textoFechar={textosDeHoje.fecharAviso}
                 aoFechar={acoes.fecharAviso}
               />
@@ -54,10 +68,13 @@ export function TelaRegistro() {
           <Botao tipo="secundario" rotulo={diario.tentarDeNovo} aoTocar={() => void acoes.ler()} />
         </Cartao>
       )}
-      {lido && !registro && <Texto>{textos.ausente}</Texto>}
+      {lido && !registro && <Texto>{acoes.podeDevolver ? textos.prazo : textos.ausente}</Texto>}
       {registro && (
         <>
-          <Fatos registro={registro} apoio={lido.apoio} hoje={hoje} />
+          <Cartao>
+            <DesenhoDoTipo tipo={registro.tipo} tamanho={40} />
+            <Fatos dados={registro} apoio={apoioDe(registro.apoioId)} hoje={hoje} />
+          </Cartao>
           {registro.aguardandoResposta && (
             <Resposta
               conversa={registro}
@@ -65,47 +82,23 @@ export function TelaRegistro() {
               aoMarcar={(dia) => void acoes.marcarRespondida(dia)}
             />
           )}
+          <Botao
+            tipo="secundario"
+            icone={Pencil}
+            rotulo={textos.editar}
+            aoTocar={() => router.navigate({ pathname: '/registro/[id]/editar', params: { id } })}
+          />
+          <VersoesAnteriores versoes={lido.versoes} apoioDe={apoioDe} hoje={hoje} />
+          <Botao
+            tipo="texto"
+            icone={Trash2}
+            rotulo={textos.apagar}
+            dica={textos.dicaDeApagar}
+            aoTocar={() => void acoes.apagar()}
+          />
         </>
       )}
     </TelaEmpilhada>
-  )
-}
-
-type PropsDosFatos = { registro: Registro; apoio: string | null; hoje: Data }
-
-function Fatos({ registro, apoio, hoje }: PropsDosFatos) {
-  const { diario, registro: textos, datas } = useTextos()
-  const { tipo, data, nota, papel, meio, horasFora, respondidaEm } = registro
-  const porExtenso = (dia: Data) => diario.dia(datas.porExtenso(dia, hoje))
-
-  const fatos: [rotulo: string, valor: string | null][] = [
-    [diario.registro.data, porExtenso(data)],
-    [textos.horasFora, horasFora === null ? null : String(horasFora).replace('.', ',')],
-    [textos.meio, meio && textos.meios[meio]],
-    [textos.apoio, apoio],
-    [
-      tipo === 'ficar_em_casa' ? textos.quemPediu : textos.quemParticipou,
-      papel && textos.papeis[papel],
-    ],
-    [textos.perguntas[tipo], nota],
-    [diario.registro.respondidaEm, respondidaEm && porExtenso(respondidaEm)],
-  ]
-
-  return (
-    <Cartao>
-      <DesenhoDoTipo tipo={tipo} tamanho={40} />
-      {fatos.map(
-        ([rotulo, valor]) =>
-          valor !== null && (
-            <View key={rotulo} accessible style={estilos.fato}>
-              <Texto variante="apoio" cor="textoSecundario">
-                {rotulo}
-              </Texto>
-              <Texto>{valor}</Texto>
-            </View>
-          ),
-      )}
-    </Cartao>
   )
 }
 
@@ -146,7 +139,6 @@ function Resposta({ conversa, hoje, aoMarcar }: PropsDaResposta) {
 }
 
 const estilos = StyleSheet.create({
-  fato: { gap: ESPACO.pp },
   data: { gap: ESPACO.p },
   rodape: { gap: ESPACO.p, paddingHorizontal: ESPACO.g, paddingVertical: ESPACO.p },
 })

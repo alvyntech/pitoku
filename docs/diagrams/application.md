@@ -39,6 +39,8 @@ flowchart LR
     Abas -->|Registrar| N
     N -->|guardado, com Desfazer| H
     D & H -->|toque em um registro| E["Registro"]
+    E -->|Editar| F["Editar registro"]
+    F -->|guardado, com a versão anterior| E
     P -->|Revisar apoios| S["Apoios da semana"]
     Abas -->|menu| A["Ajuda"]
     Abas -->|menu| J["Ajustes"]

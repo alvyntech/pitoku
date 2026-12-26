@@ -328,6 +328,57 @@ describe('registros', () => {
     expect(await registros.porId(id)).toBeNull()
     expect(await contar('registro_versao')).toBe(0)
   })
+
+  const retrato = async () => [
+    await conexao.getAllAsync('SELECT * FROM registro ORDER BY id', []),
+    await conexao.getAllAsync('SELECT * FROM registro_versao ORDER BY rowid', []),
+  ]
+
+  it('devolver traz de volta tudo igual, coluna por coluna, com as versões na ordem', async () => {
+    const { apoios, registros } = repositorios
+    const apoio = await apoios.criar(perfilId, { texto: 'Roteiro visual' })
+    await registros.criar(perfilId, { tipo: 'dia_completo', data: '2026-03-09' })
+    const { id } = await registros.criar(perfilId, conversa)
+    // As duas no mesmo instante: só a ordem no banco diz qual veio antes.
+    await registros.editar(id, { respondidaEm: '2026-03-07' })
+    await registros.editar(id, { tipo: 'funcionou', apoioId: apoio.id, nota: "a'); --" })
+    const antes = await retrato()
+    const [registro, versoes] = [await registros.porId(id), await registros.versoes(id)]
+    expect(versoes).toHaveLength(2)
+
+    hora = new Date('2026-03-20T09:00:00.000Z')
+    const apagado = await registros.apagar(id)
+    expect(await contar('registro')).toBe(1)
+    await registros.devolver(apagado)
+
+    expect(await retrato()).toEqual(antes)
+    expect(await registros.porId(id)).toEqual(registro)
+    expect(await registros.versoes(id)).toEqual(versoes)
+  })
+
+  it('se devolver falhar no meio, não volta um registro sem histórico, e dá para repetir', async () => {
+    const { registros } = repositorios
+    const { id } = await registros.criar(perfilId, conversa)
+    await registros.editar(id, { nota: 'Outra' })
+    const antes = await retrato()
+    const apagado = await registros.apagar(id)
+    await conexao.execAsync(
+      "CREATE TRIGGER falha AFTER INSERT ON registro_versao BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
+    )
+    await expect(registros.devolver(apagado)).rejects.toThrow('disco cheio')
+    expect(await registros.porId(id)).toBeNull()
+
+    await conexao.execAsync('DROP TRIGGER falha')
+    await registros.devolver(apagado)
+    expect(await retrato()).toEqual(antes)
+  })
+
+  it('o dia completo que está sendo editado não repete a si mesmo', async () => {
+    const { registros } = repositorios
+    const { id } = await registros.criar(perfilId, { tipo: 'dia_completo', data: '2026-03-09' })
+    expect(await registros.temDiaCompleto(perfilId, '2026-03-09')).toBe(true)
+    expect(await registros.temDiaCompleto(perfilId, '2026-03-09', id)).toBe(false)
+  })
 })
 
 describe('rascunho', () => {

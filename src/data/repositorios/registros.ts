@@ -22,6 +22,15 @@ export type FiltroDeRegistros = {
   limite?: number
 }
 
+/**
+ * O que saiu do banco ao apagar: o registro e as versões, coluna por coluna. Existe só na memória,
+ * para o Desfazer. Quem recebe não lê nem muda: devolve inteiro a `devolver`, ou esquece.
+ */
+export type RegistroApagado = {
+  readonly registro: Record<string, Valor>
+  readonly versoes: readonly Record<string, Valor>[]
+}
+
 type Linha = Omit<Registro, 'aguardandoResposta'> & { aguardandoResposta: number }
 
 const SELECIONAR = `SELECT id, perfil_id AS perfilId, tipo, data, nota, papel, meio,
@@ -46,6 +55,15 @@ const valoresDe = (dados: DadosDoRegistro): Valor[] => [
   dados.respondidaEm,
   dados.apoioId,
 ]
+
+/** Os nomes das colunas vêm do próprio banco, e nunca de fora. */
+const inserir = (conexao: Conexao, tabela: string, linha: Record<string, Valor>) => {
+  const colunas = Object.keys(linha)
+  return conexao.runAsync(
+    `INSERT INTO ${tabela} (${colunas.join(', ')}) VALUES (${colunas.map(() => '?').join(', ')})`,
+    Object.values(linha),
+  )
+}
 
 export function repositorioDeRegistros(conexao: Conexao, { novoId, agora }: Origem) {
   async function porId(id: string): Promise<Registro | null> {
@@ -82,10 +100,12 @@ export function repositorioDeRegistros(conexao: Conexao, { novoId, agora }: Orig
       return linhas.map(daLinha)
     },
 
-    async temDiaCompleto(perfilId: string, data: Data): Promise<boolean> {
+    /** `foraEste` é o registro que está sendo editado: ele não repete a si mesmo. */
+    async temDiaCompleto(perfilId: string, data: Data, foraEste = ''): Promise<boolean> {
       const linha = await conexao.getFirstAsync(
-        "SELECT 1 FROM registro WHERE perfil_id = ? AND tipo = 'dia_completo' AND data = ?",
-        [perfilId, data],
+        `SELECT 1 FROM registro
+         WHERE perfil_id = ? AND tipo = 'dia_completo' AND data = ? AND id <> ?`,
+        [perfilId, data, foraEste],
       )
       return linha !== null
     },
@@ -159,8 +179,31 @@ export function repositorioDeRegistros(conexao: Conexao, { novoId, agora }: Orig
       }))
     },
 
-    /** Apaga o registro e as versões anteriores dele. */
-    apagar: (id: string): Promise<void> =>
-      escreverUma(conexao, 'DELETE FROM registro WHERE id = ?', [id]),
+    /**
+     * Apaga na hora o registro e as versões anteriores dele. O que saiu volta para quem chamou, que
+     * pode passar a `devolver`. No banco não fica nada, nem marcado como apagado.
+     */
+    apagar: (id: string): Promise<RegistroApagado> =>
+      emTransacao(conexao, async () => {
+        const registro = await conexao.getFirstAsync<Record<string, Valor>>(
+          'SELECT * FROM registro WHERE id = ?',
+          [id],
+        )
+        if (!registro) throw new Error('Nada foi apagado: o registro não existe mais')
+        const versoes = await conexao.getAllAsync<Record<string, Valor>>(
+          'SELECT * FROM registro_versao WHERE registro_id = ? ORDER BY rowid',
+          [id],
+        )
+        // As versões saem junto, pela ligação entre as tabelas.
+        await conexao.runAsync('DELETE FROM registro WHERE id = ?', [id])
+        return { registro, versoes }
+      }),
+
+    /** Desfaz `apagar`: o registro volta com o mesmo id, a mesma hora e as mesmas versões. */
+    devolver: ({ registro, versoes }: RegistroApagado): Promise<void> =>
+      emTransacao(conexao, async () => {
+        await inserir(conexao, 'registro', registro)
+        for (const versao of versoes) await inserir(conexao, 'registro_versao', versao)
+      }),
   }
 }

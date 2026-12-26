@@ -39,7 +39,7 @@ Tudo fica em `pitoku.db`, cifrado com SQLCipher ([ADR 0002](../adr/0002-banco-ci
 | `meta` | A meta e o critério, copiados do plano | Lembrar o que foi combinado | Apagar tudo ou trocar por uma cópia. Sair do plano só arquiva |
 | `apoio` | O apoio combinado com a escola | O mesmo | Apagar tudo ou trocar por uma cópia. Sair do plano só arquiva |
 | `revisao_semanal` | Sim, Em parte, Não ou Não sei, por apoio e semana | Ver o que aconteceu com cada apoio | A família tirar a resposta, Apagar tudo ou trocar por uma cópia |
-| `registro` | Tipo, data, horas fora, papel, meio, resposta pendente, apoio que ajudou e texto livre | O diário | Desfazer, logo depois de guardar. Depois, Apagar tudo ou trocar por uma cópia |
+| `registro` | Tipo, data, horas fora, papel, meio, resposta pendente, apoio que ajudou e texto livre | O diário | A família apagar o registro ou desfazer logo depois de guardar, Apagar tudo ou trocar por uma cópia |
 | `registro_versao` | Como o registro era antes de cada edição | Não perder o que já foi escrito | O registro ser apagado, Apagar tudo ou trocar por uma cópia |
 | `rascunho` | O registro que está sendo escrito | Não perder o texto se o app fechar | Guardar, sair sem guardar, Apagar tudo ou trocar por uma cópia |
 
@@ -187,9 +187,9 @@ A gravidade e a chance são uma estimativa da equipe, com as medidas de hoje. O 
 
 | Direito | Como a família exerce |
 |---|---|
-| Ver e corrigir | No app. O apelido e o ano escolar mudam em Ajustes. Registros antigos ainda não podem ser editados: é a [#19](https://github.com/alvyntech/pitoku/issues/19) |
+| Ver e corrigir | No app. O apelido e o ano escolar mudam em Ajustes. Um registro é corrigido na tela dele, que também mostra as versões anteriores |
 | Levar embora | **Guardar uma cópia**. O arquivo só abre no Pitoku |
-| Apagar | **Apagar tudo**, sem pedir a ninguém. Não temos o que apagar do nosso lado. Um registro sozinho só sai com **Desfazer**, logo depois de guardar: apagar um antigo é a [#19](https://github.com/alvyntech/pitoku/issues/19) |
+| Apagar | **Apagar tudo**, sem pedir a ninguém. Não temos o que apagar do nosso lado. **Apagar registro** tira do banco, na hora, o registro e as versões anteriores. Dá para desfazer até sair da tela ou fechar o aviso; até lá, o que saiu fica só na memória do app |
 | Perguntar ou pedir algo sobre e-mail e beta | `contato@alvyntech.com` |
 
 O jovem também tem direitos sobre o que se escreve dele. A v1 é usada pela família e não tem um espaço dele: a Voz do jovem é da fase 2.

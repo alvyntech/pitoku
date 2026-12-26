@@ -67,6 +67,7 @@ const papeis = (termos: Termos): Record<Papel, string> => ({
 
 export const registro = (termos: Termos) => ({
   titulo: 'Novo registro',
+  escolhaUmaOpcao: 'Escolha uma opção',
   escolhaOTipo: 'O que você quer guardar?',
   trocarTipo: 'Trocar o tipo',
   data: 'Data',
@@ -94,6 +95,15 @@ export const registro = (termos: Termos) => ({
   tentarDeNovo: 'Tentar de novo',
   recuperado: 'Você já tinha começado este registro. Pode continuar de onde parou.',
   comecarOutro: 'Começar outro',
+  editar: {
+    titulo: 'Editar registro',
+    guardar: 'Guardar alterações',
+    tipo: 'Qual tipo combina melhor?',
+    semResposta: 'Não informado',
+    respondida: 'Respondida',
+    respostaAntes: 'O dia da resposta ficou antes da conversa. Confira as duas datas.',
+    naoLeu: 'Não foi possível abrir o registro para editar. Nada foi apagado.',
+  },
   descartar: {
     titulo: 'Começar outro registro?',
     mensagem: 'O que está neste ainda não foi guardado e vai se perder.',

@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros e o detalhe de cada registro, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião provisória, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada, o apagar tudo, os Ajustes e a tela Sobre. As regras do resumo da reunião também existem, ainda sem tela. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros, o detalhe de cada registro com editar, histórico e apagar, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião provisória, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada, o apagar tudo, os Ajustes e a tela Sobre. As regras do resumo da reunião também existem, ainda sem tela. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -106,6 +106,28 @@ A linha do tempo do RF-06, do mais recente ao mais antigo, com um título por di
 - **Marcar como respondida** fica no detalhe. O dia já vem como hoje e pode ser outro, desde o dia da conversa. A conversa sai das pendências, continua no diário e a tela oferece **Desfazer**.
 - Marcar e desfazer são edições: cada uma guarda a versão anterior.
 
+### Editar
+
+Abre em `/registro/[id]/editar`, com o formulário do novo registro já preenchido. **Decided**
+
+- Dá para mudar tudo, também o tipo e a data. Em uma conversa, a resposta pode ser “Não informado”, “Aguardando resposta” ou “Respondida”, com o dia.
+- Se a data da conversa passar do dia da resposta, a tela avisa e não guarda. O app não corrige uma das duas sozinho.
+- Mudar para **Dia completo** segue a regra de não repetir o dia.
+- Guardar sem mudar nada não cria versão.
+- Ao trocar o tipo, os campos que o novo não tem saem do registro e continuam na versão anterior.
+- A edição não vira rascunho. Se o app fechar no meio, o registro continua como estava, e a mudança se perde. O rascunho é um só, e é do registro novo, que ainda não existe em nenhum outro lugar.
+- **Ver as versões anteriores** fica no detalhe, recolhido. Cada versão aparece inteira, com o dia e a hora até quando valeu. O app não marca o que mudou nem deixa voltar a uma versão com um toque: a família edita de novo.
+
+### Apagar
+
+Fica no detalhe do registro. Um toque apaga, sem pergunta, porque dá para desfazer. **Decided**
+
+- O registro e as versões saem do banco na hora, na mesma transação. Nada fica marcado como apagado, então a cópia cifrada também não leva o que a família já tirou.
+- O que saiu fica só na memória da tela. **Desfazer** devolve tudo com os mesmos ids, datas e versões.
+- O prazo não tem relógio, para não apressar ninguém. Ele termina quando a pessoa sai da tela ou fecha o aviso, e a tela diz isso.
+- Se o app fechar durante o prazo, o registro continua apagado. A outra saída, trazê-lo de volta na próxima abertura, pediria guardar no banco o que a família mandou apagar.
+- O SQLCipher liga o `secure_delete` do SQLite em todo banco cifrado: o espaço de uma linha apagada é coberto com zeros. Os testes ligam a mesma opção e procuram o texto no arquivo.
+
 ## Metas
 
 Ficam na aba Plano escolar, que é montada por seções: metas e apoios. **Decided**
@@ -202,7 +224,8 @@ Sai de Ajustes. Conta onde os dados ficam, o que acontece ao apagar o app e o qu
 - Arquivar uma meta não apaga registros nem revisões.
 - Um apoio arquivado sai da próxima revisão e continua nas anteriores.
 - Uma semana sem resposta aparece como não respondida, e a revisão não mostra porcentagem, soma nem cobrança.
-- Editar um registro preserva a versão anterior.
+- Editar um registro preserva a versão anterior, com data e hora.
+- Desfazer devolve o registro apagado igual, com o histórico. Durante o prazo, depois dele e se o app fechar no meio, nada do registro fica no banco.
 - Os filtros do diário valem juntos, também com 1.000 registros, e uma conversa respondida sai das pendências e continua no diário.
 - Uma migração mantém todos os registros, e uma que falha não muda nada.
 - Uma cópia corrompida, cortada, de uma versão futura ou com senha errada não altera os dados atuais. Uma troca que falha no meio também não.
@@ -247,6 +270,7 @@ Sai de Ajustes. Conta onde os dados ficam, o que acontece ao apagar o app e o qu
 | Conferir Hoje em aparelho | O layout foi calculado, e não visto. Falta ver os seis tipos em uma tela de 390 × 844, o calendário do sistema nos dois modos e a tela com leitor de tela e letra grande ([#16](https://github.com/alvyntech/pitoku/issues/16)) | **Open** |
 | Conferir o novo registro em aparelho | Os testes percorrem os seis tipos sobre um SQLite em arquivo, com outra conexão no lugar do app reaberto. Falta fechar o app à força com o banco cifrado, receber uma ligação no meio do texto, ver a volta para Hoje, o teclado, a letra grande e o leitor de tela ([#17](https://github.com/alvyntech/pitoku/issues/17)), e medir os 20 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)) | **Open** |
 | Conferir o Diário em aparelho | Os testes conferem os filtros e a consulta com 1.000 registros fictícios em um SQLite sem cifra, e montam a lista sem medir a rolagem. Falta rolar 1.000 registros com o banco cifrado em um celular simples e ver a tela com leitor de tela e letra grande ([#18](https://github.com/alvyntech/pitoku/issues/18)) | **Open** |
+| Conferir editar e apagar em aparelho | Os testes percorrem as duas telas sobre um SQLite em arquivo, sem cifra e com a pilha de telas simulada. Falta ver a volta da edição para o registro, o gesto e o Voltar do Android, fechar o app durante o prazo de desfazer com o banco cifrado e ouvir as telas com leitor de tela e letra grande ([#19](https://github.com/alvyntech/pitoku/issues/19)) | **Open** |
 | Conferir as metas e os apoios em aparelho | Os testes percorrem a aba sobre um SQLite de verdade, sem simulador. Falta ver a folha com o teclado aberto, a pergunta antes de fechar, letra grande e leitor de tela ([#20](https://github.com/alvyntech/pitoku/issues/20), [#21](https://github.com/alvyntech/pitoku/issues/21)) | **Open** |
 | Conferir a revisão semanal em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta ver as respostas com letra grande e ouvir a troca de semana, pelos botões e pelo histórico, com TalkBack e VoiceOver ([#22](https://github.com/alvyntech/pitoku/issues/22)) | **Open** |
 | Publicar a política e capturar a rede | A [avaliação de impacto](../privacidade/avaliacao-de-impacto.md) e a política estão escritas, e as bibliotecas foram auditadas no código. Falta publicar a página, capturar a rede com um build de lançamento e passar pela revisão jurídica ([#40](https://github.com/alvyntech/pitoku/issues/40), [#41](https://github.com/alvyntech/pitoku/issues/41)) | **Open** |
