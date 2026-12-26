@@ -1,6 +1,28 @@
-import type { Termos } from '@/domain/localidade'
-
-export const hoje = ({ plano }: Termos) => ({
+export const hoje = () => ({
   titulo: 'Hoje',
-  descricao: `O diário da família para acompanhar o ${plano.sigla}. Aqui vão ficar os seis tipos de registro e os últimos dias anotados.`,
+  dataEscolhida: (dia: string) => dia.charAt(0).toUpperCase() + dia.slice(1),
+  dicaDaData: 'Escolhe o dia do registro',
+  tituloDaData: 'Dia do registro',
+  usarData: 'Usar esta data',
+  cancelar: 'Cancelar',
+  voltarParaHoje: 'Voltar para hoje',
+  pergunta: (apelido: string) => `Como foi o dia de ${apelido}?`,
+  umToque: 'Um toque em Dia completo já guarda.',
+  dicaDiaCompleto: 'Guarda na hora. Dá para desfazer.',
+  guardado: 'Dia completo guardado.',
+  guardadoEm: (dia: string) => `Dia completo de ${dia.toLowerCase()} guardado.`,
+  jaGuardado: 'Este dia já está no diário como dia completo.',
+  desfeito: 'Registro desfeito.',
+  desfazer: 'Desfazer',
+  fecharAviso: 'Fechar aviso',
+  naoGuardou: 'Não foi possível guardar agora. Tente de novo.',
+  naoDesfez: 'Não foi possível desfazer. O registro continua no diário. Tente de novo.',
+  naoLeu: 'Não foi possível abrir os registros agora. Nada foi apagado.',
+  tentarDeNovo: 'Tentar de novo',
+  ultimos: 'Últimos registros',
+  verDiario: 'Ver diário',
+  primeiroDia: {
+    titulo: 'O diário está pronto',
+    descricao: 'Escolha acima o que quer guardar. Só a data é obrigatória, e uma frase já basta.',
+  },
 })

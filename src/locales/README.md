@@ -5,16 +5,16 @@ Os textos da interface, uma pasta por idioma e um arquivo por funcionalidade. Os
 Cada arquivo é uma função que recebe os termos:
 
 ```ts
-export const hoje = ({ plano }: Termos) => ({
-  titulo: 'Hoje',
-  descricao: `O diário da família para acompanhar o ${plano.sigla}.`,
+export const plano = ({ plano: { sigla } }: Termos) => ({
+  titulo: 'Plano escolar',
+  descricao: `Aqui vão ficar as metas e os apoios do ${sigla}, copiados pela família.`,
 })
 ```
 
 A tela lê o texto pronto:
 
 ```tsx
-const { hoje } = useTextos()
+const { plano } = useTextos()
 ```
 
 ## Acrescentar textos

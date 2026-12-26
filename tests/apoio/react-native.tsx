@@ -1,6 +1,6 @@
 // Troca o React Native nos testes de componentes (veja vitest.config.mts). Cada peça vira um elemento
 // com o mesmo nome e as mesmas props, o bastante para conferir estilos, papéis e toques sem simulador.
-// Não mede layout: isso só um aparelho mostra.
+// Não mede layout: para uma estimativa há o medir.ts, e a palavra final é do aparelho.
 import { createElement } from 'react'
 
 import { peca, type Props } from './peca'
@@ -57,6 +57,17 @@ export const Linking = {
     sistema.linksAbertos.push(url)
   },
 }
+type EscutaDoApp = (estado: string) => void
+const escutasDoApp = new Set<EscutaDoApp>()
+export const AppState = {
+  addEventListener: (_: 'change', escuta: EscutaDoApp) => {
+    escutasDoApp.add(escuta)
+    return { remove: () => void escutasDoApp.delete(escuta) }
+  },
+}
+/** Como quando a pessoa sai do app, ou volta para ele. */
+export const mudarEstadoDoApp = (estado: 'active' | 'background') =>
+  escutasDoApp.forEach((escuta) => escuta(estado))
 export const Keyboard = { dismiss: () => {} }
 export const Appearance = { setColorScheme: () => {} }
 export const AccessibilityInfo = {

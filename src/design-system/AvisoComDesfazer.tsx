@@ -12,7 +12,8 @@ import { useCores } from './useCores'
 type Props = {
   mensagem: string
   textoDesfazer: string
-  aoDesfazer: () => void
+  /** Sem ele, o aviso só informa. */
+  aoDesfazer?: () => void
   textoFechar: string
   aoFechar: () => void
 }
@@ -40,18 +41,20 @@ export function AvisoComDesfazer({
         </Texto>
       </View>
       <View style={estilos.acoes}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={aoDesfazer}
-          style={({ pressed }) => [
-            estilos.desfazer,
-            pressed && { backgroundColor: cores.avisoPressionado },
-          ]}
-        >
-          <Texto variante="rotulo" cor="destaqueSobreAviso">
-            {textoDesfazer}
-          </Texto>
-        </Pressable>
+        {aoDesfazer && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={aoDesfazer}
+            style={({ pressed }) => [
+              estilos.desfazer,
+              pressed && { backgroundColor: cores.avisoPressionado },
+            ]}
+          >
+            <Texto variante="rotulo" cor="destaqueSobreAviso">
+              {textoDesfazer}
+            </Texto>
+          </Pressable>
+        )}
         <BotaoDeIcone
           rotulo={textoFechar}
           icone={X}

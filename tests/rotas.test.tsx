@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { createElement } from 'react'
+import { createElement, useEffect } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
 
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
@@ -22,12 +22,18 @@ const router = vi.hoisted(() => ({
 vi.mock('expo-router', () => ({
   Redirect: ({ href }: { href: string }) => createElement('Redirect', { href }),
   useRouter: () => router,
+  useFocusEffect: (efeito: () => void) => useEffect(efeito, [efeito]),
 }))
 
-// O plano lê o banco. As metas têm o próprio teste, em plano.test.tsx.
-const repositorios = vi.hoisted(() => ({ metas: { listar: async () => [] } }))
+// Hoje e o plano leem o banco. Cada um tem o próprio teste: TelaHoje.test.tsx e plano.test.tsx.
+const repositorios = vi.hoisted(() => ({
+  registros: { listar: async () => [] },
+  metas: { listar: async () => [] },
+}))
 vi.mock('@/features/banco/useRepositorios', () => ({ useRepositorios: () => repositorios }))
-vi.mock('@/features/perfil/PortaDoPerfil', () => ({ usePerfil: () => ({ id: 'p1' }) }))
+vi.mock('@/features/perfil/PortaDoPerfil', () => ({
+  usePerfil: () => ({ id: 'p1', apelido: 'Léo' }),
+}))
 
 beforeEach(() => vi.clearAllMocks())
 

@@ -2,7 +2,7 @@
 
 Diário local para famílias acompanharem o plano escolar individualizado (**PEI/PAEE** no Brasil). A família anota em poucos toques o que aconteceu na escola e o que ajudou, e leva um resumo de uma página para a reunião.
 
-**Situação:** protótipo pronto, app no começo: ele já cria o diário com apelido e ano escolar, guarda as metas do plano e abre a Ajuda, mas as outras abas ainda são provisórias e não guardam registros. A v1 é a fase 1 do [PRD](docs/prd-pitoku.md), para iOS e Android, em português do Brasil.
+**Situação:** protótipo pronto, app no começo: ele já cria o diário com apelido e ano escolar, guarda o **Dia completo** na tela Hoje e as metas na aba Plano escolar, e abre a Ajuda. Os outros cinco tipos de registro e as abas Diário e Reunião ainda são provisórios. A v1 é a fase 1 do [PRD](docs/prd-pitoku.md), para iOS e Android, em português do Brasil.
 
 [Site](https://pitoku.alvyntech.com) · [Protótipo](docs/prototype/README.md) · [Página na Alvyn Tech](https://alvyntech.com/pitoku/) · [Issues da v1](https://github.com/alvyntech/pitoku/issues)
 
@@ -59,7 +59,7 @@ O comando gera a pasta `android/` ou `ios/`, compila, instala o app e abre o ser
 | `npm run format:check` | Confere a formatação. `npm run format` corrige |
 | `npm test` | Roda os testes, sem simulador. Um deles gera os projetos nativos em uma pasta temporária e confere a cifra e o backup |
 
-`npm run icones` refaz os ícones e a imagem de abertura a partir da [marca](docs/design/branding/README.md).
+`npm run icones` refaz os ícones, a imagem de abertura e os desenhos dos registros, a partir da [marca](docs/design/branding/README.md) e de `site/desenhos/`.
 
 Cada pull request roda o `npm run check`, gera o bundle de iOS e Android e, quando `site/` muda, confere o site. Está em [`verificar.yml`](.github/workflows/verificar.yml).
 
@@ -78,6 +78,7 @@ Para instalar uma biblioteca nativa, use `npx expo install <pacote>`.
 | [`src/locales/`](src/locales/README.md) | Os textos da interface, por idioma |
 | [`src/localidades/`](src/localidades/README.md) | Os termos, as siglas e as fontes de cada lugar. A v1 tem só o Brasil |
 | `assets/marca/` | Ícones, imagem de abertura e passarinho, gerados por `npm run icones` |
+| `assets/registros/` | O desenho de cada tipo de registro, também gerado por `npm run icones` |
 | `tests/` | Testes do projeto como um todo. Os das regras ficam ao lado delas |
 
 ### Builds no EAS

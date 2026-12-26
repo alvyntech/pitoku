@@ -18,6 +18,8 @@ export type FiltroDeRegistros = {
   /** Os dois dias entram no período. */
   de?: Data
   ate?: Data
+  /** Só os mais recentes. */
+  limite?: number
 }
 
 type Linha = Omit<Registro, 'aguardandoResposta'> & { aguardandoResposta: number }
@@ -71,10 +73,11 @@ export function repositorioDeRegistros(conexao: Conexao, { novoId, agora }: Orig
       filtrar('data >= ?', filtro.de)
       filtrar('data <= ?', filtro.ate)
 
+      // No SQLite, um limite negativo é o mesmo que nenhum.
       const linhas = await conexao.getAllAsync<Linha>(
         `${SELECIONAR} WHERE ${condicoes.join(' AND ')}
-         ORDER BY data DESC, criado_em DESC, rowid DESC`,
-        valores,
+         ORDER BY data DESC, criado_em DESC, rowid DESC LIMIT ?`,
+        [...valores, filtro.limite ?? -1],
       )
       return linhas.map(daLinha)
     },

@@ -3,6 +3,7 @@ import { ajuda } from './ajuda'
 import { ajustes } from './ajustes'
 import { banco } from './banco'
 import { boasVindas } from './boasVindas'
+import { datas } from './datas'
 import { diario } from './diario'
 import { hoje } from './hoje'
 import { navegacao } from './navegacao'
@@ -16,8 +17,9 @@ export const ptBR = (termos: Termos) => ({
   ajustes: ajustes(),
   banco: banco(),
   boasVindas: boasVindas(termos),
+  datas: datas(),
   diario: diario(),
-  hoje: hoje(termos),
+  hoje: hoje(),
   navegacao: navegacao(),
   plano: plano(termos),
   registro: registro(),
