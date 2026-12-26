@@ -1,4 +1,4 @@
-import type { Data } from './data'
+import { inicioDaSemana, type Data } from './data'
 import { textoObrigatorio, textoOuNulo } from './texto'
 
 export type DadosDaMeta = {
@@ -33,6 +33,22 @@ export function prepararMeta({
 
 export function prepararApoio({ texto }: DadosDoApoio): DadosDoApoio {
   return { texto: textoObrigatorio(texto, 'texto') }
+}
+
+/**
+ * Os apoios que a revisão da semana de um dia mostra: os ativos e os arquivados que já têm resposta nela.
+ * Por isso um apoio arquivado sai das próximas revisões e continua nas que a família respondeu.
+ */
+export function apoiosDaRevisao(
+  apoios: readonly Apoio[],
+  revisoes: readonly RevisaoSemanal[],
+  dia: Data,
+): Apoio[] {
+  const semana = inicioDaSemana(dia)
+  const respondidos = new Set(
+    revisoes.filter((revisao) => revisao.semana === semana).map(({ apoioId }) => apoioId),
+  )
+  return apoios.filter(({ id, arquivado }) => !arquivado || respondidos.has(id))
 }
 
 export function metaEmAberto({ criterio }: Pick<Meta, 'criterio'>): boolean {

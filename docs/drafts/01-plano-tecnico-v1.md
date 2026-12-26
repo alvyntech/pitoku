@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, as metas do plano, as outras abas e o novo registro com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios e a cópia cifrada. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, as metas e os apoios do plano, as outras abas e o novo registro com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios e a cópia cifrada. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -74,12 +74,20 @@ O teste repete a conta com as margens de um Android com três botões e com o ap
 
 ## Metas
 
-Ficam na aba Plano escolar, que é montada por seções: metas agora, apoios depois. **Decided**
+Ficam na aba Plano escolar, que é montada por seções: metas e apoios. **Decided**
 
 - O formulário abre em uma folha sobre a aba, sem rota própria. Só a frase da meta é obrigatória.
 - As duas ou três metas do PRD são uma sugestão escrita na tela. A quarta entra sem aviso, e o texto não tem limite de letras, porque a família copia o que a escola escreveu.
 - A pergunta aparece no cartão da meta em aberto. É calculada na hora e não fica no banco, então preencher o critério ou arquivar já a retira. O resumo da reunião deve usar a mesma regra, `perguntaDaMeta`.
 - Arquivar oferece **Desfazer**. As arquivadas continuam na aba, recolhidas, e podem voltar ao plano. Não há como apagar uma meta sozinha.
+
+## Apoios
+
+Dividem a aba com as metas e usam a mesma seção e a mesma folha, com os textos deles. **Decided**
+
+- Só a frase é obrigatória. A seção explica o que é um apoio com a sigla do plano na localidade.
+- A folha de criar oferece quatro exemplos. Tocar em um só preenche o campo. Eles somem quando a pessoa escreve a própria frase, e os que já estão no plano não voltam a aparecer.
+- Um apoio arquivado sai das semanas sem resposta e continua nas que a família já respondeu. A tela da revisão semanal deve usar esta regra, `apoiosDaRevisao`.
 
 ## Regras que os testes precisam cobrir
 
@@ -87,6 +95,7 @@ Ficam na aba Plano escolar, que é montada por seções: metas agora, apoios dep
 - O resumo cabe em uma página A4. Quando há seleção, a prévia avisa e o texto completo traz tudo.
 - Toda meta ativa sem critério mostra a pergunta no plano e a leva ao resumo.
 - Arquivar uma meta não apaga registros nem revisões.
+- Um apoio arquivado sai da próxima revisão e continua nas anteriores.
 - Editar um registro preserva a versão anterior.
 - Uma migração mantém todos os registros, e uma que falha não muda nada.
 - Uma cópia corrompida, cortada, de uma versão futura ou com senha errada não altera os dados atuais. Uma troca que falha no meio também não.
@@ -115,7 +124,7 @@ Ficam na aba Plano escolar, que é montada por seções: metas agora, apoios dep
 | Conferir as boas-vindas em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta medir os 60 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)), quando já der para guardar registros, e ver a tela em modo avião, com leitor de tela, letra grande e teclado aberto ([#15](https://github.com/alvyntech/pitoku/issues/15)) | **Open** |
 | Conferir a cópia em aparelho | Os testes guardam e restauram com SQLite e OpenSSL de verdade, sem simulador. Falta compilar com a biblioteca nova, levar uma cópia do iPhone para o Android e de volta, tudo em modo avião, medir a derivação em um celular simples e ver as telas com leitor de tela e letra grande ([#27](https://github.com/alvyntech/pitoku/issues/27)) | **Open** |
 | Conferir Hoje em aparelho | O layout foi calculado, e não visto. Falta ver os seis tipos em uma tela de 390 × 844, o calendário do sistema nos dois modos e a tela com leitor de tela e letra grande ([#16](https://github.com/alvyntech/pitoku/issues/16)) | **Open** |
-| Conferir as metas em aparelho | Os testes percorrem a aba sobre um SQLite de verdade, sem simulador. Falta ver a folha com o teclado aberto, a pergunta antes de fechar, letra grande e leitor de tela ([#20](https://github.com/alvyntech/pitoku/issues/20)) | **Open** |
+| Conferir as metas e os apoios em aparelho | Os testes percorrem a aba sobre um SQLite de verdade, sem simulador. Falta ver a folha com o teclado aberto, a pergunta antes de fechar, letra grande e leitor de tela ([#20](https://github.com/alvyntech/pitoku/issues/20), [#21](https://github.com/alvyntech/pitoku/issues/21)) | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
 
 ## Estimativa

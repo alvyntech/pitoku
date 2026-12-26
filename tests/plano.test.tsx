@@ -23,6 +23,7 @@ vi.mock('expo-router', () => ({ useRouter: () => ({}), usePreventRemove: () => {
 
 const PERGUNTA = 'Como vamos saber que esta meta foi alcançada?'
 const TEXTO = 'O que queremos alcançar?'
+const APOIO = 'Qual apoio foi combinado?'
 const CRITERIO = 'Como saber se a meta foi alcançada?'
 let conexao: Conexao
 
@@ -259,4 +260,87 @@ it('se não conseguir ler as metas, avisa e deixa tentar de novo', async () => {
   falhar = false
   await botao(tela, 'Tentar de novo')
   achar(tela, 'Pressable', 'Adicionar meta')
+})
+
+const apoiosGuardados = () =>
+  conexao.getAllAsync('SELECT texto, arquivado FROM apoio ORDER BY rowid', [])
+
+async function adicionarApoio(tela: TestInstance, texto: string) {
+  await botao(tela, 'Adicionar apoio')
+  await escrever(tela, APOIO, texto)
+  await botao(tela, 'Guardar apoio')
+}
+
+it('explica o que é um apoio e cria um só com o nome', async () => {
+  const tela = await abrir()
+  expect(textoDe(tela)).toContain('Um apoio é um ajuste combinado com a escola')
+  expect(textoDe(tela)).toContain('Copie os do PEI')
+
+  await botao(tela, 'Adicionar apoio')
+  expect(todos(tela, 'TextInput')).toHaveLength(1)
+  await escrever(tela, APOIO, ' Prova em sala separada ')
+  await botao(tela, 'Guardar apoio')
+
+  expect(todos(tela, 'Modal')).toEqual([])
+  expect(await apoiosGuardados()).toEqual([{ texto: 'Prova em sala separada', arquivado: 0 }])
+  achar(await abrir(), 'Text', 'Prova em sala separada')
+})
+
+it('edita um apoio, sem oferecer exemplos', async () => {
+  const tela = await abrir()
+  await adicionarApoio(tela, 'Tempo extra')
+  await botao(tela, 'Editar: Tempo extra')
+  expect(achar(tela, 'TextInput', APOIO).props.value).toBe('Tempo extra')
+  await escrever(tela, APOIO, '')
+  expect(textoDe(tela)).not.toContain('comece por um exemplo')
+  await escrever(tela, APOIO, 'Tempo extra na prova')
+  await botao(tela, 'Guardar apoio')
+  achar(tela, 'Text', 'Tempo extra na prova')
+  expect(await apoiosGuardados()).toEqual([{ texto: 'Tempo extra na prova', arquivado: 0 }])
+})
+
+it('arquivar tira o apoio do plano, e Desfazer ou Devolver o traz de volta', async () => {
+  const tela = await abrir()
+  await adicionarApoio(tela, 'Tempo extra')
+  await botao(tela, 'Arquivar: Tempo extra')
+  expect(textoDe(tela)).toContain('Apoio arquivado.')
+  expect(textoDe(tela)).not.toContain('Tempo extra')
+  expect(await apoiosGuardados()).toMatchObject([{ arquivado: 1 }])
+  await botao(tela, 'Desfazer')
+  expect(await apoiosGuardados()).toMatchObject([{ arquivado: 0 }])
+
+  await botao(tela, 'Arquivar: Tempo extra')
+  await botao(tela, 'Ver 1 apoio arquivado')
+  await botao(tela, 'Devolver ao plano: Tempo extra')
+  achar(tela, 'Pressable', 'Arquivar: Tempo extra')
+  expect(await apoiosGuardados()).toMatchObject([{ arquivado: 0 }])
+})
+
+it('um exemplo só preenche o campo: nada é guardado sem a pessoa pedir', async () => {
+  const exemplo = 'Pausa em local tranquilo'
+  const tela = await abrir()
+  await botao(tela, 'Adicionar apoio')
+  await botao(tela, 'Guardar apoio')
+  expect(textoDe(tela)).toContain('Escreva uma frase para guardar o apoio.')
+
+  await botao(tela, exemplo)
+  expect(textoDe(tela)).not.toContain('Escreva uma frase para guardar o apoio.')
+  expect(achar(tela, 'TextInput', APOIO).props.value).toBe(exemplo)
+  expect(await apoiosGuardados()).toEqual([])
+
+  await botao(tela, 'Guardar apoio')
+  expect(await apoiosGuardados()).toEqual([{ texto: exemplo, arquivado: 0 }])
+
+  await botao(tela, 'Adicionar apoio')
+  expect(() => achar(tela, 'Pressable', exemplo)).toThrow()
+  achar(tela, 'Pressable', 'Tempo extra para as tarefas')
+})
+
+it('os exemplos somem quando a pessoa escreve, para um toque não apagar a frase', async () => {
+  const tela = await abrir()
+  await botao(tela, 'Adicionar apoio')
+  await escrever(tela, APOIO, 'Prova em sala separada')
+  expect(() => achar(tela, 'Pressable', 'Pausa em local tranquilo')).toThrow()
+  await escrever(tela, APOIO, '')
+  achar(tela, 'Pressable', 'Pausa em local tranquilo')
 })
