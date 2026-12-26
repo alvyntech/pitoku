@@ -31,10 +31,12 @@ import passarinho from '../../../assets/marca/passarinho.png'
 type Props = {
   /** Guarda o perfil. Se rejeitar, a tela avisa e mantém o que foi escrito. */
   aoCriar: (dados: DadosDoPerfil) => Promise<void>
+  /** Para quem já tem um diário em outro aparelho. */
+  aoTrazerCopia: () => void
 }
 
 /** A primeira tela, uma só: pede o apelido e o ano escolar, e nada mais. */
-export function TelaBoasVindas({ aoCriar }: Props) {
+export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
   const cores = useCores()
   const { localidade, textos } = useLocalidade()
   const { boasVindas, navegacao } = textos
@@ -151,6 +153,12 @@ export function TelaBoasVindas({ aoCriar }: Props) {
             rotulo={guardando ? boasVindas.abrindo : boasVindas.abrir}
             ocupado={guardando}
             aoTocar={() => void abrirDiario()}
+          />
+          <Botao
+            tipo="texto"
+            rotulo={boasVindas.trazerCopia}
+            desativado={guardando}
+            aoTocar={aoTrazerCopia}
           />
         </ScrollView>
       </KeyboardAvoidingView>

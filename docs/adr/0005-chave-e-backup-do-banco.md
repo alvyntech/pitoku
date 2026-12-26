@@ -38,8 +38,8 @@ O banco cifrado do [ADR 0002](0002-banco-cifrado-com-sqlcipher.md) depende de um
 
 **Consequências**
 
-- Quem reinstala o app ou troca de aparelho sem a cópia cifrada perde o diário. O app precisa dizer isso onde a cópia é oferecida ([#27](https://github.com/alvyntech/pitoku/issues/27)).
-- A tela de falha ainda não tem um caminho para recomeçar ou trazer uma cópia. Ele depende de [#27](https://github.com/alvyntech/pitoku/issues/27) e [#28](https://github.com/alvyntech/pitoku/issues/28), e deve sempre partir de um toque da família.
+- Quem reinstala o app ou troca de aparelho sem a cópia cifrada perde o diário. O app diz isso em Ajustes e na tela de guardar a cópia.
+- As boas-vindas e os Ajustes trazem uma cópia ([ADR 0008](0008-formato-da-copia-cifrada.md)). A tela de falha ainda não tem um caminho para recomeçar ou trazer uma cópia, porque isso pede apagar o arquivo que não abre. Ele depende de [#28](https://github.com/alvyntech/pitoku/issues/28) e deve sempre partir de um toque da família.
 - No Android, o próprio `expo-secure-store` remove uma entrada que não consegue mais decifrar. Ela já não servia, e o app trata o caso como banco sem chave.
 - O `expo-sqlite` é sempre compilado do código. O binário pronto do pacote usa o SQLite comum, sem cifra.
 - Preferências guardadas fora do banco também não entram no backup do Android.

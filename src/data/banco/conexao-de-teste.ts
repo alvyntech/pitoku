@@ -3,7 +3,9 @@ import { DatabaseSync } from 'node:sqlite'
 import type { Conexao } from './conexao'
 
 /** Um SQLite de verdade, em memória ou em um arquivo, com a mesma interface do expo-sqlite. Só para testes. */
-export function conexaoDeTeste(arquivo = ':memory:'): Conexao {
+export function conexaoDeTeste(arquivo = ':memory:'): Conexao & {
+  closeAsync(): Promise<void>
+} {
   const banco = new DatabaseSync(arquivo, { enableForeignKeyConstraints: false })
   // No aparelho, cada comando termina depois. A espera deixa duas operações se cruzarem aqui também.
   const depois = async <T>(acao: () => T): Promise<T> => {
@@ -18,5 +20,6 @@ export function conexaoDeTeste(arquivo = ':memory:'): Conexao {
       depois(() => (banco.prepare(sql).get(...valores) ?? null) as T | null),
     getAllAsync: <T>(sql: string, valores: (string | number | null)[]) =>
       depois(() => banco.prepare(sql).all(...valores) as T[]),
+    closeAsync: () => depois(() => banco.close()),
   }
 }

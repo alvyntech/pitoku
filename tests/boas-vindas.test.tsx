@@ -101,7 +101,11 @@ it('com perfil guardado, as boas-vindas não voltam ao reabrir', async () => {
 it('pede só o apelido e o ano escolar', async () => {
   const app = await abrirApp()
   expect(todos(app, 'TextInput').map(({ props }) => props.accessibilityLabel)).toEqual(['Apelido'])
-  expect(todos(app, 'Pressable').map(textoDe)).toEqual(['Escolher o ano escolar', 'Abrir diário'])
+  expect(todos(app, 'Pressable').map(textoDe)).toEqual([
+    'Escolher o ano escolar',
+    'Abrir diário',
+    'Já tenho uma cópia',
+  ])
 })
 
 it('explica onde ficam os registros, o que o app não substitui e que o plano pode esperar', async () => {

@@ -1,6 +1,6 @@
 # Dados
 
-O banco cifrado, as migrações e os repositórios. É a única pasta que toca no banco. Pode usar os tipos de `src/domain/` e não importa de `src/features/` nem de `app/`.
+O banco cifrado, as migrações, os repositórios e a cópia. É a única pasta que toca no banco. Pode usar os tipos de `src/domain/` e não importa de `src/features/` nem de `app/`.
 
 O banco só é aberto por `abrirBanco()`, em `banco/banco.ts`, que confere a cifra e a chave antes e depois aplica as migrações. O que acontece quando algo falta está no [ADR 0005](../../docs/adr/0005-chave-e-backup-do-banco.md).
 
@@ -17,6 +17,18 @@ await registros.criar(perfilId, { tipo: 'dia_completo', data: '2026-03-02' })
 - Toda escrita passa por `emTransacao()`, em `banco/conexao.ts`. Uma escrita fora dela pode ser desfeita junto com outra.
 - O registro que ainda está sendo escrito fica em `rascunhos`, também no banco cifrado. `registros.criar(perfilId, dados, { doRascunho: true })` guarda e tira o rascunho juntos.
 - `registros.editar()` guarda sozinho a versão anterior.
+
+## A cópia cifrada
+
+Em `copia/`. O formato do arquivo e o motivo de cada escolha estão no [ADR 0008](../../docs/adr/0008-formato-da-copia-cifrada.md).
+
+| Função | O que faz |
+|---|---|
+| `criarCopia()` | Lê o banco inteiro e devolve o arquivo `.pitoku` |
+| `abrirCopia()` | Abre e confere tudo em um banco na memória. Não toca no diário |
+| `trocarDiario()` | Troca o diário pelo da cópia, em uma transação |
+
+Uma tabela ou coluna nova entra na cópia sozinha. As cópias antigas passam pelas migrações ao serem abertas. Só não use `BLOB`: a cópia guarda JSON, e um teste acusa.
 
 ## Mudar as tabelas
 

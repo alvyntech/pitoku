@@ -58,6 +58,7 @@
         }
       ],
       "./plugins/banco-fora-do-backup",
+      "react-native-quick-crypto",
       [
         "expo-font",
         {
