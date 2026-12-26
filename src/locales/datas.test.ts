@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 
 import { datas } from './pt-BR/datas'
 
-const { porExtenso, curta, semana } = datas()
+const { porExtenso, comHora, curta, semana } = datas()
 const HOJE = '2026-12-25'
 
 it.each([
@@ -11,6 +11,15 @@ it.each([
   ['2025-12-31', 'quarta-feira, 31 de dezembro de 2025'],
 ])('%s por extenso é %s', (data, texto) => {
   expect(porExtenso(data, HOJE)).toBe(texto)
+})
+
+it('um instante aparece no dia e na hora do aparelho', () => {
+  const instante = (...partes: [number, number, number, number, number]) =>
+    new Date(...partes).toISOString()
+  expect(comHora(instante(2026, 11, 25, 14, 5), HOJE)).toBe('sexta-feira, 25 de dezembro, 14:05')
+  expect(comHora(instante(2025, 11, 31, 23, 59), HOJE)).toBe(
+    'quarta-feira, 31 de dezembro de 2025, 23:59',
+  )
 })
 
 it.each([

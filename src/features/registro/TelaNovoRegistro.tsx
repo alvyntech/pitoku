@@ -8,11 +8,11 @@ import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
 import { dataDe, dataValida } from '@/domain/data'
 import { ehTipo, temConteudo } from '@/domain/rascunho'
-import { TIPOS_DE_REGISTRO, type TipoDeRegistro } from '@/domain/registro'
+import type { TipoDeRegistro } from '@/domain/registro'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
 import { useConfirmarSaida } from '@/features/navegacao/useConfirmarSaida'
-import { BotoesDeRegistro } from './BotoesDeRegistro'
+import { EscolhaDoTipo } from './EscolhaDoTipo'
 import { FormularioDoRegistro } from './FormularioDoRegistro'
 import { useRascunho } from './useRascunho'
 
@@ -62,17 +62,7 @@ export function TelaNovoRegistro() {
         </>
       )}
       {!acoes.lendo && (rascunho === null || trocando) && (
-        <>
-          <Texto>{textos.escolhaOTipo}</Texto>
-          <BotoesDeRegistro
-            aoEscolher={escolher}
-            dicas={
-              Object.fromEntries(
-                TIPOS_DE_REGISTRO.map((tipo) => [tipo, textos.tipos[tipo].quando]),
-              ) as Record<TipoDeRegistro, string>
-            }
-          />
-        </>
+        <EscolhaDoTipo pergunta={textos.escolhaOTipo} aoEscolher={escolher} />
       )}
       {rascunho !== null && !trocando && (
         <>

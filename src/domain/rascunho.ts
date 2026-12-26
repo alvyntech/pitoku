@@ -67,6 +67,10 @@ export function lerHoras(texto: string): number | null {
   return horas
 }
 
+/** O contrário de `lerHoras`: mostra 1.5 como “1,5”. */
+export const escreverHoras = (horas: number | null): string =>
+  horas === null ? '' : String(horas).replace('.', ',')
+
 export function horasValidas(texto: string): boolean {
   try {
     lerHoras(texto)
