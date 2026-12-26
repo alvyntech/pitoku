@@ -22,7 +22,7 @@ python3 -m http.server 8000 --directory site
 
 - **Diga só o que existe.** O app ainda está sendo feito. Não escreva data de lançamento, número, depoimento, promessa de resultado, diagnóstico nem terapia.
 - Quando o app existir, troque as telas do protótipo pelas dele e releia a parte de privacidade contra o código.
-- `node scripts/conferir-site.mjs` confere o aviso, os links e se nada é carregado de fora.
+- `node scripts/conferir-site.mjs` confere o aviso, os links e se nada é carregado de fora. O pull request roda o mesmo comando quando o site muda.
 
 ## Publicar
 

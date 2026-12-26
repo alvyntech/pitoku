@@ -59,6 +59,8 @@ O comando gera a pasta `android/` ou `ios/`, compila, instala o app e abre o ser
 | `npm run format:check` | Confere a formatação. `npm run format` corrige |
 | `npm test` | Roda os testes, sem simulador |
 
+Cada pull request roda o `npm run check`, gera o bundle de iOS e Android e, quando `site/` muda, confere o site. Está em [`verificar.yml`](.github/workflows/verificar.yml).
+
 Para instalar uma biblioteca nativa, use `npx expo install <pacote>`.
 
 ### Pastas
