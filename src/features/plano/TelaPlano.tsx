@@ -1,6 +1,6 @@
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
-import { EmConstrucao } from '@/features/navegacao/EmConstrucao'
 import { TelaDeAba } from '@/features/navegacao/TelaDeAba'
+import { SecaoApoios } from './SecaoApoios'
 import { SecaoMetas } from './SecaoMetas'
 import { useAvisosDoPlano } from './useAvisosDoPlano'
 
@@ -12,7 +12,7 @@ export function TelaPlano() {
   return (
     <TelaDeAba titulo={plano.titulo} rodape={rodape}>
       <SecaoMetas tentar={tentar} limparFalha={limparFalha} />
-      <EmConstrucao descricao={plano.apoiosEmConstrucao} />
+      <SecaoApoios tentar={tentar} limparFalha={limparFalha} />
     </TelaDeAba>
   )
 }
