@@ -1,0 +1,192 @@
+import FileDown from 'lucide-react-native/icons/file-down'
+import { useState } from 'react'
+import { Alert, View } from 'react-native'
+
+import { abrirCopia } from '@/data/copia/copia'
+import { resumirDiario, trocarDiario, type DiarioConferido } from '@/data/copia/diario'
+import { lerCabecalho } from '@/data/copia/formato'
+import { abrirMemoria } from '@/data/copia/memoria'
+import { Botao } from '@/design-system/Botao'
+import { Cartao } from '@/design-system/Cartao'
+import { MensagemDeErro } from '@/design-system/MensagemDeErro'
+import { Texto } from '@/design-system/Texto'
+import { ESPACO } from '@/design-system/tokens'
+import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
+import { CopiaInvalida, type FalhaDaCopia, type ResumoDoDiario } from '@/domain/copia'
+import { useBanco } from '@/features/banco/PortaDoBanco'
+import { useTextos } from '@/features/localidade/LocalidadeProvider'
+import { escolherArquivo } from './arquivos'
+import { CampoDeSenha } from './CampoDeSenha'
+
+type Etapa =
+  | { tipo: 'arquivo' }
+  | { tipo: 'senha'; arquivo: Uint8Array }
+  | { tipo: 'conferir'; diario: DiarioConferido; atual: ResumoDoDiario | null }
+
+/**
+ * Traz uma cópia em três passos: escolher o arquivo, escrever a senha e conferir. O diário deste aparelho
+ * só muda no último toque. Serve em Ajustes e nas boas-vindas, onde ainda não há diário.
+ */
+export function TrazerCopia({ aoRestaurar }: { aoRestaurar: () => void }) {
+  const banco = useBanco()
+  const { copia: textos } = useTextos()
+  const { trazer, falhas } = textos
+  const [etapa, setEtapa] = useState<Etapa>({ tipo: 'arquivo' })
+  const [senha, setSenha] = useState('')
+  const [visivel, setVisivel] = useState(false)
+  const [ocupado, setOcupado] = useState(false)
+  const [erro, setErro] = useState<FalhaDaCopia | 'nao-leu' | 'nao-trocou' | null>(null)
+  useAnuncioNoIOS(etapa.tipo === 'conferir' ? trazer.conferir : undefined)
+
+  async function tentar(semMotivo: 'nao-leu' | 'nao-trocou', acao: () => Promise<void>) {
+    setErro(null)
+    setOcupado(true)
+    try {
+      await acao()
+    } catch (motivo) {
+      setErro(motivo instanceof CopiaInvalida ? motivo.falha : semMotivo)
+    }
+    setOcupado(false)
+  }
+
+  const escolher = () =>
+    tentar('nao-leu', async () => {
+      const arquivo = await escolherArquivo()
+      if (!arquivo) return
+      // Avisa já que o arquivo não serve, antes de pedir a senha.
+      lerCabecalho(arquivo)
+      setSenha('')
+      setEtapa({ tipo: 'senha', arquivo })
+    })
+
+  const abrir = (arquivo: Uint8Array) =>
+    tentar('nao-leu', async () => {
+      const diario = await abrirCopia(arquivo, senha, abrirMemoria)
+      setEtapa({ tipo: 'conferir', diario, atual: await resumirDiario(banco) })
+      setSenha('')
+    })
+
+  const trocar = (diario: DiarioConferido) =>
+    tentar('nao-trocou', async () => {
+      await trocarDiario(banco, diario)
+      aoRestaurar()
+    })
+
+  function confirmarTroca(diario: DiarioConferido, { apelido }: ResumoDoDiario) {
+    Alert.alert(
+      trazer.confirmar.titulo,
+      trazer.confirmar.mensagem(apelido),
+      [
+        { text: trazer.manter, style: 'cancel' },
+        {
+          text: trazer.confirmar.trocar,
+          style: 'destructive',
+          onPress: () => void trocar(diario),
+        },
+      ],
+      { cancelable: true },
+    )
+  }
+
+  const recomecar = () => {
+    setErro(null)
+    setSenha('')
+    setEtapa({ tipo: 'arquivo' })
+  }
+
+  const mensagemDeErro = erro && <MensagemDeErro texto={falhas[erro]} />
+
+  if (etapa.tipo === 'arquivo') {
+    return (
+      <View style={{ gap: ESPACO.g }}>
+        <Texto>{trazer.descricao}</Texto>
+        {mensagemDeErro}
+        <Botao
+          rotulo={trazer.escolher}
+          icone={FileDown}
+          ocupado={ocupado}
+          aoTocar={() => void escolher()}
+        />
+      </View>
+    )
+  }
+
+  if (etapa.tipo === 'senha') {
+    return (
+      <View style={{ gap: ESPACO.g }}>
+        <CampoDeSenha
+          rotulo={trazer.senha}
+          valor={senha}
+          aoMudar={(valor) => {
+            setSenha(valor)
+            setErro(null)
+          }}
+          visivel={visivel}
+          ajuda={trazer.ajudaDaSenha}
+        />
+        <Botao
+          tipo="texto"
+          rotulo={visivel ? textos.esconderSenha : textos.mostrarSenha}
+          aoTocar={() => setVisivel(!visivel)}
+        />
+        {mensagemDeErro}
+        <Botao
+          rotulo={ocupado ? trazer.abrindo : trazer.abrir}
+          ocupado={ocupado}
+          desativado={senha === ''}
+          aoTocar={() => void abrir(etapa.arquivo)}
+        />
+        <Botao
+          tipo="secundario"
+          rotulo={trazer.escolherOutro}
+          desativado={ocupado}
+          aoTocar={recomecar}
+        />
+      </View>
+    )
+  }
+
+  const { diario, atual } = etapa
+  return (
+    <View style={{ gap: ESPACO.g }}>
+      <Cartao>
+        <View accessibilityLiveRegion="polite">
+          <Texto variante="secao" cabecalho>
+            {trazer.conferir}
+          </Texto>
+        </View>
+        <Texto>{trazer.feitaEm(new Date(diario.criadaEm))}</Texto>
+        <Texto>{trazer.resumo(diario.resumo)}</Texto>
+      </Cartao>
+      {atual && (
+        <Cartao>
+          <Texto variante="secao" cabecalho>
+            {trazer.nesteAparelho}
+          </Texto>
+          <Texto>{trazer.resumo(atual)}</Texto>
+          <Texto>{trazer.vaiSair}</Texto>
+        </Cartao>
+      )}
+      {mensagemDeErro}
+      <Botao
+        tipo={atual ? 'perigo' : 'primario'}
+        rotulo={ocupado ? trazer.trocando : atual ? trazer.trocar : trazer.restaurar}
+        ocupado={ocupado}
+        aoTocar={() => (atual ? confirmarTroca(diario, atual) : void trocar(diario))}
+      />
+      <Botao
+        tipo="secundario"
+        rotulo={atual ? trazer.manter : trazer.escolherOutro}
+        desativado={ocupado}
+        aoTocar={recomecar}
+      />
+    </View>
+  )
+}
+
+/** Avisa pelo sistema, porque a tela que restaurou já saiu quando o diário novo aparece. */
+export function useAvisoDeRestaurada() {
+  const { copia } = useTextos()
+  const { titulo, mensagem } = copia.trazer.restaurada
+  return () => Alert.alert(titulo, mensagem)
+}

@@ -1,3 +1,4 @@
+import { CartaoDaCopia } from '@/features/copia/CartaoDaCopia'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { EmConstrucao } from '@/features/navegacao/EmConstrucao'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
@@ -7,6 +8,7 @@ export function TelaAjustes() {
 
   return (
     <TelaEmpilhada titulo={ajustes.titulo}>
+      <CartaoDaCopia />
       <EmConstrucao descricao={ajustes.descricao} />
     </TelaEmpilhada>
   )

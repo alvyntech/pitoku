@@ -10,6 +10,8 @@ export default defineConfig({
       // O React Native de verdade só roda no aparelho.
       'react-native': caminho('./tests/apoio/react-native.tsx'),
       'react-native-safe-area-context': caminho('./tests/apoio/react-native-safe-area-context.ts'),
+      // A mesma interface e o mesmo OpenSSL, sem o módulo nativo.
+      'react-native-quick-crypto': 'node:crypto',
       'react-native-svg': caminho('./tests/apoio/react-native-svg.ts'),
     },
   },

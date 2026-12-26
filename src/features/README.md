@@ -43,6 +43,8 @@ const { registros } = useRepositorios()
 const lista = await registros.listar(id)
 ```
 
+Quem troca o diário inteiro, como a cópia, chama `useRecarregarDiario()` no fim: ele lê o perfil de novo e refaz as telas abertas.
+
 ## Imports
 
 Importe direto do arquivo, sem `index.ts` que junte tudo. Assim duas pessoas podem trabalhar em funcionalidades diferentes sem mexer nos mesmos arquivos.

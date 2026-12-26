@@ -16,6 +16,8 @@ const aparelho = vi.hoisted(() => ({
   Telas: (): React.ReactNode => null,
 }))
 let ultimoId = 0
+vi.mock('@/features/copia/arquivos', () => ({}))
+vi.mock('@/data/copia/memoria', () => ({}))
 vi.mock('expo-crypto', () => ({ randomUUID: () => `id-${++ultimoId}` }))
 vi.mock('@/data/banco/banco', () => ({
   abrirBanco: async () => ({ tipo: 'aberto', banco: aparelho.banco }),
@@ -101,7 +103,11 @@ it('com perfil guardado, as boas-vindas não voltam ao reabrir', async () => {
 it('pede só o apelido e o ano escolar', async () => {
   const app = await abrirApp()
   expect(todos(app, 'TextInput').map(({ props }) => props.accessibilityLabel)).toEqual(['Apelido'])
-  expect(todos(app, 'Pressable').map(textoDe)).toEqual(['Escolher o ano escolar', 'Abrir diário'])
+  expect(todos(app, 'Pressable').map(textoDe)).toEqual([
+    'Escolher o ano escolar',
+    'Abrir diário',
+    'Já tenho uma cópia',
+  ])
 })
 
 it('explica onde ficam os registros, o que o app não substitui e que o plano pode esperar', async () => {
