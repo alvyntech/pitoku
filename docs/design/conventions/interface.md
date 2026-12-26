@@ -19,6 +19,13 @@ Regras para quem desenha ou programa as telas. As que têm número vêm do [PRD,
 
 Os [componentes](../../../src/design-system/README.md) já seguem estas regras.
 
+## Navegar
+
+- As quatro abas e **Registrar** ficam sempre na barra de baixo. Ajuda e Ajustes ficam no menu.
+- A aba atual tem cor, traço e estado “selecionada” para o leitor de tela. O título da tela repete o nome.
+- Com letra grande, a barra perde os ícones e quebra em linhas, para não partir as palavras.
+- Voltar com texto não guardado pergunta antes: **Continuar escrevendo** ou **Sair sem guardar**. Sem texto, não pergunta.
+
 ## Registrar
 
 - O registro mais rápido leva um toque: **Dia completo** é guardado na hora, com **Desfazer**.

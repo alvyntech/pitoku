@@ -24,16 +24,25 @@ export const StyleSheet = {
   absoluteFill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
 }
 
+type BotaoDoAlerta = { text: string; style?: string; onPress?: () => void }
+type Alerta = { titulo: string; mensagem?: string; botoes: BotaoDoAlerta[] }
+
 export const sistema = {
   modo: 'light' as 'light' | 'dark',
   fontScale: 1,
   reduzirMovimento: false,
   anuncios: [] as string[],
+  largura: 360,
+  alertas: [] as Alerta[],
 }
 
 export const Platform = { OS: 'ios' as 'ios' | 'android' }
 export const useColorScheme = () => sistema.modo
-export const useWindowDimensions = () => ({ fontScale: sistema.fontScale })
+export const useWindowDimensions = () => ({ width: sistema.largura, fontScale: sistema.fontScale })
+export const Alert = {
+  alert: (titulo: string, mensagem?: string, botoes: BotaoDoAlerta[] = []) =>
+    void sistema.alertas.push({ titulo, mensagem, botoes }),
+}
 export const Appearance = { setColorScheme: () => {} }
 export const AccessibilityInfo = {
   isReduceMotionEnabled: async () => sistema.reduzirMovimento,

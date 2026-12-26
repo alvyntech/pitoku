@@ -30,15 +30,9 @@ describe('src/domain/', { timeout: 60_000 }, () => {
     ['import dinâmico', "export const x = () => import('react')"],
     ['require', "export const x = require('react')"],
     ['tipo por import()', "export type X = import('react').ReactNode"],
-    [
-      'telas pelo atalho',
-      "import { TelaInicial } from '@/features/inicio/TelaInicial'\nTelaInicial",
-    ],
+    ['telas pelo atalho', "import { TelaHoje } from '@/features/hoje/TelaHoje'\nTelaHoje"],
     ['dados pelo atalho', "import { banco } from '@/data/banco'\nbanco"],
-    [
-      'caminho relativo',
-      "import { TelaInicial } from '../features/inicio/TelaInicial'\nTelaInicial",
-    ],
+    ['caminho relativo', "import { TelaHoje } from '../features/hoje/TelaHoje'\nTelaHoje"],
   ])('recusa %s', async (_caso, codigo) => {
     expect(await violacoes(codigo, 'src/domain/exemplo.ts')).not.toEqual([])
   })
@@ -65,13 +59,10 @@ describe('src/domain/', { timeout: 60_000 }, () => {
   })
 
   it.each([
-    [
-      'telas pelo atalho',
-      "import { TelaInicial } from '@/features/inicio/TelaInicial'\nTelaInicial",
-    ],
+    ['telas pelo atalho', "import { TelaHoje } from '@/features/hoje/TelaHoje'\nTelaHoje"],
     [
       'telas pelo caminho relativo',
-      "import { TelaInicial } from '../features/inicio/TelaInicial'\nTelaInicial",
+      "import { TelaHoje } from '../features/hoje/TelaHoje'\nTelaHoje",
     ],
     ['dados pelo atalho', "import { banco } from '@/data/banco'\nbanco"],
   ])('recusa %s também nos testes', async (_caso, codigo) => {
@@ -81,5 +72,5 @@ describe('src/domain/', { timeout: 60_000 }, () => {
 
 it('não atinge o resto do código', { timeout: 60_000 }, async () => {
   const codigo = "import { useState } from 'react'\nuseState()"
-  expect(await violacoes(codigo, 'src/features/inicio/exemplo.ts')).toEqual([])
+  expect(await violacoes(codigo, 'src/features/hoje/exemplo.ts')).toEqual([])
 })

@@ -3,13 +3,16 @@ import { createRoot, type JsonNode } from 'test-renderer'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Layout from '../app/_layout'
 import type { Localidade } from '@/domain/localidade'
-import { TelaInicial } from '@/features/inicio/TelaInicial'
-import { useLocalidade } from '@/features/localidade/LocalidadeProvider'
+import { useLocalidade, useTextos } from '@/features/localidade/LocalidadeProvider'
 import { LOCALIDADE_PADRAO } from '@/localidades'
 
 const navegador = vi.hoisted(() => ({ Telas: (): React.ReactNode => null }))
 
 vi.mock('react-native', () => ({
+  AccessibilityInfo: {
+    isReduceMotionEnabled: async () => false,
+    addEventListener: () => ({ remove: () => {} }),
+  },
   Pressable: 'Pressable',
   ScrollView: 'ScrollView',
   Text: 'Text',
@@ -52,8 +55,12 @@ function OutraTela() {
   return createElement('Text', null, localidade.anosEscolares[8])
 }
 
+function TelaComTermos() {
+  return createElement('Text', null, useTextos().hoje.descricao)
+}
+
 function Telas() {
-  return createElement(Fragment, null, createElement(TelaInicial), createElement(OutraTela))
+  return createElement(Fragment, null, createElement(TelaComTermos), createElement(OutraTela))
 }
 
 const textoDe = (no: JsonNode | null): string =>

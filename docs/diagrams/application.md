@@ -22,4 +22,23 @@ flowchart TB
     T -->|folha de compartilhamento| S["PDF, texto ou cópia cifrada"]
 ```
 
+## Telas e caminhos
+
+```mermaid
+flowchart LR
+    subgraph Abas
+        H["Hoje"]
+        D["Diário"]
+        P["Plano escolar"]
+        R["Reunião"]
+    end
+    Abas -->|Registrar| N["Novo registro"]
+    Abas -->|menu| A["Ajuda"]
+    Abas -->|menu| J["Ajustes"]
+```
+
+Voz do jovem, Perfis da família e Preparar um e-mail são da fase 2 e não têm rota. Um endereço que não existe abre Hoje.
+
+## Regras
+
 As regras não importam React, Expo nem o banco, para que o gerador de resumo possa ser testado sem simulador.
