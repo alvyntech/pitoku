@@ -11,6 +11,7 @@ import { hoje } from './hoje'
 import { navegacao } from './navegacao'
 import { plano } from './plano'
 import { registro } from './registro'
+import { resumo } from './resumo'
 import { reuniao } from './reuniao'
 import { semana } from './semana'
 import { sobre } from './sobre'
@@ -29,6 +30,7 @@ export const ptBR = (termos: Termos) => ({
   navegacao: navegacao(),
   plano: plano(termos),
   registro: registro(termos),
+  resumo: resumo(termos),
   reuniao: reuniao(),
   semana: semana(),
   sobre: sobre(),

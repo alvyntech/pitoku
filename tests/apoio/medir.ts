@@ -89,6 +89,9 @@ function fonte(nome: string) {
   return achada
 }
 
+/** A largura deste texto em uma linha só, para 1 de tamanho. O nome é como “Inter 400”. */
+export const larguraNaFonte = (nome: string, texto: string) => fonte(nome).largura(texto)
+
 /** A largura deste texto em uma linha só, com a fonte e o tamanho do elemento. */
 export function larguraDe(texto: string, no: TestInstance, fontScale = 1) {
   const { fontFamily, fontWeight, fontSize } = estiloDe(no)

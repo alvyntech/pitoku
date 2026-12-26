@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros e o detalhe de cada registro, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião provisória, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada, o apagar tudo, os Ajustes e a tela Sobre. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros e o detalhe de cada registro, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião provisória, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada, o apagar tudo, os Ajustes e a tela Sobre. As regras do resumo da reunião também existem, ainda sem tela. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -134,6 +134,32 @@ Abre em `/apoios-da-semana`, por um cartão na aba Plano escolar que aparece qua
 - O protótipo mostra “1 de 3 apoios revisados”, uma porcentagem e uma barra. Elas ficaram fora: parecem nota, e o [ADR 0003](../adr/0003-registrar-sem-interpretar.md) não permite.
 - O app não lembra de responder. O cartão do plano também não diz que falta.
 
+## Resumo da reunião
+
+As regras são funções puras em `src/domain/`. A tela e o PDF só mostram o resultado. **Decided**
+
+| Função | O que devolve | Quem usa |
+|---|---|---|
+| `montarResumo` | O resumo inteiro do período, em seções e itens com id | A tela, que pode esconder ou mudar um item sem tocar no diário |
+| `paginarResumo` | As linhas prontas de uma folha A4 e quantos itens ficaram fora | A prévia e o PDF, com as medidas de `FOLHA` |
+| `textoDoResumo` | O texto completo, com todos os itens | Copiar e compartilhar |
+
+- As seções vêm sempre nesta ordem: O que funcionou, Dias na escola, Incidentes, Conversas, Apoios e Metas e perguntas. Só a primeira não pode ser desligada. Uma seção vazia continua na página e diz que não há registros.
+- O período filtra os registros e as semanas que tocam nele. As metas são as ativas de hoje, com as em aberto primeiro e a pergunta de `perguntaDaMeta`.
+- Dias na escola conta os dias registrados e as horas informadas, sem comparar. Um tipo sem registro não aparece como zero, porque pode só não ter sido anotado. A lista traz os dias encurtados, os pedidos para ficar em casa e os dias completos em que a família escreveu algo.
+- As conversas começam pelas que aguardam resposta. Os apoios dizem em quantas semanas cada resposta foi marcada, sem porcentagem.
+
+### Quando não cabe em uma página
+
+1. Se tudo couber, a página traz tudo, sem cortar nenhum texto.
+2. Se não, cada texto começa com até três linhas, e o que for cortado termina em reticências. A pergunta da meta nunca é cortada.
+3. Entram primeiro um exemplo do que funcionou, a contagem dos dias e todas as metas em aberto. Depois, um item de cada seção por vez, do mais recente ao mais antigo, até encher.
+4. Se as metas em aberto não couberem, os textos caem para duas linhas e depois para uma. Só então alguma fica fora.
+5. As linhas que sobrarem voltam para os textos cortados, uma por vez para cada um.
+6. Cada seção diz quantos itens faltam, e o rodapé soma os que ficaram fora e os que aparecem só em parte.
+
+O app não mede a letra na tela. A largura de cada letra é um teto, conferido nos testes com a fonte Inter. Por isso o mesmo resumo dá a mesma página em qualquer aparelho. A prévia e o PDF devem usar a Inter e não podem quebrar as linhas de novo. Emoji e outros alfabetos têm só uma folga estimada.
+
 ## Ajustes
 
 Reúne o perfil, a aparência, a cópia e o apagar tudo em uma tela só. Toda mudança vale na hora. **Decided**
@@ -171,6 +197,7 @@ Sai de Ajustes. Conta onde os dados ficam, o que acontece ao apagar o app e o qu
 
 - O resumo abre por “O que funcionou”, mesmo sem exemplos no período.
 - O resumo cabe em uma página A4. Quando há seleção, a prévia avisa e o texto completo traz tudo.
+- O mesmo resumo dá sempre a mesma página, e a soma do que entrou com o que ficou fora é o total.
 - Toda meta ativa sem critério mostra a pergunta no plano e a leva ao resumo.
 - Arquivar uma meta não apaga registros nem revisões.
 - Um apoio arquivado sai da próxima revisão e continua nas anteriores.
