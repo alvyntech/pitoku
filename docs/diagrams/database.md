@@ -1,12 +1,13 @@
 # O que o banco guarda
 
-Um perfil tem metas, apoios e registros. A revisão semanal liga um apoio a uma semana. As tabelas nascem em [`0001-inicial.ts`](../../src/data/banco/migracoes/0001-inicial.ts), e um teste confere se este diagrama tem as mesmas tabelas e colunas.
+Um perfil tem metas, apoios e registros. A revisão semanal liga um apoio a uma semana. As tabelas nascem nas [migrações](../../src/data/banco/migracoes/index.ts), e um teste confere se este diagrama tem as mesmas tabelas e colunas.
 
 ```mermaid
 erDiagram
     PERFIL ||--o{ META : tem
     PERFIL ||--o{ APOIO : tem
     PERFIL ||--o{ REGISTRO : tem
+    PERFIL ||--o| RASCUNHO : "está escrevendo"
     APOIO ||--o{ REVISAO_SEMANAL : recebe
     APOIO |o--o{ REGISTRO : "ajudou em"
     REGISTRO ||--o{ REGISTRO_VERSAO : guarda
@@ -58,6 +59,10 @@ erDiagram
         text conteudo "versão anterior, em JSON"
         text alterado_em
     }
+    RASCUNHO {
+        text perfil_id PK, FK
+        text conteudo "registro ainda não guardado, em JSON"
+    }
 ```
 
 - Não há nome completo, data de nascimento, foto nem diagnóstico.
@@ -65,6 +70,7 @@ erDiagram
 - Em um registro, a família só precisa informar a data. O tipo vem do botão tocado, e o que não foi informado fica nulo.
 - Tipo, papel, meio e resposta são códigos. O nome que aparece vem dos textos e da localidade.
 - Editar um registro guarda a versão anterior na mesma transação. Apagar o registro apaga também as versões.
+- O rascunho é um por perfil e sai na mesma transação que guarda o registro.
 - Metas e apoios saem do plano por arquivamento, e não são apagados. As revisões e os registros continuam ligados a eles.
 - Datas usam AAAA-MM-DD, sem fuso. Os campos `criado_em` e `alterado_em` guardam o instante, em UTC.
 - Preferências de tema e movimento ficam fora deste banco.

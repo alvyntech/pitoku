@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { apoiosDaRevisao } from '@/domain/plano'
+import { novoRascunho } from '@/domain/rascunho'
 import type { NovoRegistro } from '@/domain/registro'
 import { criarRepositorios, type Repositorios } from '.'
 import type { Conexao } from '../banco/conexao'
@@ -326,6 +327,64 @@ describe('registros', () => {
     await registros.apagar(id)
     expect(await registros.porId(id)).toBeNull()
     expect(await contar('registro_versao')).toBe(0)
+  })
+})
+
+describe('rascunho', () => {
+  const rascunho = { ...novoRascunho('conversa', '2026-03-06'), nota: 'Perguntei da ' }
+  const novo: NovoRegistro = { tipo: 'conversa', data: '2026-03-06', nota: 'Perguntei da prova.' }
+
+  it('há um por perfil, e o novo fica no lugar do anterior', async () => {
+    const { perfis, rascunhos } = repositorios
+    const outro = (await perfis.criar({ ...leo, apelido: 'Bia' })).id
+    expect(await rascunhos.ler(perfilId)).toBeNull()
+
+    await rascunhos.guardar(perfilId, rascunho)
+    await rascunhos.guardar(perfilId, { ...rascunho, nota: 'Perguntei da prova' })
+    expect(await rascunhos.ler(perfilId)).toEqual({ ...rascunho, nota: 'Perguntei da prova' })
+    expect(await contar('rascunho')).toBe(1)
+    expect(await rascunhos.ler(outro)).toBeNull()
+
+    await rascunhos.apagar(perfilId)
+    await rascunhos.apagar(perfilId)
+    expect(await rascunhos.ler(perfilId)).toBeNull()
+  })
+
+  it('não aparece no diário', async () => {
+    await repositorios.rascunhos.guardar(perfilId, rascunho)
+    expect(await repositorios.registros.listar(perfilId)).toEqual([])
+  })
+
+  it('sai do banco junto com a chegada do registro, e só quando ele vem do formulário', async () => {
+    const { rascunhos, registros } = repositorios
+    await rascunhos.guardar(perfilId, rascunho)
+    await registros.criar(perfilId, { tipo: 'dia_completo', data: '2026-03-06' })
+    expect(await rascunhos.ler(perfilId)).toEqual(rascunho)
+
+    await registros.criar(perfilId, novo, { doRascunho: true })
+    expect(await rascunhos.ler(perfilId)).toBeNull()
+  })
+
+  it.each(['INSERT ON registro', 'DELETE ON rascunho'])(
+    'se guardar falhar em %s, o rascunho continua e o diário não muda',
+    async (momento) => {
+      const { rascunhos, registros } = repositorios
+      await rascunhos.guardar(perfilId, rascunho)
+      await conexao.execAsync(
+        `CREATE TRIGGER falha AFTER ${momento} BEGIN SELECT RAISE(ABORT, 'disco cheio'); END`,
+      )
+      await expect(registros.criar(perfilId, novo, { doRascunho: true })).rejects.toThrow(
+        'disco cheio',
+      )
+      expect(await rascunhos.ler(perfilId)).toEqual(rascunho)
+      expect(await registros.listar(perfilId)).toEqual([])
+    },
+  )
+
+  it('apagar o perfil leva o rascunho junto', async () => {
+    await repositorios.rascunhos.guardar(perfilId, rascunho)
+    await conexao.runAsync('DELETE FROM perfil', [])
+    expect(await contar('rascunho')).toBe(0)
   })
 })
 

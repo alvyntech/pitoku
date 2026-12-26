@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, as metas e os apoios do plano, as outras abas e o novo registro com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada e o apagar tudo. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, as metas e os apoios do plano, as outras abas com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada e o apagar tudo. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -52,7 +52,7 @@ Uma tela só, em vez das três do protótipo, para chegar ao primeiro registro e
 Segue a variante A do protótipo, com os seis tipos à vista. **Decided**
 
 - **Dia completo** é guardado no toque, com Desfazer. Um dia que já está como completo não é guardado de novo: a tela avisa.
-- Os outros cinco tipos abrem `/novo-registro` com `tipo` e `data` no endereço. O formulário entra na [#17](https://github.com/alvyntech/pitoku/issues/17).
+- Os outros cinco tipos abrem `/novo-registro` com `tipo` e `data` no endereço.
 - A data vai só até hoje. Quando o dia vira, mesmo com a tela aberta, a data passa para a nova.
 - “Aguardando resposta” lista todas as conversas pendentes, sem contar há quantos dias. “Últimos registros” mostra três.
 - O passarinho aparece menor que no protótipo, ao lado da pergunta. Assim o texto não fica sobre o desenho e sobra altura para os botões.
@@ -71,6 +71,29 @@ O teste de [`TelaHoje`](../../src/features/hoje/TelaHoje.test.tsx) monta a tela 
 | Fim da área que rola, sem o aviso | 729 |
 
 O teste repete a conta com as margens de um Android com três botões e com o apelido mais longo que o campo aceita. Com outra data, a tela ganha “Voltar para hoje”, e os botões descem: vão até 601, e a área que rola, com o aviso, até 617. Com 59 em cima, a folga cai para 4. Com letra grande, os botões passam para duas colunas ou uma, e a tela rola.
+
+## Novo registro
+
+Um formulário só, em `/novo-registro`, que mostra os campos de `CAMPOS_DO_TIPO`. **Decided**
+
+- São três passos: **Registrar**, o tipo e **Guardar no diário**. De Hoje são dois, porque o botão já é o tipo. O que se escreve no meio é opcional.
+- Quem participou, o meio e o apoio são listas que abrem em uma folha e podem voltar a “Não informado”. O apoio só aparece se houver algum no plano.
+- **Trocar o tipo** mantém o que foi escrito. Vão para o diário só os campos do tipo final.
+- Em Registrar, **Dia completo** também abre o formulário, com data e observação. A regra de não repetir o dia é a mesma de Hoje.
+- As horas aceitam “1,5” ou “1.5”, de 0 a 24. O app não tira horas, papéis nem resposta do texto livre ([ADR 0003](../adr/0003-registrar-sem-interpretar.md)).
+- Depois de guardar, volta para Hoje, que confirma e oferece **Desfazer**.
+
+### Rascunho
+
+O sistema pode fechar o app sem avisar, como em uma ligação longa. Por isso o rascunho vai para o banco a cada mudança, e não só ao sair. **Decided**
+
+- Fica na tabela `rascunho` do banco cifrado, um por perfil. É tão sensível quanto um registro, então não pode ir para um arquivo ou uma preferência sem cifra. Como está no banco, a cópia cifrada também o leva.
+- Ao abrir um novo registro, o rascunho aparece como estava, mesmo que a pessoa toque em outro tipo, e um aviso explica. **Começar outro** pergunta antes de descartar.
+- Se não der para ler o rascunho, a tela avisa e oferece **Tentar de novo**, sem abrir o formulário. Um formulário vazio gravaria por cima do que já existe.
+- Os campos que o tipo atual não mostra também ficam no rascunho. Se só restarem eles, a tela fecha sem perguntar, e o rascunho é apagado.
+- Guardar tira o rascunho na mesma transação que cria o registro. Nunca ficam os dois.
+- **Sair sem guardar** apaga o rascunho: a pessoa já escolheu perder o texto.
+- Só o tipo e a data não formam um rascunho.
 
 ## Metas
 
@@ -116,7 +139,10 @@ Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](.
 - As boas-vindas aparecem só sem perfil, e uma falha de leitura não oferece criar outro diário.
 - Dia completo é guardado com um toque, uma vez por dia, e pode ser desfeito.
 - Os seis tipos aparecem sem rolar em 390 × 844, e Hoje não mostra sequência de dias nem cobrança.
-- Voltar com texto não guardado pergunta antes, e nenhuma tela da fase 2 tem rota.
+- Cada um dos seis tipos é guardado em três passos, só com a data, e leva só os campos dele.
+- O texto livre é guardado como foi escrito, e nenhum outro campo é preenchido a partir dele.
+- Um registro guardado e um rascunho continuam no banco depois de o app fechar sem aviso.
+- Voltar com algo não guardado pergunta antes, e nenhuma tela da fase 2 tem rota.
 - Cores, alvos de toque e textos dos componentes seguem as [convenções](../design/conventions/interface.md) nos dois modos.
 
 ## Em aberto
@@ -134,6 +160,7 @@ Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](.
 | Conferir a cópia em aparelho | Os testes guardam e restauram com SQLite e OpenSSL de verdade, sem simulador. Falta compilar com a biblioteca nova, levar uma cópia do iPhone para o Android e de volta, tudo em modo avião, medir a derivação em um celular simples e ver as telas com leitor de tela e letra grande ([#27](https://github.com/alvyntech/pitoku/issues/27)) | **Open** |
 | Conferir o apagar tudo em aparelho | Os testes usam um cofre e um disco simulados. Falta ver, no Android e no iPhone, que não sobra arquivo no espaço do app nem chave no cofre, fechar o app no meio, repetir em modo avião e ouvir as telas com leitor de tela ([#28](https://github.com/alvyntech/pitoku/issues/28)) | **Open** |
 | Conferir Hoje em aparelho | O layout foi calculado, e não visto. Falta ver os seis tipos em uma tela de 390 × 844, o calendário do sistema nos dois modos e a tela com leitor de tela e letra grande ([#16](https://github.com/alvyntech/pitoku/issues/16)) | **Open** |
+| Conferir o novo registro em aparelho | Os testes percorrem os seis tipos sobre um SQLite em arquivo, com outra conexão no lugar do app reaberto. Falta fechar o app à força com o banco cifrado, receber uma ligação no meio do texto, ver a volta para Hoje, o teclado, a letra grande e o leitor de tela ([#17](https://github.com/alvyntech/pitoku/issues/17)), e medir os 20 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)) | **Open** |
 | Conferir as metas e os apoios em aparelho | Os testes percorrem a aba sobre um SQLite de verdade, sem simulador. Falta ver a folha com o teclado aberto, a pergunta antes de fechar, letra grande e leitor de tela ([#20](https://github.com/alvyntech/pitoku/issues/20), [#21](https://github.com/alvyntech/pitoku/issues/21)) | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
 

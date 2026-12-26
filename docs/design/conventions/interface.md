@@ -24,13 +24,16 @@ Os [componentes](../../../src/design-system/README.md) já seguem estas regras.
 - As quatro abas e **Registrar** ficam sempre na barra de baixo. Ajuda e Ajustes ficam no menu.
 - A aba atual tem cor, traço e estado “selecionada” para o leitor de tela. O título da tela repete o nome.
 - Com letra grande, a barra perde os ícones e quebra em linhas, para não partir as palavras.
-- Voltar com texto não guardado pergunta antes: **Continuar escrevendo** ou **Sair sem guardar**. Sem texto, não pergunta.
+- Voltar com texto ou outro campo preenchido e não guardado pergunta antes: **Continuar escrevendo** ou **Sair sem guardar**. Sem nada preenchido, não pergunta.
 
 ## Registrar
 
 - O registro mais rápido leva um toque: **Dia completo** é guardado na hora, com **Desfazer**. O mesmo dia não é guardado duas vezes.
 - Só a data é obrigatória. Uma frase já basta.
 - Todo campo que pede quem participou oferece papéis. Junto ao texto livre fica o lembrete: “Use funções, como ‘direção’ ou ‘colega A’. Evite nomes de outras crianças.”
+- Uma escolha que não é obrigatória pode voltar a “Não informado”.
+- Se o app fechar no meio de um registro, o que foi escrito volta na próxima vez, com um aviso e a opção **Começar outro**.
+- Depois de guardar, Hoje confirma e oferece **Desfazer**.
 - Apagar um registro oferece **Desfazer**. Apagar tudo pede duas confirmações.
 
 ## Tom
