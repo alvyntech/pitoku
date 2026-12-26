@@ -172,6 +172,24 @@ describe('guardar uma cópia', () => {
     arquivos.salvarEmPasta.mockResolvedValueOnce(true)
     await tocar(app, 'Pressable', 'Salvar em uma pasta')
     await ate(app, 'A cópia está na pasta escolhida')
+    expect(textoDe(app)).not.toContain('a cópia se perde')
+  })
+
+  it('depois de salvar, desistir de outra pasta ou compartilhar não esconde que está salva', async () => {
+    Platform.OS = 'android'
+    const app = await abrirApp(TelaGuardarCopia, 'Criar a cópia')
+    await criar(app, SENHA)
+    await ate(app, 'a cópia se perde')
+    arquivos.salvarEmPasta.mockResolvedValueOnce(true)
+    await tocar(app, 'Pressable', 'Salvar em uma pasta')
+    await ate(app, 'A cópia está na pasta escolhida')
+
+    arquivos.salvarEmPasta.mockResolvedValueOnce(false)
+    await tocar(app, 'Pressable', 'Salvar em uma pasta')
+    await tocar(app, 'Pressable', 'Compartilhar')
+    expect(arquivos.compartilhar).toHaveBeenCalledOnce()
+    expect(textoDe(app)).toContain('A cópia está na pasta escolhida')
+    expect(textoDe(app)).not.toContain('a cópia se perde')
   })
 })
 

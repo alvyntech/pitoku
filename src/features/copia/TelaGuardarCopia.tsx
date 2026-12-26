@@ -21,7 +21,7 @@ import { Aviso } from './Aviso'
 import { CampoDeSenha } from './CampoDeSenha'
 
 type Copia = { bytes: Uint8Array; nome: string }
-type Situacao = 'parada' | 'criando' | 'entregando' | 'nao-criou' | 'nao-entregou' | 'salva'
+type Situacao = 'parada' | 'criando' | 'entregando' | 'nao-criou' | 'nao-entregou'
 
 export function TelaGuardarCopia() {
   const banco = useBanco()
@@ -33,8 +33,10 @@ export function TelaGuardarCopia() {
   const [problema, setProblema] = useState<ProblemaDaSenha | null>(null)
   const [situacao, setSituacao] = useState<Situacao>('parada')
   const [copia, setCopia] = useState<Copia | null>(null)
+  // Compartilhar ou desistir depois não desfaz o que já está na pasta.
+  const [salva, setSalva] = useState(false)
   useConfirmarSaida(senha !== '' || repetida !== '')
-  const mensagem = situacao === 'salva' ? guardar.salva : copia ? guardar.pronta : undefined
+  const mensagem = salva ? guardar.salva : copia ? guardar.pronta : undefined
   useAnuncioNoIOS(mensagem)
 
   async function criar() {
@@ -53,10 +55,11 @@ export function TelaGuardarCopia() {
     }
   }
 
-  async function entregar(acao: () => Promise<Situacao>) {
+  async function entregar(acao: () => Promise<void>) {
     setSituacao('entregando')
     try {
-      setSituacao(await acao())
+      await acao()
+      setSituacao('parada')
     } catch {
       setSituacao('nao-entregou')
     }
@@ -70,7 +73,7 @@ export function TelaGuardarCopia() {
           <View accessibilityLiveRegion="polite">
             <Texto variante="secao">{mensagem}</Texto>
           </View>
-          <Texto>{guardar.ondeGuardar}</Texto>
+          {!salva && <Texto>{guardar.ondeGuardar}</Texto>}
           <Texto variante="apoio" cor="textoSecundario">
             {copia.nome}
           </Texto>
@@ -82,9 +85,9 @@ export function TelaGuardarCopia() {
               icone={FolderDown}
               ocupado={entregando}
               aoTocar={() =>
-                void entregar(async () =>
-                  (await salvarEmPasta(copia.bytes, copia.nome)) ? 'salva' : 'parada',
-                )
+                void entregar(async () => {
+                  if (await salvarEmPasta(copia.bytes, copia.nome)) setSalva(true)
+                })
               }
             />
           )}
@@ -93,12 +96,7 @@ export function TelaGuardarCopia() {
             rotulo={Platform.OS === 'android' ? guardar.compartilhar : guardar.compartilharOuSalvar}
             icone={Share}
             ocupado={entregando}
-            aoTocar={() =>
-              void entregar(async () => {
-                await compartilhar(copia.bytes, copia.nome)
-                return 'parada'
-              })
-            }
+            aoTocar={() => void entregar(() => compartilhar(copia.bytes, copia.nome))}
           />
         </Cartao>
       </TelaEmpilhada>

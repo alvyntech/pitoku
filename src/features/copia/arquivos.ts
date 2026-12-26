@@ -34,8 +34,20 @@ export async function salvarEmPasta(copia: Uint8Array, nome: string): Promise<bo
   const pasta = await Directory.pickDirectoryAsync().catch(() => null)
   if (!pasta) return false
   const arquivo = pasta.createFile(nome, TIPO)
-  await arquivo.write(copia)
-  // Quem descobre um arquivo pela metade só na hora de restaurar já perdeu o diário.
-  if ((await arquivo.bytes()).length !== copia.length) throw new Error('O arquivo ficou incompleto')
+  try {
+    await arquivo.write(copia)
+    // Quem descobre um arquivo pela metade só na hora de restaurar já perdeu o diário.
+    if ((await arquivo.bytes()).length !== copia.length) {
+      throw new Error('O arquivo ficou incompleto')
+    }
+  } catch (erro) {
+    // Com o nome definitivo, o resto passaria por uma cópia boa.
+    try {
+      arquivo.delete()
+    } catch {
+      // Se nem apagar der, o erro que importa é o da gravação.
+    }
+    throw erro
+  }
   return true
 }

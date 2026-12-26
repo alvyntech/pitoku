@@ -8,6 +8,8 @@ const disco = vi.hoisted(() => ({
   escolhido: null as null | { size: number; bytes: () => Promise<Uint8Array> },
   pasta: null as null | string,
   cortarEm: Infinity,
+  semEspaco: false,
+  apaga: true,
 }))
 const shareAsync = vi.hoisted(() => vi.fn())
 vi.mock('expo-sharing', () => ({ shareAsync }))
@@ -18,8 +20,14 @@ vi.mock('expo-file-system', () => {
     constructor(pasta: { uri: string }, nome: string) {
       this.uri = `${pasta.uri}/${nome}`
     }
-    write = async (bytes: Uint8Array) =>
-      void disco.arquivos.set(this.uri, bytes.slice(0, disco.cortarEm))
+    write = async (bytes: Uint8Array) => {
+      disco.arquivos.set(this.uri, bytes.slice(0, disco.cortarEm))
+      if (disco.semEspaco) throw new Error('sem espaço')
+    }
+    delete = () => {
+      if (!disco.apaga) throw new Error('não apagou')
+      disco.arquivos.delete(this.uri)
+    }
     bytes = async () => disco.arquivos.get(this.uri)!
   }
   class Directory {
@@ -45,7 +53,13 @@ const COPIA = new Uint8Array([1, 2, 3, 4])
 
 beforeEach(() => {
   disco.arquivos.clear()
-  Object.assign(disco, { escolhido: null, pasta: null, cortarEm: Infinity })
+  Object.assign(disco, {
+    escolhido: null,
+    pasta: null,
+    cortarEm: Infinity,
+    semEspaco: false,
+    apaga: true,
+  })
   shareAsync.mockReset()
 })
 
@@ -71,11 +85,17 @@ it('compartilha o arquivo e não acumula os anteriores', async () => {
   expect(shareAsync.mock.lastCall?.[0]).toBe('cache/copias/nova.pitoku')
 })
 
-it('salva na pasta e acusa um arquivo que ficou pela metade', async () => {
+it('salva na pasta, acusa um arquivo que ficou pela metade e não o deixa lá', async () => {
   disco.pasta = 'cartao'
   expect(await salvarEmPasta(COPIA, 'a.pitoku')).toBe(true)
   expect(disco.arquivos.get('cartao/a.pitoku')).toEqual(COPIA)
 
   disco.cortarEm = 2
   await expect(salvarEmPasta(COPIA, 'b.pitoku')).rejects.toThrow('incompleto')
+  disco.semEspaco = true
+  await expect(salvarEmPasta(COPIA, 'c.pitoku')).rejects.toThrow('sem espaço')
+  expect([...disco.arquivos.keys()]).toEqual(['cartao/a.pitoku'])
+
+  disco.apaga = false
+  await expect(salvarEmPasta(COPIA, 'd.pitoku')).rejects.toThrow('sem espaço')
 })
