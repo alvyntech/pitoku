@@ -8,10 +8,13 @@ import { fileURLToPath } from 'node:url'
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '../site')
 const ENDERECO = 'https://pitoku.alvyntech.com/'
 const AVISO = 'Não substitui a escola, a equipe clínica nem orientação jurídica.'
-const DE_FORA = [/^https:\/\/pitoku\.alvyntech\.com\//, /^https:\/\/alvyntech\.com\/pitoku\/$/, /^mailto:contato@alvyntech\.com(\?|$)/]
+const DE_FORA = [/^https:\/\/pitoku\.alvyntech\.com\//, /^https:\/\/alvyntech\.com\/pitoku\/$/, /^https:\/\/github\.com\/alvyntech\/pitoku\//, /^mailto:contato@alvyntech\.com(\?|$)/]
 
 const paginas = readdirSync(SITE, { recursive: true }).filter((arquivo) => arquivo.endsWith('index.html'))
 assert(paginas.includes('index.html'), 'falta o index.html')
+// As lojas e o app apontam para este endereço.
+assert(paginas.includes(join('privacidade', 'index.html')), 'falta a política de privacidade')
+assert(readFileSync(join(SITE, 'index.html'), 'utf8').includes('href="privacidade/"'), 'a página inicial não leva à política')
 
 for (const pagina of paginas) {
   const html = readFileSync(join(SITE, pagina), 'utf8')

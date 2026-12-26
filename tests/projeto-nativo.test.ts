@@ -83,3 +83,12 @@ describe('backup do sistema', () => {
 it('não pede Face ID, que o app não usa', () => {
   expect(ler('ios/Pitoku/Info.plist')).not.toContain('NSFaceIDUsageDescription')
 })
+
+// Um pacote novo pode trazer uma permissão sozinho. Mudou? Reveja docs/privacidade/bibliotecas.md.
+it('o Android declara só as permissões que a página de bibliotecas explica', () => {
+  const manifesto = ler('android/app/src/main/AndroidManifest.xml')
+  const permissoes = [...manifesto.matchAll(/android\.permission\.(\w+)/g)].map(([, nome]) => nome)
+  const pagina = readFileSync(join(raiz, 'docs/privacidade/bibliotecas.md'), 'utf8')
+  const explicadas = [...pagina.matchAll(/^\| `([A-Z_]+)`/gm)].map(([, nome]) => nome)
+  expect(permissoes.toSorted()).toEqual(explicadas.toSorted())
+})
