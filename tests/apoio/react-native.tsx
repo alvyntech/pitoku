@@ -1,0 +1,42 @@
+// Troca o React Native nos testes de componentes (veja vitest.config.mts). Cada peça vira um elemento
+// com o mesmo nome e as mesmas props, o bastante para conferir estilos, papéis e toques sem simulador.
+// Não mede layout: isso só um aparelho mostra.
+import { createElement } from 'react'
+
+import { peca, type Props } from './peca'
+
+export const View = peca('View')
+export const Text = peca('Text')
+export const TextInput = peca('TextInput')
+export const Pressable = peca('Pressable')
+export const KeyboardAvoidingView = peca('KeyboardAvoidingView')
+export const ScrollView = ({ contentContainerStyle, children, ...props }: Props) =>
+  createElement(
+    'ScrollView',
+    props,
+    createElement('View', { style: contentContainerStyle }, children),
+  )
+export const Modal = ({ visible, ...props }: Props) =>
+  visible ? createElement('Modal', props) : null
+
+export const StyleSheet = {
+  create: <T,>(estilos: T) => estilos,
+  absoluteFill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+}
+
+export const sistema = {
+  modo: 'light' as 'light' | 'dark',
+  fontScale: 1,
+  reduzirMovimento: false,
+  anuncios: [] as string[],
+}
+
+export const Platform = { OS: 'ios' as 'ios' | 'android' }
+export const useColorScheme = () => sistema.modo
+export const useWindowDimensions = () => ({ fontScale: sistema.fontScale })
+export const Appearance = { setColorScheme: () => {} }
+export const AccessibilityInfo = {
+  isReduceMotionEnabled: async () => sistema.reduzirMovimento,
+  addEventListener: () => ({ remove: () => {} }),
+  announceForAccessibilityWithOptions: (texto: string) => sistema.anuncios.push(texto),
+}

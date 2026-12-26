@@ -71,6 +71,7 @@ Para instalar uma biblioteca nativa, use `npx expo install <pacote>`.
 |---|---|
 | `app/` | As rotas. Cada arquivo só exporta uma tela |
 | [`src/features/`](src/features/README.md) | Telas, componentes e hooks, uma pasta por funcionalidade |
+| [`src/design-system/`](src/design-system/README.md) | Cores, textos e componentes de todas as telas, com uma tela interna para vê-los |
 | [`src/domain/`](src/domain/README.md) | Regras puras. Não importa React, Expo nem o banco, e o lint barra |
 | [`src/data/`](src/data/README.md) | O banco e os repositórios |
 | `plugins/` | Ajustes nos projetos nativos, aplicados pelo `expo prebuild` |
@@ -89,7 +90,7 @@ O `eas.json` tem os perfis `development` (aparelho e emulador Android), `develop
 |---|---|
 | [PRD](docs/prd-pitoku.md) | Problema, requisitos por fase, privacidade, negócio e validação |
 | [Glossário](docs/GLOSSARY.md) | Os termos do produto e os que evitamos |
-| [Decisões](docs/adr) | Dados só no aparelho, banco cifrado, registrar sem interpretar, Expo SDK 58, chave e backup, migrações em SQL |
+| [Decisões](docs/adr) | Dados só no aparelho, banco cifrado, registrar sem interpretar, Expo SDK 58, chave e backup, estilos sem biblioteca, migrações em SQL |
 | [Plano técnico da v1](docs/drafts/01-plano-tecnico-v1.md) | Stack, testes e o que está em aberto |
 | [Diagramas](docs/diagrams) | [Uso](docs/diagrams/use-cases.md), [aplicativo](docs/diagrams/application.md), [resumo da reunião](docs/diagrams/meeting-summary.md) e [banco](docs/diagrams/database.md) |
 | [Marca](docs/design/branding/README.md) e [convenções](docs/design/conventions/interface.md) | Símbolo, cores, regras de interface e tom |

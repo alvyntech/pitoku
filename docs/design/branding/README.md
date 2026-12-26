@@ -47,5 +47,6 @@ O [passarinho roxo](../assets/passarinho-diario.svg) escreve no diário junto co
 | Positivo | `#067258` sobre `#e0f7ef` | `#80ead2` sobre `#153c36` |
 | Em aberto, aguardando | `#9c4b0c` sobre `#fff2dc` | `#ffc484` sobre `#422e22` |
 | Apagar | `#bb3342` | `#ff94a2` |
+| Borda de campo e opção | `#82819d` | `#8988a8` |
 
-As cores do símbolo são `#6C3BFF` (família) e `#00C2D1` (escola). O ciano não serve para texto. A lista completa está em [estilo.css](../../prototype/src/estilo.css).
+As cores do símbolo são `#6C3BFF` (família) e `#00C2D1` (escola). O ciano não serve para texto. A lista completa do app está em [tokens.ts](../../../src/design-system/tokens.ts), e a do protótipo, em [estilo.css](../../prototype/src/estilo.css). A borda de campo é mais escura no app porque a do protótipo não chega ao contraste de 3:1.
