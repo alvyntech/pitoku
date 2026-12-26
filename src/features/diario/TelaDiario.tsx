@@ -83,19 +83,18 @@ const Item = memo(function Item({ registro, aoAbrir }: PropsDoItem) {
 /** Quantos registros o filtro achou, ou o que fazer quando não há nenhum. */
 function Resultado({ quantos, filtro }: { quantos: number; filtro: Filtro }) {
   const router = useRouter()
-  const { diario: textos } = useTextos()
-  const filtrado = filtro.tipo !== null || filtro.aguardando
+  const { diario: textos, registro } = useTextos()
+  const { aguardando } = filtro
+  const tipo = filtro.tipo && registro.tipos[filtro.tipo].titulo
+  const filtrado = tipo !== null || aguardando
+  // Só conversas aguardam resposta: com esse tipo, o que falta são pendências, e não outro tipo.
+  const soPendencias = aguardando && (filtro.tipo === null || filtro.tipo === 'conversa')
   const vazio =
     textos.vazio[
-      filtro.tipo && filtro.aguardando
-        ? 'juntos'
-        : filtro.tipo
-          ? 'tipo'
-          : filtro.aguardando
-            ? 'aguardando'
-            : 'diario'
+      soPendencias ? 'aguardando' : aguardando ? 'juntos' : filtro.tipo ? 'tipo' : 'diario'
     ]
-  const mensagem = quantos === 0 ? vazio.titulo : textos.encontrados(quantos)
+  const mensagem =
+    quantos === 0 ? vazio.titulo(tipo) : textos.encontrados(quantos, tipo, aguardando)
   // Quem usa leitor de tela sabe o que o filtro fez sem percorrer a lista.
   useAnuncioNoIOS(filtrado ? mensagem : undefined)
 

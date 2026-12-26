@@ -167,16 +167,19 @@ describe('os filtros', () => {
 
     await escolherTipo(tela, 'Todos os tipos', 'Conversa com a escola')
     expect(notas(tela)).toEqual(['Pedi a ata.', 'Combinado.'])
-    expect(tem(tela, '2 registros com este filtro')).toBe(true)
+    expect(tem(tela, 'Conversa com a escola: 2 registros')).toBe(true)
 
     await tocarEm(tela, 'Aguardando resposta')
     expect(notas(tela)).toEqual(['Pedi a ata.'])
-    expect(sistema.anuncios).toEqual(['2 registros com este filtro', '1 registro com este filtro'])
+    expect(sistema.anuncios).toEqual([
+      'Conversa com a escola: 2 registros',
+      'Conversa com a escola, aguardando resposta: 1 registro',
+    ])
 
     // O segundo filtro não solta o primeiro: um incidente nunca aguarda resposta.
     await escolherTipo(tela, 'Conversa com a escola', 'Incidente')
     expect(notas(tela)).toEqual([])
-    expect(tem(tela, 'Nenhum registro com estes filtros')).toBe(true)
+    expect(tem(tela, 'Incidente, aguardando resposta: nenhum registro')).toBe(true)
 
     await tocarEm(tela, 'Limpar filtros')
     expect(notas(tela)).toEqual(NOTAS)
@@ -191,8 +194,32 @@ describe('os filtros', () => {
     expect(tem(tela, 'Nenhuma conversa aguardando resposta')).toBe(true)
     await tocarEm(tela, 'Limpar filtros')
     await escolherTipo(tela, 'Todos os tipos', 'Incidente')
-    expect(tem(tela, 'Nenhum registro deste tipo')).toBe(true)
+    expect(tem(tela, 'Incidente: nenhum registro')).toBe(true)
     expect(temBotao(tela, 'Novo registro')).toBe(false)
+  })
+
+  it('sem conversa pendente, não manda trocar de tipo quem já escolheu Conversa', async () => {
+    await criar({ tipo: 'conversa', data: '2026-12-24' })
+    const tela = await abrirDiario()
+    await tocarEm(tela, 'Aguardando resposta')
+    await escolherTipo(tela, 'Todos os tipos', 'Conversa com a escola')
+    expect(tem(tela, 'Nenhuma conversa aguardando resposta')).toBe(true)
+    expect(textoDe(tela)).not.toContain('Escolha outro tipo')
+  })
+
+  it('trocar de tipo é anunciado mesmo quando a quantidade não muda', async () => {
+    await criarExemplos()
+    const tela = await abrirDiario()
+    await escolherTipo(tela, 'Todos os tipos', 'Incidente')
+    await escolherTipo(tela, 'Incidente', 'Algo que funcionou')
+    await escolherTipo(tela, 'Algo que funcionou', 'Dia completo')
+    await escolherTipo(tela, 'Dia completo', 'Dia encurtado')
+    expect(sistema.anuncios).toEqual([
+      'Incidente: 1 registro',
+      'Algo que funcionou: 1 registro',
+      'Dia completo: nenhum registro',
+      'Dia encurtado: nenhum registro',
+    ])
   })
 
   it('uma leitura lenta não mostra o filtro anterior', async () => {
