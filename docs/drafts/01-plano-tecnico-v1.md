@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, as abas e o menu com telas provisórias, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios e a cópia cifrada. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, as abas e o menu com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios e a cópia cifrada. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -34,6 +34,7 @@ A v1 traz só o Brasil. O PRD pede cinco localidades, mas os termos de Ontário,
 - Os quatro pacotes não estão no código nem aparecem na escolha. O texto deles está só no protótipo.
 - Cada um entra depois como um arquivo em `src/localidades/`, quando os termos forem revisados. As telas não mudam.
 - Os textos recebem os termos por parâmetro. Trocar a localidade refaz todos de uma vez, sem reiniciar.
+- A Ajuda vem inteira no app. Cada texto mostra a fonte e a data, e [quem prepara a versão confere tudo](../../src/localidades/README.md#conferir-as-fontes) antes de cada envio às lojas, em janeiro e em julho.
 - O perfil guarda o código da localidade e a posição do ano escolar, e não o nome. Assim a troca muda o que aparece, e não os registros.
 
 ## Boas-vindas
@@ -55,6 +56,7 @@ Uma tela só, em vez das três do protótipo, para chegar ao primeiro registro e
 - Uma cópia corrompida, cortada, de uma versão futura ou com senha errada não altera os dados atuais. Uma troca que falha no meio também não.
 - Uma cópia de uma versão antiga abre e passa pelas migrações.
 - Trocar a localidade muda os termos e não muda registros.
+- Todo texto da Ajuda mostra a fonte e a data, abre sem internet e não acusa a escola.
 - O banco aberto responde a `PRAGMA cipher_version`, e o projeto nativo gerado liga o SQLCipher.
 - Sem a chave ou sem o cofre, o app explica e não altera nada.
 - As boas-vindas aparecem só sem perfil, e uma falha de leitura não oferece criar outro diário.
@@ -70,6 +72,8 @@ Uma tela só, em vez das três do protótipo, para chegar ao primeiro registro e
 | Conferir a chave e o backup em aparelho | O [ADR 0005](../adr/0005-chave-e-backup-do-banco.md) define cada caso, e os testes cobrem a decisão. Falta reinstalar, restaurar e trocar de aparelho de verdade | **Open** |
 | Conferir os componentes em aparelho | Os testes cobrem contraste, tamanho mínimo e regras para letra grande. Falta ver a tela interna no Android e no iPhone, com a maior letra, leitor de tela e teclado aberto ([#10](https://github.com/alvyntech/pitoku/issues/10)) | **Open** |
 | Conferir a navegação em aparelho | Os testes cobrem a pergunta antes de sair, com o Expo Router simulado. Falta ver o Voltar do Android, o gesto do iPhone, o TalkBack e o VoiceOver ([#11](https://github.com/alvyntech/pitoku/issues/11)) | **Open** |
+| Conferir a Ajuda em aparelho | Os testes cobrem fonte, data e links, com o navegador simulado. Falta abrir em modo avião, tocar nos links e ouvir a tela com TalkBack e VoiceOver ([#23](https://github.com/alvyntech/pitoku/issues/23)) | **Open** |
+| Telefone do MEC e Ministério Público na Ajuda | Ficaram fora. A página do MEC pede uma verificação humana e não foi lida, e cada estado tem o próprio Ministério Público. Entram quando alguém conferir na fonte | **Open** |
 | Conferir as boas-vindas em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta medir os 60 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)), quando já der para guardar registros, e ver a tela em modo avião, com leitor de tela, letra grande e teclado aberto ([#15](https://github.com/alvyntech/pitoku/issues/15)) | **Open** |
 | Conferir a cópia em aparelho | Os testes guardam e restauram com SQLite e OpenSSL de verdade, sem simulador. Falta compilar com a biblioteca nova, levar uma cópia do iPhone para o Android e de volta, tudo em modo avião, medir a derivação em um celular simples e ver as telas com leitor de tela e letra grande ([#27](https://github.com/alvyntech/pitoku/issues/27)) | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |

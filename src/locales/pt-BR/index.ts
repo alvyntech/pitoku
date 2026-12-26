@@ -13,7 +13,7 @@ import { reuniao } from './reuniao'
 
 // Uma linha por funcionalidade, em ordem alfabética.
 export const ptBR = (termos: Termos) => ({
-  ajuda: ajuda(),
+  ajuda: ajuda(termos),
   ajustes: ajustes(),
   banco: banco(),
   boasVindas: boasVindas(termos),

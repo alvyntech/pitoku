@@ -11,17 +11,34 @@ export type Termos = {
   profissionalDeApoio: string
 }
 
-export type Sigla = {
-  sigla: string
+export type Fonte = {
+  nome: string
+  url: string
+  /** O dia em que alguém leu a página, em AAAA-MM-DD. */
+  consultadaEm: string
+}
+
+/** De onde veio um texto da ajuda. Nenhum aparece sem isto. */
+export type Origem = {
+  fonte: Fonte
+  /** Onde está na fonte, como “art. 12”. */
+  trecho?: string
+}
+
+/** Uma palavra que a família encontra nos papéis da escola. Nem toda tem sigla. */
+export type TermoDaEscola = Origem & {
+  sigla?: string
   nome: string
   explicacao: string
 }
 
-export type Fonte = {
+export type Canal = Origem & {
   nome: string
-  url: string
-  /** AAAA-MM-DD */
-  consultadaEm: string
+  explicacao: string
+  /** Telefones e outros contatos, escritos para funcionar mesmo sem internet. */
+  contatos?: readonly string[]
+  /** Quando o canal atende pela internet. Pode ser o mesmo endereço da fonte. */
+  site?: string
 }
 
 export type Localidade = {
@@ -35,7 +52,9 @@ export type Localidade = {
    */
   anosEscolares: readonly string[]
   ajuda: {
-    siglas: readonly Sigla[]
+    termos: readonly TermoDaEscola[]
+    canais: readonly Canal[]
+    /** Todas as fontes citadas acima, na ordem em que aparecem na tela. */
     fontes: readonly Fonte[]
   }
 }
