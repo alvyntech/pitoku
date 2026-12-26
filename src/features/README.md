@@ -3,7 +3,36 @@
 Uma pasta por funcionalidade, com as telas, os componentes e os hooks só dela. A rota em `app/` apenas exporta a tela:
 
 ```tsx
-export { TelaInicial as default } from '@/features/inicio/TelaInicial'
+export { TelaHoje as default } from '@/features/hoje/TelaHoje'
 ```
+
+A moldura das telas vem pronta de [`navegacao/`](navegacao):
+
+| Peça | Para quê |
+|---|---|
+| `TelaDeAba` | Moldura das quatro abas, com o menu e o título |
+| `TelaEmpilhada` | Moldura do que abre por cima das abas, com o botão de voltar. Use `modal` no que se fecha com X |
+| `EmConstrucao` | Conteúdo provisório. Sai quando a tela ganha o conteúdo de verdade |
+| `useConfirmarSaida` | Pergunta antes de sair com texto não guardado |
+
+## Texto não guardado
+
+Toda tela com campo de texto chama o hook. Ele vale para o botão de voltar, o Voltar do Android e o gesto do iPhone:
+
+```tsx
+const liberarSaida = useConfirmarSaida(texto !== textoGuardado)
+
+async function guardar() {
+  await registros.guardar(texto)
+  liberarSaida()
+  router.back()
+}
+```
+
+A tela precisa estar empilhada sobre as abas. Formulário em uma `FolhaInferior` se fecha sem trocar de tela: nele, chame `usePerguntaAntesDeSair` no `aoFechar`. Trocar de aba não apaga o que foi escrito.
+
+Rota nova entra também na lista de [`tests/rotas.test.tsx`](../../tests/rotas.test.tsx), que barra telas da fase 2.
+
+## Imports
 
 Importe direto do arquivo, sem `index.ts` que junte tudo. Assim duas pessoas podem trabalhar em funcionalidades diferentes sem mexer nos mesmos arquivos.

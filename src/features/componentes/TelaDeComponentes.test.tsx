@@ -1,7 +1,7 @@
-import type { TestInstance } from 'test-renderer'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { contraste } from '../../../tests/apoio/contraste'
+import { ancestrais, ehVeu, fundoDe } from '../../../tests/apoio/fundo'
 import { sistema } from '../../../tests/apoio/react-native'
 import { estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
 import { TelaDeComponentes } from './TelaDeComponentes'
@@ -19,20 +19,6 @@ async function abrirTudo() {
   await tocar(tela, 'Pressable', 'Abrir folha')
   return tela
 }
-
-const ancestrais = (no: TestInstance): TestInstance[] =>
-  no.parent ? [no.parent, ...ancestrais(no.parent)] : []
-
-/** O fundo mais próximo atrás do elemento, com os botões soltos ou pressionados. */
-function fundoDe(no: TestInstance, pressed: boolean) {
-  const cor = ancestrais(no)
-    .map((item) => estiloDe(item, pressed).backgroundColor)
-    .find(Boolean)
-  if (!cor) throw new Error(`Sem fundo atrás de “${textoDe(no)}”`)
-  return cor as string
-}
-
-const ehVeu = (no: TestInstance) => estiloDe(no).position === 'absolute'
 
 it('a tela mostra todos os componentes', async () => {
   const tela = await abrirTudo()

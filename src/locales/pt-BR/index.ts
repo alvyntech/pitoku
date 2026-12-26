@@ -1,9 +1,23 @@
 import type { Termos } from '@/domain/localidade'
+import { ajuda } from './ajuda'
+import { ajustes } from './ajustes'
 import { banco } from './banco'
-import { inicio } from './inicio'
+import { diario } from './diario'
+import { hoje } from './hoje'
+import { navegacao } from './navegacao'
+import { plano } from './plano'
+import { registro } from './registro'
+import { reuniao } from './reuniao'
 
 // Uma linha por funcionalidade, em ordem alfabética.
 export const ptBR = (termos: Termos) => ({
+  ajuda: ajuda(),
+  ajustes: ajustes(),
   banco: banco(),
-  inicio: inicio(termos),
+  diario: diario(),
+  hoje: hoje(termos),
+  navegacao: navegacao(),
+  plano: plano(termos),
+  registro: registro(),
+  reuniao: reuniao(),
 })
