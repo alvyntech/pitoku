@@ -19,7 +19,9 @@ flowchart TB
     R -.->|tipos| D
     D --> B
     K -->|abre| B
-    T -->|folha de compartilhamento| S["PDF, texto ou cópia cifrada"]
+    M["Banco na memória, só para conferir a cópia"]
+    D --> M
+    T -->|folha de compartilhamento ou pasta| S["PDF, texto ou cópia cifrada"]
 ```
 
 ## Telas e caminhos
@@ -37,6 +39,10 @@ flowchart LR
     Abas -->|Registrar| N
     Abas -->|menu| A["Ajuda"]
     Abas -->|menu| J["Ajustes"]
+    J --> G["Guardar uma cópia"]
+    J --> C["Trazer uma cópia"]
+    C -->|diário trocado| H
+    V -->|já tenho uma cópia| H
 ```
 
 **Dia completo** não abre outra tela: Hoje guarda na hora e mostra o Desfazer.
