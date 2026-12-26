@@ -10,7 +10,7 @@ A moldura das telas vem pronta de [`navegacao/`](navegacao):
 
 | Peça | Para quê |
 |---|---|
-| `TelaDeAba` | Moldura das quatro abas, com o menu e o título |
+| `TelaDeAba` | Moldura das quatro abas, com o menu e o título. Uma lista longa entra por `lista`, e não por `children`: dentro de outra rolagem, ela montaria todos os itens de uma vez |
 | `TelaEmpilhada` | Moldura do que abre por cima das abas, com o botão de voltar. Use `modal` no que se fecha com X |
 | `EmConstrucao` | Conteúdo provisório. Sai quando a tela ganha o conteúdo de verdade |
 | `useConfirmarSaida` | Pergunta antes de sair com texto não guardado |
@@ -42,7 +42,7 @@ Rota nova entra também na lista de [`tests/rotas.test.tsx`](../../tests/rotas.t
 | Peça | Para quê |
 |---|---|
 | `BotoesDeRegistro` | Os seis tipos, com o número de colunas que a letra permite |
-| `LinhaDoRegistro` | Um registro em uma lista |
+| `LinhaDoRegistro` | Um registro em uma lista. O toque abre `/registro/[id]` |
 | `DesenhoDoTipo` | Só o desenho do tipo |
 
 A rota `/novo-registro` recebe `tipo` e `data` quando a pessoa vem de Hoje. Depois de guardar, ela volta para `/` com o id em `guardado`, e Hoje mostra o aviso com Desfazer.

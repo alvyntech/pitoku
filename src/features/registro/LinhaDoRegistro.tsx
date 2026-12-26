@@ -1,9 +1,11 @@
+import ChevronRight from 'lucide-react-native/icons/chevron-right'
 import Clock3 from 'lucide-react-native/icons/clock-3'
-import { StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
 import { Etiqueta } from '@/design-system/Etiqueta'
+import { Icone } from '@/design-system/Icone'
 import { Texto } from '@/design-system/Texto'
-import { ESPACO, RAIO } from '@/design-system/tokens'
+import { ESPACO, RAIO, TOQUE_MINIMO } from '@/design-system/tokens'
 import { useCores } from '@/design-system/useCores'
 import type { Data } from '@/domain/data'
 import type { Registro } from '@/domain/registro'
@@ -13,14 +15,26 @@ import { DesenhoDoTipo } from './DesenhoDoTipo'
 
 const MAXIMO_DE_LETRAS = 140
 
-/** Um registro em uma lista. O leitor de tela lê a linha de uma vez. */
-export function LinhaDoRegistro({ registro, hoje }: { registro: Registro; hoje: Data }) {
+type Props = {
+  registro: Registro
+  /** Sem ele, a linha não mostra a data. No Diário, ela já está no título do dia. */
+  hoje?: Data
+  aoTocar: () => void
+}
+
+/** Um registro em uma lista. O leitor de tela lê a linha de uma vez, e o toque abre o detalhe. */
+export function LinhaDoRegistro({ registro, hoje, aoTocar }: Props) {
   const cores = useCores()
   const textos = useTextos()
   const { tipo, data, nota, aguardandoResposta } = registro
 
   return (
-    <View accessible style={estilos.linha}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint={textos.diario.abrir}
+      onPress={aoTocar}
+      style={({ pressed }) => [estilos.linha, pressed && { backgroundColor: cores.destaqueSuave }]}
+    >
       <View style={[estilos.desenho, { backgroundColor: cores.suave }]}>
         <DesenhoDoTipo tipo={tipo} tamanho={24} />
       </View>
@@ -29,9 +43,11 @@ export function LinhaDoRegistro({ registro, hoje }: { registro: Registro; hoje: 
           <Texto variante="rotulo" estilo={estilos.titulo}>
             {textos.registro.tipos[tipo].titulo}
           </Texto>
-          <Texto variante="apoio" cor="textoSecundario">
-            {textos.datas.curta(data, hoje)}
-          </Texto>
+          {hoje && (
+            <Texto variante="apoio" cor="textoSecundario">
+              {textos.datas.curta(data, hoje)}
+            </Texto>
+          )}
         </View>
         {nota && (
           <Texto variante="apoio" cor="textoSecundario">
@@ -42,12 +58,20 @@ export function LinhaDoRegistro({ registro, hoje }: { registro: Registro; hoje: 
           <Etiqueta tom="aguardando" icone={Clock3} texto={textos.registro.aguardando} />
         )}
       </View>
-    </View>
+      <Icone desenho={ChevronRight} cor="contorno" />
+    </Pressable>
   )
 }
 
 const estilos = StyleSheet.create({
-  linha: { flexDirection: 'row', gap: ESPACO.m },
+  linha: {
+    minHeight: TOQUE_MINIMO,
+    minWidth: TOQUE_MINIMO,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: ESPACO.m,
+    borderRadius: RAIO.campo,
+  },
   desenho: { alignSelf: 'flex-start', padding: ESPACO.p, borderRadius: RAIO.campo },
   conteudo: { flex: 1, gap: ESPACO.pp },
   topo: {
