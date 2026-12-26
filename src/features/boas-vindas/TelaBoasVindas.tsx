@@ -2,7 +2,7 @@ import ClipboardList from 'lucide-react-native/icons/clipboard-list'
 import GraduationCap from 'lucide-react-native/icons/graduation-cap'
 import Info from 'lucide-react-native/icons/info'
 import LockKeyhole from 'lucide-react-native/icons/lock-keyhole'
-import { useState } from 'react'
+import { useRef, useState, type ComponentRef } from 'react'
 import {
   Image,
   Keyboard,
@@ -10,6 +10,7 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
+  type TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -42,6 +43,9 @@ export function TelaBoasVindas({ aoCriar }: Props) {
   const [escolhendoAno, setEscolhendoAno] = useState(false)
   const [faltaApelido, setFaltaApelido] = useState(false)
   const [situacao, setSituacao] = useState<'parada' | 'guardando' | 'falhou'>('parada')
+  const rolagem = useRef<ComponentRef<typeof ScrollView>>(null)
+  const campoApelido = useRef<ComponentRef<typeof TextInput>>(null)
+  const topoDoApelido = useRef(0)
   const guardando = situacao === 'guardando'
 
   function escolherAno() {
@@ -49,8 +53,15 @@ export function TelaBoasVindas({ aoCriar }: Props) {
     setEscolhendoAno(true)
   }
 
+  function pedirApelido() {
+    setFaltaApelido(true)
+    campoApelido.current?.focus()
+    // O foco sozinho não basta: em um campo já focado ele não faz nada, e o erro fica fora da vista.
+    rolagem.current?.scrollTo({ y: topoDoApelido.current, animated: false })
+  }
+
   async function abrirDiario() {
-    if (apelido.trim() === '') return setFaltaApelido(true)
+    if (apelido.trim() === '') return pedirApelido()
     // Em vez de um erro, abre a lista com o que falta.
     if (anoEscolar === null) return escolherAno()
 
@@ -71,6 +82,7 @@ export function TelaBoasVindas({ aoCriar }: Props) {
         style={estilos.tela}
       >
         <ScrollView
+          ref={rolagem}
           automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={estilos.conteudo}
@@ -87,24 +99,27 @@ export function TelaBoasVindas({ aoCriar }: Props) {
           </Texto>
           <Texto>{boasVindas.descricao}</Texto>
 
-          <Campo
-            rotulo={boasVindas.apelido}
-            valor={apelido}
-            aoMudar={(valor) => {
-              setApelido(valor)
-              setFaltaApelido(false)
-            }}
-            exemplo={boasVindas.exemploDeApelido}
-            ajuda={boasVindas.ajudaDoApelido}
-            erro={faltaApelido ? boasVindas.faltaApelido : undefined}
-            teclado={{
-              autoCapitalize: 'words',
-              autoComplete: 'off',
-              autoCorrect: false,
-              maxLength: 18,
-              returnKeyType: 'done',
-            }}
-          />
+          <View onLayout={({ nativeEvent }) => (topoDoApelido.current = nativeEvent.layout.y)}>
+            <Campo
+              ref={campoApelido}
+              rotulo={boasVindas.apelido}
+              valor={apelido}
+              aoMudar={(valor) => {
+                setApelido(valor)
+                setFaltaApelido(false)
+              }}
+              exemplo={boasVindas.exemploDeApelido}
+              ajuda={boasVindas.ajudaDoApelido}
+              erro={faltaApelido ? boasVindas.faltaApelido : undefined}
+              teclado={{
+                autoCapitalize: 'words',
+                autoComplete: 'off',
+                autoCorrect: false,
+                maxLength: 18,
+                returnKeyType: 'done',
+              }}
+            />
+          </View>
           <Botao
             tipo="secundario"
             icone={GraduationCap}

@@ -1,10 +1,20 @@
 import { act, type ReactElement } from 'react'
 import { createRoot, type TestInstance } from 'test-renderer'
 
+import { sistema } from './react-native'
+
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
+/** O que uma ref recebe: só os métodos do aparelho que o app chama. */
+function refDeMentira(no: TestInstance) {
+  if (no.type === 'TextInput')
+    return { focus: () => sistema.focos.push(no.props.accessibilityLabel as string) }
+  if (no.type === 'ScrollView')
+    return { scrollTo: ({ y }: { y: number }) => sistema.rolagens.push(y) }
+}
+
 export async function renderizar(elemento: ReactElement) {
-  const raiz = createRoot()
+  const raiz = createRoot({ createRefValue: refDeMentira })
   await act(async () => raiz.render(elemento))
   return raiz.container
 }

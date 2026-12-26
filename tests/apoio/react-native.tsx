@@ -33,6 +33,10 @@ export const sistema = {
   fontScale: 1,
   reduzirMovimento: false,
   anuncios: [] as string[],
+  /** O rótulo de cada campo que recebeu foco pelo código. */
+  focos: [] as string[],
+  /** A altura de cada rolagem pedida pelo código. */
+  rolagens: [] as number[],
   largura: 360,
   alertas: [] as Alerta[],
 }

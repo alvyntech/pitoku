@@ -7,6 +7,7 @@ import type { Conexao } from '@/data/banco/conexao'
 import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
 import { migrar } from '@/data/banco/migrar'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
+import { sistema } from './apoio/react-native'
 import { achar, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
 
 // O app inteiro sobre um SQLite de verdade. Só a abertura cifrada e a navegação são de mentira.
@@ -39,6 +40,8 @@ beforeEach(async () => {
   await migrar(conexao)
   aparelho.banco = conexao
   aparelho.Telas = Hoje
+  sistema.focos = []
+  sistema.rolagens = []
 })
 
 // O banco de teste responde em outra volta do laço de eventos.
@@ -117,6 +120,19 @@ it('sem apelido, diz o que falta e não guarda', async () => {
 
   await escrever(app, 'Léo')
   expect(textoDe(app)).not.toContain('Escreva um apelido para começar.')
+})
+
+it('sem apelido, leva o foco e a rolagem até o campo', async () => {
+  const app = await abrirApp()
+  const medido = todos(app, 'View').filter((no) => no.props.onLayout)
+  expect(medido).toHaveLength(1)
+  achar(medido[0]!, 'TextInput', 'Apelido')
+  await act(async () => medido[0]!.props.onLayout({ nativeEvent: { layout: { y: 340 } } }))
+  expect(sistema.focos).toEqual([])
+
+  await abrirDiario(app)
+  expect(sistema.focos).toEqual(['Apelido'])
+  expect(sistema.rolagens).toEqual([340])
 })
 
 it('sem o ano, abre a lista de anos e não guarda', async () => {

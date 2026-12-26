@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ComponentRef, type Ref } from 'react'
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
 
 import { MensagemDeErro } from './MensagemDeErro'
@@ -7,6 +7,8 @@ import { ESPACO, RAIO, TEXTO, TOQUE_MINIMO } from './tokens'
 import { useCores } from './useCores'
 
 type Props = {
+  /** Para levar o foco ao campo, com `focus()`. */
+  ref?: Ref<ComponentRef<typeof TextInput>>
   rotulo: string
   valor: string
   aoMudar: (valor: string) => void
@@ -29,6 +31,7 @@ type Props = {
 }
 
 export function Campo({
+  ref,
   rotulo,
   valor,
   aoMudar,
@@ -47,6 +50,7 @@ export function Campo({
       <Texto variante="rotulo">{rotulo}</Texto>
       <TextInput
         {...teclado}
+        ref={ref}
         accessibilityLabel={rotulo}
         accessibilityHint={[erro, ajuda].filter(Boolean).join(' ') || undefined}
         value={valor}
