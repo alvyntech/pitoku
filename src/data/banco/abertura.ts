@@ -8,13 +8,15 @@
 export type EstadoDoArquivo = 'ausente' | 'cifrado' | 'sem-cifra'
 
 export type FalhaAoAbrir =
-  /** O app foi compilado sem o SQLCipher, ou o arquivo está legível. */
+  /** O app foi compilado sem o SQLCipher, ou o banco que ele acabou de criar saiu legível. */
   | 'sem-cifra'
+  /** Já havia no aparelho um arquivo do diário legível, sem cifra. */
+  | 'arquivo-legivel'
   /** O cofre do aparelho deu erro ao ler ou ao guardar a chave. */
   | 'cofre-indisponivel'
   /** Há um diário no aparelho, e o cofre respondeu que não tem a chave. */
   | 'chave-ausente'
-  /** A chave e o arquivo existem, mas o banco não abre com ela. */
+  /** Não deu para ler, criar ou abrir o arquivo, ou a chave guardada não serve para ele. */
   | 'banco-ilegivel'
 
 export type Abertura<Conexao> =
@@ -39,7 +41,7 @@ type Passo = 'abrir' | 'criar-banco' | 'criar-chave-e-banco' | FalhaAoAbrir
 
 /** O que fazer com o que foi encontrado no aparelho. */
 export function decidirPasso(temChave: boolean, arquivo: EstadoDoArquivo): Passo {
-  if (arquivo === 'sem-cifra') return 'sem-cifra'
+  if (arquivo === 'sem-cifra') return 'arquivo-legivel'
   if (arquivo === 'cifrado') return temChave ? 'abrir' : 'chave-ausente'
   return temChave ? 'criar-banco' : 'criar-chave-e-banco'
 }

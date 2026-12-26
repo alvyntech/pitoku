@@ -23,6 +23,7 @@ class Aparelho {
   cofreIgnoraGravacao = false
   versaoDaCifra: string | null = '4.9.0 community'
   chaveIgnorada = false
+  discoCheio = false
   chavesGeradas = 0
 
   partes(): Partes<Arquivo> {
@@ -42,6 +43,7 @@ class Aparelho {
         return this.arquivo.cifrado ? 'cifrado' : 'sem-cifra'
       },
       criarBanco: async (chave) => {
+        if (this.discoCheio) throw new Error('disco cheio')
         this.arquivo = { chave, cifrado: !this.chaveIgnorada, registros: [] }
       },
       abrirBanco: async (chave) => {
@@ -83,8 +85,8 @@ describe('decidirPasso', () => {
     [true, 'ausente', 'criar-banco'],
     [true, 'cifrado', 'abrir'],
     [false, 'cifrado', 'chave-ausente'],
-    [true, 'sem-cifra', 'sem-cifra'],
-    [false, 'sem-cifra', 'sem-cifra'],
+    [true, 'sem-cifra', 'arquivo-legivel'],
+    [false, 'sem-cifra', 'arquivo-legivel'],
   ] as const)('com chave: %s, arquivo: %s, o passo é %s', (temChave, arquivo, passo) => {
     expect(decidirPasso(temChave, arquivo)).toBe(passo)
   })
@@ -142,6 +144,15 @@ describe('reinstalar, restaurar e trocar de aparelho', () => {
   })
 })
 
+it('se não der para criar o banco, explica e usa a mesma chave na próxima vez', async () => {
+  const aparelho = new Aparelho()
+  aparelho.discoCheio = true
+  expect(await aparelho.abrir()).toEqual({ tipo: 'falha', falha: 'banco-ilegivel' })
+  aparelho.discoCheio = false
+  expect(await registros(aparelho)).toEqual([])
+  expect(aparelho.chavesGeradas).toBe(1)
+})
+
 describe('cofre indisponível', () => {
   it('não confunde erro de leitura com falta de chave, e abre quando o cofre volta', async () => {
     const aparelho = await aparelhoComDiario()
@@ -189,7 +200,7 @@ describe('sem cifra', () => {
   it('recusa um banco legível que já estava no aparelho', async () => {
     const aparelho = await aparelhoComDiario()
     aparelho.arquivo!.cifrado = false
-    await esperaFalhaSemMexer(aparelho, 'sem-cifra')
+    await esperaFalhaSemMexer(aparelho, 'arquivo-legivel')
   })
 })
 

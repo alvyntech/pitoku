@@ -30,9 +30,16 @@ export const TEXTOS_DA_FALHA: Record<FalhaAoAbrir, TextoDaFalha> = {
   'banco-ilegivel': {
     titulo: 'Não foi possível abrir o diário',
     paragrafos: [
-      'O arquivo do diário está neste aparelho, mas não abriu com a chave guardada.',
+      'O app não conseguiu abrir ou criar o arquivo do diário neste aparelho.',
       NADA_FOI_APAGADO,
       'Feche o app, abra de novo e tente outra vez.',
+    ],
+  },
+  'arquivo-legivel': {
+    titulo: 'O arquivo do diário está sem proteção',
+    paragrafos: [
+      'O app encontrou neste aparelho um arquivo do diário que não está cifrado. Por isso, não vai abrir esse arquivo nem guardar nada nele.',
+      NADA_FOI_APAGADO,
     ],
   },
   'sem-cifra': {
