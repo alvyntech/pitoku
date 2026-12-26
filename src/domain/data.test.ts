@@ -1,6 +1,14 @@
 import { expect, it } from 'vitest'
 
-import { conferirData, dataDe, diaAnterior, diaDaSemana, inicioDaSemana, instanteDe } from './data'
+import {
+  conferirData,
+  dataDe,
+  diaAnterior,
+  diaDaSemana,
+  inicioDaSemana,
+  instanteDe,
+  somarDias,
+} from './data'
 
 it.each(['2026-03-02', '2024-02-29', '2026-12-31'])('aceita %s', (data) => {
   expect(conferirData(data)).toBe(data)
@@ -44,6 +52,14 @@ it.each([
   ['2027-01-01', '2026-12-31'],
 ])('o dia antes de %s é %s', (data, anterior) => {
   expect(diaAnterior(data)).toBe(anterior)
+})
+
+it.each([
+  ['2026-12-28', 7, '2027-01-04'],
+  ['2027-01-04', -7, '2026-12-28'],
+  ['2026-10-26', 6, '2026-11-01'],
+])('%s com %i dias é %s', (data, dias, esperada) => {
+  expect(somarDias(data, dias)).toBe(esperada)
 })
 
 it('o dia da semana começa no domingo', () => {
