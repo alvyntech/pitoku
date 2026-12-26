@@ -2,7 +2,7 @@
 
 Diário local para famílias acompanharem o plano escolar individualizado (**PEI/PAEE** no Brasil). A família anota em poucos toques o que aconteceu na escola e o que ajudou, e leva um resumo de uma página para a reunião.
 
-**Situação:** protótipo pronto, app no começo: ele já cria o diário com apelido e ano escolar, guarda os seis tipos de registro e as metas e os apoios do plano escolar, mostra o diário com filtros, edita registros com histórico, apaga com Desfazer, marca por semana quais apoios aconteceram, abre a Ajuda, guarda e restaura uma cópia com senha e apaga tudo. A aba Reunião ainda é provisória. A v1 é a fase 1 do [PRD](docs/prd-pitoku.md), para iOS e Android, em português do Brasil.
+**Situação:** protótipo pronto, app no começo: ele já cria o diário com apelido e ano escolar, guarda os seis tipos de registro e as metas e os apoios do plano escolar, mostra o diário com filtros, edita registros com histórico, apaga com Desfazer, marca por semana quais apoios aconteceram, abre a Ajuda, guarda e restaura uma cópia com senha, apaga tudo e deixa mudar o perfil e a aparência em Ajustes. A aba Reunião ainda é provisória. A v1 é a fase 1 do [PRD](docs/prd-pitoku.md), para iOS e Android, em português do Brasil.
 
 [Site](https://pitoku.alvyntech.com) · [Protótipo](docs/prototype/README.md) · [Página na Alvyn Tech](https://alvyntech.com/pitoku/) · [Issues da v1](https://github.com/alvyntech/pitoku/issues)
 
@@ -19,6 +19,7 @@ Diário local para famílias acompanharem o plano escolar individualizado (**PEI
 - Gera o resumo da reunião em PDF de uma página, que sempre abre pelo que funcionou
 - Guarda tudo em um banco cifrado no aparelho, com cópia protegida por senha
 - Apaga tudo do aparelho quando a família quiser, em dois passos
+- Segue o modo claro ou escuro e a redução de movimento do aparelho, ou o que a pessoa fixar. Sem som e sem notificações
 
 Vários perfis, anexos, Voz do jovem, sincronização e modelos de e-mail ficam para a fase 2.
 
@@ -75,7 +76,7 @@ Para instalar uma biblioteca nativa, use `npx expo install <pacote>`.
 | [`src/features/`](src/features/README.md) | Telas, componentes e hooks, uma pasta por funcionalidade |
 | [`src/design-system/`](src/design-system/README.md) | Cores, textos e componentes de todas as telas, com uma tela interna para vê-los |
 | [`src/domain/`](src/domain/README.md) | Regras puras. Não importa React, Expo nem o banco, e o lint barra |
-| [`src/data/`](src/data/README.md) | O banco, os repositórios, a cópia cifrada e o apagar tudo |
+| [`src/data/`](src/data/README.md) | O banco, os repositórios, a cópia cifrada, o apagar tudo e a aparência escolhida |
 | `plugins/` | Ajustes nos projetos nativos, aplicados pelo `expo prebuild` |
 | [`src/locales/`](src/locales/README.md) | Os textos da interface, por idioma |
 | [`src/localidades/`](src/localidades/README.md) | Os termos, as siglas e as fontes de cada lugar. A v1 tem só o Brasil |

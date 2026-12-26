@@ -1,12 +1,15 @@
 import { createContext, Fragment, use, useEffect, useState, type ReactNode } from 'react'
 
-import type { Perfil } from '@/domain/perfil'
+import type { DadosDoPerfil, Perfil } from '@/domain/perfil'
 import { TelaBancoIndisponivel } from '@/features/banco/TelaBancoIndisponivel'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { BoasVindasComCopia } from '@/features/copia/BoasVindasComCopia'
 
 const ContextoDoPerfil = createContext<Perfil | null>(null)
 const ContextoDeRecarregar = createContext<(() => void) | null>(null)
+
+type EditarPerfil = (mudanca: Partial<DadosDoPerfil>) => Promise<void>
+const ContextoDeEditar = createContext<EditarPerfil | null>(null)
 
 type Leitura = { tipo: 'lida'; perfil: Perfil | null; tentativa: number } | { tipo: 'falha' }
 
@@ -62,12 +65,20 @@ export function PortaDoPerfil({ children }: { children: ReactNode }) {
     )
   }
 
+  const { perfil } = leitura
+  const editar: EditarPerfil = async (mudanca) => {
+    const editado = await perfis.editar(perfil.id, { ...perfil, ...mudanca })
+    setLeitura({ ...leitura, perfil: editado })
+  }
+
   return (
     <ContextoDeRecarregar value={recarregar}>
-      <ContextoDoPerfil value={leitura.perfil}>
-        {/* Depois de trocar o diário, as telas abertas são refeitas: nenhuma fica com os dados antigos. */}
-        <Fragment key={leitura.tentativa}>{children}</Fragment>
-      </ContextoDoPerfil>
+      <ContextoDeEditar value={editar}>
+        <ContextoDoPerfil value={perfil}>
+          {/* Depois de trocar o diário, as telas abertas são refeitas: nenhuma fica com os dados antigos. */}
+          <Fragment key={leitura.tentativa}>{children}</Fragment>
+        </ContextoDoPerfil>
+      </ContextoDeEditar>
     </ContextoDeRecarregar>
   )
 }
@@ -77,6 +88,16 @@ export function usePerfil(): Perfil {
   const perfil = use(ContextoDoPerfil)
   if (!perfil) throw new Error('usePerfil precisa estar dentro de PortaDoPerfil')
   return perfil
+}
+
+/**
+ * Guarda uma mudança no perfil. As telas abertas mostram o valor novo na hora, sem serem refeitas.
+ * Rejeita se não der para guardar.
+ */
+export function useEditarPerfil(): EditarPerfil {
+  const editar = use(ContextoDeEditar)
+  if (!editar) throw new Error('useEditarPerfil precisa estar dentro de PortaDoPerfil')
+  return editar
 }
 
 /** Lê tudo de novo. Chame depois de trocar o diário inteiro por outro. */

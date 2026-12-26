@@ -23,6 +23,7 @@
     },
     "android": {
       "package": "com.alvyntech.pitoku",
+      "blockedPermissions": ["android.permission.POST_NOTIFICATIONS"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/marca/icone-android-frente.png",
         "monochromeImage": "./assets/marca/icone-android-mono.png",

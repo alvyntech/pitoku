@@ -1,6 +1,6 @@
 # Dados
 
-O banco cifrado, as migrações, os repositórios, a cópia e o apagar tudo. É a única pasta que toca no banco. Pode usar os tipos de `src/domain/` e não importa de `src/features/` nem de `app/`.
+O banco cifrado, as migrações, os repositórios, a cópia, o apagar tudo e a aparência escolhida. É a única pasta que toca no banco. Pode usar os tipos de `src/domain/` e não importa de `src/features/` nem de `app/`.
 
 O banco só é aberto por `abrirBanco()`, em `banco/banco.ts`, que confere a cifra e a chave antes e depois aplica as migrações. O que acontece quando algo falta está no [ADR 0005](../../docs/adr/0005-chave-e-backup-do-banco.md).
 
@@ -36,6 +36,10 @@ Uma tabela ou coluna nova entra na cópia sozinha. As cópias antigas passam pel
 Em `apagar/`. A tela usa `useApagarTudo()`, de `src/features/banco/PortaDoBanco.tsx`, que chama `pedirApagamento()`, tira todas as telas e abre um diário vazio. Se o app fechar no meio, `abrirBanco()` termina na próxima vez. A ordem e o motivo estão no [ADR 0009](../../docs/adr/0009-apagar-tudo-com-marca.md).
 
 Guardou um dado fora do banco? Confira se o apagar tudo alcança. A pasta do banco e as de arquivos temporários já entram.
+
+## A aparência
+
+Em `aparencia/`. O modo e o movimento escolhidos em Ajustes ficam em um arquivo sem cifra, na pasta do banco, porque valem antes de o diário abrir. As telas usam `useAparencia()`, de `src/features/aparencia/`. Não guarde ali nada do perfil nem do diário.
 
 ## Mudar as tabelas
 

@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar'
 
 import { useReduzirMovimento } from '@/design-system/useReduzirMovimento'
 import { useTemaDoFundo } from '@/features/abertura/useTemaDoFundo'
+import { AparenciaProvider, useAparencia } from '@/features/aparencia/AparenciaProvider'
 import { PortaDoBanco } from '@/features/banco/PortaDoBanco'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { PortaDoPerfil } from '@/features/perfil/PortaDoPerfil'
@@ -11,13 +12,22 @@ import { PortaDoPerfil } from '@/features/perfil/PortaDoPerfil'
 export const unstable_settings = { anchor: '(abas)' }
 
 export default function Layout() {
+  return (
+    <AparenciaProvider>
+      <App />
+    </AparenciaProvider>
+  )
+}
+
+function App() {
+  const { relerAparencia } = useAparencia()
   const reduzirMovimento = useReduzirMovimento()
 
   return (
     <ThemeProvider value={useTemaDoFundo()}>
       <LocalidadeProvider>
         <StatusBar style="auto" />
-        <PortaDoBanco>
+        <PortaDoBanco aoAbrir={relerAparencia}>
           <PortaDoPerfil>
             <Stack
               screenOptions={{

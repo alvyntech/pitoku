@@ -80,6 +80,15 @@ describe('backup do sistema', () => {
   })
 })
 
+it('não pede para enviar notificações, nem se uma biblioteca pedir', () => {
+  expect(ler('android/app/src/main/AndroidManifest.xml')).toMatch(
+    /<uses-permission android:name="android\.permission\.POST_NOTIFICATIONS" tools:node="remove"\/>/,
+  )
+  // No iPhone, a pergunta só existe se algum código chamar. Nada aqui instala um que chame.
+  const { dependencies } = JSON.parse(ler('package.json')) as { dependencies: object }
+  expect(Object.keys(dependencies).filter((nome) => /notif|push/i.test(nome))).toEqual([])
+})
+
 it('não pede Face ID, que o app não usa', () => {
   expect(ler('ios/Pitoku/Info.plist')).not.toContain('NSFaceIDUsageDescription')
 })
