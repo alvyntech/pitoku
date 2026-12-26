@@ -1,0 +1,14 @@
+# Textos são formatados à mão
+*.md
+
+.claude/
+docs/
+site/
+scripts/conferir-site.mjs
+
+.expo/
+dist/
+ios/
+android/
+expo-env.d.ts
+package-lock.json

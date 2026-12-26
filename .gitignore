@@ -3,3 +3,26 @@ node_modules/
 .annotations/
 CLAUDE.local.md
 .claude/settings.local.json
+.claude/worktrees/
+
+# Expo
+.expo/
+dist/
+expo-env.d.ts
+.metro-health-check*
+
+# Projetos nativos, gerados pelo expo prebuild
+/ios/
+/android/
+
+# Credenciais de build
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.env*.local
+
+*.tsbuildinfo
+npm-debug.*

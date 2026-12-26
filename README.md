@@ -2,7 +2,7 @@
 
 Diário local para famílias acompanharem o plano escolar individualizado (**PEI/PAEE** no Brasil). A família anota em poucos toques o que aconteceu na escola e o que ajudou, e leva um resumo de uma página para a reunião.
 
-**Situação:** protótipo pronto, app ainda não começado. A v1 é a fase 1 do [PRD](docs/prd-pitoku.md), para iOS e Android, em português do Brasil.
+**Situação:** protótipo pronto, app no começo: por enquanto abre só uma tela inicial. A v1 é a fase 1 do [PRD](docs/prd-pitoku.md), para iOS e Android, em português do Brasil.
 
 [Site](https://pitoku.alvyntech.com) · [Protótipo](docs/prototype/README.md) · [Página na Alvyn Tech](https://alvyntech.com/pitoku/) · [Issues da v1](https://github.com/alvyntech/pitoku/issues)
 
@@ -28,13 +28,60 @@ Não interpreta registros, não dá nota à escola, não diz se algo é ilegal e
 
 Abra [`docs/prototype/onboarding.html`](docs/prototype/onboarding.html) no navegador. Não há nada para instalar. Use dados fictícios: tudo some ao recarregar a página.
 
+## Rodar o app
+
+O app usa módulos nativos e **não roda no Expo Go**. Na primeira vez, você compila um build de desenvolvimento no seu computador, sem precisar de conta na Expo.
+
+**Antes de começar**
+
+- [Node.js](https://nodejs.org) 24
+- Para Android: JDK 17, Android Studio e um emulador, conforme o [guia do Expo](https://docs.expo.dev/workflow/android-studio-emulator/)
+- Para iOS: um Mac com Xcode 26.4 ou mais novo, CocoaPods e um simulador, conforme o [guia do Expo](https://docs.expo.dev/workflow/ios-simulator/)
+
+**Primeira vez**
+
+```bash
+git clone https://github.com/alvyntech/pitoku.git
+cd pitoku
+npm install
+npm run android   # ou: npm run ios
+```
+
+O comando gera a pasta `android/` ou `ios/`, compila, instala o app e abre o servidor. Essas pastas ficam fora do Git: mude o `app.json`, não elas.
+
+**Depois disso**, `npm start` basta. Compile de novo só quando entrar uma biblioteca nativa ou mudar o `app.json`, com `npx expo prebuild --clean` antes.
+
+| Comando | O que faz |
+|---|---|
+| `npm run check` | Tudo o que vem abaixo, antes de abrir um pull request |
+| `npm run typecheck` | Confere os tipos |
+| `npm run lint` | Roda o ESLint |
+| `npm run format:check` | Confere a formatação. `npm run format` corrige |
+| `npm test` | Roda os testes, sem simulador |
+
+Para instalar uma biblioteca nativa, use `npx expo install <pacote>`.
+
+### Pastas
+
+| Pasta | O que tem |
+|---|---|
+| `app/` | As rotas. Cada arquivo só exporta uma tela |
+| [`src/features/`](src/features/README.md) | Telas, componentes e hooks, uma pasta por funcionalidade |
+| [`src/domain/`](src/domain/README.md) | Regras puras. Não importa React, Expo nem o banco, e o lint barra |
+| [`src/data/`](src/data/README.md) | O banco e os repositórios |
+| `tests/` | Testes do projeto como um todo. Os das regras ficam ao lado delas |
+
+### Builds no EAS
+
+O `eas.json` tem os perfis `development` (aparelho e emulador Android), `development-simulator` (simulador iOS), `preview` (teste interno) e `production` (lojas). O número do build fica no EAS. Eles ainda não rodam: falta [ligar o projeto a uma conta Expo](docs/drafts/01-plano-tecnico-v1.md#em-aberto).
+
 ## Documentação
 
 | Documento | O que tem |
 |---|---|
 | [PRD](docs/prd-pitoku.md) | Problema, requisitos por fase, privacidade, negócio e validação |
 | [Glossário](docs/GLOSSARY.md) | Os termos do produto e os que evitamos |
-| [Decisões](docs/adr) | Dados só no aparelho, banco cifrado, registrar sem interpretar |
+| [Decisões](docs/adr) | Dados só no aparelho, banco cifrado, registrar sem interpretar, Expo SDK 58 |
 | [Plano técnico da v1](docs/drafts/01-plano-tecnico-v1.md) | Stack, testes e o que está em aberto |
 | [Diagramas](docs/diagrams) | [Uso](docs/diagrams/use-cases.md), [aplicativo](docs/diagrams/application.md), [resumo da reunião](docs/diagrams/meeting-summary.md) e [banco](docs/diagrams/database.md) |
 | [Marca](docs/design/branding/README.md) e [convenções](docs/design/conventions/interface.md) | Símbolo, cores, regras de interface e tom |

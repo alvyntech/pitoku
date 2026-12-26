@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Pitoku",
+    "slug": "pitoku",
+    "scheme": "pitoku",
+    "version": "1.0.0",
+    "platforms": ["ios", "android"],
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.alvyntech.pitoku",
+      "supportsTablet": true,
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "pt-BR",
+        "CFBundleLocalizations": ["pt-BR"]
+      }
+    },
+    "android": {
+      "package": "com.alvyntech.pitoku"
+    },
+    "plugins": ["expo-router", "expo-status-bar", "expo-system-ui"],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

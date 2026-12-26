@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Nada foi construído ainda. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existe só o projeto Expo, com uma tela inicial. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -10,19 +10,19 @@ RF-01 a RF-09: um perfil, plano, registros, revisão semanal, linha do tempo, re
 
 | Camada | Escolha | Status |
 |---|---|---|
-| App | Expo, React Native e TypeScript | **Decided** |
+| App | Expo SDK 58, React Native e TypeScript ([ADR 0004](../adr/0004-expo-sdk-58.md)) | **Decided** |
 | Banco | `expo-sqlite` com SQLCipher ([ADR 0002](../adr/0002-banco-cifrado-com-sqlcipher.md)) | **Decided** |
 | Chave do banco | `expo-secure-store` | **Proposed** |
 | Migrações e consultas | Drizzle ORM, como no Tralalá | **Proposed** |
 | Interface | gluestack-ui e NativeWind, como no Tralalá, com os tokens do Pitoku | **Proposed** |
 | PDF | HTML em `expo-print` (`printToFileAsync`) e `expo-sharing` | **Decided** |
 | Textos | Arquivos por idioma, separados dos pacotes de localidade | **Decided** |
-| Testes | Vitest nas regras, sem simulador | **Proposed** |
-| Builds | EAS, com numeração remota | **Proposed** |
+| Testes | Vitest nas regras, sem simulador | **Decided** |
+| Builds | EAS, com numeração remota | **Decided** |
 
 ## Estrutura
 
-A mesma do Tralalá: `app/` com telas finas, `src/domain/` com regras puras, `src/data/` com banco e repositórios, `src/features/` por funcionalidade. O `domain/` não importa React, Expo nem o banco. Veja [as partes do aplicativo](../diagrams/application.md) e [o banco](../diagrams/database.md).
+A mesma do Tralalá: `app/` com telas finas, `src/domain/` com regras puras, `src/data/` com banco e repositórios, `src/features/` por funcionalidade. O `domain/` não importa React, Expo nem o banco, e o lint barra. Veja [as partes do aplicativo](../diagrams/application.md) e [o banco](../diagrams/database.md).
 
 ## Regras que os testes precisam cobrir
 
@@ -38,7 +38,8 @@ A mesma do Tralalá: `app/` com telas finas, `src/domain/` com regras puras, `sr
 
 | Tema | Por que importa | Status |
 |---|---|---|
-| Versão do Expo SDK | O Tralalá usa a 54. Em 25/12/2026 a estável é a 58. Começar na estável evita uma migração logo no início, mas o código trazido do Tralalá precisa ser conferido | **Open** |
+| Identificador do app | O projeto usa `com.alvyntech.pitoku` no iOS e no Android. Ele não muda depois do primeiro envio às lojas e ainda precisa ser confirmado ([#39](https://github.com/alvyntech/pitoku/issues/39)) | **Proposed** |
+| Projeto na conta Expo | O `eas.json` está pronto, mas falta criar o projeto na conta e gravar o `projectId` no `app.json`. Sem isso, o EAS não gera builds | **Open** |
 | Backup do Android e do iCloud | Pode restaurar o banco sem a chave. É preciso excluir o banco do backup ou tratar a falha ao abrir | **Open** |
 | Reinstalação no iPhone | O Keychain pode manter a chave depois de apagar o app. Definir o que acontece quando há chave sem banco | **Open** |
 | Formato da cópia cifrada | O protótipo usa PBKDF2 e AES-GCM. Escolher uma biblioteca mantida, sem escrever criptografia própria | **Open** |
