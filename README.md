@@ -61,6 +61,8 @@ O comando gera a pasta `android/` ou `ios/`, compila, instala o app e abre o ser
 
 `npm run icones` refaz os ícones e a imagem de abertura a partir da [marca](docs/design/branding/README.md).
 
+Cada pull request roda o `npm run check`, gera o bundle de iOS e Android e, quando `site/` muda, confere o site. Está em [`verificar.yml`](.github/workflows/verificar.yml).
+
 Para instalar uma biblioteca nativa, use `npx expo install <pacote>`.
 
 ### Pastas
