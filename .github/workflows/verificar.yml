@@ -1,0 +1,58 @@
+name: Verificar
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Um push novo no pull request cancela a verificação do anterior. Na main, cada uma vai até o fim.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # A proteção da main usa este nome. Se ele mudar, mude lá também.
+  verificar:
+    name: verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # para achar o que mudou em site/
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Sem isto, um link para uma rota que não existe passa na checagem de tipos.
+      - name: Gerar os tipos das rotas
+        run: npx expo customize tsconfig.json
+
+      - name: Tipos, lint, formatação e testes
+        run: npm run check
+
+      - name: Bundle de iOS e Android, sem publicar
+        run: npx expo export --platform ios --platform android
+
+      # É um passo, e não um workflow com `paths`: um workflow pulado deixaria a verificação
+      # obrigatória esperando para sempre. Se a comparação falhar, o site é conferido.
+      - name: Site, se mudou
+        env:
+          # No pull request, HEAD é a mescla com a main, e HEAD^1 é a main.
+          ANTES: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+        run: |
+          if git diff --quiet "$ANTES" HEAD -- site scripts/conferir-site.mjs docs/design/branding/simbolo.svg; then
+            echo "O site não mudou."
+          else
+            node scripts/conferir-site.mjs
+          fi
