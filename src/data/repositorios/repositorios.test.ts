@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { apoiosDaRevisao } from '@/domain/plano'
 import type { NovoRegistro } from '@/domain/registro'
 import { criarRepositorios, type Repositorios } from '.'
 import type { Conexao } from '../banco/conexao'
@@ -136,6 +137,26 @@ describe('revisões', () => {
 
     await revisoes.limpar(id, '2026-03-06')
     expect(await daSemana()).toEqual([])
+  })
+
+  it('um apoio arquivado sai da próxima revisão e continua nas anteriores', async () => {
+    const { apoios, revisoes } = repositorios
+    const pausa = await apoios.criar(perfilId, { texto: 'Pausa' })
+    const tempo = await apoios.criar(perfilId, { texto: 'Tempo extra' })
+    await revisoes.responder(pausa.id, '2026-03-04', 'parte')
+    await apoios.arquivar(pausa.id)
+
+    const daSemana = async (dia: string) =>
+      apoiosDaRevisao(
+        await apoios.listar(perfilId),
+        await revisoes.listar(perfilId, '2026-02-01', '2026-04-01'),
+        dia,
+      ).map(({ id }) => id)
+    expect(await daSemana('2026-03-06')).toEqual([pausa.id, tempo.id])
+    expect(await daSemana('2026-03-11')).toEqual([tempo.id])
+
+    await apoios.arquivar(pausa.id, false)
+    expect(await daSemana('2026-03-11')).toEqual([pausa.id, tempo.id])
   })
 
   it('lista as semanas que tocam o período, da mais recente para a mais antiga', async () => {

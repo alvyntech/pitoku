@@ -29,6 +29,7 @@ vi.mock('expo-router', () => ({
 const repositorios = vi.hoisted(() => ({
   registros: { listar: async () => [] },
   metas: { listar: async () => [] },
+  apoios: { listar: async () => [] },
 }))
 vi.mock('@/features/banco/useRepositorios', () => ({ useRepositorios: () => repositorios }))
 vi.mock('@/features/perfil/PortaDoPerfil', () => ({
