@@ -6,6 +6,7 @@ import { defaultDatabaseDirectory, openDatabaseAsync, type SQLiteDatabase } from
 import { abrirBancoCifrado, type Abertura, type Partes } from './abertura'
 import { estadoPeloInicio, TAMANHO_DO_INICIO } from './arquivo'
 import { comandoDaChave, GRAVAR_PRIMEIRA_PAGINA, PROVAR_LEITURA, VERSAO_DA_CIFRA } from './comandos'
+import { migrar } from './migrar'
 
 export type Banco = SQLiteDatabase
 
@@ -72,6 +73,10 @@ const partes: Partes<Banco> = {
   },
 
   abrirBanco: abrirCom,
+
+  migrarBanco: (banco) => migrar(banco),
+
+  fecharBanco: (banco) => banco.closeAsync(),
 }
 
 let emAndamento: Promise<Abertura<Banco>> | null = null

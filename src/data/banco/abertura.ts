@@ -18,6 +18,8 @@ export type FalhaAoAbrir =
   | 'chave-ausente'
   /** Não deu para ler, criar ou abrir o arquivo, ou a chave guardada não serve para ele. */
   | 'banco-ilegivel'
+  /** O diário foi guardado por uma versão mais nova do app, que esta não sabe ler. */
+  | 'banco-mais-novo'
 
 export type Abertura<Conexao> =
   { tipo: 'aberto'; banco: Conexao } | { tipo: 'falha'; falha: FalhaAoAbrir }
@@ -35,6 +37,9 @@ export interface Partes<Conexao> {
   criarBanco(chave: string): Promise<void>
   /** Abre e lê uma tabela interna, para provar que a chave serve. */
   abrirBanco(chave: string): Promise<Conexao>
+  /** Aplica as migrações que faltam. Cada uma entra inteira ou não entra. */
+  migrarBanco(banco: Conexao): Promise<'pronto' | 'mais-novo'>
+  fecharBanco(banco: Conexao): Promise<void>
 }
 
 type Passo = 'abrir' | 'criar-banco' | 'criar-chave-e-banco' | FalhaAoAbrir
@@ -102,7 +107,20 @@ async function abrir<Conexao>(partes: Partes<Conexao>): Promise<Conexao> {
   }
 
   const chaveDoBanco = conferirChave(chave)
-  return tentar('banco-ilegivel', () => partes.abrirBanco(chaveDoBanco))
+  const banco = await tentar('banco-ilegivel', () => partes.abrirBanco(chaveDoBanco))
+  return migrarOuFechar(partes, banco)
+}
+
+// Fecha se não der certo: a próxima tentativa volta a ler o arquivo, e isso pede nenhuma conexão.
+async function migrarOuFechar<Conexao>(partes: Partes<Conexao>, banco: Conexao): Promise<Conexao> {
+  try {
+    const resultado = await tentar('banco-ilegivel', () => partes.migrarBanco(banco))
+    if (resultado === 'mais-novo') throw new Falha('banco-mais-novo')
+    return banco
+  } catch (erro) {
+    await partes.fecharBanco(banco).catch(() => undefined)
+    throw erro
+  }
 }
 
 function conferirChave(chave: string | null): string {

@@ -24,6 +24,8 @@ class Aparelho {
   versaoDaCifra: string | null = '4.9.0 community'
   chaveIgnorada = false
   discoCheio = false
+  migracao: 'pronto' | 'mais-novo' | 'falha' = 'pronto'
+  conexoesAbertas = 0
   chavesGeradas = 0
 
   partes(): Partes<Arquivo> {
@@ -48,7 +50,15 @@ class Aparelho {
       },
       abrirBanco: async (chave) => {
         if (this.arquivo?.chave !== chave) throw new Error(`file is not a database: ${chave}`)
+        this.conexoesAbertas++
         return this.arquivo
+      },
+      migrarBanco: async () => {
+        if (this.migracao === 'falha') throw new Error('migração')
+        return this.migracao
+      },
+      fecharBanco: async () => {
+        this.conexoesAbertas--
       },
     }
   }
@@ -201,6 +211,22 @@ describe('sem cifra', () => {
     const aparelho = await aparelhoComDiario()
     aparelho.arquivo!.cifrado = false
     await esperaFalhaSemMexer(aparelho, 'arquivo-legivel')
+  })
+})
+
+describe('migrações', () => {
+  it.each([
+    ['falha', 'banco-ilegivel'],
+    ['mais-novo', 'banco-mais-novo'],
+  ] as const)('com %s, explica, fecha o banco e não mexe em nada', async (migracao, falha) => {
+    const aparelho = await aparelhoComDiario()
+    aparelho.migracao = migracao
+    aparelho.conexoesAbertas = 0
+    await esperaFalhaSemMexer(aparelho, falha)
+    expect(aparelho.conexoesAbertas).toBe(0)
+
+    aparelho.migracao = 'pronto'
+    expect(await registros(aparelho)).toEqual(['Dia completo, 02/03'])
   })
 })
 

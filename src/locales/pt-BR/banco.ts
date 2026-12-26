@@ -32,6 +32,14 @@ const falhas: Record<FalhaAoAbrir, TextoDaFalha> = {
       'Feche o app, abra de novo e tente outra vez.',
     ],
   },
+  'banco-mais-novo': {
+    titulo: 'O diário precisa da versão mais nova do app',
+    paragrafos: [
+      'Este diário foi guardado por uma versão mais nova do Pitoku, e esta não sabe ler tudo o que está nele.',
+      NADA_FOI_APAGADO,
+      'Instale a versão mais recente do Pitoku para abrir o diário.',
+    ],
+  },
   'arquivo-legivel': {
     titulo: 'O arquivo do diário está sem proteção',
     paragrafos: [

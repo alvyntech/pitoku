@@ -26,6 +26,7 @@ O banco cifrado do [ADR 0002](0002-banco-cifrado-com-sqlcipher.md) depende de um
 | O cofre deu erro | Não dá para saber | Explica e oferece tentar de novo |
 | A chave não abre o arquivo | Banco e chave que não combinam, ou arquivo danificado | Explica e oferece tentar de novo |
 | O arquivo não pode ser lido ou criado | Erro ao ler ou ao criar, por falta de espaço, por exemplo | Explica e oferece tentar de novo |
+| O diário é de uma versão mais nova do app | Uma versão do banco que o app não conhece | Explica, não altera nada e pede a versão mais recente ([ADR 0007](0007-migracoes-em-sql.md)) |
 | Build sem SQLCipher | `cipher_version` vazio, ou um banco novo que saiu legível | Recusa antes de gravar e pede a versão mais recente do app |
 | Já havia um arquivo legível | O cabeçalho comum do SQLite | Recusa antes de gravar e explica que o arquivo está sem proteção |
 
