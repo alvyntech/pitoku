@@ -8,6 +8,7 @@ import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
 import { migrar } from '@/data/banco/migrar'
 import { CORES } from '@/design-system/tokens'
 import { TelaAjustes } from '@/features/ajustes/TelaAjustes'
+import { TelaDeComponentes } from '@/features/componentes/TelaDeComponentes'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
 import { contraste } from './apoio/contraste'
 import { fundoDe } from './apoio/fundo'
@@ -88,6 +89,15 @@ function Telas() {
   )
 }
 
+function AjustesEComponentes() {
+  return (
+    <>
+      <TelaAjustes />
+      <TelaDeComponentes />
+    </>
+  )
+}
+
 beforeEach(async () => {
   conexao = conexaoDeTeste()
   await migrar(conexao)
@@ -163,6 +173,17 @@ describe('modo claro ou escuro', () => {
       'Pressable',
       'Como no aparelho',
     )
+    expect(corDoTitulo(app)).toBe(CORES.claro.texto)
+  })
+
+  it('a tela interna de componentes mostra e muda o mesmo modo', async () => {
+    aparelho.Telas = AjustesEComponentes
+    const app = await abrirApp()
+    await tocar(app, 'Pressable', 'Sempre escuro')
+    expect(marcadas(app)).toEqual(expect.arrayContaining(['Sempre escuro', 'Escuro']))
+
+    await tocar(app, 'Pressable', 'Claro')
+    expect(marcadas(app)).toEqual(expect.arrayContaining(['Sempre claro', 'Claro']))
     expect(corDoTitulo(app)).toBe(CORES.claro.texto)
   })
 })

@@ -2,7 +2,7 @@ import Check from 'lucide-react-native/icons/check'
 import Clock3 from 'lucide-react-native/icons/clock-3'
 import Plus from 'lucide-react-native/icons/plus'
 import { useState } from 'react'
-import { Appearance, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { AvisoComDesfazer } from '@/design-system/AvisoComDesfazer'
@@ -16,8 +16,8 @@ import { SeletorDeData } from '@/design-system/SeletorDeData'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
 import { useCores } from '@/design-system/useCores'
+import { useAparencia } from '@/features/aparencia/AparenciaProvider'
 
-type Modo = 'auto' | 'light' | 'dark'
 type Apoio = 'roteiro' | 'tempo' | 'pausa'
 
 const semAcao = () => {}
@@ -26,18 +26,13 @@ const semAcao = () => {}
 export function TelaDeComponentes() {
   const cores = useCores()
   const { fontScale } = useWindowDimensions()
-  const [modo, setModo] = useState<Modo>('auto')
+  const { aparencia, mudarAparencia } = useAparencia()
   const [apoios, setApoios] = useState<Apoio[]>(['roteiro'])
   const [nota, setNota] = useState('')
   const [papel, setPapel] = useState('Direção')
   const [data, setData] = useState('2026-12-25')
   const [folhaAberta, setFolhaAberta] = useState(false)
   const [avisoAberto, setAvisoAberto] = useState(true)
-
-  const mudarModo = (novo: Modo) => {
-    setModo(novo)
-    Appearance.setColorScheme(novo)
-  }
 
   return (
     <SafeAreaView style={[estilos.tela, { backgroundColor: cores.fundo }]}>
@@ -51,12 +46,12 @@ export function TelaDeComponentes() {
         <ListaDeOpcoes
           rotulo="Modo"
           opcoes={[
-            { valor: 'auto', rotulo: 'Do sistema' },
-            { valor: 'light', rotulo: 'Claro' },
-            { valor: 'dark', rotulo: 'Escuro' },
+            { valor: 'sistema', rotulo: 'Do sistema' },
+            { valor: 'claro', rotulo: 'Claro' },
+            { valor: 'escuro', rotulo: 'Escuro' },
           ]}
-          escolhida={modo}
-          aoEscolher={mudarModo}
+          escolhida={aparencia.tema}
+          aoEscolher={(tema) => mudarAparencia({ tema })}
         />
 
         <Cartao>
