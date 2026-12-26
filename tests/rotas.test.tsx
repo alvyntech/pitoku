@@ -24,7 +24,12 @@ vi.mock('expo-router', () => ({
   useRouter: () => router,
   useFocusEffect: (efeito: () => void) => useEffect(efeito, [efeito]),
 }))
-const repositorios = vi.hoisted(() => ({ registros: { listar: async () => [] } }))
+
+// Hoje e o plano leem o banco. Cada um tem o próprio teste: TelaHoje.test.tsx e plano.test.tsx.
+const repositorios = vi.hoisted(() => ({
+  registros: { listar: async () => [] },
+  metas: { listar: async () => [] },
+}))
 vi.mock('@/features/banco/useRepositorios', () => ({ useRepositorios: () => repositorios }))
 vi.mock('@/features/perfil/PortaDoPerfil', () => ({
   usePerfil: () => ({ id: 'p1', apelido: 'Léo' }),
@@ -76,6 +81,7 @@ it.each([
 ])('%s tem o nome como título e abre Ajuda e Ajustes pelo menu', async (titulo, Tela) => {
   const tela = await abrir(Tela)
   const titulos = todos(tela, 'Text').filter((no) => no.props.accessibilityRole === 'header')
+  // Depois do nome da tela podem vir os títulos das seções.
   expect(textoDe(titulos[0]!)).toBe(titulo)
 
   for (const [nome, rota] of [

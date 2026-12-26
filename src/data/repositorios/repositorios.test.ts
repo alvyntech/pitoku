@@ -78,6 +78,22 @@ describe('metas e apoios', () => {
     expect(await metas.listar(perfilId)).toMatchObject([{ arquivada: false }])
   })
 
+  it('arquivar uma meta não apaga registros nem revisões', async () => {
+    const { metas, apoios, registros, revisoes } = repositorios
+    const meta = await metas.criar(perfilId, { texto: 'Participar em grupo' })
+    const apoio = await apoios.criar(perfilId, { texto: 'Roteiro visual' })
+    await revisoes.responder(apoio.id, '2026-03-04', 'sim')
+    const registro = await registros.criar(perfilId, { tipo: 'incidente', data: '2026-03-04' })
+    const revisoesAntes = await revisoes.listar(perfilId, '2026-03-04', '2026-03-04')
+
+    await metas.arquivar(meta.id)
+
+    expect(await metas.listar(perfilId)).toEqual([{ ...meta, arquivada: true }])
+    expect(await registros.listar(perfilId)).toEqual([registro])
+    expect(revisoesAntes).toHaveLength(1)
+    expect(await revisoes.listar(perfilId, '2026-03-04', '2026-03-04')).toEqual(revisoesAntes)
+  })
+
   it('lista na ordem de criação, mesmo criados no mesmo instante', async () => {
     const { apoios } = repositorios
     for (const texto of ['Roteiro visual', 'Tempo extra', 'Pausa']) {

@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, as outras abas e o novo registro com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais e o banco com as regras e os repositórios. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, as metas do plano, as outras abas e o novo registro com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais e o banco com as regras e os repositórios. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -70,11 +70,21 @@ O teste de [`TelaHoje`](../../src/features/hoje/TelaHoje.test.tsx) monta a tela 
 
 O teste repete a conta com as margens de um Android com três botões e com o apelido mais longo que o campo aceita. Com outra data, a tela ganha “Voltar para hoje”, e os botões descem: vão até 601, e a área que rola, com o aviso, até 617. Com 59 em cima, a folga cai para 4. Com letra grande, os botões passam para duas colunas ou uma, e a tela rola.
 
+## Metas
+
+Ficam na aba Plano escolar, que é montada por seções: metas agora, apoios depois. **Decided**
+
+- O formulário abre em uma folha sobre a aba, sem rota própria. Só a frase da meta é obrigatória.
+- As duas ou três metas do PRD são uma sugestão escrita na tela. A quarta entra sem aviso, e o texto não tem limite de letras, porque a família copia o que a escola escreveu.
+- A pergunta aparece no cartão da meta em aberto. É calculada na hora e não fica no banco, então preencher o critério ou arquivar já a retira. O resumo da reunião deve usar a mesma regra, `perguntaDaMeta`.
+- Arquivar oferece **Desfazer**. As arquivadas continuam na aba, recolhidas, e podem voltar ao plano. Não há como apagar uma meta sozinha.
+
 ## Regras que os testes precisam cobrir
 
 - O resumo abre por “O que funcionou”, mesmo sem exemplos no período.
 - O resumo cabe em uma página A4. Quando há seleção, a prévia avisa e o texto completo traz tudo.
-- Toda meta ativa sem critério leva a pergunta ao resumo.
+- Toda meta ativa sem critério mostra a pergunta no plano e a leva ao resumo.
+- Arquivar uma meta não apaga registros nem revisões.
 - Editar um registro preserva a versão anterior.
 - Uma migração mantém todos os registros, e uma que falha não muda nada.
 - Uma cópia corrompida ou com senha errada não altera os dados atuais.
@@ -101,6 +111,7 @@ O teste repete a conta com as margens de um Android com três botões e com o ap
 | Telefone do MEC e Ministério Público na Ajuda | Ficaram fora. A página do MEC pede uma verificação humana e não foi lida, e cada estado tem o próprio Ministério Público. Entram quando alguém conferir na fonte | **Open** |
 | Conferir as boas-vindas em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta medir os 60 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)), quando já der para guardar registros, e ver a tela em modo avião, com leitor de tela, letra grande e teclado aberto ([#15](https://github.com/alvyntech/pitoku/issues/15)) | **Open** |
 | Conferir Hoje em aparelho | O layout foi calculado, e não visto. Falta ver os seis tipos em uma tela de 390 × 844, o calendário do sistema nos dois modos e a tela com leitor de tela e letra grande ([#16](https://github.com/alvyntech/pitoku/issues/16)) | **Open** |
+| Conferir as metas em aparelho | Os testes percorrem a aba sobre um SQLite de verdade, sem simulador. Falta ver a folha com o teclado aberto, a pergunta antes de fechar, letra grande e leitor de tela ([#20](https://github.com/alvyntech/pitoku/issues/20)) | **Open** |
 | Formato da cópia cifrada | O protótipo usa PBKDF2 e AES-GCM. Escolher uma biblioteca mantida, sem escrever criptografia própria | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
 
