@@ -61,7 +61,7 @@ function OutraTela() {
 }
 
 function TelaComTermos() {
-  return createElement('Text', null, useTextos().hoje.descricao)
+  return createElement('Text', null, useTextos().boasVindas.avisos.plano)
 }
 
 function Telas() {
@@ -85,13 +85,13 @@ beforeEach(() => {
 
 it('muda os termos das telas abertas na hora, sem montar de novo', async () => {
   const tela = await abrir()
-  expect(tela()).toContain('acompanhar o PEI.')
+  expect(tela()).toContain('apoios do PEI')
   expect(tela()).toContain('8º ano')
 
   await act(async () => trocar(FICTICIA))
 
-  expect(tela()).toContain('acompanhar o XYZ.')
-  expect(tela()).not.toContain('acompanhar o PEI.')
+  expect(tela()).toContain('apoios do XYZ')
+  expect(tela()).not.toContain('apoios do PEI')
   expect(tela()).toContain('Etapa 8')
   expect(montou).toHaveBeenCalledOnce()
 })

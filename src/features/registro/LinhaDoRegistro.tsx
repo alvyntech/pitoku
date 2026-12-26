@@ -1,0 +1,60 @@
+import Clock3 from 'lucide-react-native/icons/clock-3'
+import { StyleSheet, View } from 'react-native'
+
+import { Etiqueta } from '@/design-system/Etiqueta'
+import { Texto } from '@/design-system/Texto'
+import { ESPACO, RAIO } from '@/design-system/tokens'
+import { useCores } from '@/design-system/useCores'
+import type { Data } from '@/domain/data'
+import type { Registro } from '@/domain/registro'
+import { trecho } from '@/domain/texto'
+import { useTextos } from '@/features/localidade/LocalidadeProvider'
+import { DesenhoDoTipo } from './DesenhoDoTipo'
+
+const MAXIMO_DE_LETRAS = 140
+
+/** Um registro em uma lista. O leitor de tela lê a linha de uma vez. */
+export function LinhaDoRegistro({ registro, hoje }: { registro: Registro; hoje: Data }) {
+  const cores = useCores()
+  const textos = useTextos()
+  const { tipo, data, nota, aguardandoResposta } = registro
+
+  return (
+    <View accessible style={estilos.linha}>
+      <View style={[estilos.desenho, { backgroundColor: cores.suave }]}>
+        <DesenhoDoTipo tipo={tipo} tamanho={24} />
+      </View>
+      <View style={estilos.conteudo}>
+        <View style={estilos.topo}>
+          <Texto variante="rotulo" estilo={estilos.titulo}>
+            {textos.registro.tipos[tipo].titulo}
+          </Texto>
+          <Texto variante="apoio" cor="textoSecundario">
+            {textos.datas.curta(data, hoje)}
+          </Texto>
+        </View>
+        {nota && (
+          <Texto variante="apoio" cor="textoSecundario">
+            {trecho(nota, MAXIMO_DE_LETRAS)}
+          </Texto>
+        )}
+        {aguardandoResposta && (
+          <Etiqueta tom="aguardando" icone={Clock3} texto={textos.registro.aguardando} />
+        )}
+      </View>
+    </View>
+  )
+}
+
+const estilos = StyleSheet.create({
+  linha: { flexDirection: 'row', gap: ESPACO.m },
+  desenho: { alignSelf: 'flex-start', padding: ESPACO.p, borderRadius: RAIO.campo },
+  conteudo: { flex: 1, gap: ESPACO.pp },
+  topo: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    columnGap: ESPACO.p,
+  },
+  titulo: { flexShrink: 1 },
+})

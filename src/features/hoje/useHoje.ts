@@ -1,0 +1,117 @@
+import { useFocusEffect } from 'expo-router'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { AppState } from 'react-native'
+
+import { dataDe, type Data } from '@/domain/data'
+import type { Registro } from '@/domain/registro'
+import { useRepositorios } from '@/features/banco/useRepositorios'
+import { usePerfil } from '@/features/perfil/PortaDoPerfil'
+
+const QUANTOS_ULTIMOS = 3
+
+type Aviso =
+  | { tipo: 'guardado'; registro: Registro }
+  | { tipo: 'jaGuardado'; data: Data }
+  | { tipo: 'desfeito' }
+type Falha = 'naoLeu' | 'naoGuardou' | 'naoDesfez'
+type Listas = { aguardando: Registro[]; ultimos: Registro[] }
+
+const diaDeAgora = () => dataDe(new Date())
+
+/** O dia escolhido, os registros da tela Hoje e o Dia completo, que é guardado sem formulário. */
+export function useHoje() {
+  const { id: perfilId } = usePerfil()
+  const { registros } = useRepositorios()
+  const [dia, setDia] = useState<{ hoje: Data; escolhida: Data | null }>(() => ({
+    hoje: diaDeAgora(),
+    escolhida: null,
+  }))
+  const [listas, setListas] = useState<Listas | null>(null)
+  const [aviso, setAviso] = useState<Aviso | null>(null)
+  const [falha, setFalha] = useState<Falha | null>(null)
+  const ultimaLeitura = useRef(0)
+  const guardando = useRef(false)
+  const data = dia.escolhida ?? dia.hoje
+
+  const ler = useCallback(async () => {
+    const leitura = ++ultimaLeitura.current
+    // Uma leitura mais antiga que termine depois não pode trazer de volta o que já mudou.
+    const valeAinda = () => leitura === ultimaLeitura.current
+    try {
+      const [aguardando, ultimos] = await Promise.all([
+        registros.listar(perfilId, { aguardandoResposta: true }),
+        registros.listar(perfilId, { limite: QUANTOS_ULTIMOS }),
+      ])
+      if (!valeAinda()) return
+      setListas({ aguardando, ultimos })
+      setFalha((atual) => (atual === 'naoLeu' ? null : atual))
+    } catch {
+      if (valeAinda()) setFalha('naoLeu')
+    }
+  }, [perfilId, registros])
+
+  /** Se o dia virou, a data escolhida antes não vale mais. */
+  const atualizar = useCallback(() => {
+    const hoje = diaDeAgora()
+    setDia((atual) => (atual.hoje === hoje ? atual : { hoje, escolhida: null }))
+    void ler()
+  }, [ler])
+
+  // Ao voltar para a tela, outra pode ter mudado os registros. Ao sair, o aviso perde o sentido.
+  useFocusEffect(
+    useCallback(() => {
+      atualizar()
+      return () => setAviso(null)
+    }, [atualizar]),
+  )
+
+  useEffect(() => {
+    const escuta = AppState.addEventListener('change', (estado) => {
+      if (estado === 'active') atualizar()
+    })
+    return () => escuta.remove()
+  }, [atualizar])
+
+  /** Uma escrita por vez: dois toques seguidos não guardam o mesmo dia duas vezes. */
+  async function escrever(seFalhar: Falha, acao: () => Promise<Aviso>) {
+    if (guardando.current) return
+    guardando.current = true
+    setFalha(null)
+    try {
+      setAviso(await acao())
+      await ler()
+    } catch {
+      setFalha(seFalhar)
+    } finally {
+      guardando.current = false
+    }
+  }
+
+  const guardarDiaCompleto = () =>
+    escrever('naoGuardou', async () => {
+      const filtro = { tipo: 'dia_completo', de: data, ate: data, limite: 1 } as const
+      if ((await registros.listar(perfilId, filtro)).length > 0) return { tipo: 'jaGuardado', data }
+      const registro = await registros.criar(perfilId, { tipo: 'dia_completo', data })
+      return { tipo: 'guardado', registro }
+    })
+
+  const desfazer = (registro: Registro) =>
+    escrever('naoDesfez', async () => {
+      await registros.apagar(registro.id)
+      return { tipo: 'desfeito' }
+    })
+
+  return {
+    data,
+    hoje: dia.hoje,
+    escolherData: (escolhida: Data) =>
+      setDia(({ hoje }) => ({ hoje, escolhida: escolhida < hoje ? escolhida : null })),
+    listas,
+    aviso,
+    fecharAviso: () => setAviso(null),
+    falha,
+    ler,
+    guardarDiaCompleto,
+    desfazer,
+  }
+}

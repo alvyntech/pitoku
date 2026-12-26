@@ -12,6 +12,7 @@ import { Cartao } from '@/design-system/Cartao'
 import { Etiqueta } from '@/design-system/Etiqueta'
 import { FolhaInferior } from '@/design-system/FolhaInferior'
 import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
+import { SeletorDeData } from '@/design-system/SeletorDeData'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
 import { useCores } from '@/design-system/useCores'
@@ -29,6 +30,7 @@ export function TelaDeComponentes() {
   const [apoios, setApoios] = useState<Apoio[]>(['roteiro'])
   const [nota, setNota] = useState('')
   const [papel, setPapel] = useState('Direção')
+  const [data, setData] = useState('2026-12-25')
   const [folhaAberta, setFolhaAberta] = useState(false)
   const [avisoAberto, setAvisoAberto] = useState(true)
 
@@ -98,6 +100,17 @@ export function TelaDeComponentes() {
             exemplo="Uma frase já basta."
             ajuda="Use funções, como “direção” ou “colega A”. Evite nomes de outras crianças."
             variasLinhas
+          />
+          <SeletorDeData
+            data={data}
+            ate="2026-12-25"
+            aoMudar={setData}
+            rotulo={data}
+            dica="Escolhe o dia do registro"
+            titulo="Dia do registro"
+            textoUsar="Usar esta data"
+            textoCancelar="Cancelar"
+            textoFechar="Fechar"
           />
           <Campo
             rotulo="Horas fora da escola"

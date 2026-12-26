@@ -13,8 +13,9 @@ Cores, espaços, raios, textos e os componentes que todas as telas usam. Seguem 
 | `Campo` | Texto digitado, com ajuda e erro |
 | `MensagemDeErro` | Um erro por escrito. O `Campo` já usa; fora dele, serve para o que não deu para guardar |
 | `ListaDeOpcoes` | Uma escolha, ou várias com `varias` |
+| `SeletorDeData` | Um botão que abre o calendário do sistema |
 | `Etiqueta` | Uma situação, como “Aguardando resposta” |
-| `AvisoComDesfazer` | Confirma o que foi feito e deixa voltar atrás |
+| `AvisoComDesfazer` | Confirma o que foi feito e deixa voltar atrás. Sem `aoDesfazer`, só confirma |
 | `FolhaInferior` | Conteúdo que sobe por cima da tela |
 
 - Os textos chegam prontos, por propriedade. Eles moram em [`src/locales/`](../locales/README.md).

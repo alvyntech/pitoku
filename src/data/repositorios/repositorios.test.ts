@@ -182,6 +182,7 @@ describe('registros', () => {
       (await registros.listar(perfilId, filtro)).map(({ id }) => id)
 
     expect(await ids()).toEqual([recente, respondida, pendente, antigo])
+    expect(await ids({ limite: 2 })).toEqual([recente, respondida])
     expect(await ids({ tipo: 'conversa' })).toEqual([respondida, pendente])
     expect(await ids({ aguardandoResposta: true })).toEqual([pendente])
     expect(await ids({ aguardandoResposta: false })).toEqual([recente, respondida, antigo])

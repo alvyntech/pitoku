@@ -7,7 +7,7 @@ A página pública, em <https://pitoku.alvyntech.com>. HTML e CSS escritos à m�
 | `index.html` | A página inicial |
 | `estilo.css` | As cores repetem [a marca](../docs/design/branding/README.md) |
 | `telas/` | Telas do [protótipo](../docs/prototype/README.md), sem a aba “Voz do jovem”, que é da fase 2 |
-| `desenhos/` | Ícones dos registros, o passarinho e a folha de exemplo, exportados do protótipo |
+| `desenhos/` | Ícones dos registros, o passarinho e a folha de exemplo, exportados do protótipo. O app gera dos ícones os PNG de `assets/registros/`: se mudar um, rode `npm run icones` |
 | `simbolo.svg`, `icone.svg`, `icone-180.png` | Cópias da marca |
 | `compartilhar.png` | A imagem de quando alguém manda o link, 1200 × 630 |
 | `fontes/` | Inter e Montserrat, com a licença OFL |

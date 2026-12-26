@@ -34,6 +34,10 @@ O nome aparece em Montserrat, depois do símbolo, em `--ink`.
 
 O [passarinho roxo](../assets/passarinho-diario.svg) escreve no diário junto com a família. Aparece nas boas-vindas e no topo da tela Hoje. Não comenta, não cobra e não comemora sequência de dias. O app usa a versão em PNG, `assets/marca/passarinho.png`, que o `npm run icones` também refaz.
 
+## Desenhos dos registros
+
+Cada tipo de registro tem um desenho em [`site/desenhos/`](../../../site/desenhos), usado pelo site. O `npm run icones` gera deles os PNG do app, em `assets/registros/`. O nome do tipo aparece sempre junto.
+
 ## Cores
 
 | Papel | Claro | Escuro |

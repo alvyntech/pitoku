@@ -86,14 +86,18 @@ describe('imagens da marca', () => {
   })
 })
 
-it('o passarinho das boas-vindas corresponde ao SVG', () => {
-  const largura = 1360
-  const png = ler('assets/marca/passarinho.png')
+it.each([
+  ['assets/marca/passarinho.png', 'docs/design/assets/passarinho-diario.svg', 1360],
+  ...['dia-completo', 'dia-encurtado', 'ficar-em-casa', 'incidente', 'conversa', 'funcionou'].map(
+    (tipo) => [`assets/registros/${tipo}.png`, `site/desenhos/${tipo}.svg`, 240] as const,
+  ),
+] as const)('%s corresponde a %s', (arquivo, svg, largura) => {
+  const png = ler(arquivo)
   const altura = png.readUInt32BE(20)
   const feito = desenhar(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${largura}" height="${altura}"><image width="${largura}" height="${altura}" href="data:image/png;base64,${png.toString('base64')}"/></svg>`,
   )
-  const esperado = new Resvg(ler('docs/design/assets/passarinho-diario.svg').toString(), {
+  const esperado = new Resvg(ler(svg).toString(), {
     fitTo: { mode: 'width', value: largura },
     font: { loadSystemFonts: false },
   }).render()
