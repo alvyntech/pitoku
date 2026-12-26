@@ -1,0 +1,86 @@
+import type { LucideIcon } from 'lucide-react-native'
+import { Pressable, StyleSheet } from 'react-native'
+
+import { Icone } from './Icone'
+import { Texto } from './Texto'
+import { ESPACO, RAIO, TOQUE_MINIMO, type Cor } from './tokens'
+import { useCores } from './useCores'
+
+type Aparencia = { fundo?: Cor; pressionado: Cor; texto: Cor; borda?: Cor }
+
+const APARENCIAS = {
+  primario: { fundo: 'acao', pressionado: 'acaoPressionada', texto: 'textoSobreAcao' },
+  secundario: {
+    fundo: 'cartao',
+    pressionado: 'destaqueSuave',
+    texto: 'destaque',
+    borda: 'contorno',
+  },
+  texto: { pressionado: 'destaqueSuave', texto: 'destaque' },
+  perigo: { fundo: 'acaoPerigo', pressionado: 'acaoPerigoPressionada', texto: 'textoSobreAcao' },
+} satisfies Record<string, Aparencia>
+
+// Em vez de esmaecer o botão todo, que deixaria o texto difícil de ler.
+const DESATIVADO: Aparencia = { fundo: 'suave', pressionado: 'suave', texto: 'textoSecundario' }
+
+type Props = {
+  rotulo: string
+  aoTocar: () => void
+  tipo?: keyof typeof APARENCIAS
+  icone?: LucideIcon
+  desativado?: boolean
+  /** Esperando algo terminar. Também não responde ao toque; diga o que acontece no `rotulo`. */
+  ocupado?: boolean
+  /** O que acontece ao tocar, quando o rótulo não basta para quem usa leitor de tela. */
+  dica?: string
+}
+
+export function Botao({
+  rotulo,
+  aoTocar,
+  tipo = 'primario',
+  icone,
+  desativado = false,
+  ocupado = false,
+  dica,
+}: Props) {
+  const cores = useCores()
+  const parado = desativado || ocupado
+  const { fundo, pressionado, texto, borda }: Aparencia = parado ? DESATIVADO : APARENCIAS[tipo]
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint={dica}
+      accessibilityState={{ disabled: parado, busy: ocupado }}
+      disabled={parado}
+      onPress={aoTocar}
+      style={({ pressed }) => [
+        estilos.botao,
+        fundo && { backgroundColor: cores[fundo] },
+        borda && { borderWidth: 1, borderColor: cores[borda] },
+        pressed && { backgroundColor: cores[pressionado] },
+      ]}
+    >
+      {icone && <Icone desenho={icone} cor={texto} />}
+      <Texto variante="rotulo" cor={texto} estilo={estilos.rotulo}>
+        {rotulo}
+      </Texto>
+    </Pressable>
+  )
+}
+
+const estilos = StyleSheet.create({
+  botao: {
+    minHeight: TOQUE_MINIMO,
+    minWidth: TOQUE_MINIMO,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: ESPACO.p,
+    paddingVertical: ESPACO.m,
+    paddingHorizontal: ESPACO.g,
+    borderRadius: RAIO.botao,
+  },
+  rotulo: { flexShrink: 1, textAlign: 'center' },
+})

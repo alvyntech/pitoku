@@ -11,6 +11,14 @@ Regras para quem desenha ou programa as telas. As que têm número vêm do [PRD,
 - Sem som.
 - Nada de sequência de dias, contagem regressiva, selo ou lembrete ligado por padrão. Passar semanas sem abrir o app é uso normal.
 
+## Letra grande
+
+- O texto acompanha o tamanho escolhido no sistema, sem limite. Nada de `numberOfLines`, `maxFontSizeMultiplier` ou altura fixa em volta de um texto.
+- Texto ao lado de ícone ou botão quebra em várias linhas (`flexShrink: 1`).
+- Toda tela rola. O aviso com Desfazer fica depois da área que rola, e não por cima do conteúdo.
+
+Os [componentes](../../../src/design-system/README.md) já seguem estas regras.
+
 ## Registrar
 
 - O registro mais rápido leva um toque: **Dia completo** é guardado na hora, com **Desfazer**.
