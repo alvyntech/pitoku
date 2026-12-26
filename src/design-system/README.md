@@ -6,6 +6,7 @@ Cores, espaços, raios, textos e os componentes que todas as telas usam. Seguem 
 |---|---|
 | `tokens.ts` | Os valores, nos modos claro e escuro |
 | `useCores.ts` | As cores do modo atual |
+| `useReduzirMovimento.ts` | Diz se é para ficar sem animação, pelo aparelho ou pelos Ajustes. Toda animação consulta |
 | `useAnuncioNoIOS.ts` | Faz o VoiceOver ler uma mensagem que surge na tela |
 | `Texto` | Todo texto. Escolhe a fonte, o peso e a cor |
 | `Botao`, `BotaoDeIcone` | Ações. O de ícone pede um rótulo para o leitor de tela |
@@ -31,5 +32,7 @@ npx uri-scheme open pitoku://componentes --android   # ou: --ios
 ```
 
 Ela não existe na versão de produção: a rota volta ao início, e o código nem entra no bundle.
+
+O modo escolhido ali é o mesmo de Ajustes, e fica guardado no aparelho.
 
 Componente novo ou estado novo entra em [`TelaDeComponentes.tsx`](../features/componentes/TelaDeComponentes.tsx). O teste percorre essa tela e confere contraste, toque e letra grande em tudo o que estiver nela.

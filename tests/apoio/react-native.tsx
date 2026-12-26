@@ -1,7 +1,7 @@
 // Troca o React Native nos testes de componentes (veja vitest.config.mts). Cada peça vira um elemento
 // com o mesmo nome e as mesmas props, o bastante para conferir estilos, papéis e toques sem simulador.
 // Não mede layout: para uma estimativa há o medir.ts, e a palavra final é do aparelho.
-import { createElement, Fragment, type ReactNode } from 'react'
+import { createElement, Fragment, useSyncExternalStore, type ReactNode } from 'react'
 
 import { peca, type Props } from './peca'
 
@@ -67,6 +67,8 @@ type Alerta = { titulo: string; mensagem?: string; botoes: BotaoDoAlerta[] }
 
 export const sistema = {
   modo: 'light' as 'light' | 'dark',
+  /** O modo que o app fixou por cima do que o aparelho usa. */
+  modoFixado: 'auto' as 'auto' | 'light' | 'dark',
   fontScale: 1,
   reduzirMovimento: false,
   anuncios: [] as string[],
@@ -82,7 +84,26 @@ export const sistema = {
 }
 
 export const Platform = { OS: 'ios' as 'ios' | 'android' }
-export const useColorScheme = () => sistema.modo
+const escutasDoModo = new Set<() => void>()
+export const Appearance = {
+  setColorScheme: (modo: typeof sistema.modoFixado) => {
+    sistema.modoFixado = modo
+    escutasDoModo.forEach((escuta) => escuta())
+  },
+}
+/** Como quando o aparelho muda de modo com o app aberto. */
+export const mudarModoDoAparelho = (modo: typeof sistema.modo) => {
+  sistema.modo = modo
+  escutasDoModo.forEach((escuta) => escuta())
+}
+export const useColorScheme = () =>
+  useSyncExternalStore(
+    (escuta) => {
+      escutasDoModo.add(escuta)
+      return () => escutasDoModo.delete(escuta)
+    },
+    () => (sistema.modoFixado === 'auto' ? sistema.modo : sistema.modoFixado),
+  )
 export const useWindowDimensions = () => ({ width: sistema.largura, fontScale: sistema.fontScale })
 export const Alert = {
   alert: (titulo: string, mensagem?: string, botoes: BotaoDoAlerta[] = []) =>
@@ -106,9 +127,18 @@ export const AppState = {
 export const mudarEstadoDoApp = (estado: 'active' | 'background') =>
   escutasDoApp.forEach((escuta) => escuta(estado))
 export const Keyboard = { dismiss: () => {} }
-export const Appearance = { setColorScheme: () => {} }
+type EscutaDoMovimento = (reduzir: boolean) => void
+const escutasDoMovimento = new Set<EscutaDoMovimento>()
+/** Como quando a pessoa liga “reduzir movimento” no aparelho com o app aberto. */
+export const mudarMovimentoDoAparelho = (reduzir: boolean) => {
+  sistema.reduzirMovimento = reduzir
+  escutasDoMovimento.forEach((escuta) => escuta(reduzir))
+}
 export const AccessibilityInfo = {
   isReduceMotionEnabled: async () => sistema.reduzirMovimento,
-  addEventListener: () => ({ remove: () => {} }),
+  addEventListener: (_: 'reduceMotionChanged', escuta: EscutaDoMovimento) => {
+    escutasDoMovimento.add(escuta)
+    return { remove: () => void escutasDoMovimento.delete(escuta) }
+  },
   announceForAccessibilityWithOptions: (texto: string) => sistema.anuncios.push(texto),
 }
