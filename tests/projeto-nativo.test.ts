@@ -101,6 +101,27 @@ it('não pede para enviar notificações, nem se uma biblioteca pedir', () => {
   expect(Object.keys(dependencies).filter((nome) => /notif|push/i.test(nome))).toEqual([])
 })
 
+// É a versão que as lojas mostram. A tela Sobre lê a do app.config, que o expo-constants põe no app.
+it('a versão do projeto nativo é a mesma que o app lê', () => {
+  const { expo } = JSON.parse(ler('app.json')) as { expo: { version: string } }
+  const pasta = mkdtempSync(join(tmpdir(), 'pitoku-config-'))
+  try {
+    execFileSync(
+      process.execPath,
+      [join(raiz, 'node_modules/expo-constants/scripts/getAppConfig.js'), projeto, pasta],
+      { cwd: projeto, stdio: 'pipe' },
+    )
+    const lida = JSON.parse(readFileSync(join(pasta, 'app.config'), 'utf8')) as { version: string }
+    expect(lida.version).toBe(expo.version)
+  } finally {
+    rmSync(pasta, { recursive: true, force: true })
+  }
+  expect(ler('android/app/build.gradle')).toContain(`versionName "${expo.version}"`)
+  expect(ler('ios/Pitoku/Info.plist').replace(/\s+/g, '')).toContain(
+    `<key>CFBundleShortVersionString</key><string>${expo.version}</string>`,
+  )
+})
+
 it('não pede Face ID, que o app não usa', () => {
   expect(ler('ios/Pitoku/Info.plist')).not.toContain('NSFaceIDUsageDescription')
 })

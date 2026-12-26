@@ -67,11 +67,11 @@ describe('código do app', () => {
     ).toEqual([])
   })
 
-  it('só abre endereços da Ajuda, quando a família toca no link', () => {
+  it('só abre os endereços da Ajuda e do Sobre, quando a família toca no link', () => {
     expect(comTrecho(/openURL|openBrowser/)).toEqual(['src/features/ajuda/LinkExterno.tsx'])
     expect(
       comTrecho(/https?:\/\//).filter((arquivo) => !arquivo.startsWith('src/localidades/')),
-    ).toEqual([])
+    ).toEqual(['src/features/sobre/enderecos.ts'])
   })
 })
 

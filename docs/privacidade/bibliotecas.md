@@ -10,8 +10,8 @@ Auditoria de 26/12/2026, sobre as versões do `package-lock.json`. Foram olhadas
 |---|---|
 | Nomes de ferramentas de medição, anúncio e relato de erros no `package-lock.json` | Nenhuma |
 | Chamadas de rede em `src/` e `app/` | Nenhuma |
-| Endereços da internet em `src/` e `app/` | Só os canais oficiais e as fontes da Ajuda, em `src/localidades/`. Abrem no navegador, com um toque |
-| Endereços no bundle exportado de iOS e Android | Os da Ajuda. Os outros são comentários, mensagens de erro e caminhos que só valem no Expo Go ou no desenvolvimento |
+| Endereços da internet em `src/` e `app/` | Os canais oficiais e as fontes da Ajuda, em `src/localidades/`, e a política de privacidade, na tela Sobre. Abrem no navegador, com um toque. O e-mail de contato abre o app de e-mail. Os textos das licenças trazem endereços, mas não são links |
+| Endereços no bundle exportado de iOS e Android | Os da Ajuda, o da política e os escritos nos textos das licenças. Os outros são comentários, mensagens de erro e caminhos que só valem no Expo Go ou no desenvolvimento |
 | Arquivos `PrivacyInfo.xcprivacy` das bibliotecas que têm um | Todos declaram que não coletam nem rastreiam |
 | Permissões no Android, pelos manifestos do projeto e das bibliotecas | Veja [abaixo](#permissões-no-android) |
 | Atualização do app pela internet, fora das lojas | Desligada: `expo-updates` não está instalado |
@@ -26,7 +26,7 @@ Auditoria de 26/12/2026, sobre as versões do `package-lock.json`. Foram olhadas
 | `@expo-google-fonts/montserrat` | Letra Montserrat. O arquivo vai dentro do app | Não usa |
 | `@react-native-community/datetimepicker` | Calendário do sistema | Não usa |
 | `expo` | Base do Expo | Pode usar, com `fetch` |
-| `expo-constants` | Nome e versão do app | Não usa. Veja [o identificador](#um-identificador-que-não-é-criado) |
+| `expo-constants` | Nome e versão do app. A tela Sobre mostra a versão | Não usa. Veja [o identificador](#um-identificador-que-não-é-criado) |
 | `expo-crypto` | Bytes aleatórios da chave do banco | Não usa |
 | `expo-dev-client` | Build de desenvolvimento | Só no desenvolvimento |
 | `expo-file-system` | Escolher, ler e gravar a cópia, e apagar temporários | Pode usar, para baixar e enviar arquivos |
