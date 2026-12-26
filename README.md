@@ -59,6 +59,8 @@ O comando gera a pasta `android/` ou `ios/`, compila, instala o app e abre o ser
 | `npm run format:check` | Confere a formatação. `npm run format` corrige |
 | `npm test` | Roda os testes, sem simulador |
 
+`npm run icones` refaz os ícones e a imagem de abertura a partir da [marca](docs/design/branding/README.md).
+
 Para instalar uma biblioteca nativa, use `npx expo install <pacote>`.
 
 ### Pastas
@@ -69,6 +71,7 @@ Para instalar uma biblioteca nativa, use `npx expo install <pacote>`.
 | [`src/features/`](src/features/README.md) | Telas, componentes e hooks, uma pasta por funcionalidade |
 | [`src/domain/`](src/domain/README.md) | Regras puras. Não importa React, Expo nem o banco, e o lint barra |
 | [`src/data/`](src/data/README.md) | O banco e os repositórios |
+| `assets/marca/` | Ícones e imagem de abertura, gerados por `npm run icones` |
 | `tests/` | Testes do projeto como um todo. Os das regras ficam ao lado delas |
 
 ### Builds no EAS

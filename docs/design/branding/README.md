@@ -12,9 +12,21 @@ O livro aberto representa a conversa entre família e escola: uma página para c
 | [icone.svg](icone.svg) | Ícone quadrado do app |
 | [mini.svg](mini.svg) | 32 px ou menos, sem os detalhes da capa |
 | [android-foreground.svg](android-foreground.svg), [android-mono.svg](android-mono.svg) | Camadas do ícone adaptativo |
+| [ios-escuro.svg](ios-escuro.svg), [ios-tingido.svg](ios-tingido.svg) | Versões do ícone para os modos escuro e tingido do iOS |
 | `pitoku-*.png` | Exportações de 16 a 1024 px |
 
-Mudou o símbolo? Rode `node docs/design/branding/exportar-icones.mjs`, que precisa do `rsvg-convert`. Não edite os PNG à mão.
+Mudou o símbolo? Rode `npm run icones`. Ele refaz os SVG derivados, os `pitoku-*.png` e as imagens do app em [`assets/marca/`](../../../assets/marca). Não edite os PNG à mão.
+
+### No app
+
+O `app.json` aponta para `assets/marca/`. Depois de mudar uma imagem, gere os projetos nativos de novo.
+
+- **Android:** toda máscara mostra ao menos o círculo central de 66 dp dos 108 dp do ícone. O símbolo cabe nele.
+- **iOS escuro:** o fundo é transparente, porque o sistema põe o dele.
+- **iOS tingido:** tons de cinza sobre preto. O sistema aplica a cor pela claridade, então as páginas são claras e a capa, apagada.
+- **Tela de abertura:** só o símbolo, com 160 dp, sobre o fundo do app em cada modo. O Android 12 recorta essa imagem em um círculo de 192 dp. O fundo precisa ser igual ao de [`fundo.ts`](../../../src/features/abertura/fundo.ts), senão a tela pisca ao entrar no app.
+
+Os testes em [`marca.test.ts`](../../../tests/marca.test.ts) conferem essas regras e avisam quando um PNG não corresponde ao SVG.
 
 O nome aparece em Montserrat, depois do símbolo, em `--ink`.
 
