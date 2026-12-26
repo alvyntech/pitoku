@@ -1,0 +1,138 @@
+# Bibliotecas do app
+
+O que vai dentro do Pitoku e o que cada biblioteca pode fazer com a rede. **Nenhuma coleta dados, pelo que o código mostra.** Falta a prova na prática: uma captura de rede com o app em um aparelho.
+
+Auditoria de 26/12/2026, sobre as versões do `package-lock.json`. Foram olhadas todas as bibliotecas de `dependencies` e todas as que o Expo liga ao código nativo. O teste [`privacidade.test.ts`](../../tests/privacidade.test.ts) falha se entrar ou sair uma sem mudar esta página.
+
+## O que foi conferido
+
+| Verificação | Resultado |
+|---|---|
+| Nomes de ferramentas de medição, anúncio e relato de erros no `package-lock.json` | Nenhuma |
+| Chamadas de rede em `src/` e `app/` | Nenhuma |
+| Endereços da internet em `src/` e `app/` | Só os canais oficiais e as fontes da Ajuda, em `src/localidades/`. Abrem no navegador, com um toque |
+| Endereços no bundle exportado de iOS e Android | Os da Ajuda. Os outros são comentários, mensagens de erro e caminhos que só valem no Expo Go ou no desenvolvimento |
+| Arquivos `PrivacyInfo.xcprivacy` das bibliotecas que têm um | Todos declaram que não coletam nem rastreiam |
+| Permissões no Android, pelos manifestos do projeto e das bibliotecas | Veja [abaixo](#permissões-no-android) |
+| Atualização do app pela internet, fora das lojas | Desligada: `expo-updates` não está instalado |
+
+## Bibliotecas que o projeto escolheu
+
+“Pode usar” quer dizer que o código sabe usar a rede se alguém pedir. O Pitoku não pede.
+
+| Biblioteca | Para que serve | Rede |
+|---|---|---|
+| `@expo-google-fonts/inter` | Letra Inter. O arquivo vai dentro do app | Não usa |
+| `@expo-google-fonts/montserrat` | Letra Montserrat. O arquivo vai dentro do app | Não usa |
+| `@react-native-community/datetimepicker` | Calendário do sistema | Não usa |
+| `expo` | Base do Expo | Pode usar, com `fetch` |
+| `expo-constants` | Nome e versão do app | Não usa. Veja [o identificador](#um-identificador-que-não-é-criado) |
+| `expo-crypto` | Bytes aleatórios da chave do banco | Não usa |
+| `expo-dev-client` | Build de desenvolvimento | Só no desenvolvimento |
+| `expo-file-system` | Escolher, ler e gravar a cópia, e apagar temporários | Pode usar, para baixar e enviar arquivos |
+| `expo-font` | Carregar as letras | Não usa |
+| `expo-linking` | Links que abrem o app | Não usa |
+| `expo-router` | Navegação entre telas | Não usa no app. Tem código para sites |
+| `expo-secure-store` | Guardar a chave do banco no cofre | Não usa |
+| `expo-sharing` | Folha de compartilhamento | Só ao receber um link de outro app, o que o Pitoku não faz |
+| `expo-splash-screen` | Imagem de abertura | Não usa |
+| `expo-sqlite` | O banco, com SQLCipher | Não usa |
+| `expo-status-bar` | Cor da barra de status | Não usa |
+| `expo-system-ui` | Cor de fundo da janela. Guarda essa cor no aparelho | Não usa |
+| `lucide-react-native` | Ícones | Não usa |
+| `react` | Interface | Não usa |
+| `react-dom` | Exigida pelo Expo Router, para a web | Não vai para iOS nem Android |
+| `react-native` | Base do app | Pode usar, com `fetch`, `WebSocket` e imagens de fora |
+| `react-native-gesture-handler` | Gestos | Não usa |
+| `react-native-nitro-modules` | Ligação nativa da biblioteca de cifra | Não usa |
+| `react-native-quick-base64` | Apoio da biblioteca de cifra | Não usa |
+| `react-native-quick-crypto` | Cifra da cópia, com o OpenSSL dentro do app | Não usa. O OpenSSL é baixado ao compilar, e não no aparelho |
+| `react-native-reanimated` | Animações | Não usa |
+| `react-native-safe-area-context` | Margens do aparelho | Não usa |
+| `react-native-screens` | Telas nativas | Não usa |
+| `react-native-svg` | Desenhos | Pode usar, para imagens de fora |
+| `react-native-worklets` | Apoio das animações | Pode usar, com `fetch` |
+
+## Bibliotecas nativas que vêm junto
+
+O Expo as liga ao app por causa das de cima.
+
+| Biblioteca | Para que serve | Rede |
+|---|---|---|
+| `@expo/dom-webview` | Páginas dentro do app. O Pitoku não tem nenhuma | Pode usar |
+| `@expo/log-box` | Tela de erro do desenvolvimento | Só no desenvolvimento |
+| `expo-asset` | Imagens e letras que vêm no app | Pode usar, para arquivos de fora. Os do Pitoku vão dentro do app |
+| `expo-dev-launcher` | Abrir o build de desenvolvimento | Só no desenvolvimento. Veja [abaixo](#o-que-é-só-de-desenvolvimento) |
+| `expo-dev-menu` | Menu de desenvolvimento | Só no desenvolvimento |
+| `expo-dev-menu-interface` | Apoio do menu | Só no desenvolvimento |
+| `expo-glass-effect` | Efeito de vidro do iPhone. O Pitoku não usa | Não usa |
+| `expo-json-utils` | Apoio para ler JSON | Não usa |
+| `expo-keep-awake` | Manter a tela ligada. O Pitoku não usa | Não usa |
+| `expo-manifests` | Apoio do desenvolvimento | Não usa |
+| `expo-modules-core` | Base dos módulos do Expo | Não usa |
+| `expo-modules-jsi` | Base dos módulos do Expo | Não usa |
+| `expo-updates-interface` | Só a interface de atualização. Quem baixa seria o `expo-updates`, que não está instalado | Não usa |
+
+## O que é só de desenvolvimento
+
+O `expo-dev-launcher` procura o computador na rede local, permite entrar na conta Expo e traz o leitor de QR do Google. É do build de desenvolvimento, e não do que as famílias recebem:
+
+- **iPhone:** `expo-dev-launcher` e `expo-dev-menu` são marcados como `debugOnly`.
+- **Android:** o build de lançamento compila uma versão vazia, em `src/disableInRelease`.
+
+Isso foi lido no código deles. **Falta abrir um build de lançamento e conferir.** Uma família do beta nunca deve receber o build de desenvolvimento.
+
+## Um identificador que não é criado
+
+No iPhone, o `expo-constants` ainda traz uma classe antiga que criaria um número único da instalação e o guardaria no cofre, onde o “Apagar tudo” não chega. Nenhum código instalado chama essa classe. Se um dia chamar, esse número precisa entrar no [apagar tudo](../adr/0009-apagar-tudo-com-marca.md).
+
+## Permissões no Android
+
+O manifesto final junta o do projeto, os dos pacotes e os das bibliotecas que o Gradle baixa. **Ele ainda não foi gerado**, porque isso pede o Android SDK. As tabelas vêm da leitura de cada parte.
+
+### Do projeto e dos pacotes
+
+Um teste compara esta tabela com o projeto gerado e com o manifesto de lançamento de cada pacote ligado ao app.
+
+| Permissão | De onde vem | O Pitoku usa? |
+|---|---|---|
+| `INTERNET` | Modelo do Expo e `expo-file-system` | Não. O desenvolvimento precisa dela |
+| `VIBRATE` | Modelo do Expo | Não |
+| `SYSTEM_ALERT_WINDOW` | Modelo do Expo, para o menu de desenvolvimento | Não |
+| `READ_EXTERNAL_STORAGE`, até o Android 12 | `expo-file-system` | Não. A pasta é escolhida na tela do sistema |
+| `WRITE_EXTERNAL_STORAGE`, até o Android 12 | `expo-file-system` | Não, pelo mesmo motivo |
+
+### Das bibliotecas que o Gradle baixa
+
+**O teste não vê estas nem acusa uma nova.** Elas foram achadas ao abrir os manifestos publicados das dependências que os pacotes pedem e das que elas trazem, sem as do build de desenvolvimento.
+
+| Permissão | De onde vem | O Pitoku usa? |
+|---|---|---|
+| `USE_BIOMETRIC` | `androidx.biometric` 1.1.0, pelo `expo-secure-store` | Não. O app [não pede biometria](../adr/0005-chave-e-backup-do-banco.md) |
+| `USE_FINGERPRINT`, o nome antigo da mesma permissão | `androidx.biometric` 1.1.0, pelo `expo-secure-store` | Não, pelo mesmo motivo |
+| `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, com o nome do app na frente | `androidx.core` | É interna: impede outros apps de mandar avisos ao Pitoku. Não dá acesso a nada |
+
+As de biometria deixam mostrar o pedido de digital ou rosto do sistema. O app não recebe a digital nem a imagem do rosto.
+
+### O que fazer com elas
+
+O app não pede câmera, microfone, localização, contatos, fotos nem notificações. A de notificações é barrada no `app.json`, mesmo se uma biblioteca pedir. No iPhone, o build de lançamento tira o aviso de rede local, que é do desenvolvimento.
+
+**Recomendação:** tirar do build de lançamento as que não são usadas, a começar por `SYSTEM_ALERT_WINDOW` e `INTERNET`. As duas de biometria podem sair com `android.blockedPermissions`: no código do `expo-secure-store`, só o que pede autenticação chega à biometria, e o Pitoku não pede. Sem `INTERNET`, o próprio Android impediria qualquer envio, e o link da Ajuda continuaria abrindo no navegador. O build de desenvolvimento precisa manter `INTERNET` e `SYSTEM_ALERT_WINDOW`. Toda essa mudança pede um teste em aparelho.
+
+## O que esta auditoria não alcança
+
+- Ela lê o código. Só a captura de rede mostra o que o app faz.
+- O manifesto final do Android. Antes de cada envio às lojas, confira as permissões do APK ou AAB de lançamento com `apkanalyzer manifest permissions` ou no Google Play Console, e corrija as tabelas [acima](#permissões-no-android).
+- O código das bibliotecas do Gradle e do CocoaPods que cada pacote baixa ao compilar não foi lido. Das do Gradle, só os manifestos foram abertos. Os arquivos de build dos pacotes não pedem nenhuma de medição, fora o leitor de QR do desenvolvimento.
+- Google, Apple e o teclado do aparelho estão fora do app. Veja a [avaliação de impacto](avaliacao-de-impacto.md#o-que-o-pitoku-não-controla).
+
+## A captura de rede
+
+Ainda não foi feita: precisa de um build de lançamento e de um aparelho. Para fazer:
+
+1. Instalar um build `preview` ou `production` em um Android e em um iPhone, com dados fictícios.
+2. Passar a conexão por um proxy, como o mitmproxy, e registrar também o DNS. Um app pode recusar o certificado do proxy, e o DNS mostra a tentativa mesmo assim.
+3. Criar o diário, registrar os seis tipos, cadastrar meta e apoio, revisar a semana, guardar, compartilhar e restaurar uma cópia, abrir a Ajuda sem tocar nos links e apagar tudo.
+4. Deixar o app aberto por dez minutos, fechar e abrir de novo.
+5. Separar o que é do sistema e guardar aqui o resultado, com a versão do app e a data. O esperado é nenhum pedido do Pitoku.

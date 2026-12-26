@@ -1,6 +1,6 @@
 # Dados
 
-O banco cifrado, as migrações, os repositórios, a cópia e o apagar tudo. É a única pasta que toca no banco. Pode usar os tipos de `src/domain/` e não importa de `src/features/` nem de `app/`.
+O banco cifrado, as migrações, os repositórios, a cópia, o apagar tudo e a aparência escolhida. É a única pasta que toca no banco. Pode usar os tipos de `src/domain/` e não importa de `src/features/` nem de `app/`.
 
 O banco só é aberto por `abrirBanco()`, em `banco/banco.ts`, que confere a cifra e a chave antes e depois aplica as migrações. O que acontece quando algo falta está no [ADR 0005](../../docs/adr/0005-chave-e-backup-do-banco.md).
 
@@ -36,10 +36,15 @@ Em `apagar/`. A tela usa `useApagarTudo()`, de `src/features/banco/PortaDoBanco.
 
 Guardou um dado fora do banco? Confira se o apagar tudo alcança. A pasta do banco e as de arquivos temporários já entram.
 
+## A aparência
+
+Em `aparencia/`. O modo e o movimento escolhidos em Ajustes ficam em um arquivo sem cifra, na pasta do banco, porque valem antes de o diário abrir. As telas usam `useAparencia()`, de `src/features/aparencia/`. Não guarde ali nada do perfil nem do diário.
+
 ## Mudar as tabelas
 
 1. Crie `banco/migracoes/NNNN-<o-que-muda>.ts` com o SQL e acrescente no fim da lista em `index.ts`. Não mude uma migração que já saiu em uma versão do app.
 2. Se um campo do registro mudar de nome ou de sentido, mude também o JSON em `registro_versao`.
 3. Atualize [o diagrama do banco](../../docs/diagrams/database.md). Um teste compara as colunas.
+4. Diga na [avaliação de impacto](../../docs/privacidade/avaliacao-de-impacto.md) o que a tabela guarda e até quando. Um teste acusa a que faltar.
 
 `npm test` leva um diário fictício da versão 1 até a atual e confere se tudo continua lá. O motivo de não haver um ORM está no [ADR 0007](../../docs/adr/0007-migracoes-em-sql.md).

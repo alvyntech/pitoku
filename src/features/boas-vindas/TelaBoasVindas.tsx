@@ -16,16 +16,15 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Botao } from '@/design-system/Botao'
-import { Campo } from '@/design-system/Campo'
-import { FolhaInferior } from '@/design-system/FolhaInferior'
 import { Icone } from '@/design-system/Icone'
-import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
 import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO, RAIO } from '@/design-system/tokens'
 import { useCores } from '@/design-system/useCores'
 import type { DadosDoPerfil } from '@/domain/perfil'
 import { useLocalidade } from '@/features/localidade/LocalidadeProvider'
+import { CampoDoApelido } from '@/features/perfil/CampoDoApelido'
+import { FolhaDoAno } from '@/features/perfil/FolhaDoAno'
 import passarinho from '../../../assets/marca/passarinho.png'
 
 type Props = {
@@ -39,7 +38,7 @@ type Props = {
 export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
   const cores = useCores()
   const { localidade, textos } = useLocalidade()
-  const { boasVindas, navegacao } = textos
+  const { boasVindas } = textos
   const [apelido, setApelido] = useState('')
   const [anoEscolar, setAnoEscolar] = useState<number | null>(null)
   const [escolhendoAno, setEscolhendoAno] = useState(false)
@@ -102,24 +101,14 @@ export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
           <Texto>{boasVindas.descricao}</Texto>
 
           <View onLayout={({ nativeEvent }) => (topoDoApelido.current = nativeEvent.layout.y)}>
-            <Campo
+            <CampoDoApelido
               ref={campoApelido}
-              rotulo={boasVindas.apelido}
               valor={apelido}
               aoMudar={(valor) => {
                 setApelido(valor)
                 setFaltaApelido(false)
               }}
-              exemplo={boasVindas.exemploDeApelido}
-              ajuda={boasVindas.ajudaDoApelido}
               erro={faltaApelido ? boasVindas.faltaApelido : undefined}
-              teclado={{
-                autoCapitalize: 'words',
-                autoComplete: 'off',
-                autoCorrect: false,
-                maxLength: 18,
-                returnKeyType: 'done',
-              }}
             />
           </View>
           <Botao
@@ -163,25 +152,15 @@ export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <FolhaInferior
+      <FolhaDoAno
         visivel={escolhendoAno}
-        titulo={boasVindas.anoEscolar}
-        textoFechar={navegacao.fechar}
+        escolhido={anoEscolar}
         aoFechar={() => setEscolhendoAno(false)}
-      >
-        <ListaDeOpcoes
-          rotulo={boasVindas.perguntaDoAno}
-          opcoes={localidade.anosEscolares.map((ano, posicao) => ({
-            valor: String(posicao),
-            rotulo: ano,
-          }))}
-          escolhida={anoEscolar === null ? null : String(anoEscolar)}
-          aoEscolher={(valor) => {
-            setAnoEscolar(Number(valor))
-            setEscolhendoAno(false)
-          }}
-        />
-      </FolhaInferior>
+        aoEscolher={(ano) => {
+          setAnoEscolar(ano)
+          setEscolhendoAno(false)
+        }}
+      />
     </SafeAreaView>
   )
 }

@@ -319,6 +319,51 @@ figcaption {
   font-size: 1.1875rem;
 }
 
+.politica-link {
+  margin-top: 24px;
+}
+
+/* ── Política de privacidade ─────────────────────────────────────────────── */
+
+.titulo {
+  padding-block: 32px 56px;
+}
+
+.titulo .miudo {
+  margin-top: 14px;
+}
+
+.politica {
+  padding-block: clamp(48px, 7vw, 80px);
+}
+
+.politica section + section {
+  margin-top: 48px;
+}
+
+.politica h2 {
+  font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+}
+
+.politica h3 {
+  margin-top: 28px;
+}
+
+.politica p,
+.politica ul {
+  margin-top: 14px;
+}
+
+.politica ul {
+  max-width: 62ch;
+  padding-left: 1.25em;
+  list-style: disc;
+}
+
+.politica li + li {
+  margin-top: 8px;
+}
+
 /* ── Convite ────────────────────────────────────────────────────────────── */
 
 .convite {

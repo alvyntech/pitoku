@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros e o detalhe de cada registro, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião provisória, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada e o apagar tudo. As regras do resumo da reunião também existem, ainda sem tela. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros e o detalhe de cada registro, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião provisória, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada, o apagar tudo e os Ajustes. As regras do resumo da reunião também existem, ainda sem tela. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -160,6 +160,20 @@ As regras são funções puras em `src/domain/`. A tela e o PDF só mostram o re
 
 O app não mede a letra na tela. A largura de cada letra é um teto, conferido nos testes com a fonte Inter. Por isso o mesmo resumo dá a mesma página em qualquer aparelho. A prévia e o PDF devem usar a Inter e não podem quebrar as linhas de novo. Emoji e outros alfabetos têm só uma folga estimada.
 
+## Ajustes
+
+Reúne o perfil, a aparência, a cópia e o apagar tudo em uma tela só. Toda mudança vale na hora. **Decided**
+
+- O modo é **Como no aparelho**, **Sempre claro** ou **Sempre escuro**. O fixado passa pelo `Appearance` do React Native, e por isso alcança também o calendário, as perguntas do sistema e, no iPhone, o teclado. A tela de abertura aparece antes de o app ler a escolha e segue sempre o aparelho.
+- O movimento é **Como no aparelho** ou **Reduzido**. Não há opção de animar quando o aparelho pede para não animar.
+- Reduzido tira a animação entre telas e a das folhas. O calendário e as perguntas do sistema seguem só o aparelho, e o teclado também: a folha sobe junto com ele.
+- O tamanho da letra só vem do aparelho. Um segundo ajuste no app somaria com o do sistema.
+- A aparência fica em `pitoku.aparencia.json`, na pasta do banco e fora dele, com o modo e o movimento e nada mais. O app precisa dela antes de abrir o diário. Nessa pasta, o apagar tudo a alcança ([ADR 0009](../adr/0009-apagar-tudo-com-marca.md)) e o backup do sistema não a leva. A cópia cifrada também não: a escolha é de quem usa o aparelho, e não do diário.
+- Se não der para guardar a escolha, ela vale até o app fechar, e a tela avisa.
+- O apelido muda em uma folha, com botão de guardar. O ano escolar é guardado no toque.
+- A localidade aparece sem botão, porque a v1 só tem o Brasil. A escolha entra junto com a segunda localidade.
+- O app não toca som e não envia notificações, então não há o que ligar. O `app.json` barra a permissão de notificação no Android, mesmo se uma biblioteca pedir.
+
 ## Apagar tudo
 
 Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](../adr/0009-apagar-tudo-com-marca.md). **Decided**
@@ -187,6 +201,10 @@ Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](.
 - O banco aberto responde a `PRAGMA cipher_version`, e o projeto nativo gerado liga o SQLCipher.
 - Sem a chave ou sem o cofre, o app explica e não altera nada.
 - Apagar tudo pede duas confirmações, não deixa banco, chave nem arquivo temporário da família e termina na próxima abertura se o app fechar no meio.
+- O modo e o movimento seguem o aparelho ou o que foi fixado, mudam na hora e continuam ao reabrir. Apagar tudo os esquece.
+- Com movimento reduzido, no aparelho ou no app, telas e folhas não têm animação.
+- Mudar o apelido ou o ano aparece na hora nas telas abertas.
+- O projeto Android gerado não pede permissão de notificação.
 - As boas-vindas aparecem só sem perfil, e uma falha de leitura não oferece criar outro diário.
 - Dia completo é guardado com um toque, uma vez por dia, e pode ser desfeito.
 - Os seis tipos aparecem sem rolar em 390 × 844, e Hoje não mostra sequência de dias nem cobrança.
@@ -210,11 +228,13 @@ Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](.
 | Conferir as boas-vindas em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta medir os 60 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)), quando já der para guardar registros, e ver a tela em modo avião, com leitor de tela, letra grande e teclado aberto ([#15](https://github.com/alvyntech/pitoku/issues/15)) | **Open** |
 | Conferir a cópia em aparelho | Os testes guardam e restauram com SQLite e OpenSSL de verdade, sem simulador. Falta compilar com a biblioteca nova, levar uma cópia do iPhone para o Android e de volta, tudo em modo avião, medir a derivação em um celular simples e ver as telas com leitor de tela e letra grande ([#27](https://github.com/alvyntech/pitoku/issues/27)) | **Open** |
 | Conferir o apagar tudo em aparelho | Os testes usam um cofre e um disco simulados. Falta ver, no Android e no iPhone, que não sobra arquivo no espaço do app nem chave no cofre, conferir se o sistema guardou imagens de tela com o diário ([ADR 0009](../adr/0009-apagar-tudo-com-marca.md)), fechar o app no meio, repetir em modo avião e ouvir as telas com leitor de tela ([#28](https://github.com/alvyntech/pitoku/issues/28)) | **Open** |
+| Conferir os Ajustes em aparelho | Os testes percorrem a tela com o modo, o movimento e o disco simulados. Falta ver, no Android e no iPhone, a troca de modo com o app aberto, o teclado, o calendário e as perguntas do sistema no modo fixado, a abertura com o modo contrário ao do aparelho, as telas sem animação e a folha subindo com o teclado. Falta também confirmar que nenhuma pergunta de notificação aparece e ouvir a tela com leitor de tela ([#29](https://github.com/alvyntech/pitoku/issues/29)) | **Open** |
 | Conferir Hoje em aparelho | O layout foi calculado, e não visto. Falta ver os seis tipos em uma tela de 390 × 844, o calendário do sistema nos dois modos e a tela com leitor de tela e letra grande ([#16](https://github.com/alvyntech/pitoku/issues/16)) | **Open** |
 | Conferir o novo registro em aparelho | Os testes percorrem os seis tipos sobre um SQLite em arquivo, com outra conexão no lugar do app reaberto. Falta fechar o app à força com o banco cifrado, receber uma ligação no meio do texto, ver a volta para Hoje, o teclado, a letra grande e o leitor de tela ([#17](https://github.com/alvyntech/pitoku/issues/17)), e medir os 20 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)) | **Open** |
 | Conferir o Diário em aparelho | Os testes conferem os filtros e a consulta com 1.000 registros fictícios em um SQLite sem cifra, e montam a lista sem medir a rolagem. Falta rolar 1.000 registros com o banco cifrado em um celular simples e ver a tela com leitor de tela e letra grande ([#18](https://github.com/alvyntech/pitoku/issues/18)) | **Open** |
 | Conferir as metas e os apoios em aparelho | Os testes percorrem a aba sobre um SQLite de verdade, sem simulador. Falta ver a folha com o teclado aberto, a pergunta antes de fechar, letra grande e leitor de tela ([#20](https://github.com/alvyntech/pitoku/issues/20), [#21](https://github.com/alvyntech/pitoku/issues/21)) | **Open** |
 | Conferir a revisão semanal em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta ver as respostas com letra grande e ouvir a troca de semana, pelos botões e pelo histórico, com TalkBack e VoiceOver ([#22](https://github.com/alvyntech/pitoku/issues/22)) | **Open** |
+| Publicar a política e capturar a rede | A [avaliação de impacto](../privacidade/avaliacao-de-impacto.md) e a política estão escritas, e as bibliotecas foram auditadas no código. Falta publicar a página, capturar a rede com um build de lançamento e passar pela revisão jurídica ([#40](https://github.com/alvyntech/pitoku/issues/40), [#41](https://github.com/alvyntech/pitoku/issues/41)) | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
 
 ## Estimativa

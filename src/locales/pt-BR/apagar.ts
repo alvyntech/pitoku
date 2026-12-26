@@ -4,7 +4,7 @@ export const apagar = () => ({
   abrir: 'Ver como apagar tudo',
   titulo: 'Apagar tudo',
   oQueSai: (apelido: string) =>
-    `O diário de ${apelido} sai deste aparelho: perfil, metas, apoios, registros e revisões. Saem também a chave que protege o diário e os arquivos temporários do app.`,
+    `O diário de ${apelido} sai deste aparelho: perfil, metas, apoios, registros e revisões. Saem também a chave que protege o diário, os arquivos temporários do app e a aparência escolhida em Ajustes.`,
   semVolta: 'Não dá para desfazer, e nós também não conseguimos recuperar.',
   oQueFica:
     'O que você já salvou ou enviou para fora do app continua onde está, como uma cópia em uma pasta.',

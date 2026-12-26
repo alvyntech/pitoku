@@ -4,7 +4,7 @@ import { defaultDatabaseDirectory, deleteDatabaseAsync } from 'expo-sqlite'
 const NOME_DA_MARCA = 'pitoku.apagando'
 
 // Ao lado do banco, que já fica fora do backup do sistema.
-const pastaDoBanco = () => new Directory(`file://${defaultDatabaseDirectory}`)
+export const pastaDoBanco = () => new Directory(`file://${defaultDatabaseDirectory}`)
 const marca = () => new File(pastaDoBanco(), NOME_DA_MARCA)
 
 export async function marcar(): Promise<void> {

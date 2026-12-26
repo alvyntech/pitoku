@@ -18,7 +18,7 @@ import { semana } from './semana'
 // Uma linha por funcionalidade, em ordem alfabética.
 export const ptBR = (termos: Termos) => ({
   ajuda: ajuda(termos),
-  ajustes: ajustes(),
+  ajustes: ajustes(termos),
   apagar: apagar(),
   banco: banco(),
   boasVindas: boasVindas(termos),
