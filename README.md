@@ -96,6 +96,7 @@ O `eas.json` tem os perfis `development` (aparelho e emulador Android), `develop
 | [Glossário](docs/GLOSSARY.md) | Os termos do produto e os que evitamos |
 | [Decisões](docs/adr) | Dados só no aparelho, banco cifrado, registrar sem interpretar, Expo SDK 58, chave e backup, estilos sem biblioteca, migrações em SQL, formato da cópia, apagar tudo |
 | [Plano técnico da v1](docs/drafts/01-plano-tecnico-v1.md) | Stack, testes e o que está em aberto |
+| [Privacidade](docs/privacidade/README.md) | A avaliação de impacto, o que cada biblioteca faz com a rede e a política para as famílias |
 | [Diagramas](docs/diagrams) | [Uso](docs/diagrams/use-cases.md), [aplicativo](docs/diagrams/application.md), [resumo da reunião](docs/diagrams/meeting-summary.md) e [banco](docs/diagrams/database.md) |
 | [Marca](docs/design/branding/README.md) e [convenções](docs/design/conventions/interface.md) | Símbolo, cores, regras de interface e tom |
 | [Site](site/README.md) | A landing e como publicá-la |

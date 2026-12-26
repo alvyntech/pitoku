@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros, o detalhe de cada registro com editar, histórico e apagar, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião provisória, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada, o apagar tudo e os Ajustes. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros, o detalhe de cada registro com editar, histórico e apagar, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião provisória, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada, o apagar tudo e os Ajustes. As regras do resumo da reunião também existem, ainda sem tela. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -156,6 +156,32 @@ Abre em `/apoios-da-semana`, por um cartão na aba Plano escolar que aparece qua
 - O protótipo mostra “1 de 3 apoios revisados”, uma porcentagem e uma barra. Elas ficaram fora: parecem nota, e o [ADR 0003](../adr/0003-registrar-sem-interpretar.md) não permite.
 - O app não lembra de responder. O cartão do plano também não diz que falta.
 
+## Resumo da reunião
+
+As regras são funções puras em `src/domain/`. A tela e o PDF só mostram o resultado. **Decided**
+
+| Função | O que devolve | Quem usa |
+|---|---|---|
+| `montarResumo` | O resumo inteiro do período, em seções e itens com id | A tela, que pode esconder ou mudar um item sem tocar no diário |
+| `paginarResumo` | As linhas prontas de uma folha A4 e quantos itens ficaram fora | A prévia e o PDF, com as medidas de `FOLHA` |
+| `textoDoResumo` | O texto completo, com todos os itens | Copiar e compartilhar |
+
+- As seções vêm sempre nesta ordem: O que funcionou, Dias na escola, Incidentes, Conversas, Apoios e Metas e perguntas. Só a primeira não pode ser desligada. Uma seção vazia continua na página e diz que não há registros.
+- O período filtra os registros e as semanas que tocam nele. As metas são as ativas de hoje, com as em aberto primeiro e a pergunta de `perguntaDaMeta`.
+- Dias na escola conta os dias registrados e as horas informadas, sem comparar. Um tipo sem registro não aparece como zero, porque pode só não ter sido anotado. A lista traz os dias encurtados, os pedidos para ficar em casa e os dias completos em que a família escreveu algo.
+- As conversas começam pelas que aguardam resposta. Os apoios dizem em quantas semanas cada resposta foi marcada, sem porcentagem.
+
+### Quando não cabe em uma página
+
+1. Se tudo couber, a página traz tudo, sem cortar nenhum texto.
+2. Se não, cada texto começa com até três linhas, e o que for cortado termina em reticências. A pergunta da meta nunca é cortada.
+3. Entram primeiro um exemplo do que funcionou, a contagem dos dias e todas as metas em aberto. Depois, um item de cada seção por vez, do mais recente ao mais antigo, até encher.
+4. Se as metas em aberto não couberem, os textos caem para duas linhas e depois para uma. Só então alguma fica fora.
+5. As linhas que sobrarem voltam para os textos cortados, uma por vez para cada um.
+6. Cada seção diz quantos itens faltam, e o rodapé soma os que ficaram fora e os que aparecem só em parte.
+
+O app não mede a letra na tela. A largura de cada letra é um teto, conferido nos testes com a fonte Inter. Por isso o mesmo resumo dá a mesma página em qualquer aparelho. A prévia e o PDF devem usar a Inter e não podem quebrar as linhas de novo. Emoji e outros alfabetos têm só uma folga estimada.
+
 ## Ajustes
 
 Reúne o perfil, a aparência, a cópia e o apagar tudo em uma tela só. Toda mudança vale na hora. **Decided**
@@ -182,6 +208,7 @@ Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](.
 
 - O resumo abre por “O que funcionou”, mesmo sem exemplos no período.
 - O resumo cabe em uma página A4. Quando há seleção, a prévia avisa e o texto completo traz tudo.
+- O mesmo resumo dá sempre a mesma página, e a soma do que entrou com o que ficou fora é o total.
 - Toda meta ativa sem critério mostra a pergunta no plano e a leva ao resumo.
 - Arquivar uma meta não apaga registros nem revisões.
 - Um apoio arquivado sai da próxima revisão e continua nas anteriores.
@@ -231,6 +258,7 @@ Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](.
 | Conferir editar e apagar em aparelho | Os testes percorrem as duas telas sobre um SQLite em arquivo, sem cifra e com a pilha de telas simulada. Falta ver a volta da edição para o registro, o gesto e o Voltar do Android, fechar o app durante o prazo de desfazer com o banco cifrado e ouvir as telas com leitor de tela e letra grande ([#19](https://github.com/alvyntech/pitoku/issues/19)) | **Open** |
 | Conferir as metas e os apoios em aparelho | Os testes percorrem a aba sobre um SQLite de verdade, sem simulador. Falta ver a folha com o teclado aberto, a pergunta antes de fechar, letra grande e leitor de tela ([#20](https://github.com/alvyntech/pitoku/issues/20), [#21](https://github.com/alvyntech/pitoku/issues/21)) | **Open** |
 | Conferir a revisão semanal em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta ver as respostas com letra grande e ouvir a troca de semana, pelos botões e pelo histórico, com TalkBack e VoiceOver ([#22](https://github.com/alvyntech/pitoku/issues/22)) | **Open** |
+| Publicar a política e capturar a rede | A [avaliação de impacto](../privacidade/avaliacao-de-impacto.md) e a política estão escritas, e as bibliotecas foram auditadas no código. Falta publicar a página, capturar a rede com um build de lançamento e passar pela revisão jurídica ([#40](https://github.com/alvyntech/pitoku/issues/40), [#41](https://github.com/alvyntech/pitoku/issues/41)) | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
 
 ## Estimativa

@@ -46,5 +46,6 @@ Em `aparencia/`. O modo e o movimento escolhidos em Ajustes ficam em um arquivo 
 1. Crie `banco/migracoes/NNNN-<o-que-muda>.ts` com o SQL e acrescente no fim da lista em `index.ts`. Não mude uma migração que já saiu em uma versão do app.
 2. Se um campo do registro mudar de nome ou de sentido, mude também o JSON em `registro_versao`.
 3. Atualize [o diagrama do banco](../../docs/diagrams/database.md). Um teste compara as colunas.
+4. Diga na [avaliação de impacto](../../docs/privacidade/avaliacao-de-impacto.md) o que a tabela guarda e até quando. Um teste acusa a que faltar.
 
 `npm test` leva um diário fictício da versão 1 até a atual e confere se tudo continua lá. O motivo de não haver um ORM está no [ADR 0007](../../docs/adr/0007-migracoes-em-sql.md).
