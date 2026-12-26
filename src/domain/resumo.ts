@@ -137,7 +137,10 @@ export function montarResumo(
       const contagem = contarDias(doPeriodo, resumo)
       return [
         ...(contagem ? [item('contagem', contagem, { prioritario: true })] : []),
-        ...doTipo('dia_encurtado', 'ficar_em_casa').map((registro) => linha(registro, true)),
+        // Um dia completo já está na contagem. Só entra na lista quando a família escreveu algo nele.
+        ...doTipo('dia_completo', 'dia_encurtado', 'ficar_em_casa')
+          .filter(({ tipo, nota }) => tipo !== 'dia_completo' || nota)
+          .map((registro) => linha(registro, true)),
       ]
     },
     incidentes: () => doTipo('incidente').map((registro) => linha(registro)),
@@ -170,7 +173,9 @@ function linhaDoRegistro(
   const nomeDoApoio = new Map(apoios.map(({ id, texto }) => [id, texto]))
 
   return (registro: Registro, comTipo = false): ItemDoResumo => {
-    const { tipo, papel, meio, horasFora, respondidaEm, apoioId, nota } = registro
+    const { data, tipo, papel, meio, horasFora, respondidaEm, apoioId, nota } = registro
+    // A resposta pode ser posterior ao período e cair em outro ano.
+    const respostaComAno = comAno || respondidaEm?.slice(0, 4) !== data.slice(0, 4)
     const detalhes = juntar([
       meio && textos.meios[meio],
       papel && textos.papeis[papel],
@@ -183,9 +188,9 @@ function linhaDoRegistro(
       juntar([
         // Vem antes do texto da família, para continuar na página quando ele é cortado.
         registro.aguardandoResposta && textos.aguardando,
-        resumo.dia(registro.data, comAno),
+        resumo.dia(data, comAno),
         (comTipo || !detalhes) && textos.tipos[tipo].titulo,
-        respondidaEm && resumo.respondidaEm(resumo.dia(respondidaEm, comAno)),
+        respondidaEm && resumo.respondidaEm(resumo.dia(respondidaEm, respostaComAno)),
         detalhes,
       ]),
     )

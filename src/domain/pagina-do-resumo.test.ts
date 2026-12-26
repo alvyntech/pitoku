@@ -111,6 +111,24 @@ describe('quando não cabe tudo', () => {
     })
   })
 
+  it('usa as linhas que sobram para mostrar mais dos textos cortados', () => {
+    const cheia = FOLHA.altura - FOLHA.linha
+    const uma = paginar({ incidentes: lista('i', 1, LONGO.repeat(3)) })
+    expect(alturaDaPagina(uma)).toBeGreaterThan(cheia)
+    expect(alturaDaPagina(uma)).toBeLessThanOrEqual(FOLHA.altura)
+
+    const varias = paginar({
+      incidentes: lista('i', 2, LONGO.repeat(3)),
+      conversas: [...lista('c', 1), ...lista('d', 1, LONGO.repeat(3))],
+    })
+    expect(alturaDaPagina(varias)).toBeGreaterThan(cheia)
+    expect(alturaDaPagina(varias)).toBeLessThanOrEqual(FOLHA.altura)
+    const cortados = varias.secoes.flatMap(({ itens }) => itens).filter(({ emParte }) => emParte)
+    const linhas = cortados.map((item) => item.linhas.length)
+    expect(linhas).toHaveLength(3)
+    expect(Math.max(...linhas) - Math.min(...linhas)).toBeLessThanOrEqual(1)
+  })
+
   it('não pula itens no meio da seção', () => {
     for (const { id, itens } of paginar(cheio('Um fato.')).secoes)
       expect(itens.map((item) => item.id)).toEqual(

@@ -161,8 +161,8 @@ describe.each(casos)('resumo em $idioma com os termos de $lugar', ({ criar, loca
       expect(ocupa, texto).toBeLessThanOrEqual(largura)
 
     const completo = textoDoResumo(montar(dados))
-    for (const { nota: escrita, tipo } of dados.registros)
-      if (escrita && tipo !== 'dia_completo') expect(completo).toContain(escrita)
+    for (const { nota: escrita } of dados.registros)
+      if (escrita) expect(completo).toContain(escrita)
   })
 
   it('o que o app escreve não tem nota, conclusão nem acusação', () => {

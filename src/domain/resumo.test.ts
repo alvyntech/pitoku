@@ -200,18 +200,21 @@ describe('registros', () => {
 })
 
 describe('dias', () => {
-  it('conta os dias, soma as horas e lista os encurtados e os pedidos', () => {
+  it('conta os dias, soma as horas e lista os encurtados, os pedidos e os completos com nota', () => {
     const registros = [
-      registro({ tipo: 'dia_completo', data: '2026-12-01', nota: 'Não vai para a lista' }),
+      registro({ tipo: 'dia_completo', data: '2026-12-01', nota: 'Ficou até o fim.' }),
+      registro({ tipo: 'dia_completo', data: '2026-11-30', nota: 'De novembro' }),
+      registro({ tipo: 'dia_completo', data: '2026-12-05' }),
       registro({ tipo: 'dia_encurtado', data: '2026-12-02', horasFora: 1.1 }),
       registro({ tipo: 'dia_encurtado', data: '2026-12-03', horasFora: 2.2, papel: 'direcao' }),
       registro({ tipo: 'ficar_em_casa', data: '2026-12-04', nota: 'Manutenção na sala.' }),
     ]
     expect(linhas('dias', { registros })).toEqual([
-      '1 completos · 2 encurtados · 3.3 h somadas · 1 pedidos',
+      '2 completos · 2 encurtados · 3.3 h somadas · 1 pedidos',
       '12-04 · Casa · Manutenção na sala.',
       '12-03 · Encurtado · Direção · 2.2 h',
       '12-02 · Encurtado · 1.1 h',
+      '12-01 · Completo · Ficou até o fim.',
     ])
   })
 
@@ -238,6 +241,15 @@ describe('conversas', () => {
       'Aguardando · 12-02 · Conversa',
       '12-09 · respondida 12-10 · E-mail · Professor · x',
     ])
+  })
+})
+
+describe('resposta de uma conversa', () => {
+  it('mostra o ano quando chega em um ano diferente do da conversa', () => {
+    const registros = [
+      registro({ tipo: 'conversa', data: '2026-12-17', nota: 'x', respondidaEm: '2027-01-10' }),
+    ]
+    expect(linhas('conversas', { registros })).toEqual(['12-17 · respondida 2027-01-10 · x'])
   })
 })
 

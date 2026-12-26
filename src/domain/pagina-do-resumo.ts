@@ -21,7 +21,7 @@ export const FOLHA = {
   letra: { titulo: 20, subtitulo: 11, secao: 13, corpo: 11, rodape: 9.5 },
 } as const
 
-/** Quando não cabe tudo, um texto usa até 3 linhas. Os outros limites só servem a muitas metas em aberto. */
+/** Quando não cabe tudo, um texto começa com até 3 linhas. Os outros limites só servem a muitas metas em aberto. */
 const LIMITES_DE_LINHAS = [3, 2, 1]
 
 const LARGURA_UTIL = FOLHA.largura - 2 * FOLHA.margem
@@ -150,6 +150,23 @@ function selecionar(secoes: readonly SecaoDoResumo[], espaco: number, limite: nu
 const faltaPrioritario = ({ secao, itens }: Escolha) =>
   secao.itens.slice(itens.length).some(({ prioritario }) => prioritario)
 
+/** Devolve as linhas que sobraram aos textos cortados, uma por vez para cada, na ordem da página. */
+function aproveitarSobra(escolhas: readonly Escolha[], espaco: number): void {
+  let sobra = espaco - soma(escolhas.map(linhasDaSecao))
+  let cresceu = true
+  while (sobra > 0 && cresceu) {
+    cresceu = false
+    for (const { secao, itens } of escolhas)
+      for (const [i, item] of itens.entries()) {
+        if (sobra === 0) return
+        if (!item.emParte) continue
+        itens[i] = prepararItem(secao.itens[i]!, item.linhas.length + 1)
+        sobra--
+        cresceu = true
+      }
+  }
+}
+
 function escolherItens(secoes: readonly SecaoDoResumo[], espaco: number): Escolha[] {
   let escolhas = inteiro(secoes, espaco)
   if (escolhas) return escolhas
@@ -157,6 +174,7 @@ function escolherItens(secoes: readonly SecaoDoResumo[], espaco: number): Escolh
     escolhas = selecionar(secoes, espaco, limite)
     if (!escolhas.some(faltaPrioritario)) break
   }
+  aproveitarSobra(escolhas!, espaco)
   return escolhas!
 }
 

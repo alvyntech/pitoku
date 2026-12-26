@@ -146,16 +146,17 @@ As regras são funções puras em `src/domain/`. A tela e o PDF só mostram o re
 
 - As seções vêm sempre nesta ordem: O que funcionou, Dias na escola, Incidentes, Conversas, Apoios e Metas e perguntas. Só a primeira não pode ser desligada. Uma seção vazia continua na página e diz que não há registros.
 - O período filtra os registros e as semanas que tocam nele. As metas são as ativas de hoje, com as em aberto primeiro e a pergunta de `perguntaDaMeta`.
-- Dias na escola conta os dias registrados e as horas informadas, sem comparar. Um tipo sem registro não aparece como zero, porque pode só não ter sido anotado.
+- Dias na escola conta os dias registrados e as horas informadas, sem comparar. Um tipo sem registro não aparece como zero, porque pode só não ter sido anotado. A lista traz os dias encurtados, os pedidos para ficar em casa e os dias completos em que a família escreveu algo.
 - As conversas começam pelas que aguardam resposta. Os apoios dizem em quantas semanas cada resposta foi marcada, sem porcentagem.
 
 ### Quando não cabe em uma página
 
 1. Se tudo couber, a página traz tudo, sem cortar nenhum texto.
-2. Se não, cada texto ocupa até três linhas e termina em reticências. A pergunta da meta nunca é cortada.
+2. Se não, cada texto começa com até três linhas, e o que for cortado termina em reticências. A pergunta da meta nunca é cortada.
 3. Entram primeiro um exemplo do que funcionou, a contagem dos dias e todas as metas em aberto. Depois, um item de cada seção por vez, do mais recente ao mais antigo, até encher.
 4. Se as metas em aberto não couberem, os textos caem para duas linhas e depois para uma. Só então alguma fica fora.
-5. Cada seção diz quantos itens faltam, e o rodapé soma os que ficaram fora e os que aparecem só em parte.
+5. As linhas que sobrarem voltam para os textos cortados, uma por vez para cada um.
+6. Cada seção diz quantos itens faltam, e o rodapé soma os que ficaram fora e os que aparecem só em parte.
 
 O app não mede a letra na tela. A largura de cada letra é um teto, conferido nos testes com a fonte Inter. Por isso o mesmo resumo dá a mesma página em qualquer aparelho. A prévia e o PDF devem usar a Inter e não podem quebrar as linhas de novo. Emoji e outros alfabetos têm só uma folga estimada.
 
