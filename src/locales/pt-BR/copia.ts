@@ -59,7 +59,7 @@ export const copia = () => ({
     abrir: 'Abrir a cópia',
     abrindo: 'Conferindo a cópia…',
     conferir: 'Confira a cópia',
-    feitaEm: (quando: Date) => `Feita em ${quando.toLocaleDateString('pt-BR')}.`,
+    feitaEm: (dia: string) => `Data da cópia: ${dia}.`,
     resumo: ({ apelido, registros, metas, apoios }: ResumoDoDiario) =>
       `Diário de ${apelido}, com ${contar(registros, 'registro', 'registros')}, ${contar(metas, 'meta', 'metas')} e ${contar(apoios, 'apoio', 'apoios')}.`,
     nesteAparelho: 'Neste aparelho',

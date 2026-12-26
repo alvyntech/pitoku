@@ -1,3 +1,4 @@
+import { dataDe } from './data'
 import { DadosInvalidos } from './dados-invalidos'
 
 // As regras da cópia cifrada. O formato do arquivo e a cifra ficam em src/data/copia/.
@@ -23,8 +24,7 @@ export function prepararSenha(senha: string): string {
 
 /** Só a data: o nome do arquivo fica à vista e não pode trazer o apelido. */
 export function nomeDaCopia(agora: Date): string {
-  const dois = (n: number) => String(n).padStart(2, '0')
-  return `pitoku-${agora.getFullYear()}-${dois(agora.getMonth() + 1)}-${dois(agora.getDate())}.pitoku`
+  return `pitoku-${dataDe(agora)}.pitoku`
 }
 
 export type FalhaDaCopia =

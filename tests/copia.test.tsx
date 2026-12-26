@@ -200,6 +200,7 @@ describe('trazer uma cópia', () => {
     await abrir(app, SENHA)
     await ate(app, 'Confira a cópia')
     expect(textoDe(app)).toContain('Diário de Léo, com 1 registro, 0 metas e 0 apoios.')
+    expect(textoDe(app)).toContain('Data da cópia: terça-feira, 10 de março')
     expect(textoDe(app)).toContain('Diário de Bia, com 1 registro')
     expect(await apelidoGuardado()).toBe('Bia')
 

@@ -33,6 +33,18 @@ A tela precisa estar empilhada sobre as abas. Formulário em uma `FolhaInferior`
 
 Rota nova entra também na lista de [`tests/rotas.test.tsx`](../../tests/rotas.test.tsx), que barra telas da fase 2.
 
+## Mostrar registros
+
+`registro/` tem as peças que mais de uma tela usa:
+
+| Peça | Para quê |
+|---|---|
+| `BotoesDeRegistro` | Os seis tipos, com o número de colunas que a letra permite |
+| `LinhaDoRegistro` | Um registro em uma lista |
+| `DesenhoDoTipo` | Só o desenho do tipo |
+
+A rota `/novo-registro` recebe `tipo` e `data` quando a pessoa vem de Hoje.
+
 ## O perfil
 
 Todas as rotas ficam dentro de `PortaDoPerfil`, que mostra as boas-vindas enquanto não há perfil. Por isso a tela sempre tem um:

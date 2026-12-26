@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, as metas do plano, as abas e o menu com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios e a cópia cifrada. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, as metas do plano, as outras abas e o novo registro com telas provisórias, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios e a cópia cifrada. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -17,9 +17,10 @@ RF-01 a RF-09: um perfil, plano, registros, revisão semanal, linha do tempo, re
 | Cópia cifrada | scrypt e AES-256-GCM, pelo `react-native-quick-crypto`, em um [formato versionado](../adr/0008-formato-da-copia-cifrada.md). `expo-file-system` escolhe e salva o arquivo, e `expo-sharing` compartilha | **Decided** |
 | Interface | [Componentes próprios](../../src/design-system/README.md) com `StyleSheet` e os tokens do Pitoku ([ADR 0006](../adr/0006-estilos-sem-biblioteca.md)) | **Decided** |
 | Navegação | Expo Router, com abas em JavaScript e [barra própria](../../src/features/navegacao/BarraDeAbas.tsx). A barra pronta trava o tamanho da letra no iPhone e tem altura fixa | **Decided** |
+| Escolher data | Calendário do sistema, com `@react-native-community/datetimepicker`: diálogo no Android, folha no iPhone. Já vem com o tamanho de letra, o idioma e o leitor de tela do aparelho | **Decided** |
 | PDF | HTML em `expo-print` (`printToFileAsync`) e `expo-sharing` | **Decided** |
 | Textos | [Arquivos por idioma](../../src/locales/README.md), separados dos [pacotes de localidade](../../src/localidades/README.md), em TypeScript e sem biblioteca | **Decided** |
-| Testes | Vitest nas regras, sem simulador. `test-renderer` onde o comportamento depende do React | **Decided** |
+| Testes | Vitest nas regras, sem simulador. `test-renderer` onde o comportamento depende do React. `yoga-layout`, o motor de layout do React Native, onde algo precisa caber na tela | **Decided** |
 | Verificação | GitHub Actions em cada pull request e na `main`: tipos, lint, formatação, testes e bundle, sem publicar | **Decided** |
 | Builds | EAS, com numeração remota | **Decided** |
 
@@ -46,6 +47,31 @@ Uma tela só, em vez das três do protótipo, para chegar ao primeiro registro e
 - **Já tenho uma cópia** traz o diário de outro aparelho, sem criar um antes.
 - Sem perfil, nenhuma outra tela abre. Depois de criar o diário, o app segue para Hoje, a tela inicial.
 
+## Hoje
+
+Segue a variante A do protótipo, com os seis tipos à vista. **Decided**
+
+- **Dia completo** é guardado no toque, com Desfazer. Um dia que já está como completo não é guardado de novo: a tela avisa.
+- Os outros cinco tipos abrem `/novo-registro` com `tipo` e `data` no endereço. O formulário entra na [#17](https://github.com/alvyntech/pitoku/issues/17).
+- A data vai só até hoje. Quando o dia vira, mesmo com a tela aberta, a data passa para a nova.
+- “Aguardando resposta” lista todas as conversas pendentes, sem contar há quantos dias. “Últimos registros” mostra três.
+- O passarinho aparece menor que no protótipo, ao lado da pergunta. Assim o texto não fica sobre o desenho e sobra altura para os botões.
+
+### Os seis tipos em 390 × 844
+
+O teste de [`TelaHoje`](../../src/features/hoje/TelaHoje.test.tsx) monta a tela com a barra de abas e calcula o layout com o Yoga e as larguras da fonte Inter. Com as margens de um iPhone, 47 em cima e 34 embaixo:
+
+| Trecho | Vai até |
+|---|---|
+| Margem do sistema e barra com o menu | 103 |
+| Título, data e pergunta com o desenho | 334 |
+| Primeira linha de botões | 440 |
+| Segunda linha de botões | 537 |
+| Fim da área que rola, com o aviso de Desfazer | 641 |
+| Fim da área que rola, sem o aviso | 729 |
+
+O teste repete a conta com as margens de um Android com três botões e com o apelido mais longo que o campo aceita. Com outra data, a tela ganha “Voltar para hoje”, e os botões descem: vão até 601, e a área que rola, com o aviso, até 617. Com 59 em cima, a folga cai para 4. Com letra grande, os botões passam para duas colunas ou uma, e a tela rola.
+
 ## Metas
 
 Ficam na aba Plano escolar, que é montada por seções: metas agora, apoios depois. **Decided**
@@ -70,6 +96,8 @@ Ficam na aba Plano escolar, que é montada por seções: metas agora, apoios dep
 - O banco aberto responde a `PRAGMA cipher_version`, e o projeto nativo gerado liga o SQLCipher.
 - Sem a chave ou sem o cofre, o app explica e não altera nada.
 - As boas-vindas aparecem só sem perfil, e uma falha de leitura não oferece criar outro diário.
+- Dia completo é guardado com um toque, uma vez por dia, e pode ser desfeito.
+- Os seis tipos aparecem sem rolar em 390 × 844, e Hoje não mostra sequência de dias nem cobrança.
 - Voltar com texto não guardado pergunta antes, e nenhuma tela da fase 2 tem rota.
 - Cores, alvos de toque e textos dos componentes seguem as [convenções](../design/conventions/interface.md) nos dois modos.
 
@@ -86,6 +114,7 @@ Ficam na aba Plano escolar, que é montada por seções: metas agora, apoios dep
 | Telefone do MEC e Ministério Público na Ajuda | Ficaram fora. A página do MEC pede uma verificação humana e não foi lida, e cada estado tem o próprio Ministério Público. Entram quando alguém conferir na fonte | **Open** |
 | Conferir as boas-vindas em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta medir os 60 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)), quando já der para guardar registros, e ver a tela em modo avião, com leitor de tela, letra grande e teclado aberto ([#15](https://github.com/alvyntech/pitoku/issues/15)) | **Open** |
 | Conferir a cópia em aparelho | Os testes guardam e restauram com SQLite e OpenSSL de verdade, sem simulador. Falta compilar com a biblioteca nova, levar uma cópia do iPhone para o Android e de volta, tudo em modo avião, medir a derivação em um celular simples e ver as telas com leitor de tela e letra grande ([#27](https://github.com/alvyntech/pitoku/issues/27)) | **Open** |
+| Conferir Hoje em aparelho | O layout foi calculado, e não visto. Falta ver os seis tipos em uma tela de 390 × 844, o calendário do sistema nos dois modos e a tela com leitor de tela e letra grande ([#16](https://github.com/alvyntech/pitoku/issues/16)) | **Open** |
 | Conferir as metas em aparelho | Os testes percorrem a aba sobre um SQLite de verdade, sem simulador. Falta ver a folha com o teclado aberto, a pergunta antes de fechar, letra grande e leitor de tela ([#20](https://github.com/alvyntech/pitoku/issues/20)) | **Open** |
 | Beta e lojas | Conta pessoal do Google Play exige teste fechado com 12 pessoas por 14 dias. Conferir o tipo da conta | **Open** |
 

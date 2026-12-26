@@ -13,6 +13,7 @@ import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
 import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
 import { CopiaInvalida, type FalhaDaCopia, type ResumoDoDiario } from '@/domain/copia'
+import { dataDe } from '@/domain/data'
 import { useBanco } from '@/features/banco/PortaDoBanco'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { escolherArquivo } from './arquivos'
@@ -29,7 +30,7 @@ type Etapa =
  */
 export function TrazerCopia({ aoRestaurar }: { aoRestaurar: () => void }) {
   const banco = useBanco()
-  const { copia: textos } = useTextos()
+  const { copia: textos, datas } = useTextos()
   const { trazer, falhas } = textos
   const [etapa, setEtapa] = useState<Etapa>({ tipo: 'arquivo' })
   const [senha, setSenha] = useState('')
@@ -155,7 +156,9 @@ export function TrazerCopia({ aoRestaurar }: { aoRestaurar: () => void }) {
             {trazer.conferir}
           </Texto>
         </View>
-        <Texto>{trazer.feitaEm(new Date(diario.criadaEm))}</Texto>
+        <Texto>
+          {trazer.feitaEm(datas.porExtenso(dataDe(new Date(diario.criadaEm)), dataDe(new Date())))}
+        </Texto>
         <Texto>{trazer.resumo(diario.resumo)}</Texto>
       </Cartao>
       {atual && (

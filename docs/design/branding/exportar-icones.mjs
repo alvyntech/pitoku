@@ -25,3 +25,7 @@ mkdirSync(APP,{recursive:true})
 for(const [origem,destino] of Object.entries({'icone':'icone-ios-claro','ios-escuro':'icone-ios-escuro','ios-tingido':'icone-ios-tingido','android-foreground':'icone-android-frente','android-mono':'icone-android-mono','simbolo':'abertura'})) png(origem,APP+destino+'.png',1024)
 // O personagem das boas-vindas, que aparece com até 480 dp de largura.
 png('../assets/passarinho-diario',APP+'passarinho.png',1360)
+// Um desenho por tipo de registro. Com a letra no máximo, chega a 80 dp: 240 px em uma tela 3x.
+const REGISTROS='../../../assets/registros/'
+mkdirSync(REGISTROS,{recursive:true})
+for(const tipo of ['dia-completo','dia-encurtado','ficar-em-casa','incidente','conversa','funcionou']) png('../../../site/desenhos/'+tipo,REGISTROS+tipo+'.png',240)

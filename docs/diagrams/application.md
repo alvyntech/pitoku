@@ -35,7 +35,8 @@ flowchart LR
         P["Plano escolar"]
         R["Reunião"]
     end
-    Abas -->|Registrar| N["Novo registro"]
+    H -->|outros cinco tipos| N["Novo registro"]
+    Abas -->|Registrar| N
     Abas -->|menu| A["Ajuda"]
     Abas -->|menu| J["Ajustes"]
     J --> G["Guardar uma cópia"]
@@ -43,6 +44,8 @@ flowchart LR
     C -->|diário trocado| H
     V -->|já tenho uma cópia| H
 ```
+
+**Dia completo** não abre outra tela: Hoje guarda na hora e mostra o Desfazer.
 
 As boas-vindas aparecem só quando não há perfil. Elas não têm rota: ficam na [porta](../../src/features/perfil/PortaDoPerfil.tsx) em volta de todas as telas, então nenhum link passa na frente delas.
 

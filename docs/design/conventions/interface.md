@@ -28,7 +28,7 @@ Os [componentes](../../../src/design-system/README.md) já seguem estas regras.
 
 ## Registrar
 
-- O registro mais rápido leva um toque: **Dia completo** é guardado na hora, com **Desfazer**.
+- O registro mais rápido leva um toque: **Dia completo** é guardado na hora, com **Desfazer**. O mesmo dia não é guardado duas vezes.
 - Só a data é obrigatória. Uma frase já basta.
 - Todo campo que pede quem participou oferece papéis. Junto ao texto livre fica o lembrete: “Use funções, como ‘direção’ ou ‘colega A’. Evite nomes de outras crianças.”
 - Apagar um registro oferece **Desfazer**. Apagar tudo pede duas confirmações.
