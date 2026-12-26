@@ -24,6 +24,11 @@ vi.mock('expo-router', () => ({
   useRouter: () => router,
 }))
 
+// O plano lê o banco. As metas têm o próprio teste, em plano.test.tsx.
+const repositorios = vi.hoisted(() => ({ metas: { listar: async () => [] } }))
+vi.mock('@/features/banco/useRepositorios', () => ({ useRepositorios: () => repositorios }))
+vi.mock('@/features/perfil/PortaDoPerfil', () => ({ usePerfil: () => ({ id: 'p1' }) }))
+
 beforeEach(() => vi.clearAllMocks())
 
 const raiz = fileURLToPath(new URL('..', import.meta.url))
@@ -70,7 +75,8 @@ it.each([
 ])('%s tem o nome como título e abre Ajuda e Ajustes pelo menu', async (titulo, Tela) => {
   const tela = await abrir(Tela)
   const titulos = todos(tela, 'Text').filter((no) => no.props.accessibilityRole === 'header')
-  expect(titulos.map(textoDe)).toEqual([titulo])
+  // Depois do nome da tela podem vir os títulos das seções.
+  expect(textoDe(titulos[0]!)).toBe(titulo)
 
   for (const [nome, rota] of [
     ['Ajuda', '/ajuda'],
