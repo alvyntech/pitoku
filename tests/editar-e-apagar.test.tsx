@@ -493,6 +493,45 @@ describe('apagar', () => {
     expect(await retrato()).toEqual(antes)
   })
 
+  it('depois de apagar e de Desfazer, uma leitura que falha não desmente o que foi feito', async () => {
+    const id = await comHistorico()
+    const antes = await retrato()
+    const tela = await abrir(id)
+    const falharAoLer = () =>
+      vi.spyOn(repositorios.registros, 'porId').mockRejectedValueOnce(new Error('ilegível'))
+
+    falharAoLer()
+    await tocarEm(tela, 'Apagar registro')
+    achar(tela, 'Text', 'Registro apagado.')
+    expect(textoDe(tela)).not.toContain('Nada foi apagado')
+    expect(textoDe(tela)).not.toContain('Segunda versão inventada')
+    expect(tem(tela, 'Editar')).toBe(false)
+    expect(tem(tela, 'Apagar registro')).toBe(false)
+    await conferirQueNadaFicou()
+
+    vi.restoreAllMocks()
+    falharAoLer()
+    await tocarEm(tela, 'Desfazer')
+    expect(await retrato()).toEqual(antes)
+    expect(textoDe(tela)).not.toContain('Este registro não está no diário.')
+    await tocarEm(tela, 'Tentar de novo')
+    achar(tela, 'Text', 'Segunda versão inventada')
+  })
+
+  it('uma leitura que falha enquanto apaga também não diz que nada foi apagado', async () => {
+    const tela = await abrir(await comHistorico())
+    await tocarEm(tela, 'Editar')
+    let falhar = () => {}
+    vi.spyOn(repositorios.registros, 'porId').mockImplementationOnce(
+      () => new Promise((_, recusar) => (falhar = () => recusar(new Error('ilegível')))),
+    )
+    await tocarEm(tela, 'Fechar')
+    await tocarEm(tela, 'Apagar registro')
+    await act(async () => falhar())
+    achar(tela, 'Text', 'Registro apagado.')
+    expect(textoDe(tela)).not.toContain('Nada foi apagado')
+  })
+
   it('se Desfazer falhar, avisa e deixa tentar de novo', async () => {
     const id = await comHistorico()
     const antes = await retrato()

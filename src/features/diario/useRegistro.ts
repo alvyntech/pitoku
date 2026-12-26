@@ -85,15 +85,27 @@ export function useRegistro(id: string) {
     return () => escuta.remove()
   }, [])
 
+  /** O registro saiu do banco. Nenhuma leitura pode dizer o contrário, nem a que está no meio. */
+  function tirarDaTela() {
+    ultimaLeitura.current++
+    setLido(AUSENTE)
+    setFalha(null)
+  }
+
   /** Uma escrita por vez: dois toques seguidos não criam duas versões. */
-  async function escrever(acao: () => Promise<unknown>, feito: Aviso, seFalhar: Falha) {
+  async function escrever(
+    acao: () => Promise<unknown>,
+    feito: Aviso,
+    seFalhar: Falha,
+    atualizar: () => void | Promise<void> = ler,
+  ) {
     if (escrevendo.current) return
     escrevendo.current = true
     setFalha(null)
     try {
       await acao()
       setAviso(feito)
-      await ler()
+      await atualizar()
     } catch {
       setFalha(seFalhar)
     } finally {
@@ -114,13 +126,20 @@ export function useRegistro(id: string) {
     desfazerResposta: () =>
       escrever(() => registros.editar(id, { aguardandoResposta: true }), 'desfeito', 'naoDesfez'),
     apagar: () =>
-      escrever(async () => setApagado(await registros.apagar(id)), 'apagado', 'naoApagou'),
+      escrever(
+        async () => setApagado(await registros.apagar(id)),
+        'apagado',
+        'naoApagou',
+        tirarDaTela,
+      ),
     devolver: () =>
       escrever(
         async () => {
           if (!apagado) return
           await registros.devolver(apagado)
           setApagado(null)
+          // Até a leitura terminar, a tela não sabe o que há no banco.
+          setLido(null)
         },
         'devolvido',
         'naoDevolveu',
