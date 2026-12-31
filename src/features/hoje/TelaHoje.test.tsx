@@ -261,6 +261,27 @@ describe('ao voltar do formulário', () => {
     expect(await guardados()).toEqual([])
   })
 
+  it('tocar em Dia completo num dia já guardado avisa e não tira o Trazer de volta', async () => {
+    await criar({ tipo: 'dia_completo', data: '2026-12-25' })
+    const { tela, registro } = await desfazerNotaLonga()
+    await tocarEm(tela, 'Dia completo')
+    expect(tem(tela, 'Este dia já está no diário como dia completo.')).toBe(true)
+    expect(await guardados()).toHaveLength(1)
+
+    await tocarEm(tela, 'Trazer de volta')
+    expect(await repositorios.registros.porId(registro.id)).toEqual(registro)
+    expect(tem(tela, 'Este dia já está no diário como dia completo.')).toBe(false)
+  })
+
+  it('guardar outro registro encerra o prazo: o Desfazer passa a ser do novo', async () => {
+    const { tela, registro } = await desfazerNotaLonga()
+    await tocarEm(tela, 'Dia completo')
+    expect(tem(tela, 'Dia completo guardado.')).toBe(true)
+    achar(tela, 'Pressable', 'Desfazer')
+    expect(() => achar(tela, 'Pressable', 'Trazer de volta')).toThrow()
+    expect(await repositorios.registros.porId(registro.id)).toBeNull()
+  })
+
   it('um endereço com um id que não existe não confirma nada', async () => {
     app.guardado = 'nenhum'
     const tela = await abrir()

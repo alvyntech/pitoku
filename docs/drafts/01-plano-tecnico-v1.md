@@ -51,7 +51,7 @@ Uma tela só, em vez das três do protótipo, para chegar ao primeiro registro e
 
 Segue a variante A do protótipo, com os seis tipos à vista. **Decided**
 
-- **Dia completo** é guardado no toque, com Desfazer. Depois de desfazer, **Trazer de volta** devolve o registro igual, até fechar o aviso ou sair da tela. Um dia que já está como completo não é guardado de novo: a tela avisa.
+- **Dia completo** é guardado no toque, com Desfazer. Depois de desfazer, **Trazer de volta** devolve o registro igual, até fechar o aviso, guardar outro registro ou sair da tela. Um dia que já está como completo não é guardado de novo: a tela avisa.
 - Os outros cinco tipos abrem `/novo-registro` com `tipo` e `data` no endereço.
 - A data vai só até hoje. Quando o dia vira, mesmo com a tela aberta, a data passa para a nova.
 - “Aguardando resposta” lista todas as conversas pendentes, sem contar há quantos dias. “Últimos registros” mostra três.
@@ -81,7 +81,7 @@ Um formulário só, em `/novo-registro`, que mostra os campos de `CAMPOS_DO_TIPO
 - **Trocar o tipo** mantém o que foi escrito. Vão para o diário só os campos do tipo final.
 - Em Registrar, **Dia completo** também abre o formulário, com data e observação. A regra de não repetir o dia é a mesma de Hoje.
 - As horas aceitam “1,5” ou “1.5”, de 0 a 24. O app não tira horas, papéis nem resposta do texto livre ([ADR 0003](../adr/0003-registrar-sem-interpretar.md)).
-- Depois de guardar, volta para Hoje, que confirma e oferece **Desfazer**. Um toque errado ali não perde o texto: **Trazer de volta** vale até fechar o aviso ou sair da tela. O que saiu fica só na memória.
+- Depois de guardar, volta para Hoje, que confirma e oferece **Desfazer**. Um toque errado ali não perde o texto: **Trazer de volta** vale até fechar o aviso, guardar outro registro ou sair da tela. O que saiu fica só na memória.
 
 ### Rascunho
 
