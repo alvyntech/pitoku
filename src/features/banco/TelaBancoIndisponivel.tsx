@@ -17,6 +17,8 @@ interface Props {
   falha: FalhaAoAbrir
   /** O diário de antes já foi apagado, a pedido da família. O que não abriu foi o novo. */
   depoisDeApagar?: boolean
+  /** Uma cópia já conferida, que entra assim que o diário novo abrir. */
+  temCopiaEmEspera?: boolean
   tentando: boolean
   aoTentarDeNovo: () => void
   /**
@@ -29,6 +31,7 @@ interface Props {
 export function TelaBancoIndisponivel({
   falha,
   depoisDeApagar = false,
+  temCopiaEmEspera = false,
   tentando,
   aoTentarDeNovo,
   aoRecomecar,
@@ -36,9 +39,24 @@ export function TelaBancoIndisponivel({
   const cores = useCores()
   const { banco, navegacao } = useTextos()
   const [folha, setFolha] = useState<'copia' | 'recomecar' | null>(null)
+  const [recomecando, setRecomecando] = useState(false)
   const { titulo, paragrafos } = (depoisDeApagar ? banco.falhasDepoisDeApagar : banco.falhas)[falha]
   // Se tudo já foi apagado, não há o que trocar: falta só o diário novo abrir.
   const temSaida = podeRecomecar(falha) && !depoisDeApagar
+
+  // Fechada no meio, a folha levaria junto a mensagem de que não deu certo.
+  const fechar = () => {
+    if (!recomecando) setFolha(null)
+  }
+
+  async function recomecar(copia: DiarioConferido | null) {
+    setRecomecando(true)
+    try {
+      await aoRecomecar(copia)
+    } finally {
+      setRecomecando(false)
+    }
+  }
 
   return (
     <SafeAreaView style={[estilos.tela, { backgroundColor: cores.fundo }]}>
@@ -51,6 +69,7 @@ export function TelaBancoIndisponivel({
             {paragrafo}
           </Texto>
         ))}
+        {temCopiaEmEspera && <Texto>{banco.copiaEmEspera}</Texto>}
         <Botao
           rotulo={tentando ? banco.tentando : banco.tentarDeNovo}
           ocupado={tentando}
@@ -82,17 +101,17 @@ export function TelaBancoIndisponivel({
         visivel={temSaida && folha === 'copia'}
         titulo={banco.trazerCopia}
         textoFechar={navegacao.fechar}
-        aoFechar={() => setFolha(null)}
+        aoFechar={fechar}
       >
-        <PassosDaCopia lerAtual={async () => 'nao-abre'} aoTrocar={aoRecomecar} />
+        <PassosDaCopia lerAtual={async () => 'nao-abre'} aoTrocar={recomecar} />
       </FolhaInferior>
       <FolhaInferior
         visivel={temSaida && folha === 'recomecar'}
         titulo={banco.recomecar.titulo}
         textoFechar={navegacao.fechar}
-        aoFechar={() => setFolha(null)}
+        aoFechar={fechar}
       >
-        <ComecarDeNovo aoConfirmar={() => aoRecomecar(null)} />
+        <ComecarDeNovo aoConfirmar={() => recomecar(null)} />
       </FolhaInferior>
     </SafeAreaView>
   )

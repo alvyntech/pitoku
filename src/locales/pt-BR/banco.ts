@@ -34,6 +34,14 @@ const falhas = (oQueApagou: string): Record<FalhaAoAbrir, TextoDaFalha> => ({
       'Veja se há espaço livre no aparelho. Depois feche o app, abra de novo e tente outra vez.',
     ],
   },
+  'nao-atualizou': {
+    titulo: 'Não foi possível preparar o diário',
+    paragrafos: [
+      'A chave abriu o diário, mas o app não conseguiu prepará-lo para esta versão. O que está nele não mudou.',
+      oQueApagou,
+      'Veja se há espaço livre no aparelho e tente de novo. Se continuar, instale a versão mais recente do Pitoku.',
+    ],
+  },
   'banco-mais-novo': {
     titulo: 'O diário precisa da versão mais nova do app',
     paragrafos: [
@@ -71,6 +79,8 @@ export const banco = () => ({
   tentando: 'Tentando…',
   falhas: falhas(NAO_APAGOU),
   falhasDepoisDeApagar: falhas(JA_APAGOU),
+  copiaEmEspera:
+    'A cópia que você escolheu está pronta para entrar. Toque em Tentar de novo. Se o app fechar antes, escolha o arquivo outra vez nas boas-vindas.',
   seNaoAbrir: 'Se continuar sem abrir',
   saidas:
     'Você pode trazer uma cópia que guardou ou começar um diário novo. Nos dois casos, o diário que não abre sai deste aparelho. Antes, o app explica e pergunta.',
@@ -78,7 +88,7 @@ export const banco = () => ({
   recomecar: {
     titulo: 'Começar de novo',
     oQueSai:
-      'O diário que não abre sai deste aparelho, com a chave que o protege. Saem também os arquivos temporários do app e a aparência escolhida em Ajustes.',
+      'O diário que não abre sai deste aparelho. Saem também a chave guardada no cofre, se houver, os arquivos temporários do app e a aparência escolhida em Ajustes.',
     semVolta:
       'Não dá para desfazer. Sem uma cópia, ninguém consegue recuperar o que está nele, nem nós.',
     comCopia:

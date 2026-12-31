@@ -27,6 +27,7 @@ O banco cifrado do [ADR 0002](0002-banco-cifrado-com-sqlcipher.md) depende de um
 | A chave não abre o arquivo | Banco e chave que não combinam, ou arquivo danificado | Explica e oferece tentar de novo ou as saídas |
 | O arquivo não pode ser lido ou criado | Erro ao ler ou ao criar, por falta de espaço, por exemplo | Explica e oferece tentar de novo ou as saídas |
 | O banco abre, mas o perfil não pode ser lido | Uma parte do arquivo danificada | O mesmo |
+| O diário abre, mas uma migração falha | Falta de espaço, ou um defeito do app | Explica, não altera nada e pede a versão mais recente. Não oferece as saídas, porque o arquivo ainda abre |
 | O diário é de uma versão mais nova do app | Uma versão do banco que o app não conhece | Explica, não altera nada e pede a versão mais recente ([ADR 0007](0007-migracoes-em-sql.md)) |
 | Build sem SQLCipher | `cipher_version` vazio, ou um banco novo que saiu legível | Recusa antes de gravar e pede a versão mais recente do app |
 | Apagar tudo foi interrompido | A marca ao lado do banco | Termina de apagar e começa um diário vazio ([ADR 0009](0009-apagar-tudo-com-marca.md)) |
@@ -36,10 +37,11 @@ O banco cifrado do [ADR 0002](0002-banco-cifrado-com-sqlcipher.md) depende de um
 
 A tela de falha oferece **Trazer uma cópia** e **Começar de novo**. As duas apagam o diário que não abre, pela rotina do [ADR 0009](0009-apagar-tudo-com-marca.md), e só depois de um botão e de uma pergunta do sistema.
 
-- Elas só aparecem quando esperar ou atualizar o app não resolve. Se o cofre deu erro, a chave ainda pode estar lá. Se o diário é de uma versão mais nova, ou o app saiu sem SQLCipher, falta atualizar. Se faltou terminar de apagar, basta tentar de novo.
+- Elas só aparecem quando esperar ou atualizar o app não resolve. Se o cofre deu erro, a chave ainda pode estar lá. Se o diário é de uma versão mais nova, se uma migração falhou ou se o app saiu sem SQLCipher, a saída é atualizar. Se faltou terminar de apagar, basta tentar de novo.
 - Depois da segunda confirmação, e antes de apagar, o app tenta abrir mais uma vez. Se o diário abrir, ou se o motivo agora for outro que não tem essas saídas, nada é apagado.
 - A cópia é aberta e conferida inteira antes disso. Senha errada, arquivo danificado e desistência não mudam nada.
-- A cópia conferida espera só na memória enquanto o diário antigo sai. Se o apagamento não terminar, ela entra quando a família tentar de novo. Se o app fechar, ele termina de apagar, abre nas boas-vindas, e a família traz a cópia por lá.
+- Um pedido só vale para o diário que estava na tela quando ele foi feito. Uma segunda pergunta do sistema, respondida depois que o diário já foi trocado, não apaga nada.
+- A cópia conferida espera só na memória enquanto o diário antigo sai. Se o apagamento não terminar ou o diário novo não abrir, a tela avisa, e ela entra quando a família tentar de novo. Se o app fechar, ele termina de apagar, abre nas boas-vindas, e a família traz a cópia por lá.
 
 **Opções consideradas**
 

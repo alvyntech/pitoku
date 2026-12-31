@@ -52,11 +52,12 @@ export function PortaDoBanco({ children, aoAbrir }: Props) {
   const [apagando, setApagando] = useState(false)
   const { apagar, banco: textos, copia: textosDaCopia } = useTextos()
   /** Uma cópia já conferida, à espera do diário vazio. Se o app fechar antes, a família a traz de novo. */
-  const copiaEmEspera = useRef<DiarioConferido | null>(null)
-  /** Um pedido por vez. O segundo apagaria o diário que o primeiro acabou de criar. */
-  const recomecando = useRef(false)
+  const [copiaEmEspera, setCopiaEmEspera] = useState<DiarioConferido | null>(null)
+  const aberturaAtual = useRef<Abertura<Banco> | null>(null)
+  const pedidoEmCurso = useRef(false)
 
   function terminarDeAbrir(resultado: Abertura<Banco>) {
+    aberturaAtual.current = resultado
     setAbertura(resultado)
     aoAbrir?.()
   }
@@ -75,15 +76,19 @@ export function PortaDoBanco({ children, aoAbrir }: Props) {
   async function tentarDeNovo() {
     const faltavaApagar = faltaApagar(abertura)
     setTentando(true)
-    const aviso = await reabrir(faltavaApagar)
+    const aviso = await reabrir(faltavaApagar, copiaEmEspera)
     setTentando(false)
     if (aviso) avisarPeloSistema(aviso)
   }
 
   /** Abre e, se havia um pedido de apagar, diz como ele terminou. A cópia entra antes de as telas lerem. */
-  async function reabrir(terminaDeApagar: boolean): Promise<Aviso | null> {
+  async function reabrir(
+    terminaDeApagar: boolean,
+    copia: DiarioConferido | null,
+  ): Promise<Aviso | null> {
     const resultado = await abrirSemRejeitar()
-    const aviso = await comoTerminou(resultado, terminaDeApagar)
+    const aviso = await comoTerminou(resultado, terminaDeApagar, copia)
+    setCopiaEmEspera(resultado.tipo === 'falha' ? copia : null)
     terminarDeAbrir(resultado)
     return aviso
   }
@@ -91,13 +96,12 @@ export function PortaDoBanco({ children, aoAbrir }: Props) {
   async function comoTerminou(
     resultado: Abertura<Banco>,
     terminaDeApagar: boolean,
+    copia: DiarioConferido | null,
   ): Promise<Aviso | null> {
     if (faltaApagar(resultado)) return null
-    const copia = copiaEmEspera.current
     // Vale também se o diário novo não abrir.
     if (!copia) return terminaDeApagar ? apagar.apagado : null
     if (resultado.tipo === 'falha') return null
-    copiaEmEspera.current = null
     try {
       await trocarDiario(resultado.banco, copia)
       return textosDaCopia.trazer.restaurada
@@ -106,28 +110,36 @@ export function PortaDoBanco({ children, aoAbrir }: Props) {
     }
   }
 
+  /**
+   * Um pedido por vez, e só para o diário que estava na tela quando ele foi feito. Uma segunda pergunta
+   * do sistema, respondida mais tarde, apagaria o diário que a primeira acabou de criar.
+   */
+  async function seAindaVale(pedido: () => Promise<void>) {
+    if (pedidoEmCurso.current || abertura !== aberturaAtual.current) return
+    pedidoEmCurso.current = true
+    try {
+      await pedido()
+    } finally {
+      pedidoEmCurso.current = false
+    }
+  }
+
   async function apagarEReabrir(copia: DiarioConferido | null, aoComecar?: () => void) {
     await pedirApagamento()
-    copiaEmEspera.current = copia
     aoComecar?.()
     setApagando(true)
-    const aviso = await reabrir(true)
+    const aviso = await reabrir(true, copia)
     setApagando(false)
     // Avisa pelo sistema, porque a tela que apagou já saiu.
     if (aviso) avisarPeloSistema(aviso)
   }
 
-  const apagarTudo: ApagarTudo = (aoComecar) => apagarEReabrir(null, aoComecar)
+  const apagarTudo: ApagarTudo = (aoComecar) => seAindaVale(() => apagarEReabrir(null, aoComecar))
 
-  const recomecar: Recomecar = async (copia, aindaNaoAbre) => {
-    if (recomecando.current) return
-    recomecando.current = true
-    try {
+  const recomecar: Recomecar = (copia, aindaNaoAbre) =>
+    seAindaVale(async () => {
       if (await aindaNaoAbre()) await apagarEReabrir(copia)
-    } finally {
-      recomecando.current = false
-    }
-  }
+    })
 
   // A falha pode ter sido passageira, ou agora ser outra, em que apagar não é a saída.
   async function aindaNaoAbre(): Promise<boolean> {
@@ -148,6 +160,7 @@ export function PortaDoBanco({ children, aoAbrir }: Props) {
         key={abertura.falha}
         falha={abertura.falha}
         depoisDeApagar={abertura.depoisDeApagar}
+        temCopiaEmEspera={copiaEmEspera !== null}
         tentando={tentando}
         aoTentarDeNovo={() => void tentarDeNovo()}
         aoRecomecar={(copia) => recomecar(copia, aindaNaoAbre)}

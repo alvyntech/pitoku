@@ -26,6 +26,8 @@ const aparelho = vi.hoisted(() => ({
   cofreNaoGuarda: false,
   cofreNaoLe: false,
   bancoNaoAbre: false,
+  /** O cofre só responde depois disto. */
+  esperaDoCofre: Promise.resolve(),
   /** O arquivo do banco começa como um SQLite sem cifra. */
   semCifra: false,
 }))
@@ -51,6 +53,7 @@ vi.mock('expo-crypto', async () => {
 vi.mock('expo-secure-store', () => ({
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 0,
   getItemAsync: async (nome: string) => {
+    await aparelho.esperaDoCofre
     if (aparelho.cofreNaoLe) throw new Error('cofre')
     return aparelho.cofre.get(nome) ?? null
   },
@@ -203,6 +206,7 @@ beforeEach(() => {
     cofreNaoGuarda: false,
     cofreNaoLe: false,
     bancoNaoAbre: false,
+    esperaDoCofre: Promise.resolve(),
     semCifra: false,
     discoCheio: false,
   })
@@ -502,6 +506,15 @@ describe('quando o diário não abre', () => {
     await tocar(app, 'Pressable', 'Abrir a cópia')
   }
 
+  /** O arquivo sem cifra continua legível até ser apagado. O que nasce depois já sai cifrado. */
+  function arquivoNovoSaiCifrado() {
+    const apagar = aparelho.disco.delete.bind(aparelho.disco)
+    vi.spyOn(aparelho.disco, 'delete').mockImplementation((caminho) => {
+      if (caminho === BANCO) aparelho.semCifra = false
+      return apagar(caminho)
+    })
+  }
+
   /** O segundo toque, na pergunta do sistema. */
   const responder = async (texto: string) => {
     const { botoes: opcoes } = sistema.alertas.at(-1)!
@@ -530,14 +543,7 @@ describe('quando o diário não abre', () => {
       const antigo = arquivo()
       await tocar(app, 'Pressable', 'Começar de novo')
       await tocar(app, 'Pressable', 'Apagar e começar de novo')
-      if (aparelho.semCifra) {
-        // O arquivo novo já sai cifrado. O antigo continua legível até ser apagado.
-        const apagar = aparelho.disco.delete.bind(aparelho.disco)
-        vi.spyOn(aparelho.disco, 'delete').mockImplementation((caminho) => {
-          if (caminho === BANCO) aparelho.semCifra = false
-          return apagar(caminho)
-        })
-      }
+      arquivoNovoSaiCifrado()
       await responder('Apagar e começar de novo')
       await ate(app, 'Abrir diário')
       expect(caminhos()).toEqual([BANCO])
@@ -550,26 +556,25 @@ describe('quando o diário não abre', () => {
     })
   })
 
-  it.each([FALHAS[0]!, FALHAS[1]!, FALHAS[3]!])(
-    '%s, traz a cópia e volta a usar o app',
-    async (...falha) => {
-      const app = await appQueNaoAbre(falha)
-      const antes = guardado()
-      await conferirCopia(app)
-      await ate(app, 'Diário de Bia, com 1 registro')
-      expect(textoDe(app)).toContain('Um diário que o app não consegue abrir.')
-      expect(textoDe(app)).toContain('o que só estava nele se perde')
-      await tocar(app, 'Pressable', 'Trocar pelo diário da cópia')
-      expect(guardado()).toEqual(antes)
+  it.each(FALHAS)('%s, traz a cópia e volta a usar o app', async (...falha) => {
+    const app = await appQueNaoAbre(falha)
+    const antes = guardado()
+    await conferirCopia(app)
+    await ate(app, 'Diário de Bia, com 1 registro')
+    expect(textoDe(app)).toContain('Um diário que o app não consegue abrir.')
+    expect(textoDe(app)).toContain('o que só estava nele se perde')
+    await tocar(app, 'Pressable', 'Trocar pelo diário da cópia')
+    expect(guardado()).toEqual(antes)
 
-      await responder('Apagar e trocar')
-      await ate(app, 'O diário de Bia sai deste aparelho')
-      expect(sistema.alertas.at(-1)?.titulo).toBe('Diário restaurado')
-      expect(caminhos()).toEqual([BANCO])
-      const reaberto = await abrirApp('O diário de Bia')
-      expect(textoDe(reaberto)).not.toContain('Léo')
-    },
-  )
+    arquivoNovoSaiCifrado()
+    await responder('Apagar e trocar')
+    await ate(app, 'O diário de Bia sai deste aparelho')
+    vi.restoreAllMocks()
+    expect(sistema.alertas.at(-1)?.titulo).toBe('Diário restaurado')
+    expect(caminhos()).toEqual([BANCO])
+    const reaberto = await abrirApp('O diário de Bia')
+    expect(textoDe(reaberto)).not.toContain('Léo')
+  })
 
   it('senha errada, arquivo cortado ou desistir não mudam o que está no aparelho', async () => {
     const app = await appQueNaoAbre()
@@ -587,6 +592,14 @@ describe('quando o diário não abre', () => {
     await tocar(app, 'Pressable', 'Fechar')
     expect(botoes(app)).toEqual(['Tentar de novo', ...SAIDAS])
     expect(guardado()).toEqual(antes)
+
+    await conferirCopia(app)
+    await ate(app, 'Diário de Bia')
+    await tocar(app, 'Pressable', 'Trocar pelo diário da cópia')
+    expect(sistema.alertas.at(-1)?.botoes[0]).toEqual({ text: 'Não trocar', style: 'cancel' })
+    await tocar(app, 'Pressable', 'Escolher outro arquivo')
+    await tocar(app, 'Pressable', 'Fechar')
+    expect(guardado()).toEqual(antes)
   })
 
   it.each([
@@ -595,6 +608,11 @@ describe('quando o diário não abre', () => {
       'o diário é de uma versão mais nova',
       'precisa da versão mais nova',
       () => arquivo().conexao.execAsync('PRAGMA user_version = 999'),
+    ],
+    [
+      'o diário abre, mas uma migração falha',
+      'instale a versão mais recente',
+      () => arquivo().conexao.execAsync('PRAGMA user_version = 1'),
     ],
   ])('se %s, não oferece apagar', async (...falha) => {
     const app = await appQueNaoAbre(falha as (typeof FALHAS)[number])
@@ -693,6 +711,63 @@ describe('quando o diário não abre', () => {
     await abrirApp('O diário de Bia')
   })
 
+  describe('uma segunda pergunta, respondida só depois', () => {
+    const titulos = () => sistema.alertas.map(({ titulo }) => titulo)
+
+    it.each([FALHAS[0]!, FALHAS[3]!])(
+      '%s, não apaga o diário novo nem diz que o antigo abriu',
+      async (...falha) => {
+        const app = await appQueNaoAbre(falha)
+        await tocar(app, 'Pressable', 'Começar de novo')
+        await tocar(app, 'Pressable', 'Apagar e começar de novo')
+        await tocar(app, 'Pressable', 'Apagar e começar de novo')
+        const segunda = sistema.alertas[1]!.botoes[1]!.onPress!
+        await responder('Apagar e começar de novo')
+        await ate(app, 'Abrir diário')
+        await comecarDiario(app, 'Caio')
+        const antes = { ...guardado(), avisos: titulos() }
+
+        await act(async () => segunda())
+        await act(async () => new Promise<void>((seguir) => setTimeout(seguir, 50)))
+        expect({ ...guardado(), avisos: titulos() }).toEqual(antes)
+        await abrirApp('O diário de Caio')
+      },
+    )
+
+    it('em Apagar tudo, também não', async () => {
+      const app = await appComDiario()
+      await tocar(app, 'Pressable', 'Apagar tudo')
+      await tocar(app, 'Pressable', 'Apagar tudo')
+      const segunda = sistema.alertas[0]!.botoes[1]!.onPress!
+      await responder('Apagar tudo')
+      await ate(app, 'Abrir diário')
+      await comecarDiario(app, 'Caio')
+      const antes = guardado()
+      await act(async () => segunda())
+      await act(async () => new Promise<void>((seguir) => setTimeout(seguir, 50)))
+      expect(guardado()).toEqual(antes)
+      await abrirApp('O diário de Caio')
+    })
+  })
+
+  it('a folha não fecha enquanto o app trabalha, para a mensagem de erro não se perder', async () => {
+    const app = await appQueNaoAbre()
+    await tocar(app, 'Pressable', 'Começar de novo')
+    await tocar(app, 'Pressable', 'Apagar e começar de novo')
+    aparelho.discoCheio = true
+    const { botoes: opcoes } = sistema.alertas.at(-1)!
+    let responderAoCofre = () => {}
+    aparelho.esperaDoCofre = new Promise((seguir) => (responderAoCofre = seguir))
+    await act(async () => opcoes[1]!.onPress!())
+    await tocar(app, 'Pressable', 'Fechar')
+    expect(todos(app, 'Modal')).toHaveLength(1)
+
+    responderAoCofre()
+    await ate(app, 'Nada foi apagado. Tente de novo.')
+    await tocar(app, 'Pressable', 'Fechar')
+    expect(todos(app, 'Modal')).toEqual([])
+  })
+
   it('se tudo já saiu e o diário novo não abre, não oferece apagar de novo', async () => {
     const app = await appQueNaoAbre()
     await tocar(app, 'Pressable', 'Começar de novo')
@@ -725,6 +800,7 @@ describe('quando o diário não abre', () => {
       ['o cofre não guarda', () => (aparelho.cofreNaoGuarda = true), 'Tudo foi apagado, como'],
     ])('%s: a cópia entra ao tentar de novo', async (_, estragar, espera) => {
       const app = await trocaQueNaoTermina(estragar, espera)
+      expect(textoDe(app)).toContain('A cópia que você escolheu está pronta para entrar.')
       expect(botoes(app)).toEqual(['Tentar de novo'])
       aparelho.presos.clear()
       aparelho.cofreNaoGuarda = false

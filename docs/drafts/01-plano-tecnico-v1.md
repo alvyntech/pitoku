@@ -241,7 +241,7 @@ Com o diário fechado não há Ajustes. Por isso a tela que explica a falha ofer
 - **Tentar de novo** continua sendo o botão principal. As duas saídas vêm depois, com a explicação do que se perde.
 - São duas confirmações, como em Apagar tudo. Antes de apagar, o app tenta abrir mais uma vez. Se conseguir, mostra o diário e avisa que nada foi apagado.
 - As duas saídas também levam a aparência escolhida, porque usam a mesma rotina de Apagar tudo.
-- Falta ver em aparelho: a pergunta do sistema por cima da folha, no iPhone, e a escolha do arquivo a partir dessa tela, nos dois sistemas.
+- Falta ver em aparelho: a pergunta do sistema por cima da folha, no iPhone, onde fica o foco do leitor de tela depois que ela some, e a escolha do arquivo a partir dessa tela, nos dois sistemas.
 
 ## Sobre o Pitoku
 

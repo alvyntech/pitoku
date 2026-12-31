@@ -18,6 +18,8 @@ export type FalhaAoAbrir =
   | 'chave-ausente'
   /** Não deu para ler, criar ou abrir o arquivo, ou a chave guardada não serve para ele. */
   | 'banco-ilegivel'
+  /** A chave abriu o diário, mas não deu para levá-lo ao formato desta versão. Nada mudou nele. */
+  | 'nao-atualizou'
   /** O diário foi guardado por uma versão mais nova do app, que esta não sabe ler. */
   | 'banco-mais-novo'
   /** A família pediu para apagar tudo, e uma parte ainda está no aparelho. */
@@ -32,6 +34,8 @@ const PODE_RECOMECAR: Record<FalhaAoAbrir, boolean> = {
   'banco-ilegivel': true,
   'arquivo-legivel': true,
   'cofre-indisponivel': false,
+  // O arquivo abre. Uma versão corrigida do app ainda pode ler tudo.
+  'nao-atualizou': false,
   'banco-mais-novo': false,
   'sem-cifra': false,
   'apagar-incompleto': false,
@@ -138,7 +142,7 @@ async function abrir<Conexao>(partes: Partes<Conexao>): Promise<Conexao> {
 // Fecha se não der certo: a próxima tentativa volta a ler o arquivo, e isso pede nenhuma conexão.
 async function migrarOuFechar<Conexao>(partes: Partes<Conexao>, banco: Conexao): Promise<Conexao> {
   try {
-    const resultado = await tentar('banco-ilegivel', () => partes.migrarBanco(banco))
+    const resultado = await tentar('nao-atualizou', () => partes.migrarBanco(banco))
     if (resultado === 'mais-novo') throw new Falha('banco-mais-novo')
     return banco
   } catch (erro) {
