@@ -3,14 +3,13 @@ import { StyleSheet, Text, View } from 'react-native'
 import { PAPEL } from '@/design-system/tokens'
 import {
   FOLHA,
+  MARCADOR,
   type ItemDaPagina,
   type PaginaDoResumo,
   type SecaoDaPagina,
 } from '@/domain/pagina-do-resumo'
 
-const MARCADOR = '•'
 const UTIL = FOLHA.largura - 2 * FOLHA.margem
-const ALTURA_DO_TITULO = 28
 
 type Props = {
   pagina: PaginaDoResumo
@@ -82,7 +81,7 @@ export function FolhaDaPrevia({ pagina, escala }: Props) {
         accessibilityLabel={juntar([`${pagina.titulo}.`, ...pagina.subtitulo])}
         style={{ height: FOLHA.cabecalho * escala }}
       >
-        {linha(pagina.titulo, FOLHA.letra.titulo, ALTURA_DO_TITULO, true)}
+        {linha(pagina.titulo, FOLHA.letra.titulo, FOLHA.linhaDoTitulo, true)}
         {pagina.subtitulo.map((texto, i) => (
           <View key={i}>{linha(texto, FOLHA.letra.subtitulo, FOLHA.linha)}</View>
         ))}
@@ -96,7 +95,7 @@ export function FolhaDaPrevia({ pagina, escala }: Props) {
           style={{ paddingBottom: FOLHA.entreSecoes * escala }}
         >
           <View style={{ height: FOLHA.tituloDaSecao * escala }}>
-            {linha(secao.titulo, FOLHA.letra.secao, 18, true)}
+            {linha(secao.titulo, FOLHA.letra.secao, FOLHA.linhaDaSecao, true)}
           </View>
           {secao.vazio.map((texto, i) => recuada(texto, `vazio ${i}`))}
           {secao.itens.map(item)}

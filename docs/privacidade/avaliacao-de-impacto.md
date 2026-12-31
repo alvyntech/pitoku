@@ -2,15 +2,15 @@
 
 O que o Pitoku guarda sobre uma criança, por onde isso pode sair do aparelho e o que fazemos a respeito. Segue o conteúdo mínimo do relatório de impacto da LGPD ([art. 38](https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html)) e as [orientações da ANPD](https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/relatorio-de-impacto-a-protecao-de-dados-pessoais-ripd).
 
-- **Situação:** primeira versão, de 26/12/2026, sobre o código dessa data. O app ainda não está nas lojas nem com famílias.
+- **Situação:** primeira versão, de 26/12/2026, revista em 31/12/2026 com o PDF da reunião. O app ainda não está nas lojas nem com famílias.
 - **Ainda não revisada por advogado.** É o que a [#41](https://github.com/alvyntech/pitoku/issues/41) vai fazer. As [perguntas](#perguntas-para-a-revisão-jurídica) estão no fim.
 - **De onde veio:** leitura do código, testes automáticos e projetos nativos gerados. Nada aqui foi visto em um aparelho, e o que falta está em [O que falta conferir](#o-que-falta-conferir).
 
 ## Resumo
 
 - O diário fica em um banco cifrado, só no aparelho. Não há conta, servidor nem medição de uso, e a Alvyn Tech não recebe o diário.
-- Os dados saem apenas quando a família manda: em uma cópia cifrada ou, quando existir, no PDF da reunião.
-- O maior risco está depois da saída. O PDF não terá senha, e quem o receber pode repassar.
+- Os dados saem apenas quando a família manda: em uma cópia cifrada ou no resumo da reunião, como PDF ou como texto copiado.
+- O maior risco está depois da saída. O PDF e o texto não têm senha, e quem os receber pode repassar.
 - No beta, a Apple e o Google mandam para a Alvyn Tech dados das pessoas que testam. É a única parte em que recebemos dados por causa do app.
 
 ## Por que avaliar
@@ -54,6 +54,8 @@ Tudo fica em `pitoku.db`, cifrado com SQLCipher ([ADR 0002](../adr/0002-banco-ci
 | Chave do banco | Cofre do sistema (Keychain ou Keystore) | Sim. No iPhone, só com a tela desbloqueada | Apagar tudo. No iPhone, pode sobreviver a apagar o app |
 | Última cópia compartilhada | Pasta temporária do app | Sim, pela senha da cópia | A próxima cópia, Apagar tudo, ou quando o sistema limpar |
 | Cópia escolhida em **Trazer uma cópia** | No iPhone, pasta temporária do app | Sim, pela senha da cópia | Apagar tudo, ou quando o sistema limpar |
+| PDF da reunião | Pasta temporária do app | Sem cifra própria. Só a do aparelho | Fechar a folha de compartilhamento. No Android, um minuto depois de voltar ao app. Se o app fechar antes, a próxima vez que abrir |
+| Texto do resumo, se a família copiar | Área de transferência do sistema | Não. O teclado e o app em uso podem ler | Copiar outra coisa, ou quando o sistema limpar |
 | Marca de que é preciso apagar tudo | Ao lado do banco | Não tem dado da família | O fim do apagar tudo |
 | Modo claro ou escuro e movimento, escolhidos em Ajustes | `pitoku.aparencia.json`, ao lado do banco e fora do backup | Sem cifra. Não tem dado do diário | Apagar tudo |
 | Cor de fundo | Preferências do app | Não tem dado da família | Desinstalar |
@@ -68,13 +70,16 @@ flowchart LR
     subgraph Aparelho
         B[("Diário, cifrado")]
         C["Cópia .pitoku, com senha"]
-        P["PDF da reunião, sem senha (ainda não existe)"]
+        P["PDF da reunião, sem senha"]
+        X["Texto do resumo, copiado"]
         N["Navegador"]
     end
     B -->|a família cria a cópia| C
-    B -.->|a família exporta| P
+    B -->|a família compartilha| P
+    B -->|a família copia| X
     C -->|pasta ou folha de compartilhamento| F["Onde a família escolher"]
-    P -.->|folha de compartilhamento ou papel| E["Escola e quem mais receber"]
+    P -->|folha de compartilhamento ou papel| E["Escola e quem mais receber"]
+    X -->|colar em outro app| E
     N -->|só o endereço da página| G["Sites oficiais da Ajuda e a nossa política"]
 ```
 
@@ -82,6 +87,7 @@ flowchart LR
 |---|---|---|---|
 | [Cópia cifrada](#cópia) | O diário inteiro, cifrado | O lugar ou app escolhido | A família |
 | [PDF da reunião](#pdf-da-reunião) | O resumo do período, legível | A escola e quem mais a família quiser | A família |
+| [Texto do resumo](#pdf-da-reunião), copiado | O mesmo, com todos os itens | O app onde a família colar, e o teclado | A família |
 | [Backup do sistema](#backup-do-sistema) | Nada do diário | Ninguém | O app impede |
 | Links da Ajuda e da política | O endereço da página e o que todo site recebe, como o IP. Nada do diário | Os sites oficiais ou o nosso | A família, ao tocar |
 | E-mail, na tela Sobre | O que a família escrever. O app só preenche o nosso endereço | A Alvyn Tech | A família, ao enviar |
@@ -103,20 +109,19 @@ O arquivo `.pitoku` leva o diário inteiro, inclusive versões antigas e rascunh
 
 ## PDF da reunião
 
-**Ainda não existe.** Por enquanto há só a prévia, que fica na tela e não sai do aparelho. O desenho está no [plano técnico](../drafts/01-plano-tecnico-v1.md) e nas issues [#24](https://github.com/alvyntech/pitoku/issues/24), [#25](https://github.com/alvyntech/pitoku/issues/25) e [#26](https://github.com/alvyntech/pitoku/issues/26). Esta parte avalia o que está planejado e diz o que o código precisa cumprir.
+É o caminho de maior risco, porque o documento é legível e feito para ser entregue. O PDF sai em **Compartilhar em PDF**, na aba Reunião. O texto completo pode ser copiado. O funcionamento está no [plano técnico](../drafts/01-plano-tecnico-v1.md#o-pdf-e-o-texto).
 
-É o caminho de maior risco, porque o documento é legível e feito para ser entregue.
+| Risco | O que já fazemos | O que resta |
+|---|---|---|
+| A família manda mais do que queria | O PDF tem as mesmas linhas da prévia, com o período, as seções e os itens escolhidos por ela | O texto completo leva também o que não coube na folha. A tela o mostra inteiro antes de copiar |
+| Alguém repassa o arquivo ou o texto | A tela avisa, antes de compartilhar, que o PDF não tem senha | Depois da entrega, não há como desfazer |
+| O PDF fica esquecido no aparelho | O app o apaga depois de compartilhar, também quando falha, e limpa a pasta antes de cada um e ao abrir. O Apagar tudo confere se sobrou um `.pdf` | No Android, ele fica um minuto a mais. O que a família salvar fora do app é dela |
+| O nome do arquivo expõe a criança | O nome traz só o dia | Dentro da folha, o apelido aparece |
+| O texto da família vira código dentro da página | Todo texto é escapado, e um teste tenta injetar código. A página não tem script nem endereço e barra os dois | Baixo |
+| Aparece o nome de um colega ou professor | O app mostra papéis e pede para reler antes de mandar | O texto é livre |
+| Outro app lê o texto copiado | Ele não aparece no aviso do Android nem vai para os outros aparelhos da Apple | O teclado e o app em uso podem ler. O Apagar tudo não limpa a área de transferência |
 
-| Risco | O que o código precisa fazer |
-|---|---|
-| A família manda mais do que queria | Prévia igual ao PDF, com período e seções escolhidos por ela |
-| Alguém repassa o arquivo | Avisar, antes de compartilhar, que o PDF não tem senha |
-| O PDF fica esquecido no aparelho | Gerar na pasta temporária, apagar o anterior a cada novo e deixar o Apagar tudo limpar o resto. A limpeza já procura arquivos `.pdf` |
-| O nome do arquivo expõe a criança | Não pôr o apelido no nome |
-| O texto da família vira código dentro da página | Tratar todo texto como texto ao montar o HTML, sem script nem endereço de fora |
-| Aparece o nome de um colega ou professor | Mostrar o papel, e lembrar de reler o texto antes de enviar |
-
-Quando o PDF entrar, esta seção passa a descrever o que foi feito, e a política ganha uma parte sobre ele.
+Tudo isso foi conferido por testes e pela leitura do código. Falta ver em um aparelho.
 
 ## Backup do sistema
 
@@ -172,7 +177,7 @@ A gravidade e a chance são uma estimativa da equipe, com as medidas de hoje. O 
 
 | Risco | Gravidade | Chance | Medida principal | Estado |
 |---|---|---|---|---|
-| O PDF chega a quem não devia | Alta | Média | Prévia, escolha das seções e aviso | A prévia e a escolha estão prontas. O aviso vem com o PDF |
+| O PDF chega a quem não devia | Alta | Média | Prévia, escolha das seções e aviso | Feito, falta aparelho |
 | Outra pessoa abre o app em um celular desbloqueado, inclusive o próprio jovem ou alguém com quem há conflito | Alta | Média | Bloqueio do aparelho. Uma trava própria não está na v1 | Aceito por ora. Perguntar às famílias no beta |
 | Uma captura do beta mostra o diário | Alta | Média | Pedir que não enviem e apagar o que chegar | Proposta |
 | Perda do diário com o celular | Média | Média | Cópia com senha e avisos | Feito |
@@ -202,7 +207,7 @@ O jovem também tem direitos sobre o que se escreve dele. A v1 é usada pela fam
 - [ ] Backup e troca de aparelho de verdade, nos dois sistemas
 - [ ] O que sobra depois de Apagar tudo, e a imagem em apps recentes ([#28](https://github.com/alvyntech/pitoku/issues/28))
 - [ ] Um relato de falha de verdade, para ver se traz texto do diário
-- [ ] Rever a avaliação e a política quando o PDF entrar ([#26](https://github.com/alvyntech/pitoku/issues/26))
+- [ ] Em um Android e em um iPhone: o PDF compartilhado chega inteiro ao outro app e depois sai da pasta temporária ([#26](https://github.com/alvyntech/pitoku/issues/26))
 - [ ] Ver o link da política abrir a página, em um aparelho. Ele já está na tela Sobre, mas a página ainda não foi publicada. A [Apple](https://developer.apple.com/app-store/review/guidelines/#5.1.1) e o [Google](https://support.google.com/googleplay/android-developer/answer/10144311) exigem esse link ([#31](https://github.com/alvyntech/pitoku/issues/31))
 - [ ] Definir quem responde pela privacidade, o nome completo da empresa na política e os prazos do e-mail e do beta
 

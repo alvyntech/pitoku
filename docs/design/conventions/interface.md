@@ -42,6 +42,7 @@ Os [componentes](../../../src/design-system/README.md) já seguem estas regras.
 
 - Nada sai do aparelho antes de a família ver a folha que a escola vai receber.
 - Mudar ou esconder um item vale só para o resumo. A tela diz que o diário continua como está.
+- Antes de compartilhar, diga que o PDF não tem senha e peça para reler o texto.
 - Quando algo fica fora da folha, diga quantos itens e mostre como ver todos.
 
 ## Tom
