@@ -20,6 +20,7 @@ const app = vi.hoisted(() => ({
   navigate: vi.fn(),
   canGoBack: () => true,
   back: vi.fn(),
+  setParams: vi.fn(),
   id: '',
   foco: undefined as undefined | (() => void),
   repositorios: undefined as unknown,

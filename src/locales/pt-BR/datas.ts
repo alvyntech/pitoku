@@ -1,4 +1,4 @@
-import { diaAnterior, diaDaSemana, type Data } from '@/domain/data'
+import { dataDe, diaAnterior, diaDaSemana, type Data } from '@/domain/data'
 import { fimDaSemana } from '@/domain/revisao'
 
 const DIAS = [
@@ -34,10 +34,17 @@ const diaEMes = (data: Data) => {
   return `${dia === 1 ? '1º' : dia} de ${MESES[mes - 1]}`
 }
 
+const porExtenso = (data: Data, hoje: Data) =>
+  `${DIAS[diaDaSemana(data)]}, ${diaEMes(data)}${doAno(data, hoje)}`
+
 // O ano só aparece quando não é o atual.
 export const datas = () => ({
-  porExtenso(data: Data, hoje: Data) {
-    return `${DIAS[diaDaSemana(data)]}, ${diaEMes(data)}${doAno(data, hoje)}`
+  porExtenso,
+  /** Um instante do banco, em UTC, no dia e na hora do aparelho. */
+  comHora(instante: string, hoje: Data) {
+    const local = new Date(instante)
+    const minutos = String(local.getMinutes()).padStart(2, '0')
+    return `${porExtenso(dataDe(local), hoje)}, ${local.getHours()}:${minutos}`
   },
   /** De segunda a domingo, a partir da segunda-feira. O que os dois dias têm em comum aparece uma vez. */
   semana(segunda: Data, hoje: Data) {

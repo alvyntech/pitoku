@@ -44,7 +44,7 @@ export function CampoDeEscolha<Valor extends string>({
       />
       <FolhaInferior
         visivel={aberta}
-        titulo={registro.titulo}
+        titulo={registro.escolhaUmaOpcao}
         textoFechar={navegacao.fechar}
         aoFechar={() => setAberta(false)}
       >

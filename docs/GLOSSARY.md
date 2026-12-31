@@ -67,6 +67,10 @@ _Evite_: ocorrência, denúncia, prova
 Conversa em que a família espera um retorno da escola.
 _Evite_: atrasada, ignorada
 
+**Versão anterior**:
+Como um registro estava antes de uma edição, com a data e a hora da mudança. Sai do banco junto com o registro.
+_Evite_: revisão, que já é a dos apoios
+
 **Resumo da reunião**:
 Uma página A4, em PDF ou texto, com os fatos de um período. Sempre abre por **O que funcionou**.
 _Evite_: relatório, dossiê, laudo

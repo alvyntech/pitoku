@@ -46,6 +46,8 @@ Rota nova entra também na lista de [`tests/rotas.test.tsx`](../../tests/rotas.t
 
 A rota `/novo-registro` recebe `tipo` e `data` quando a pessoa vem de Hoje. Depois de guardar, ela volta para `/` com o id em `guardado`, e Hoje mostra o aviso com Desfazer.
 
+A rota `/registro/[id]/editar` usa o mesmo `FormularioDoRegistro`. Quando algo mudou, ela volta para o registro com `editado`, e ele confirma.
+
 Os campos de cada tipo vêm de `CAMPOS_DO_TIPO`, em `src/domain/registro.ts`. `useRascunho` guarda no banco cifrado o que está sendo escrito.
 
 ## O perfil

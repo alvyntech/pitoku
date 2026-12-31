@@ -1,4 +1,4 @@
-import { useRef, type ComponentRef } from 'react'
+import { useRef, type ComponentRef, type ReactNode } from 'react'
 import { StyleSheet, View, type TextInput } from 'react-native'
 
 import { Botao } from '@/design-system/Botao'
@@ -20,8 +20,13 @@ import type { Problema } from './useRascunho'
 type Props = {
   rascunho: Rascunho
   hoje: Data
-  problema: Problema | null
+  /** `respostaAntes` só acontece ao editar: um registro novo não tem o dia da resposta. */
+  problema: Problema | 'respostaAntes' | null
   guardando: boolean
+  /** Sem ele, “Guardar no diário”. */
+  textoGuardar?: string
+  /** Entra no lugar de “Aguardando resposta”, quando dá para dizer mais que isso. */
+  resposta?: ReactNode
   aoMudar: (mudancas: Partial<Rascunho>) => void
   aoTrocarTipo: () => void
   aoGuardar: () => void
@@ -33,6 +38,8 @@ export function FormularioDoRegistro({
   hoje,
   problema,
   guardando,
+  textoGuardar,
+  resposta,
   aoMudar,
   aoTrocarTipo,
   aoGuardar,
@@ -46,6 +53,7 @@ export function FormularioDoRegistro({
     horas: textos.confiraAsHoras,
     jaGuardado: textosDaData.jaGuardado,
     naoGuardou: textos.naoGuardou,
+    respostaAntes: textos.editar.respostaAntes,
   }
 
   return (
@@ -119,19 +127,20 @@ export function FormularioDoRegistro({
         ajuda={textos.lembreteDeNomes}
         variasLinhas
       />
-      {pede(rascunho, 'aguardandoResposta') && (
-        <ListaDeOpcoes
-          varias
-          rotulo={textos.resposta}
-          opcoes={[{ valor: 'aguardando', rotulo: textos.aguardando }]}
-          escolhidas={rascunho.aguardandoResposta ? ['aguardando'] : []}
-          aoEscolher={(marcadas) => aoMudar({ aguardandoResposta: marcadas.length > 0 })}
-        />
-      )}
+      {pede(rascunho, 'aguardandoResposta') &&
+        (resposta ?? (
+          <ListaDeOpcoes
+            varias
+            rotulo={textos.resposta}
+            opcoes={[{ valor: 'aguardando', rotulo: textos.aguardando }]}
+            escolhidas={rascunho.aguardandoResposta ? ['aguardando'] : []}
+            aoEscolher={(marcadas) => aoMudar({ aguardandoResposta: marcadas.length > 0 })}
+          />
+        ))}
 
       {problema && <MensagemDeErro texto={mensagens[problema]} />}
       <Botao
-        rotulo={guardando ? textos.guardando : textos.guardar}
+        rotulo={guardando ? textos.guardando : (textoGuardar ?? textos.guardar)}
         ocupado={guardando}
         aoTocar={() => {
           if (pede(rascunho, 'horasFora') && erroDasHoras) campoDasHoras.current?.focus()
