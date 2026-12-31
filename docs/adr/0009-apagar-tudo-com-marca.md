@@ -18,6 +18,8 @@ Apagar tudo (RF-08) mexe em lugares que não têm uma transação em comum: o co
 - Cada passo pode rodar de novo quando já não há o que apagar.
 - Nada disso usa a rede.
 
+A tela de falha usa a mesma rotina para tirar um diário que não abre ([ADR 0005](0005-chave-e-backup-do-banco.md)). Ela tenta abrir mais uma vez antes do passo 1.
+
 **O que conta como tudo**
 
 - A pasta do banco inteira, menos a marca: o banco, o `-journal`, o `-wal` e o `-shm`.

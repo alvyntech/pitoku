@@ -64,14 +64,20 @@ export const copia = () => ({
       `Diário de ${apelido}, com ${contar(registros, 'registro', 'registros')}, ${contar(metas, 'meta', 'metas')} e ${contar(apoios, 'apoio', 'apoios')}.`,
     nesteAparelho: 'Neste aparelho',
     vaiSair: 'Este diário sai para dar lugar ao da cópia. Os dois não se juntam.',
+    naoAbre: 'Um diário que o app não consegue abrir.',
+    vaiSairSemAbrir:
+      'Ele sai para dar lugar ao da cópia, e o que só estava nele se perde. Saem também os arquivos temporários do app e a aparência escolhida em Ajustes.',
     trocar: 'Trocar pelo diário da cópia',
     trocando: 'Trazendo a cópia…',
     restaurar: 'Usar este diário',
     manter: 'Manter o diário atual',
+    naoTrocar: 'Não trocar',
     confirmar: {
       titulo: 'Trocar o diário?',
       mensagem: (apelido: string) =>
         `O diário de ${apelido} que está neste aparelho vai ser apagado, e não dá para desfazer.`,
+      semAbrir:
+        'O diário que não abre vai ser apagado deste aparelho, e não dá para desfazer. Antes, o app tenta abrir mais uma vez.',
       trocar: 'Apagar e trocar',
     },
     restaurada: {

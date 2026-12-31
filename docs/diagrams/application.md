@@ -52,11 +52,15 @@ flowchart LR
     J --> O["Sobre o Pitoku"]
     O --> Z["Licenças"]
     V -->|já tenho uma cópia| H
+    I["O diário não abre"] -->|começar de novo| V
+    I -->|trazer uma cópia| H
 ```
 
 **Dia completo** não abre outra tela: Hoje guarda na hora e mostra o Desfazer.
 
 As boas-vindas aparecem só quando não há perfil. Elas não têm rota: ficam na [porta](../../src/features/perfil/PortaDoPerfil.tsx) em volta de todas as telas, então nenhum link passa na frente delas.
+
+A tela **O diário não abre** também não tem rota. Os dois caminhos dela só aparecem em algumas falhas e pedem duas confirmações ([ADR 0005](../adr/0005-chave-e-backup-do-banco.md)).
 
 Voz do jovem, Perfis da família e Preparar um e-mail são da fase 2 e não têm rota. Um endereço que não existe abre Hoje.
 

@@ -1,9 +1,12 @@
 import { createContext, Fragment, use, useEffect, useState, type ReactNode } from 'react'
+import { Alert } from 'react-native'
 
 import type { DadosDoPerfil, Perfil } from '@/domain/perfil'
+import { useRecomecar } from '@/features/banco/PortaDoBanco'
 import { TelaBancoIndisponivel } from '@/features/banco/TelaBancoIndisponivel'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { BoasVindasComCopia } from '@/features/copia/BoasVindasComCopia'
+import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 const ContextoDoPerfil = createContext<Perfil | null>(null)
 const ContextoDeRecarregar = createContext<(() => void) | null>(null)
@@ -16,6 +19,8 @@ type Leitura = { tipo: 'lida'; perfil: Perfil | null; tentativa: number } | { ti
 /** Só mostra o app quando há um perfil. Sem nenhum, mostra as boas-vindas. */
 export function PortaDoPerfil({ children }: { children: ReactNode }) {
   const { perfis } = useRepositorios()
+  const recomecar = useRecomecar()
+  const { banco: textos } = useTextos()
   const [leitura, setLeitura] = useState<Leitura | null>(null)
   const [tentativa, setTentativa] = useState(0)
   const [tentando, setTentando] = useState(false)
@@ -38,6 +43,18 @@ export function PortaDoPerfil({ children }: { children: ReactNode }) {
 
   const recarregar = () => setTentativa((anterior) => anterior + 1)
 
+  /** O arquivo abriu, mas uma parte dele não pode ser lida. Pode ter sido passageiro. */
+  async function aindaNaoAbre(): Promise<boolean> {
+    try {
+      await perfis.atual()
+    } catch {
+      return true
+    }
+    recarregar()
+    Alert.alert(textos.voltouAAbrir.titulo, textos.voltouAAbrir.mensagem)
+    return false
+  }
+
   if (leitura === null) return null
 
   // Uma falha não é “sem perfil”: as boas-vindas criariam outro diário por cima do que já existe.
@@ -50,6 +67,7 @@ export function PortaDoPerfil({ children }: { children: ReactNode }) {
           setTentando(true)
           recarregar()
         }}
+        aoRecomecar={(copia) => recomecar(copia, aindaNaoAbre)}
       />
     )
   }

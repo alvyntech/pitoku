@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   abrirBancoCifrado,
   decidirPasso,
+  podeRecomecar,
   type EstadoDoArquivo,
   type FalhaAoAbrir,
   type Partes,
@@ -216,7 +217,7 @@ describe('sem cifra', () => {
 
 describe('migrações', () => {
   it.each([
-    ['falha', 'banco-ilegivel'],
+    ['falha', 'nao-atualizou'],
     ['mais-novo', 'banco-mais-novo'],
   ] as const)('com %s, explica, fecha o banco e não mexe em nada', async (migracao, falha) => {
     const aparelho = await aparelhoComDiario()
@@ -234,4 +235,22 @@ it('uma chave fora do formato não é usada nem trocada', async () => {
   const aparelho = await aparelhoComDiario()
   aparelho.chave = "'; --"
   await esperaFalhaSemMexer(aparelho, 'banco-ilegivel')
+})
+
+it('só oferece apagar o que não abre quando esperar ou atualizar o app não resolve', () => {
+  const falhas: FalhaAoAbrir[] = [
+    'sem-cifra',
+    'arquivo-legivel',
+    'cofre-indisponivel',
+    'chave-ausente',
+    'banco-ilegivel',
+    'nao-atualizou',
+    'banco-mais-novo',
+    'apagar-incompleto',
+  ]
+  expect(falhas.filter(podeRecomecar)).toEqual([
+    'arquivo-legivel',
+    'chave-ausente',
+    'banco-ilegivel',
+  ])
 })

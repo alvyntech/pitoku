@@ -234,6 +234,15 @@ Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](.
 - A tela diz o que sai e o que fica, e oferece **Guardar uma cópia** antes. A cópia é um convite, e não uma condição.
 - No fim, o app volta às boas-vindas e avisa que tudo foi apagado. Se o diário novo não abrir, a tela de falha também diz que o apagamento terminou.
 
+### O diário que não abre
+
+Com o diário fechado não há Ajustes. Por isso a tela que explica a falha oferece **Trazer uma cópia** e **Começar de novo** quando a chave sumiu ou o arquivo está danificado ou sem cifra. As regras estão no [ADR 0005](../adr/0005-chave-e-backup-do-banco.md). **Decided**
+
+- **Tentar de novo** continua sendo o botão principal. As duas saídas vêm depois, com a explicação do que se perde.
+- São duas confirmações, como em Apagar tudo. Antes de apagar, o app tenta abrir mais uma vez. Se conseguir, mostra o diário e avisa que nada foi apagado.
+- As duas saídas também levam a aparência escolhida, porque usam a mesma rotina de Apagar tudo.
+- Falta ver em aparelho: a pergunta do sistema por cima da folha, no iPhone, onde fica o foco do leitor de tela depois que ela some, e a escolha do arquivo a partir dessa tela, nos dois sistemas.
+
 ## Sobre o Pitoku
 
 Sai de Ajustes. Conta onde os dados ficam, o que acontece ao apagar o app e o que ele não faz. **Decided**
@@ -286,7 +295,6 @@ Sai de Ajustes. Conta onde os dados ficam, o que acontece ao apagar o app e o qu
 |---|---|---|
 | Fazer o CI rodar e exigir a verificação na `main` | Os jobs do GitHub Actions param antes de começar, porque a conta da organização está bloqueada por um problema de cobrança. Por isso, a verificação nunca rodou no GitHub, só no computador de quem abre o pull request, e a `main` ainda não a exige para mesclar. Quem administra a organização resolve a cobrança. Depois vêm ver a verificação passar e falhar e só então exigi-la ([#9](https://github.com/alvyntech/pitoku/issues/9)) | **Open** |
 | Tirar os `overrides` de segurança do `package.json` | O `react-native-svg` ainda pede `css-select` 5 e o `@expo/fingerprint`, `minimatch` 10, que têm alertas de segurança. Os `overrides` trocam os dois por versões corrigidas, fora da faixa que os pacotes pedem. Nada disso entra no bundle do app. A cada atualização do Expo ou do `react-native-svg`, conferir com `npm audit` se ainda são necessários. Se o app passar a usar `react-native-svg/css`, testar em aparelho | **Open** |
-| O diário que não abre | A tela explica a falha e oferece tentar de novo. Falta decidir como a família recomeça ou traz uma cópia dali, sem risco de perder um diário que ainda abriria ([ADR 0005](../adr/0005-chave-e-backup-do-banco.md)). Até lá, com o diário fechado, também não dá para chegar a **Apagar tudo** | **Open** |
 | Trocar a localidade em Ajustes | A base troca os termos na hora, e um teste com SQLite confere que nenhum registro muda. A escolha na tela entra com a segunda localidade, porque hoje só há o Brasil ([#14](https://github.com/alvyntech/pitoku/issues/14), [#29](https://github.com/alvyntech/pitoku/issues/29)) | **Open** |
 | Identificador do app | O projeto usa `com.alvyntech.pitoku` no iOS e no Android. Ele não muda depois do primeiro envio às lojas e ainda precisa ser confirmado ([#39](https://github.com/alvyntech/pitoku/issues/39)) | **Proposed** |
 | Projeto na conta Expo | O `eas.json` está pronto, mas falta criar o projeto na conta e gravar o `projectId` no `app.json`. Sem isso, o EAS não gera builds | **Open** |

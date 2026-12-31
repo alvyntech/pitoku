@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TestInstance } from 'test-renderer'
 
 import type { Conexao } from '@/data/banco/conexao'
+import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
+import { migrar } from '@/data/banco/migrar'
+import { criarCopia } from '@/data/copia/copia'
+import { criarRepositorios } from '@/data/repositorios'
 import type { sistema as Sistema } from './apoio/react-native'
 import { achar, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
 
@@ -20,7 +24,14 @@ const aparelho = vi.hoisted(() => ({
   discoCheio: false,
   /** Lê e apaga, mas não guarda uma chave nova. */
   cofreNaoGuarda: false,
+  cofreNaoLe: false,
+  bancoNaoAbre: false,
+  /** O cofre só responde depois disto. */
+  esperaDoCofre: Promise.resolve(),
+  /** O arquivo do banco começa como um SQLite sem cifra. */
+  semCifra: false,
 }))
+const escolherArquivo = vi.hoisted(() => vi.fn<() => Promise<Uint8Array | null>>())
 const router = vi.hoisted(() => ({ navigate: vi.fn(), dismissTo: vi.fn() }))
 
 const CASA = '/app'
@@ -30,13 +41,22 @@ const APARENCIA = `${PASTA}/pitoku.aparencia.json`
 const MARCA = `${PASTA}/pitoku.apagando`
 const CACHE = `${CASA}/Library/Caches`
 
+vi.mock('@/features/copia/arquivos', () => ({ escolherArquivo }))
+vi.mock('@/data/copia/memoria', async () => {
+  const { conexaoDeTeste } = await import('@/data/banco/conexao-de-teste')
+  return { abrirMemoria: async () => conexaoDeTeste() }
+})
 vi.mock('expo-crypto', async () => {
   const { randomBytes, randomUUID } = await import('node:crypto')
   return { randomUUID, getRandomBytesAsync: async (n: number) => new Uint8Array(randomBytes(n)) }
 })
 vi.mock('expo-secure-store', () => ({
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 0,
-  getItemAsync: async (nome: string) => aparelho.cofre.get(nome) ?? null,
+  getItemAsync: async (nome: string) => {
+    await aparelho.esperaDoCofre
+    if (aparelho.cofreNaoLe) throw new Error('cofre')
+    return aparelho.cofre.get(nome) ?? null
+  },
   setItemAsync: async (nome: string, valor: string) => {
     if (aparelho.cofreNaoGuarda) throw new Error('cofre')
     aparelho.cofre.set(nome, valor)
@@ -69,7 +89,8 @@ vi.mock('expo-sqlite', async () => {
       return {
         execAsync: async (sql: string) => {
           if (!sql.startsWith('PRAGMA key')) return conferir().execAsync(sql)
-          if ((arquivo.chave ??= sql) !== sql) throw new Error('file is not a database')
+          if (aparelho.bancoNaoAbre || (arquivo.chave ??= sql) !== sql)
+            throw new Error('file is not a database')
         },
         runAsync: async (sql: string, valores: []) => conferir().runAsync(sql, valores),
         getFirstAsync: async (sql: string, valores: [] = []) =>
@@ -129,7 +150,13 @@ vi.mock('expo-file-system', async () => {
     writeSync(conteudo: string) {
       aparelho.disco.set(this.caminho, conteudo)
     }
-    open = () => ({ readBytes: async () => new Uint8Array(16).fill(7), close: () => {} })
+    open = () => ({
+      readBytes: async () =>
+        aparelho.semCifra
+          ? new TextEncoder().encode('SQLite format 3\0')
+          : new Uint8Array(16).fill(7),
+      close: () => {},
+    })
   }
   class Directory extends Item {
     get exists() {
@@ -177,6 +204,10 @@ beforeEach(() => {
     abertas: 0,
     cofreFalha: false,
     cofreNaoGuarda: false,
+    cofreNaoLe: false,
+    bancoNaoAbre: false,
+    esperaDoCofre: Promise.resolve(),
+    semCifra: false,
     discoCheio: false,
   })
 })
@@ -424,9 +455,393 @@ it('uma falha sem pedido de apagar não diz que apagou', async () => {
   const app = await abrirApp('O diário está aqui, mas sem a chave')
   expect(textoDe(app)).toContain('Esta falha não apagou nada.')
   expect(textoDe(app)).not.toContain('Tudo foi apagado')
-  // A cópia é citada, mas a tela só tem o botão que existe.
-  expect(textoDe(app)).toContain('Se você guardou uma cópia')
-  expect(todos(app, 'Pressable').map(textoDe)).toEqual(['Tentar de novo'])
+})
+
+describe('quando o diário não abre', () => {
+  const SENHA = 'girafa azul no telhado'
+  const SAIDAS = ['Trazer uma cópia', 'Começar de novo']
+  const botoes = (app: TestInstance) => todos(app, 'Pressable').map(textoDe)
+  type Arquivo = { chave?: string; conexao: Conexao }
+  const arquivo = () => aparelho.disco.get(BANCO) as Arquivo
+
+  async function copiaDaBia() {
+    const conexao = conexaoDeTeste()
+    await migrar(conexao)
+    let id = 0
+    const { perfis, registros } = criarRepositorios(conexao, {
+      novoId: () => `bia-${++id}`,
+      agora: () => new Date(2026, 2, 10, 15),
+    })
+    const perfil = await perfis.criar({ apelido: 'Bia', anoEscolar: 8, localidade: 'br' })
+    await registros.criar(perfil.id, { tipo: 'funcionou', data: '2026-03-09', nota: 'A pausa.' })
+    return criarCopia(conexao, SENHA, new Date(2026, 2, 10, 15))
+  }
+
+  const FALHAS: [string, string, () => unknown][] = [
+    ['sem a chave', 'mas sem a chave', () => aparelho.cofre.clear()],
+    ['com o arquivo danificado', 'Não foi possível abrir', () => (arquivo().chave = 'outra')],
+    ['com o arquivo sem cifra', 'está sem proteção', () => (aparelho.semCifra = true)],
+    [
+      'quando abre, mas o perfil não pode ser lido',
+      'Não foi possível abrir',
+      () => arquivo().conexao.execAsync('ALTER TABLE perfil RENAME COLUMN apelido TO ilegivel'),
+    ],
+  ]
+
+  async function appQueNaoAbre([, titulo, estragar] = FALHAS[0]!) {
+    await appComDiario()
+    await estragar()
+    return abrirApp(titulo)
+  }
+
+  /** Até a conferência, com tudo certo. Falta a primeira confirmação. */
+  async function conferirCopia(app: TestInstance, senha = SENHA) {
+    escolherArquivo.mockResolvedValue(await copiaDaBia())
+    await tocar(app, 'Pressable', 'Trazer uma cópia')
+    await tocar(app, 'Pressable', 'Escolher o arquivo')
+    await ate(app, 'Senha da cópia')
+    await act(async () =>
+      (achar(app, 'TextInput', 'Senha da cópia').props.onChangeText as (v: string) => void)(senha),
+    )
+    await tocar(app, 'Pressable', 'Abrir a cópia')
+  }
+
+  /** O arquivo sem cifra continua legível até ser apagado. O que nasce depois já sai cifrado. */
+  function arquivoNovoSaiCifrado() {
+    const apagar = aparelho.disco.delete.bind(aparelho.disco)
+    vi.spyOn(aparelho.disco, 'delete').mockImplementation((caminho) => {
+      if (caminho === BANCO) aparelho.semCifra = false
+      return apagar(caminho)
+    })
+  }
+
+  /** O segundo toque, na pergunta do sistema. */
+  const responder = async (texto: string) => {
+    const { botoes: opcoes } = sistema.alertas.at(-1)!
+    await act(async () => opcoes.find(({ text }) => text === texto)!.onPress!())
+  }
+
+  describe.each(FALHAS)('%s', (...falha) => {
+    it('oferece as saídas, e nenhum toque antes da segunda confirmação apaga', async () => {
+      const app = await appQueNaoAbre(falha)
+      const antes = guardado()
+      expect(botoes(app)).toEqual(['Tentar de novo', ...SAIDAS])
+
+      await tocar(app, 'Pressable', 'Começar de novo')
+      expect(textoDe(app)).toContain('ninguém consegue recuperar o que está nele')
+      await tocar(app, 'Pressable', 'Apagar e começar de novo')
+      expect(sistema.alertas.at(-1)?.botoes).toMatchObject([
+        { text: 'Não apagar', style: 'cancel' },
+        { text: 'Apagar e começar de novo', style: 'destructive' },
+      ])
+      expect(sistema.alertas.at(-1)?.botoes[0]?.onPress).toBeUndefined()
+      expect(guardado()).toEqual(antes)
+    })
+
+    it('começar de novo apaga tudo e volta às boas-vindas', async () => {
+      const app = await appQueNaoAbre(falha)
+      const antigo = arquivo()
+      await tocar(app, 'Pressable', 'Começar de novo')
+      await tocar(app, 'Pressable', 'Apagar e começar de novo')
+      arquivoNovoSaiCifrado()
+      await responder('Apagar e começar de novo')
+      await ate(app, 'Abrir diário')
+      expect(caminhos()).toEqual([BANCO])
+      expect(arquivo()).not.toBe(antigo)
+      expect(sistema.alertas.at(-1)?.titulo).toBe('Tudo foi apagado')
+      vi.restoreAllMocks()
+
+      await comecarDiario(app, 'Caio')
+      await abrirApp('O diário de Caio')
+    })
+  })
+
+  it.each(FALHAS)('%s, traz a cópia e volta a usar o app', async (...falha) => {
+    const app = await appQueNaoAbre(falha)
+    const antes = guardado()
+    await conferirCopia(app)
+    await ate(app, 'Diário de Bia, com 1 registro')
+    expect(textoDe(app)).toContain('Um diário que o app não consegue abrir.')
+    expect(textoDe(app)).toContain('o que só estava nele se perde')
+    await tocar(app, 'Pressable', 'Trocar pelo diário da cópia')
+    expect(guardado()).toEqual(antes)
+
+    arquivoNovoSaiCifrado()
+    await responder('Apagar e trocar')
+    await ate(app, 'O diário de Bia sai deste aparelho')
+    vi.restoreAllMocks()
+    expect(sistema.alertas.at(-1)?.titulo).toBe('Diário restaurado')
+    expect(caminhos()).toEqual([BANCO])
+    const reaberto = await abrirApp('O diário de Bia')
+    expect(textoDe(reaberto)).not.toContain('Léo')
+  })
+
+  it('senha errada, arquivo cortado ou desistir não mudam o que está no aparelho', async () => {
+    const app = await appQueNaoAbre()
+    const antes = guardado()
+    await conferirCopia(app, 'senha que não é a dela')
+    await ate(app, 'A senha não abriu esta cópia.')
+    expect(guardado()).toEqual(antes)
+
+    await tocar(app, 'Pressable', 'Escolher outro arquivo')
+    escolherArquivo.mockResolvedValue((await copiaDaBia()).slice(0, -20))
+    await tocar(app, 'Pressable', 'Escolher o arquivo')
+    await ate(app, 'Falta uma parte deste arquivo.')
+    escolherArquivo.mockResolvedValue(null)
+    await tocar(app, 'Pressable', 'Escolher o arquivo')
+    await tocar(app, 'Pressable', 'Fechar')
+    expect(botoes(app)).toEqual(['Tentar de novo', ...SAIDAS])
+    expect(guardado()).toEqual(antes)
+
+    await conferirCopia(app)
+    await ate(app, 'Diário de Bia')
+    await tocar(app, 'Pressable', 'Trocar pelo diário da cópia')
+    expect(sistema.alertas.at(-1)?.botoes[0]).toEqual({ text: 'Não trocar', style: 'cancel' })
+    await tocar(app, 'Pressable', 'Escolher outro arquivo')
+    await tocar(app, 'Pressable', 'Fechar')
+    expect(guardado()).toEqual(antes)
+  })
+
+  it.each([
+    ['o cofre não responde', 'ler a chave do diário', () => (aparelho.cofreNaoLe = true)],
+    [
+      'o diário é de uma versão mais nova',
+      'precisa da versão mais nova',
+      () => arquivo().conexao.execAsync('PRAGMA user_version = 999'),
+    ],
+    [
+      'o diário abre, mas uma migração falha',
+      'instale a versão mais recente',
+      () => arquivo().conexao.execAsync('PRAGMA user_version = 1'),
+    ],
+  ])('se %s, não oferece apagar', async (...falha) => {
+    const app = await appQueNaoAbre(falha as (typeof FALHAS)[number])
+    expect(botoes(app)).toEqual(['Tentar de novo'])
+  })
+
+  describe('se a falha era passageira, confere de novo e não apaga', () => {
+    it.each([
+      ['começar de novo', async () => undefined, 'Começar de novo'],
+      ['trazer a cópia', conferirCopia, 'Trazer uma cópia'],
+    ])('ao %s', async (_, conferir, saida) => {
+      await appComDiario()
+      const certa = arquivo().chave
+      const antes = guardado().chave
+      arquivo().chave = 'outra'
+      const naoAbre = await abrirApp('Não foi possível abrir')
+      if (saida === 'Começar de novo') {
+        await tocar(naoAbre, 'Pressable', saida)
+        await tocar(naoAbre, 'Pressable', 'Apagar e começar de novo')
+      } else {
+        await conferir(naoAbre)
+        await ate(naoAbre, 'Diário de Bia')
+        await tocar(naoAbre, 'Pressable', 'Trocar pelo diário da cópia')
+      }
+      arquivo().chave = certa
+      await responder(saida === 'Começar de novo' ? 'Apagar e começar de novo' : 'Apagar e trocar')
+      await ate(naoAbre, 'O diário de Léo')
+      expect(sistema.alertas.at(-1)?.titulo).toBe('O diário abriu')
+      expect(chave()).toBe(antes)
+      expect(caminhos()).not.toContain(MARCA)
+    })
+
+    it('também quando só o perfil não podia ser lido', async () => {
+      const app = await appQueNaoAbre(FALHAS[3])
+      await tocar(app, 'Pressable', 'Começar de novo')
+      await tocar(app, 'Pressable', 'Apagar e começar de novo')
+      await arquivo().conexao.execAsync('ALTER TABLE perfil RENAME COLUMN ilegivel TO apelido')
+      await responder('Apagar e começar de novo')
+      await ate(app, 'O diário de Léo')
+      expect(caminhos()).not.toContain(MARCA)
+    })
+
+    it('se agora é o cofre que não responde, também não apaga', async () => {
+      const app = await appQueNaoAbre()
+      const antes = guardado()
+      await tocar(app, 'Pressable', 'Começar de novo')
+      await tocar(app, 'Pressable', 'Apagar e começar de novo')
+      aparelho.cofreNaoLe = true
+      await responder('Apagar e começar de novo')
+      await ate(app, 'Não foi possível ler a chave do diário')
+      expect(botoes(app)).toEqual(['Tentar de novo'])
+      expect(guardado()).toEqual(antes)
+
+      aparelho.cofreNaoLe = false
+      await tocar(app, 'Pressable', 'Tentar de novo')
+      await ate(app, 'mas sem a chave')
+      expect(todos(app, 'Modal')).toEqual([])
+    })
+  })
+
+  it('se nem der para começar, avisa e não apaga', async () => {
+    const app = await appQueNaoAbre()
+    const antes = guardado()
+    aparelho.discoCheio = true
+    await tocar(app, 'Pressable', 'Começar de novo')
+    await tocar(app, 'Pressable', 'Apagar e começar de novo')
+    await responder('Apagar e começar de novo')
+    await ate(app, 'Nada foi apagado. Tente de novo.')
+    expect(guardado()).toEqual(antes)
+    await tocar(app, 'Pressable', 'Fechar')
+
+    await conferirCopia(app)
+    await ate(app, 'Diário de Bia')
+    await tocar(app, 'Pressable', 'Trocar pelo diário da cópia')
+    await responder('Apagar e trocar')
+    await ate(app, 'Não foi possível trazer a cópia agora.')
+    expect(guardado()).toEqual(antes)
+  })
+
+  it('dois toques na mesma pergunta valem por um', async () => {
+    const app = await appQueNaoAbre()
+    await conferirCopia(app)
+    await ate(app, 'Diário de Bia')
+    await tocar(app, 'Pressable', 'Trocar pelo diário da cópia')
+    const trocar = sistema.alertas.at(-1)!.botoes[1]!.onPress!
+    await act(async () => {
+      trocar()
+      trocar()
+    })
+    await ate(app, 'O diário de Bia')
+    // Sem a trava, o segundo pedido ainda diria que tudo foi apagado.
+    expect(sistema.alertas.map(({ titulo }) => titulo)).toEqual([
+      'Trocar o diário?',
+      'Diário restaurado',
+    ])
+    await abrirApp('O diário de Bia')
+  })
+
+  describe('uma segunda pergunta, respondida só depois', () => {
+    const titulos = () => sistema.alertas.map(({ titulo }) => titulo)
+
+    it.each([FALHAS[0]!, FALHAS[3]!])(
+      '%s, não apaga o diário novo nem diz que o antigo abriu',
+      async (...falha) => {
+        const app = await appQueNaoAbre(falha)
+        await tocar(app, 'Pressable', 'Começar de novo')
+        await tocar(app, 'Pressable', 'Apagar e começar de novo')
+        await tocar(app, 'Pressable', 'Apagar e começar de novo')
+        const segunda = sistema.alertas[1]!.botoes[1]!.onPress!
+        await responder('Apagar e começar de novo')
+        await ate(app, 'Abrir diário')
+        await comecarDiario(app, 'Caio')
+        const antes = { ...guardado(), avisos: titulos() }
+
+        await act(async () => segunda())
+        await act(async () => new Promise<void>((seguir) => setTimeout(seguir, 50)))
+        expect({ ...guardado(), avisos: titulos() }).toEqual(antes)
+        await abrirApp('O diário de Caio')
+      },
+    )
+
+    it('em Apagar tudo, também não', async () => {
+      const app = await appComDiario()
+      await tocar(app, 'Pressable', 'Apagar tudo')
+      await tocar(app, 'Pressable', 'Apagar tudo')
+      const segunda = sistema.alertas[0]!.botoes[1]!.onPress!
+      await responder('Apagar tudo')
+      await ate(app, 'Abrir diário')
+      await comecarDiario(app, 'Caio')
+      const antes = guardado()
+      await act(async () => segunda())
+      await act(async () => new Promise<void>((seguir) => setTimeout(seguir, 50)))
+      expect(guardado()).toEqual(antes)
+      await abrirApp('O diário de Caio')
+    })
+  })
+
+  it('a folha não fecha enquanto o app trabalha, para a mensagem de erro não se perder', async () => {
+    const app = await appQueNaoAbre()
+    await tocar(app, 'Pressable', 'Começar de novo')
+    await tocar(app, 'Pressable', 'Apagar e começar de novo')
+    aparelho.discoCheio = true
+    const { botoes: opcoes } = sistema.alertas.at(-1)!
+    let responderAoCofre = () => {}
+    aparelho.esperaDoCofre = new Promise((seguir) => (responderAoCofre = seguir))
+    await act(async () => opcoes[1]!.onPress!())
+    await tocar(app, 'Pressable', 'Fechar')
+    expect(todos(app, 'Modal')).toHaveLength(1)
+
+    responderAoCofre()
+    await ate(app, 'Nada foi apagado. Tente de novo.')
+    await tocar(app, 'Pressable', 'Fechar')
+    expect(todos(app, 'Modal')).toEqual([])
+  })
+
+  it('se tudo já saiu e o diário novo não abre, não oferece apagar de novo', async () => {
+    const app = await appQueNaoAbre()
+    await tocar(app, 'Pressable', 'Começar de novo')
+    await tocar(app, 'Pressable', 'Apagar e começar de novo')
+    aparelho.bancoNaoAbre = true
+    await responder('Apagar e começar de novo')
+    await ate(app, 'Tudo foi apagado, como você pediu.')
+    expect(textoDe(app)).toContain('Não foi possível abrir o diário')
+    expect(botoes(app)).toEqual(['Tentar de novo'])
+
+    aparelho.bancoNaoAbre = false
+    await tocar(app, 'Pressable', 'Tentar de novo')
+    await ate(app, 'Abrir diário')
+  })
+
+  describe('se for interrompido depois de confirmar a troca', () => {
+    async function trocaQueNaoTermina(estragar: () => unknown, espera: string) {
+      const app = await appQueNaoAbre()
+      await conferirCopia(app)
+      await ate(app, 'Diário de Bia')
+      await tocar(app, 'Pressable', 'Trocar pelo diário da cópia')
+      estragar()
+      await responder('Apagar e trocar')
+      await ate(app, espera)
+      return app
+    }
+
+    it.each([
+      ['o arquivo antigo não sai', () => aparelho.presos.add(BANCO), 'Falta terminar de apagar'],
+      ['o cofre não guarda', () => (aparelho.cofreNaoGuarda = true), 'Tudo foi apagado, como'],
+    ])('%s: a cópia entra ao tentar de novo', async (_, estragar, espera) => {
+      const app = await trocaQueNaoTermina(estragar, espera)
+      expect(textoDe(app)).toContain('A cópia que você escolheu está pronta para entrar.')
+      expect(botoes(app)).toEqual(['Tentar de novo'])
+      aparelho.presos.clear()
+      aparelho.cofreNaoGuarda = false
+      await tocar(app, 'Pressable', 'Tentar de novo')
+      await ate(app, 'O diário de Bia')
+      expect(sistema.alertas.at(-1)?.titulo).toBe('Diário restaurado')
+    })
+
+    it('se o app fechar, termina de apagar e abre nas boas-vindas, que trazem a cópia', async () => {
+      await trocaQueNaoTermina(() => aparelho.presos.add(BANCO), 'Falta terminar de apagar')
+      aparelho.presos.clear()
+      const app = await abrirApp('Abrir diário')
+      expect(caminhos()).toEqual([BANCO])
+      expect(botoes(app)).toContain('Já tenho uma cópia')
+    })
+
+    it('se a cópia não entrar, diz isso, e as boas-vindas deixam tentar de novo', async () => {
+      const app = await appQueNaoAbre()
+      await conferirCopia(app)
+      await ate(app, 'Diário de Bia')
+      await tocar(app, 'Pressable', 'Trocar pelo diário da cópia')
+      // O disco enche na hora de gravar o perfil da cópia no diário novo.
+      const guardar = aparelho.disco.set.bind(aparelho.disco)
+      vi.spyOn(aparelho.disco, 'set').mockImplementation((caminho, valor) => {
+        const novo = valor as Arquivo
+        if (caminho === BANCO && novo.conexao) {
+          const { runAsync } = novo.conexao
+          novo.conexao.runAsync = async (sql, valores) => {
+            if (sql.startsWith('INSERT INTO perfil')) throw new Error('disco cheio')
+            return runAsync.call(novo.conexao, sql, valores)
+          }
+        }
+        return guardar(caminho, valor)
+      })
+      await responder('Apagar e trocar')
+      await ate(app, 'Já tenho uma cópia')
+      vi.restoreAllMocks()
+      expect(sistema.alertas.at(-1)?.titulo).toBe('A cópia não entrou')
+      expect(await arquivo().conexao.getAllAsync('SELECT * FROM registro', [])).toEqual([])
+    })
+  })
 })
 
 it('um arquivo do sistema que não sai do cache não impede de terminar', async () => {
