@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { contraste } from '../../../tests/apoio/contraste'
 import { ancestrais, ehVeu, fundoDe } from '../../../tests/apoio/fundo'
-import { sistema } from '../../../tests/apoio/react-native'
+import { Platform, sistema } from '../../../tests/apoio/react-native'
 import { estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
 import { AparenciaProvider } from '@/features/aparencia/AparenciaProvider'
 import { TelaDeComponentes } from './TelaDeComponentes'
@@ -13,6 +13,7 @@ import { TelaDeComponentes } from './TelaDeComponentes'
 beforeEach(() => {
   sistema.modo = 'light'
   sistema.fontScale = 1
+  Platform.OS = 'ios'
 })
 
 const abrir = () =>
@@ -29,6 +30,7 @@ async function abrirTudo() {
 }
 
 it('a tela mostra todos os componentes', async () => {
+  Platform.OS = 'android'
   const tela = await abrirTudo()
   expect(todos(tela, 'TextInput')).toHaveLength(4)
   expect(todos(tela, 'Modal')).toHaveLength(1)

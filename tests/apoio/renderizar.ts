@@ -7,8 +7,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 /** O que uma ref recebe: só os métodos do aparelho que o app chama. */
 function refDeMentira(no: TestInstance) {
-  if (no.type === 'TextInput')
-    return { focus: () => sistema.focos.push(no.props.accessibilityLabel as string) }
+  if (no.type === 'TextInput') return { focus: () => sistema.focos.push(nomeDe(no)) }
   if (no.type === 'ScrollView')
     return { scrollTo: ({ y }: { y: number }) => sistema.rolagens.push(y) }
 }
@@ -46,10 +45,29 @@ export const textoDe = (no: TestInstance): string =>
 export const todos = (no: TestInstance, ...tipos: string[]) =>
   no.queryAll(({ type }) => tipos.includes(type))
 
+const raizDe = (no: TestInstance): TestInstance => (no.parent ? raizDe(no.parent) : no)
+
+/** O que o leitor de tela diz primeiro: o rótulo, o texto que o Android liga ao campo ou o que está dentro. */
+export function nomeDe(no: TestInstance): string {
+  const { accessibilityLabel, accessibilityLabelledBy } = no.props
+  if (typeof accessibilityLabel === 'string') return accessibilityLabel
+  if (typeof accessibilityLabelledBy !== 'string') return textoDe(no)
+  return todos(raizDe(no), 'Text')
+    .filter(({ props }) => props.nativeID === accessibilityLabelledBy)
+    .map(textoDe)
+    .join('')
+}
+
+/** As opções de uma `ListaDeOpcoes`. O papel muda no iPhone, mas só elas dizem se estão marcadas. */
+export const opcoesDe = (no: TestInstance) =>
+  todos(no, 'Pressable').filter((item) => estaMarcada(item) !== undefined)
+export function estaMarcada({ props }: TestInstance) {
+  const estado = props.accessibilityState as { checked?: boolean; selected?: boolean } | undefined
+  return estado?.checked ?? estado?.selected
+}
+
 export function achar(no: TestInstance, tipo: string, texto: string) {
-  const achado = todos(no, tipo).find(
-    (item) => item.props.accessibilityLabel === texto || textoDe(item) === texto,
-  )
+  const achado = todos(no, tipo).find((item) => nomeDe(item) === texto || textoDe(item) === texto)
   if (!achado) throw new Error(`Não achei ${tipo} com “${texto}”`)
   return achado
 }

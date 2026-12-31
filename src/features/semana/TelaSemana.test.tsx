@@ -4,7 +4,14 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { mudarEstadoDoApp, Platform, sistema } from '../../../tests/apoio/react-native'
 import { medir } from '../../../tests/apoio/medir'
-import { achar, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
+import {
+  achar,
+  estaMarcada,
+  renderizar,
+  textoDe,
+  tocar,
+  todos,
+} from '../../../tests/apoio/renderizar'
 import type { Conexao } from '@/data/banco/conexao'
 import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
 import { migrar } from '@/data/banco/migrar'
@@ -80,9 +87,7 @@ const responder = async (tela: TestInstance, apoio: string, resposta: string) =>
   await esperar()
 }
 const marcadas = (tela: TestInstance, apoio: string) =>
-  todos(grupo(tela, apoio), 'Pressable')
-    .filter((no) => (no.props.accessibilityState as { checked: boolean }).checked)
-    .map(textoDe)
+  todos(grupo(tela, apoio), 'Pressable').filter(estaMarcada).map(textoDe)
 const guardadas = () =>
   conexao.getAllAsync(
     'SELECT apoio_id AS id, semana, resposta FROM revisao_semanal ORDER BY semana, apoio_id',

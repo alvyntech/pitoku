@@ -2,7 +2,7 @@ import Circle from 'lucide-react-native/icons/circle'
 import CircleCheck from 'lucide-react-native/icons/circle-check'
 import Square from 'lucide-react-native/icons/square'
 import SquareCheck from 'lucide-react-native/icons/square-check'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, View, type AccessibilityProps } from 'react-native'
 
 import { Icone } from './Icone'
 import { Texto } from './Texto'
@@ -15,6 +15,20 @@ type Props<Valor> = { rotulo: string; opcoes: readonly Opcao<Valor>[] } & (
   | { varias?: false; escolhida: Valor | null; aoEscolher: (valor: Valor) => void }
   | { varias: true; escolhidas: readonly Valor[]; aoEscolher: (valores: Valor[]) => void }
 )
+
+/**
+ * No iPhone, o React Native fala “radio button”, “checkbox” e “checked” em inglês, porque as traduções dele
+ * vêm vazias. Estes papéis e estados são do próprio VoiceOver, que os diz no idioma do aparelho.
+ */
+const paraOLeitor = (varias: boolean, marcada: boolean): AccessibilityProps =>
+  Platform.OS === 'ios'
+    ? varias
+      ? { accessibilityRole: 'switch', accessibilityState: { checked: marcada } }
+      : { accessibilityRole: 'button', accessibilityState: { selected: marcada } }
+    : {
+        accessibilityRole: varias ? 'checkbox' : 'radio',
+        accessibilityState: { checked: marcada },
+      }
 
 /** Uma escolha só, ou várias com `varias`. A linha inteira é o alvo. */
 export function ListaDeOpcoes<Valor extends string>(props: Props<Valor>) {
@@ -44,8 +58,7 @@ export function ListaDeOpcoes<Valor extends string>(props: Props<Valor>) {
         return (
           <Pressable
             key={opcao.valor}
-            accessibilityRole={varias ? 'checkbox' : 'radio'}
-            accessibilityState={{ checked: marcada }}
+            {...paraOLeitor(varias === true, marcada)}
             onPress={() => escolher(opcao.valor)}
             style={({ pressed }) => [
               estilos.opcao,

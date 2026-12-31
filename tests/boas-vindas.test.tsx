@@ -8,7 +8,7 @@ import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
 import { migrar } from '@/data/banco/migrar'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
 import { sistema } from './apoio/react-native'
-import { achar, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
+import { achar, opcoesDe, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
 
 // O app inteiro sobre um SQLite de verdade. Só a abertura cifrada e a navegação são de mentira.
 const aparelho = vi.hoisted(() => ({
@@ -144,9 +144,7 @@ it('sem o ano, abre a lista de anos e não guarda', async () => {
   await escrever(app, 'Léo')
   await abrirDiario(app)
   const [folha] = todos(app, 'Modal')
-  expect(
-    todos(folha!, 'Pressable').filter((no) => no.props.accessibilityRole === 'radio'),
-  ).toHaveLength(14)
+  expect(opcoesDe(folha!)).toHaveLength(14)
   expect(await perfis()).toEqual([])
 })
 

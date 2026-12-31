@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native'
-import { Pressable, StyleSheet } from 'react-native'
+import { Platform, Pressable, StyleSheet } from 'react-native'
 
 import { Icone } from './Icone'
 import { Texto } from './Texto'
@@ -56,7 +56,11 @@ export function Botao({
       accessibilityRole="button"
       accessibilityLabel={nomeAcessivel}
       accessibilityHint={dica}
-      accessibilityState={{ disabled: parado, busy: ocupado }}
+      accessibilityState={{
+        disabled: parado,
+        // No iPhone, o React Native diria “busy”, em inglês. Lá, o `rotulo` já conta o que acontece.
+        busy: Platform.OS === 'ios' ? undefined : ocupado,
+      }}
       disabled={parado}
       onPress={aoTocar}
       style={({ pressed }) => [
@@ -78,6 +82,8 @@ const estilos = StyleSheet.create({
   botao: {
     minHeight: TOQUE_MINIMO,
     minWidth: TOQUE_MINIMO,
+    // Em uma linha que quebra, com letra grande, o botão passaria da borda da tela.
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

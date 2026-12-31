@@ -11,6 +11,8 @@ type Props = {
   /** Anunciado como título pelo leitor de tela. */
   cabecalho?: boolean
   estilo?: StyleProp<TextStyle>
+  /** Para o Android ligar este texto ao campo que ele nomeia. */
+  id?: string
 }
 
 export function Texto({
@@ -19,11 +21,13 @@ export function Texto({
   cor = 'texto',
   cabecalho = false,
   estilo,
+  id,
 }: Props) {
   const cores = useCores()
 
   return (
     <Text
+      nativeID={id}
       accessibilityRole={cabecalho ? 'header' : undefined}
       style={[TEXTO[variante], { color: cores[cor] }, estilo]}
     >

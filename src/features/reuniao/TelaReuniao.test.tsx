@@ -5,7 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { aberturas } from '../../../tests/apoio/datetimepicker'
 import { larguraDe, medir } from '../../../tests/apoio/medir'
 import { mudarEstadoDoApp, Platform, sistema } from '../../../tests/apoio/react-native'
-import { achar, estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
+import {
+  achar,
+  estiloDe,
+  opcoesDe,
+  renderizar,
+  textoDe,
+  tocar,
+  todos,
+} from '../../../tests/apoio/renderizar'
 import type { Conexao } from '@/data/banco/conexao'
 import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
 import { migrar } from '@/data/banco/migrar'
@@ -185,9 +193,7 @@ describe('a prévia', () => {
     await criarExemplos()
     const tela = await abrir()
     await tocarEm(tela, 'Todas as seções. O que incluir')
-    const opcoes = todos(todos(tela, 'Modal')[0]!, 'Pressable').filter(
-      (no) => no.props.accessibilityRole === 'checkbox',
-    )
+    const opcoes = opcoesDe(todos(tela, 'Modal')[0]!)
     expect(opcoes.map(textoDe)).toEqual([
       'Dias na escola',
       'Incidentes',

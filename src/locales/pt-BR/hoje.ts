@@ -1,7 +1,7 @@
 export const hoje = () => ({
   titulo: 'Hoje',
   dataEscolhida: (dia: string) => dia.charAt(0).toUpperCase() + dia.slice(1),
-  dicaDaData: 'Escolhe o dia do registro',
+  dicaDaData: 'Abre o calendário',
   tituloDaData: 'Dia do registro',
   usarData: 'Usar esta data',
   cancelar: 'Cancelar',

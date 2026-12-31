@@ -10,6 +10,7 @@ import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
 import { useCores } from '@/design-system/useCores'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
+import { Rodape } from './Rodape'
 
 type Props = {
   titulo: string
@@ -34,6 +35,8 @@ export function TelaEmpilhada({ titulo, children, modal = false, rodape }: Props
       <KeyboardAvoidingView
         behavior="padding"
         enabled={Platform.OS === 'android'}
+        // O gesto de voltar do VoiceOver, um Z com dois dedos. A saída com texto não guardado pergunta antes.
+        onAccessibilityEscape={voltar}
         style={estilos.tela}
       >
         <View style={estilos.topo}>
@@ -53,7 +56,7 @@ export function TelaEmpilhada({ titulo, children, modal = false, rodape }: Props
           </Texto>
           {children}
         </ScrollView>
-        {rodape}
+        {rodape && <Rodape>{rodape}</Rodape>}
       </KeyboardAvoidingView>
     </SafeAreaView>
   )

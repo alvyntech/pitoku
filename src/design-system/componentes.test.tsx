@@ -2,7 +2,16 @@ import { act, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Platform, sistema } from '../../tests/apoio/react-native'
-import { achar, estiloDe, renderizar, textoDe, tocar, todos } from '../../tests/apoio/renderizar'
+import {
+  achar,
+  estaMarcada,
+  estiloDe,
+  nomeDe,
+  renderizar,
+  textoDe,
+  tocar,
+  todos,
+} from '../../tests/apoio/renderizar'
 import { AvisoComDesfazer } from './AvisoComDesfazer'
 import { Botao } from './Botao'
 import { Campo } from './Campo'
@@ -29,6 +38,7 @@ describe('Botao', () => {
   })
 
   it('desativado, não responde e diz isso ao leitor de tela', async () => {
+    Platform.OS = 'android'
     const tela = await renderizar(<Botao desativado rotulo="Guardar" aoTocar={() => {}} />)
     const { disabled, accessibilityState } = achar(tela, 'Pressable', 'Guardar').props
     expect(disabled).toBe(true)
@@ -36,10 +46,17 @@ describe('Botao', () => {
   })
 
   it('ocupado, não responde e diz que está trabalhando', async () => {
+    Platform.OS = 'android'
     const tela = await renderizar(<Botao ocupado rotulo="Guardando…" aoTocar={() => {}} />)
     const { disabled, accessibilityState } = achar(tela, 'Pressable', 'Guardando…').props
     expect(disabled).toBe(true)
     expect(accessibilityState).toEqual({ disabled: true, busy: true })
+  })
+
+  it('no iPhone, não manda o estado que o React Native diria em inglês', async () => {
+    const tela = await renderizar(<Botao ocupado rotulo="Guardando…" aoTocar={() => {}} />)
+    const { accessibilityState } = achar(tela, 'Pressable', 'Guardando…').props
+    expect(accessibilityState).toEqual({ disabled: true, busy: undefined })
   })
 
   it('segue o modo do sistema', async () => {
@@ -61,6 +78,20 @@ describe('Campo', () => {
     const { accessibilityLabel, accessibilityHint } = todos(tela, 'TextInput')[0]!.props
     expect(accessibilityLabel).toBe('Horas')
     expect(accessibilityHint).toBe('Use até 24. Opcional.')
+  })
+
+  // O nome não pode ir como accessibilityLabel: ele entraria no lugar do que a pessoa escreveu.
+  it('no Android, o nome vem do texto acima do campo', async () => {
+    Platform.OS = 'android'
+    const tela = await renderizar(
+      <>
+        <Campo rotulo="Senha" valor="" aoMudar={() => {}} />
+        <Campo rotulo="Horas" valor="27" aoMudar={() => {}} />
+      </>,
+    )
+    const campos = todos(tela, 'TextInput')
+    expect(campos.map(({ props }) => props.accessibilityLabel)).toEqual([undefined, undefined])
+    expect(campos.map(nomeDe)).toEqual(['Senha', 'Horas'])
   })
 
   it('mostra o erro por escrito, não só na borda', async () => {
@@ -118,14 +149,7 @@ describe('ListaDeOpcoes', () => {
     const tela = await renderizar(
       <ListaDeOpcoes rotulo="Aconteceu?" opcoes={opcoes} escolhida="sim" aoEscolher={aoEscolher} />,
     )
-    const estados = todos(tela, 'Pressable').map(({ props }) => [
-      props.accessibilityRole,
-      props.accessibilityState,
-    ])
-    expect(estados).toEqual([
-      ['radio', { checked: true }],
-      ['radio', { checked: false }],
-    ])
+    expect(todos(tela, 'Pressable').map(estaMarcada)).toEqual([true, false])
     await tocar(tela, 'Pressable', 'Não')
     expect(aoEscolher).toHaveBeenCalledWith('nao')
   })
@@ -141,13 +165,41 @@ describe('ListaDeOpcoes', () => {
         aoEscolher={aoEscolher}
       />,
     )
-    expect(achar(tela, 'Pressable', 'Sim').props.accessibilityRole).toBe('checkbox')
+    expect(todos(tela, 'Pressable').map(estaMarcada)).toEqual([true, false])
     await tocar(tela, 'Pressable', 'Não')
     expect(aoEscolher).toHaveBeenLastCalledWith(['sim', 'nao'])
     await tocar(tela, 'Pressable', 'Sim')
     expect(aoEscolher).toHaveBeenLastCalledWith([])
   })
 })
+
+// No iPhone, o React Native diz “radio button”, “checkbox” e “checked” em inglês. Os papéis e estados do
+// próprio VoiceOver saem no idioma do aparelho.
+it.each([
+  ['android', false, 'radio', { checked: true }],
+  ['android', true, 'checkbox', { checked: true }],
+  ['ios', false, 'button', { selected: true }],
+  ['ios', true, 'switch', { checked: true }],
+] as const)(
+  'no %s, com várias: %s, a opção marcada é %s',
+  async (sistemaAtual, varias, papel, estado) => {
+    Platform.OS = sistemaAtual
+    const lista = {
+      rotulo: 'Quais?',
+      opcoes: [{ valor: 'sim', rotulo: 'Sim' }],
+      aoEscolher: () => {},
+    }
+    const tela = await renderizar(
+      varias ? (
+        <ListaDeOpcoes {...lista} varias escolhidas={['sim']} />
+      ) : (
+        <ListaDeOpcoes {...lista} escolhida="sim" />
+      ),
+    )
+    const { accessibilityRole, accessibilityState } = achar(tela, 'Pressable', 'Sim').props
+    expect([accessibilityRole, accessibilityState]).toEqual([papel, estado])
+  },
+)
 
 describe('AvisoComDesfazer', () => {
   const montar = (aoDesfazer = () => {}, aoFechar = () => {}) =>

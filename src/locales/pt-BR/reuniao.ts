@@ -21,8 +21,8 @@ export const reuniao = () => ({
     ate: (data: string) => `Até ${data}`,
     primeiroDia: 'Primeiro dia',
     ultimoDia: 'Último dia',
-    dicaDoPrimeiro: 'Escolhe o primeiro dia do período',
-    dicaDoUltimo: 'Escolhe o último dia do período',
+    dicaDoPrimeiro: 'Abre o calendário',
+    dicaDoUltimo: 'Abre o calendário',
   },
   secoes: {
     rotulo: 'O que incluir',

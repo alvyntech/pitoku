@@ -101,7 +101,7 @@ export function TelaDeComponentes() {
             ate="2026-12-25"
             aoMudar={setData}
             rotulo={data}
-            dica="Escolhe o dia do registro"
+            dica="Abre o calendário"
             titulo="Dia do registro"
             textoUsar="Usar esta data"
             textoCancelar="Cancelar"
