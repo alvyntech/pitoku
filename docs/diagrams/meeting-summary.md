@@ -1,6 +1,6 @@
 # Do diário ao resumo da reunião
 
-A prévia e o PDF saem do mesmo conteúdo, para que a família imprima o que viu na tela. O gerador e a tela já existem. Copiar o texto e exportar o PDF ainda são planejados.
+A prévia e o PDF saem do mesmo conteúdo, para que a família imprima o que viu na tela.
 
 ```mermaid
 sequenceDiagram
@@ -24,11 +24,14 @@ sequenceDiagram
     else passa de uma página
         T-->>F: prévia com seleção e aviso de que o texto completo tem tudo
     end
-    F->>T: copiar o texto
+    F->>T: Ver o texto completo
     T->>R: textoDoResumo
     R-->>T: texto completo, com todos os itens
-    F->>T: exportar PDF
+    F->>T: Copiar o texto
+    T-->>F: texto na área de transferência
+    F->>T: Compartilhar em PDF
     T->>P: HTML em A4, preto e branco, com as linhas da prévia
-    P-->>T: arquivo PDF
+    P-->>T: arquivo temporário
     T-->>F: folha de compartilhamento
+    T->>T: apaga o arquivo temporário
 ```

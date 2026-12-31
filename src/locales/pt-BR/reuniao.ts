@@ -52,6 +52,21 @@ export const reuniao = () => ({
     verTexto: 'Ver o texto completo',
     textoCompleto: 'Texto completo',
   },
+  pdf: {
+    antes:
+      'O PDF é esta folha, em A4 e preto e branco. Ele não tem senha: quem receber consegue ler e repassar. Antes de mandar, releia o texto e confira se não ficou o nome de alguém.',
+    compartilhar: 'Compartilhar em PDF',
+    gerando: 'Preparando o PDF…',
+    falhou:
+      'Não foi possível preparar ou compartilhar o PDF agora. O diário continua igual. Tente de novo.',
+  },
+  copiar: {
+    antes:
+      'Copie para colar em uma mensagem ou em um e-mail. O teclado e o app onde você colar podem ler o texto.',
+    copiar: 'Copiar o texto',
+    copiado: 'Texto copiado',
+    falhou: 'Não foi possível copiar agora. Tente de novo.',
+  },
   itens: {
     titulo: 'Itens do resumo',
     ajuda:

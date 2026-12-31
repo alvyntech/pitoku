@@ -14,6 +14,7 @@ import type { ResumoAjustado } from '@/domain/ajustes-do-resumo'
 import { FOLHA, type PaginaDoResumo } from '@/domain/pagina-do-resumo'
 import type { Periodo } from '@/domain/periodo'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
+import { Compartilhar } from './Compartilhar'
 import { FolhaDaPrevia } from './FolhaDaPrevia'
 import { TextoCompleto } from './TextoCompleto'
 
@@ -80,6 +81,7 @@ export function Previa({ montado, periodo }: Props) {
       >
         {ampliada ? <ScrollView horizontal>{folha}</ScrollView> : folha}
       </View>
+      <Compartilhar pagina={pagina} />
       {verTexto && <TextoCompleto resumo={resumo} aoFechar={() => setVerTexto(false)} />}
     </View>
   )

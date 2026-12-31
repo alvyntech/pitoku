@@ -11,6 +11,9 @@ export const FOLHA = {
   margem: 40,
   /** O título, até duas linhas de subtítulo e o respiro até a primeira seção. */
   cabecalho: 72,
+  /** A altura da linha do título da folha e a do título de cada seção. */
+  linhaDoTitulo: 28,
+  linhaDaSecao: 18,
   tituloDaSecao: 24,
   linha: 15,
   entreSecoes: 12,
@@ -20,6 +23,9 @@ export const FOLHA = {
   rodape: 40,
   letra: { titulo: 20, subtitulo: 11, secao: 13, corpo: 11, rodape: 9.5 },
 } as const
+
+/** Vem antes da primeira linha de cada item. */
+export const MARCADOR = '•'
 
 /** Quando não cabe tudo, um texto começa com até 3 linhas. Os outros limites só servem a muitas metas em aberto. */
 const LIMITES_DE_LINHAS = [3, 2, 1]

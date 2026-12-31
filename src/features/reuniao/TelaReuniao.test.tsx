@@ -14,6 +14,7 @@ import { instanteDe } from '@/domain/data'
 import { FOLHA } from '@/domain/pagina-do-resumo'
 import type { NovoRegistro } from '@/domain/registro'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
+import { htmlDaFolha } from './htmlDaFolha'
 import { TelaReuniao } from './TelaReuniao'
 
 // A tela sobre um SQLite de verdade. A navegação e o calendário do sistema são de mentira.
@@ -31,6 +32,10 @@ vi.mock('expo-router', () => ({
     useEffect(efeito, [efeito])
   },
 }))
+const compartilharPdf = vi.hoisted(() => vi.fn())
+const setStringAsync = vi.hoisted(() => vi.fn())
+vi.mock('./pdf', () => ({ compartilharPdf }))
+vi.mock('expo-clipboard', () => ({ setStringAsync }))
 vi.mock('@/features/banco/useRepositorios', () => ({ useRepositorios: () => app.repositorios }))
 vi.mock('@/features/perfil/PortaDoPerfil', () => ({ usePerfil: () => app.perfil }))
 
@@ -54,6 +59,8 @@ beforeEach(async () => {
   app.perfil = { id, apelido: 'Léo', anoEscolar: 8 }
   app.repositorios = repositorios
   aberturas.length = 0
+  compartilharPdf.mockReset().mockResolvedValue(undefined)
+  setStringAsync.mockReset().mockResolvedValue(true)
   Object.assign(sistema, { fontScale: 1, largura: 390, anuncios: [], alertas: [], focos: [] })
   Platform.OS = 'ios'
 })
@@ -307,6 +314,84 @@ describe('a folha', () => {
     await tocarEm(tela, 'Ver o texto completo')
     const texto = textoDe(todos(tela, 'Modal')[0]!)
     for (let i = 0; i < 60; i++) expect(texto).toContain(`Fato ${i}. ${NOTA.trim()}`)
+  })
+})
+
+describe('compartilhar em PDF', () => {
+  /** O texto que o PDF desenha, na ordem. */
+  const doPdf = () => {
+    const html = htmlDaFolha(compartilharPdf.mock.lastCall![0])
+    return [...html.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(([, texto]) => texto)
+  }
+  const daPrevia = (tela: TestInstance) => linhas(tela).map(textoDe)
+
+  it('avisa que não tem senha e leva as linhas da prévia, com as mudanças e sem o escondido', async () => {
+    await criarExemplos()
+    const tela = await abrir()
+    expect(textoDe(tela)).toContain('Ele não tem senha')
+    await tocarEm(tela, 'Ver os itens: Incidentes')
+    await editar(tela, '10/12 · O sinal tocou.', '10/12 · O sinal assustou.')
+    await tocarEm(tela, 'Ver os itens: O que funcionou')
+    await tocarEm(tela, 'Esconder: 18/12 · O roteiro ajudou.')
+
+    await tocarEm(tela, 'Compartilhar em PDF')
+    expect(doPdf()).toEqual(daPrevia(tela))
+    expect(doPdf()).toContain('10/12 · O sinal assustou.')
+    expect(doPdf().join()).not.toContain('O roteiro ajudou.')
+    // Quem recebe vê o nome do arquivo: ele não traz o apelido.
+    expect(compartilharPdf.mock.lastCall![1]).toBe('resumo-da-reuniao-2026-12-21.pdf')
+  })
+
+  it('com registros demais, o PDF continua igual à prévia, com o aviso', async () => {
+    for (let i = 0; i < 60; i++)
+      await criar({ tipo: 'incidente', data: '2026-12-10', nota: `Fato ${i}. `.repeat(30) })
+    const tela = await abrir()
+    await tocarEm(tela, 'Compartilhar em PDF')
+    expect(doPdf()).toEqual(daPrevia(tela))
+    expect(doPdf().join()).toContain('ficaram fora desta página')
+  })
+
+  it('enquanto prepara, não aceita outro toque; se falhar, avisa e deixa tentar de novo', async () => {
+    const tela = await abrir()
+    let falhar!: (erro: Error) => void
+    compartilharPdf.mockReturnValueOnce(new Promise((_, rejeitar) => (falhar = rejeitar)))
+    await tocarEm(tela, 'Compartilhar em PDF')
+    await tocarEm(tela, 'Preparando o PDF…')
+    expect(compartilharPdf).toHaveBeenCalledTimes(1)
+
+    await act(async () => falhar(new Error('sem espaço')))
+    expect(textoDe(tela)).toContain('Não foi possível preparar ou compartilhar o PDF agora.')
+    await tocarEm(tela, 'Compartilhar em PDF')
+    expect(compartilharPdf).toHaveBeenCalledTimes(2)
+    expect(textoDe(tela)).not.toContain('Não foi possível preparar')
+  })
+})
+
+describe('copiar o texto completo', () => {
+  it('copia todos os itens, também os que não couberam, e confirma', async () => {
+    for (let i = 0; i < 60; i++)
+      await criar({ tipo: 'incidente', data: '2026-12-10', nota: `Fato ${i}.` })
+    const tela = await abrir()
+    await tocarEm(tela, 'Ver o texto completo')
+    expect(setStringAsync).not.toHaveBeenCalled()
+    await tocarEm(tela, 'Copiar o texto')
+    const [texto, opcoes] = setStringAsync.mock.lastCall!
+    for (let i = 0; i < 60; i++) expect(texto).toContain(`• 10/12 · Fato ${i}.\n`)
+    expect(texto).toMatch(
+      /^Reunião escolar · .*\nLéo · 8º ano · 24\/11\/2026 a 21\/12\/2026\n\nO que funcionou\n/,
+    )
+    expect(opcoes).toEqual({ android: { isSensitive: true }, ios: { localOnly: true } })
+    expect(temBotao(tela, 'Texto copiado')).toBe(true)
+    expect(sistema.anuncios).toContain('Texto copiado')
+  })
+
+  it('se não der para copiar, avisa e não diz que copiou', async () => {
+    setStringAsync.mockRejectedValue(new Error('negado'))
+    const tela = await abrir()
+    await tocarEm(tela, 'Ver o texto completo')
+    await tocarEm(tela, 'Copiar o texto')
+    expect(textoDe(tela)).toContain('Não foi possível copiar agora.')
+    expect(temBotao(tela, 'Copiar o texto')).toBe(true)
   })
 })
 

@@ -2,7 +2,7 @@
 
 O que vai dentro do Pitoku e o que cada biblioteca pode fazer com a rede. **Nenhuma coleta dados, pelo que o código mostra.** Falta a prova na prática: uma captura de rede com o app em um aparelho.
 
-Auditoria de 26/12/2026, sobre as versões do `package-lock.json`. Foram olhadas todas as bibliotecas de `dependencies` e todas as que o Expo liga ao código nativo. O teste [`privacidade.test.ts`](../../tests/privacidade.test.ts) falha se entrar ou sair uma sem mudar esta página.
+Auditoria de 26/12/2026, sobre as versões do `package-lock.json`. Em 31/12/2026 entraram `expo-print` e `expo-clipboard`. Foram olhadas todas as bibliotecas de `dependencies` e todas as que o Expo liga ao código nativo. O teste [`privacidade.test.ts`](../../tests/privacidade.test.ts) falha se entrar ou sair uma sem mudar esta página.
 
 ## O que foi conferido
 
@@ -26,12 +26,14 @@ Auditoria de 26/12/2026, sobre as versões do `package-lock.json`. Foram olhadas
 | `@expo-google-fonts/montserrat` | Letra Montserrat. O arquivo vai dentro do app | Não usa |
 | `@react-native-community/datetimepicker` | Calendário do sistema | Não usa |
 | `expo` | Base do Expo | Pode usar, com `fetch` |
+| `expo-clipboard` | Copiar o texto completo do resumo. O Pitoku nunca lê o que está copiado | Não usa |
 | `expo-constants` | Nome e versão do app. A tela Sobre mostra a versão | Não usa. Veja [o identificador](#um-identificador-que-não-é-criado) |
 | `expo-crypto` | Bytes aleatórios da chave do banco | Não usa |
 | `expo-dev-client` | Build de desenvolvimento | Só no desenvolvimento |
 | `expo-file-system` | Escolher, ler e gravar a cópia, e apagar temporários | Pode usar, para baixar e enviar arquivos |
 | `expo-font` | Carregar as letras | Não usa |
 | `expo-linking` | Links que abrem o app | Não usa |
+| `expo-print` | Transformar a folha do resumo em PDF, com o motor de páginas do sistema | Pode usar, se a página pedir algo de fora ou se receber o endereço de um PDF. A do Pitoku não pede nada, e a política de segurança dela barra |
 | `expo-router` | Navegação entre telas | Não usa no app. Tem código para sites |
 | `expo-secure-store` | Guardar a chave do banco no cofre | Não usa |
 | `expo-sharing` | Folha de compartilhamento | Só ao receber um link de outro app, o que o Pitoku não faz |
@@ -125,6 +127,7 @@ O app não pede câmera, microfone, localização, contatos, fotos nem notifica�
 - Ela lê o código. Só a captura de rede mostra o que o app faz.
 - O manifesto final do Android. Antes de cada envio às lojas, confira as permissões do APK ou AAB de lançamento com `apkanalyzer manifest permissions` ou no Google Play Console, e corrija as tabelas [acima](#permissões-no-android).
 - O código das bibliotecas do Gradle e do CocoaPods que cada pacote baixa ao compilar não foi lido. Das do Gradle, só os manifestos foram abertos. Os arquivos de build dos pacotes não pedem nenhuma de medição, fora o leitor de QR do desenvolvimento.
+- O PDF é desenhado pelo motor de páginas do sistema: o WebView no Android e o WebKit no iPhone. O WebView pode mandar ao Google dados de uso e falhas dele, conforme as opções do aparelho. O Pitoku não configura isso, e a captura de rede precisa olhar.
 - Google, Apple e o teclado do aparelho estão fora do app. Veja a [avaliação de impacto](avaliacao-de-impacto.md#o-que-o-pitoku-não-controla).
 
 ## A captura de rede
@@ -133,6 +136,6 @@ Ainda não foi feita: precisa de um build de lançamento e de um aparelho. Para 
 
 1. Instalar um build `preview` ou `production` em um Android e em um iPhone, com dados fictícios.
 2. Passar a conexão por um proxy, como o mitmproxy, e registrar também o DNS. Um app pode recusar o certificado do proxy, e o DNS mostra a tentativa mesmo assim.
-3. Criar o diário, registrar os seis tipos, cadastrar meta e apoio, revisar a semana, guardar, compartilhar e restaurar uma cópia, abrir a Ajuda sem tocar nos links e apagar tudo.
+3. Criar o diário, registrar os seis tipos, cadastrar meta e apoio, revisar a semana, guardar, compartilhar e restaurar uma cópia, compartilhar o resumo em PDF, copiar o texto dele, abrir a Ajuda sem tocar nos links e apagar tudo.
 4. Deixar o app aberto por dez minutos, fechar e abrir de novo.
 5. Separar o que é do sistema e guardar aqui o resultado, com a versão do app e a data. O esperado é nenhum pedido do Pitoku.

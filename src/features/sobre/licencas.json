@@ -96,6 +96,11 @@
       "texto": 13
     },
     {
+      "nome": "expo-clipboard",
+      "licenca": "MIT",
+      "texto": 13
+    },
+    {
       "nome": "expo-constants",
       "licenca": "MIT",
       "texto": 13
@@ -177,6 +182,11 @@
     },
     {
       "nome": "expo-modules-jsi",
+      "licenca": "MIT",
+      "texto": 13
+    },
+    {
+      "nome": "expo-print",
       "licenca": "MIT",
       "texto": 13
     },

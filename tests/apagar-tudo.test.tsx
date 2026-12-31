@@ -265,7 +265,9 @@ it('em Ajustes, o toque só abre a tela', async () => {
   await ate(ajustes, 'Ver como apagar tudo')
   await tocar(ajustes, 'Pressable', 'Ver como apagar tudo')
   expect(router.navigate).toHaveBeenLastCalledWith('/apagar-tudo')
-  expect(guardado()).toEqual(antes)
+  // Abrir o app de novo já tira o PDF que tinha sobrado, e só ele.
+  const semOPdf = antes.caminhos.filter((caminho) => !caminho.endsWith('.pdf'))
+  expect(guardado()).toEqual({ ...antes, caminhos: semOPdf })
 })
 
 it('apaga banco, chave e temporários, volta às boas-vindas e deixa começar de novo', async () => {
