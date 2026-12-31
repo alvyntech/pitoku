@@ -37,10 +37,16 @@ export function TelaHoje() {
 
   const mensagem = () => {
     if (aviso?.tipo === 'jaGuardado') return textos.jaGuardado
+    if (aviso?.tipo === 'devolvido') return textos.devolvido
     if (aviso?.tipo !== 'guardado') return textos.desfeito
     const { tipo, data: dia } = aviso.registro
     const guardado = tipo === 'dia_completo' ? textos.diaCompleto : textos.registro
     return dia === hoje ? guardado.hoje : guardado.outroDia(datas.curta(dia, hoje))
+  }
+
+  const voltarAtras = () => {
+    if (aviso?.tipo === 'guardado') return () => void acoes.desfazer(aviso.registro)
+    if (aviso?.tipo === 'desfeito') return () => void acoes.devolver(aviso.apagado)
   }
 
   const abrir = ({ id }: Registro) =>
@@ -58,10 +64,8 @@ export function TelaHoje() {
             {aviso && (
               <AvisoComDesfazer
                 mensagem={mensagem()}
-                textoDesfazer={textos.desfazer}
-                aoDesfazer={
-                  aviso.tipo === 'guardado' ? () => void acoes.desfazer(aviso.registro) : undefined
-                }
+                textoDesfazer={aviso.tipo === 'desfeito' ? textos.devolver : textos.desfazer}
+                aoDesfazer={voltarAtras()}
                 textoFechar={textos.fecharAviso}
                 aoFechar={acoes.fecharAviso}
               />

@@ -2,6 +2,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 
+import type { RegistroApagado } from '@/data/repositorios/registros'
 import { dataDe, type Data } from '@/domain/data'
 import type { Registro } from '@/domain/registro'
 import { useRepositorios } from '@/features/banco/useRepositorios'
@@ -12,8 +13,10 @@ const QUANTOS_ULTIMOS = 3
 type Aviso =
   | { tipo: 'guardado'; registro: Registro }
   | { tipo: 'jaGuardado'; data: Data }
-  | { tipo: 'desfeito' }
-type Falha = 'naoLeu' | 'naoGuardou' | 'naoDesfez'
+  /** O que saiu do banco fica só aqui, na memória, até o aviso fechar ou dar lugar a outro. */
+  | { tipo: 'desfeito'; apagado: RegistroApagado }
+  | { tipo: 'devolvido' }
+type Falha = 'naoLeu' | 'naoGuardou' | 'naoDesfez' | 'naoDevolveu'
 type Listas = { aguardando: Registro[]; ultimos: Registro[] }
 
 const diaDeAgora = () => dataDe(new Date())
@@ -134,9 +137,15 @@ export function useHoje() {
     })
 
   const desfazer = (registro: Registro) =>
-    escrever('naoDesfez', async () => {
-      await registros.apagar(registro.id)
-      return { tipo: 'desfeito' }
+    escrever('naoDesfez', async () => ({
+      tipo: 'desfeito',
+      apagado: await registros.apagar(registro.id),
+    }))
+
+  const devolver = (apagado: RegistroApagado) =>
+    escrever('naoDevolveu', async () => {
+      await registros.devolver(apagado)
+      return { tipo: 'devolvido' }
     })
 
   return {
@@ -151,5 +160,6 @@ export function useHoje() {
     ler,
     guardarDiaCompleto,
     desfazer,
+    devolver,
   }
 }
