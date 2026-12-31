@@ -9,10 +9,6 @@ interface TextoDaFalha {
 const NAO_APAGOU = 'Esta falha não apagou nada.'
 const JA_APAGOU = 'Tudo foi apagado, como você pediu. Falta só começar um diário novo.'
 
-// Não promete um botão: esta tela ainda não tem como trazer a cópia (ADR 0005).
-const COPIA =
-  'Se você guardou uma cópia, ela abre no Pitoku de outro aparelho, com a senha. Ainda não dá para trazer a cópia por esta tela.'
-
 const falhas = (oQueApagou: string): Record<FalhaAoAbrir, TextoDaFalha> => ({
   'cofre-indisponivel': {
     titulo: 'Não foi possível ler a chave do diário',
@@ -28,7 +24,6 @@ const falhas = (oQueApagou: string): Record<FalhaAoAbrir, TextoDaFalha> => ({
       'A chave que abre o diário fica só no aparelho em que ele foi criado. Ela pode faltar depois de restaurar um backup ou trocar de aparelho.',
       oQueApagou,
       'Se você ainda tem o aparelho antigo, o diário continua abrindo por lá.',
-      COPIA,
     ],
   },
   'banco-ilegivel': {
@@ -36,8 +31,7 @@ const falhas = (oQueApagou: string): Record<FalhaAoAbrir, TextoDaFalha> => ({
     paragrafos: [
       'O app não conseguiu abrir ou criar o arquivo do diário neste aparelho.',
       oQueApagou,
-      'Feche o app, abra de novo e tente outra vez.',
-      COPIA,
+      'Veja se há espaço livre no aparelho. Depois feche o app, abra de novo e tente outra vez.',
     ],
   },
   'banco-mais-novo': {
@@ -77,4 +71,33 @@ export const banco = () => ({
   tentando: 'Tentando…',
   falhas: falhas(NAO_APAGOU),
   falhasDepoisDeApagar: falhas(JA_APAGOU),
+  seNaoAbrir: 'Se continuar sem abrir',
+  saidas:
+    'Você pode trazer uma cópia que guardou ou começar um diário novo. Nos dois casos, o diário que não abre sai deste aparelho. Antes, o app explica e pergunta.',
+  trazerCopia: 'Trazer uma cópia',
+  recomecar: {
+    titulo: 'Começar de novo',
+    oQueSai:
+      'O diário que não abre sai deste aparelho, com a chave que o protege. Saem também os arquivos temporários do app e a aparência escolhida em Ajustes.',
+    semVolta:
+      'Não dá para desfazer. Sem uma cópia, ninguém consegue recuperar o que está nele, nem nós.',
+    comCopia:
+      'Se você guardou uma cópia, feche aqui e escolha Trazer uma cópia. Uma cópia guardada fora do app continua onde está.',
+    apagar: 'Apagar e começar de novo',
+    confirmar: {
+      titulo: 'Apagar o diário que não abre?',
+      mensagem:
+        'Ele vai ser apagado deste aparelho, e não dá para desfazer. Antes, o app tenta abrir mais uma vez.',
+      manter: 'Não apagar',
+    },
+  },
+  voltouAAbrir: {
+    titulo: 'O diário abriu',
+    mensagem: 'O app tentou mais uma vez e conseguiu. Nada foi apagado nem trocado.',
+  },
+  copiaNaoEntrou: {
+    titulo: 'A cópia não entrou',
+    mensagem:
+      'O diário que não abria já saiu, mas não foi possível pôr o da cópia no lugar. O arquivo da cópia continua onde você guardou. Toque em “Já tenho uma cópia” para tentar de novo.',
+  },
 })

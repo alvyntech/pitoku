@@ -1,16 +1,31 @@
-import { createContext, use, useEffect, useEffectEvent, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  use,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Alert } from 'react-native'
 
-import type { Abertura } from '@/data/banco/abertura'
+import { podeRecomecar, type Abertura } from '@/data/banco/abertura'
 import { abrirBanco, pedirApagamento, type Banco } from '@/data/banco/banco'
+import { trocarDiario, type DiarioConferido } from '@/data/copia/diario'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaApagando } from './TelaApagando'
 import { TelaBancoIndisponivel } from './TelaBancoIndisponivel'
 
 type ApagarTudo = (aoComecar: () => void) => Promise<void>
+type Recomecar = (
+  copia: DiarioConferido | null,
+  aindaNaoAbre: () => Promise<boolean>,
+) => Promise<void>
+type Aviso = { titulo: string; mensagem: string }
 
 const ContextoDoBanco = createContext<Banco | null>(null)
 const ContextoDeApagar = createContext<ApagarTudo | null>(null)
+const ContextoDeRecomecar = createContext<Recomecar | null>(null)
 
 // Um erro fora dos casos previstos também vira uma tela com explicação, e não uma tela vazia.
 const abrirSemRejeitar = (): Promise<Abertura<Banco>> =>
@@ -25,12 +40,21 @@ type Props = {
   aoAbrir?: () => void
 }
 
-/** Só mostra o app com o banco aberto e cifrado. Se não abrir, explica e não apaga nada. */
+const avisarPeloSistema = ({ titulo, mensagem }: Aviso) => Alert.alert(titulo, mensagem)
+
+/**
+ * Só mostra o app com o banco aberto e cifrado. Se não abrir, explica, e só apaga o que não abre depois
+ * de duas confirmações da família.
+ */
 export function PortaDoBanco({ children, aoAbrir }: Props) {
   const [abertura, setAbertura] = useState<Abertura<Banco> | null>(null)
   const [tentando, setTentando] = useState(false)
   const [apagando, setApagando] = useState(false)
-  const { apagar } = useTextos()
+  const { apagar, banco: textos, copia: textosDaCopia } = useTextos()
+  /** Uma cópia já conferida, à espera do diário vazio. Se o app fechar antes, a família a traz de novo. */
+  const copiaEmEspera = useRef<DiarioConferido | null>(null)
+  /** Um pedido por vez. O segundo apagaria o diário que o primeiro acabou de criar. */
+  const recomecando = useRef(false)
 
   function terminarDeAbrir(resultado: Abertura<Banco>) {
     setAbertura(resultado)
@@ -51,26 +75,67 @@ export function PortaDoBanco({ children, aoAbrir }: Props) {
   async function tentarDeNovo() {
     const faltavaApagar = faltaApagar(abertura)
     setTentando(true)
-    const resultado = await abrirSemRejeitar()
-    terminarDeAbrir(resultado)
+    const aviso = await reabrir(faltavaApagar)
     setTentando(false)
-    if (faltavaApagar) avisarSeApagou(resultado)
+    if (aviso) avisarPeloSistema(aviso)
   }
 
-  // Avisa pelo sistema, porque a tela que apagou já saiu. Vale também se o diário novo não abrir.
-  function avisarSeApagou(resultado: Abertura<Banco>) {
-    if (faltaApagar(resultado)) return
-    Alert.alert(apagar.apagado.titulo, apagar.apagado.mensagem)
-  }
-
-  const apagarTudo: ApagarTudo = async (aoComecar) => {
-    await pedirApagamento()
-    aoComecar()
-    setApagando(true)
+  /** Abre e, se havia um pedido de apagar, diz como ele terminou. A cópia entra antes de as telas lerem. */
+  async function reabrir(terminaDeApagar: boolean): Promise<Aviso | null> {
     const resultado = await abrirSemRejeitar()
+    const aviso = await comoTerminou(resultado, terminaDeApagar)
     terminarDeAbrir(resultado)
+    return aviso
+  }
+
+  async function comoTerminou(
+    resultado: Abertura<Banco>,
+    terminaDeApagar: boolean,
+  ): Promise<Aviso | null> {
+    if (faltaApagar(resultado)) return null
+    const copia = copiaEmEspera.current
+    // Vale também se o diário novo não abrir.
+    if (!copia) return terminaDeApagar ? apagar.apagado : null
+    if (resultado.tipo === 'falha') return null
+    copiaEmEspera.current = null
+    try {
+      await trocarDiario(resultado.banco, copia)
+      return textosDaCopia.trazer.restaurada
+    } catch {
+      return textos.copiaNaoEntrou
+    }
+  }
+
+  async function apagarEReabrir(copia: DiarioConferido | null, aoComecar?: () => void) {
+    await pedirApagamento()
+    copiaEmEspera.current = copia
+    aoComecar?.()
+    setApagando(true)
+    const aviso = await reabrir(true)
     setApagando(false)
-    avisarSeApagou(resultado)
+    // Avisa pelo sistema, porque a tela que apagou já saiu.
+    if (aviso) avisarPeloSistema(aviso)
+  }
+
+  const apagarTudo: ApagarTudo = (aoComecar) => apagarEReabrir(null, aoComecar)
+
+  const recomecar: Recomecar = async (copia, aindaNaoAbre) => {
+    if (recomecando.current) return
+    recomecando.current = true
+    try {
+      if (await aindaNaoAbre()) await apagarEReabrir(copia)
+    } finally {
+      recomecando.current = false
+    }
+  }
+
+  // A falha pode ter sido passageira, ou agora ser outra, em que apagar não é a saída.
+  async function aindaNaoAbre(): Promise<boolean> {
+    const resultado = await abrirSemRejeitar()
+    if (resultado.tipo === 'falha' && podeRecomecar(resultado.falha)) return true
+    terminarDeAbrir(resultado)
+    if (resultado.tipo === 'aberto') avisarPeloSistema(textos.voltouAAbrir)
+    return false
   }
 
   if (abertura === null) return null
@@ -79,17 +144,22 @@ export function PortaDoBanco({ children, aoAbrir }: Props) {
   if (abertura.tipo === 'falha') {
     return (
       <TelaBancoIndisponivel
+        // Outra falha, outra tela: uma folha aberta não volta sozinha.
+        key={abertura.falha}
         falha={abertura.falha}
         depoisDeApagar={abertura.depoisDeApagar}
         tentando={tentando}
         aoTentarDeNovo={() => void tentarDeNovo()}
+        aoRecomecar={(copia) => recomecar(copia, aindaNaoAbre)}
       />
     )
   }
 
   return (
     <ContextoDeApagar value={apagarTudo}>
-      <ContextoDoBanco value={abertura.banco}>{children}</ContextoDoBanco>
+      <ContextoDeRecomecar value={recomecar}>
+        <ContextoDoBanco value={abertura.banco}>{children}</ContextoDoBanco>
+      </ContextoDeRecomecar>
     </ContextoDeApagar>
   )
 }
@@ -103,6 +173,16 @@ export function useApagarTudo(): ApagarTudo {
   const apagarTudo = use(ContextoDeApagar)
   if (!apagarTudo) throw new Error('useApagarTudo precisa estar dentro de PortaDoBanco')
   return apagarTudo
+}
+
+/**
+ * Para quando o banco abre, mas o diário não pode ser lido. Apaga tudo e começa outro, com a cópia ou
+ * vazio. `aindaNaoAbre` roda antes: se responder `false`, nada é apagado. Pergunte antes de chamar.
+ */
+export function useRecomecar(): Recomecar {
+  const recomecar = use(ContextoDeRecomecar)
+  if (!recomecar) throw new Error('useRecomecar precisa estar dentro de PortaDoBanco')
+  return recomecar
 }
 
 /** O banco aberto. Só funciona dentro de `PortaDoBanco`. */

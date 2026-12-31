@@ -23,6 +23,22 @@ export type FalhaAoAbrir =
   /** A família pediu para apagar tudo, e uma parte ainda está no aparelho. */
   | 'apagar-incompleto'
 
+/**
+ * Em quais falhas a tela oferece trazer uma cópia ou começar de novo, que apagam o diário que não abre.
+ * Só onde esperar ou atualizar o app não resolve. O cofre pode voltar a responder, por exemplo.
+ */
+const PODE_RECOMECAR: Record<FalhaAoAbrir, boolean> = {
+  'chave-ausente': true,
+  'banco-ilegivel': true,
+  'arquivo-legivel': true,
+  'cofre-indisponivel': false,
+  'banco-mais-novo': false,
+  'sem-cifra': false,
+  'apagar-incompleto': false,
+}
+
+export const podeRecomecar = (falha: FalhaAoAbrir): boolean => PODE_RECOMECAR[falha]
+
 export type Abertura<Conexao> =
   | { tipo: 'aberto'; banco: Conexao }
   | {
