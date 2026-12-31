@@ -140,12 +140,18 @@ it('toques seguidos, sem esperar, são todos guardados', async () => {
     toque('Pausa', 'Não')
     toque('Pausa', 'Em parte')
   })
-  await esperar()
-  expect(await guardadas()).toMatchObject([
-    { id: tempo, resposta: 'sim' },
-    { id: pausa, resposta: 'parte' },
-  ])
-  expect(marcadas(tela, 'Pausa')).toEqual(['Em parte'])
+  // São três escritas seguidas: com a máquina ocupada, uma espera fixa pode não bastar.
+  await vi.waitFor(
+    async () => {
+      await esperar(0)
+      expect(await guardadas()).toMatchObject([
+        { id: tempo, resposta: 'sim' },
+        { id: pausa, resposta: 'parte' },
+      ])
+      expect(marcadas(tela, 'Pausa')).toEqual(['Em parte'])
+    },
+    { timeout: 4000 },
+  )
 })
 
 it.each([1, 2])(
