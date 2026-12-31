@@ -30,6 +30,14 @@ const DENTRO_DE_OUTROS = [
   ['Montserrat', 'OFL-1.1', ler('node_modules/@expo-google-fonts/montserrat/LICENSE_FONT')],
   ['ncrypto', 'MIT', ler(`${CIFRA}/ncrypto/LICENSE`)],
   ['OpenSSL', 'Apache-2.0', ler('scripts/licencas/openssl.txt')],
+  // O simdutf traz um trecho dele.
+  [
+    'PyTorch',
+    'BSD-3-Clause',
+    comentario(`${CIFRA}/simdutf/include/simdutf/internal/isadetection.h`, 'Adam Paszke'),
+  ],
+  // Vai copiado dentro do expo-router, que não traz a licença dele.
+  ['React Navigation', 'MIT', ler('scripts/licencas/react-navigation.txt')],
   ['simdutf', 'MIT', ler(`${CIFRA}/simdutf/LICENSE-MIT`)],
   [
     'SQLCipher',

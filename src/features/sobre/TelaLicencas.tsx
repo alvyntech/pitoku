@@ -17,25 +17,32 @@ type Biblioteca = (typeof bibliotecas)[number]
 
 export function TelaLicencas() {
   const { sobre, navegacao } = useTextos()
-  const [aberta, setAberta] = useState<Biblioteca | null>(null)
+  const [visivel, setVisivel] = useState(false)
+  // Continua aqui ao fechar: no iPhone, a folha ainda aparece enquanto some.
+  const [escolhida, setEscolhida] = useState<Biblioteca | null>(null)
+
+  const abrir = (biblioteca: Biblioteca) => {
+    setEscolhida(biblioteca)
+    setVisivel(true)
+  }
 
   return (
     <TelaEmpilhada titulo={sobre.licencas.titulo}>
       <Texto>{sobre.licencas.descricao}</Texto>
       <Cartao>
         {bibliotecas.map((biblioteca, i) => (
-          <Linha key={i} {...biblioteca} aoTocar={() => setAberta(biblioteca)} />
+          <Linha key={i} {...biblioteca} aoTocar={() => abrir(biblioteca)} />
         ))}
       </Cartao>
       <FolhaInferior
-        visivel={aberta !== null}
-        titulo={aberta?.nome ?? ''}
+        visivel={visivel}
+        titulo={escolhida?.nome ?? ''}
         textoFechar={navegacao.fechar}
-        aoFechar={() => setAberta(null)}
+        aoFechar={() => setVisivel(false)}
       >
         {/* Um texto por parágrafo, para o leitor de tela não ler tudo de uma vez. */}
-        {aberta &&
-          textos[aberta.texto]!.split('\n\n').map((paragrafo, i) => (
+        {escolhida &&
+          textos[escolhida.texto]!.split('\n\n').map((paragrafo, i) => (
             <Texto key={i} variante="apoio">
               {paragrafo}
             </Texto>
