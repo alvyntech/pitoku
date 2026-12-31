@@ -193,7 +193,7 @@ describe('registros', () => {
     expect(linhas('incidentes', { registros })).toEqual(['12-02 · Um. Dois.'])
   })
 
-  it('os fatos de um item não mudam quando o período passa a mostrar o ano', () => {
+  it('os fatos de um registro não mudam quando o período passa a mostrar o ano', () => {
     const registros = [
       registro({ tipo: 'incidente', data: '2026-12-02', nota: 'x' }),
       registro({ tipo: 'dia_encurtado', data: '2026-12-03', horasFora: 1 }),
@@ -202,10 +202,27 @@ describe('registros', () => {
     expect(linhas('incidentes', { registros }, longo)).not.toEqual(
       linhas('incidentes', { registros }),
     )
-    for (const id of ['incidentes', 'dias'] as const)
-      expect(itens(id, { registros }, longo).map(({ fatos }) => fatos)).toEqual(
-        itens(id, { registros }).map(({ fatos }) => fatos),
-      )
+    const fatos = (id: SecaoDoResumoId, periodo?: typeof longo) =>
+      itens(id, { registros }, periodo)
+        .filter((item) => item.id !== 'contagem')
+        .map((item) => item.fatos)
+    for (const id of ['incidentes', 'dias'] as const) {
+      expect(fatos(id)).toHaveLength(1)
+      expect(fatos(id, longo)).toEqual(fatos(id))
+    }
+  })
+
+  it('a mesma contagem em outro período é outro fato, nos dias e nos apoios', () => {
+    const dados = {
+      registros: [registro({ tipo: 'dia_completo', data: '2026-12-10' })],
+      apoios: [apoio('a1')],
+      revisoes: [{ apoioId: 'a1', semana: '2026-12-07', resposta: 'sim' as const }],
+    }
+    const longo = { inicio: '2026-10-01', fim: '2026-12-31' }
+    for (const id of ['dias', 'apoios'] as const) {
+      expect(linhas(id, dados, longo)).toEqual(linhas(id, dados))
+      expect(itens(id, dados, longo)[0]!.fatos).not.toBe(itens(id, dados)[0]!.fatos)
+    }
   })
 
   it('guarda o id de cada um, para a tela esconder um item', () => {

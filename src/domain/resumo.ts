@@ -53,8 +53,9 @@ export type ItemDoResumo = {
   id: string
   texto: string
   /**
-   * O que a linha diz, sem depender de como o período mostra as datas. Se mudar, uma edição feita antes
-   * fala de outros fatos (veja `ajustes-do-resumo.ts`).
+   * O que a linha diz, sem depender de como o período mostra as datas. Um total do período leva junto as
+   * datas dele: a mesma contagem em outro período é outro fato. Se mudar, uma edição feita antes fala de
+   * outros fatos (veja `ajustes-do-resumo.ts`).
    */
   fatos: string
   /** A pergunta de uma meta em aberto. Fica em linha própria e nunca é cortada. */
@@ -117,6 +118,14 @@ const item = (id: string, texto: string, outros: Partial<ItemDoResumo> = {}): It
   ...outros,
 })
 
+/** Uma linha que soma o período inteiro, como a contagem dos dias e as respostas de um apoio. */
+const total = (
+  id: string,
+  texto: string,
+  { inicio, fim }: Pick<OpcoesDoResumo, 'inicio' | 'fim'>,
+  outros: Partial<ItemDoResumo> = {},
+) => item(id, texto, { fatos: emUmaLinha(juntar([inicio, fim, texto])), ...outros })
+
 const comparar = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 /** Do mais recente ao mais antigo, com um desempate que não depende da ordem de chegada. */
 const maisRecente = (a: Registro, b: Registro) =>
@@ -142,7 +151,7 @@ export function montarResumo(
     dias: () => {
       const contagem = contarDias(doPeriodo, resumo)
       return [
-        ...(contagem ? [item('contagem', contagem, { prioritario: true })] : []),
+        ...(contagem ? [total('contagem', contagem, { inicio, fim }, { prioritario: true })] : []),
         // Um dia completo já está na contagem. Só entra na lista quando a família escreveu algo nele.
         ...doTipo('dia_completo', 'dia_encurtado', 'ficar_em_casa')
           .filter(({ tipo, nota }) => tipo !== 'dia_completo' || nota)
@@ -238,7 +247,8 @@ function itensDosApoios(
       const semanas = respostas.filter((revisao) => revisao.resposta === resposta).length
       return semanas > 0 ? [resumo.respostaDoApoio(semana.respostas[resposta], semanas)] : []
     })
-    return [item(id, juntar([texto, contagem.join(', ') || resumo.apoioSemResposta]))]
+    const linha = juntar([texto, contagem.join(', ') || resumo.apoioSemResposta])
+    return [total(id, linha, { inicio, fim })]
   })
 }
 

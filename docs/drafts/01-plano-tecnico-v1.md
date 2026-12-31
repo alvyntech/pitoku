@@ -193,7 +193,7 @@ Fica na aba Reunião, com as escolhas, a prévia e os itens, nesta ordem. **Deci
 - O aviso de quantos itens ficaram fora aparece antes da folha e também dentro dela. Na lista, cada item que não entrou tem uma etiqueta.
 - Editar ou esconder um item vale só para o resumo, e nada disso é escrito no banco. Os ajustes ficam na memória e somem quando o app fecha. A tela avisa.
 - Um ajuste continua quando o item sai do período ou da seção e depois volta.
-- Se os fatos de um item mudarem depois da edição, como a contagem de dias em outro período, ele volta ao texto original, e a tela pede para conferir. A forma de mostrar a data não conta como mudança.
+- Se os fatos de um item mudarem depois da edição, como a contagem de dias em outro período, ele volta ao texto original, e a tela pede para conferir. A forma de mostrar a data não conta como mudança. A contagem dos dias e as respostas de um apoio são totais do período: trocar as datas já pede para conferir, mesmo que o número seja igual, porque a família pode ter citado o período no texto. A virada do dia também muda as datas de um período pronto.
 - Uma seção com todos os itens escondidos sai da folha, porque dizer que não há registros seria falso. “O que funcionou” continua e diz que nenhum exemplo foi incluído.
 - A pergunta de uma meta em aberto não pode ser editada. Dá para esconder a meta inteira.
 

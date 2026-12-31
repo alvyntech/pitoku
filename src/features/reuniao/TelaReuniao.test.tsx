@@ -386,6 +386,24 @@ describe('os ajustes de um item', () => {
     expect(textoDe(tela)).toContain('Em 1 item, a sua mudança saiu')
   })
 
+  it('a contagem editada sai em outro período, mesmo com o mesmo número, e volta com ele', async () => {
+    await criar({ tipo: 'dia_completo', data: '2026-12-10' })
+    await criar({ tipo: 'dia_completo', data: '2026-12-16' })
+    const tela = await abrir()
+    await tocarEm(tela, 'Ver os itens: Dias na escola')
+    await editar(tela, '2 dias completos', 'Só 2 dias completos em 4 semanas')
+    expect(folha(tela)).toContain('Só 2 dias completos em 4 semanas')
+
+    await escolherPeriodo(tela, 'Últimas 4 semanas', 'Últimas 12 semanas')
+    expect(folha(tela)).toContain('2 dias completos')
+    expect(folha(tela)).not.toContain('em 4 semanas')
+    expect(textoDe(tela)).toContain('Em 1 item, a sua mudança saiu')
+
+    await escolherPeriodo(tela, 'Últimas 12 semanas', 'Últimas 4 semanas')
+    expect(folha(tela)).toContain('Só 2 dias completos em 4 semanas')
+    expect(textoDe(tela)).not.toContain('a sua mudança saiu')
+  })
+
   it('a edição continua quando o período passa a mostrar o ano', async () => {
     Platform.OS = 'android'
     await criarExemplos()
