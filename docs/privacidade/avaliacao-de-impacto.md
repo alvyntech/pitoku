@@ -206,13 +206,13 @@ O jovem também tem direitos sobre o que se escreve dele. A v1 é usada pela fam
 
 - [ ] Captura de rede com um build de lançamento, no Android e no iPhone ([como fazer](bibliotecas.md#a-captura-de-rede))
 - [ ] As permissões no manifesto final do build de lançamento do Android ([quais esperamos](bibliotecas.md#permissões-no-android))
-- [ ] Publicar a política e ver que abre sem script nem cookie
+- [x] Publicar a política e ver que abre sem script nem cookie. Conferido em 31/12/2026
 - [ ] Backup e troca de aparelho de verdade, nos dois sistemas
 - [ ] O que sobra depois de Apagar tudo, e a imagem em apps recentes ([#28](https://github.com/alvyntech/pitoku/issues/28))
 - [ ] No Android, a permissão do arquivo ou da pasta escolhida: ver que ela continua depois de Apagar tudo e sai ao limpar os dados do app ou ao desinstalar. Só lemos o código do `expo-file-system` e, para a limpeza dos dados, o do Android
 - [ ] Um relato de falha de verdade, para ver se traz texto do diário
 - [ ] Em um Android e em um iPhone: o PDF compartilhado chega inteiro ao outro app e depois sai da pasta temporária ([#26](https://github.com/alvyntech/pitoku/issues/26))
-- [ ] Ver o link da política abrir a página, em um aparelho. Ele já está na tela Sobre, mas a página ainda não foi publicada. A [Apple](https://developer.apple.com/app-store/review/guidelines/#5.1.1) e o [Google](https://support.google.com/googleplay/android-developer/answer/10144311) exigem esse link ([#31](https://github.com/alvyntech/pitoku/issues/31))
+- [ ] Ver o link da política abrir a página, em um aparelho. Ele já está na tela Sobre, e a página está no ar. A [Apple](https://developer.apple.com/app-store/review/guidelines/#5.1.1) e o [Google](https://support.google.com/googleplay/android-developer/answer/10144311) exigem esse link ([#31](https://github.com/alvyntech/pitoku/issues/31))
 - [ ] Definir quem responde pela privacidade, o nome completo da empresa na política e os prazos do e-mail e do beta
 
 ## Perguntas para a revisão jurídica
