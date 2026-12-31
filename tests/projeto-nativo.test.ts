@@ -18,8 +18,19 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 const raiz = fileURLToPath(new URL('..', import.meta.url))
 const NAO_COPIAR = ['.git', '.claude', '.expo', 'node_modules', 'android', 'ios', 'dist']
 let projeto: string
+/** O que cada comando respondeu. Eles rodam na preparação: cada um abre um Node, que demora com a máquina ocupada. */
+let doExpo: Record<'android' | 'ios', Ligadas>
+let doReactNative: LigadasAoReactNative
+let versaoLida: string
 const ler = (caminho: string) => readFileSync(join(projeto, caminho), 'utf8')
 
+type Ligadas = {
+  configuration: { buildFromSource: string[] }
+  modules: { projects: { sourceDir: string }[] }[]
+}
+type LigadasAoReactNative = {
+  dependencies: Record<string, { platforms: { android?: { sourceDir: string } | null } }>
+}
 const ligadas = (comando: 'resolve' | 'react-native-config', plataforma: string) =>
   JSON.parse(
     execFileSync(
@@ -31,6 +42,22 @@ const ligadas = (comando: 'resolve' | 'react-native-config', plataforma: string)
       { cwd: projeto, encoding: 'utf8' },
     ),
   )
+
+/** A versão que o expo-constants põe no app. */
+function lerVersao() {
+  const pasta = mkdtempSync(join(tmpdir(), 'pitoku-config-'))
+  try {
+    execFileSync(
+      process.execPath,
+      [join(raiz, 'node_modules/expo-constants/scripts/getAppConfig.js'), projeto, pasta],
+      { cwd: projeto, stdio: 'pipe' },
+    )
+    const { version } = JSON.parse(readFileSync(join(pasta, 'app.config'), 'utf8'))
+    return version as string
+  } finally {
+    rmSync(pasta, { recursive: true, force: true })
+  }
+}
 
 beforeAll(() => {
   projeto = mkdtempSync(join(tmpdir(), 'pitoku-nativo-'))
@@ -44,6 +71,9 @@ beforeAll(() => {
     [join(raiz, 'node_modules/expo/bin/cli'), 'prebuild', '--no-install'],
     { cwd: projeto, env: { ...process.env, CI: '1', EXPO_NO_TELEMETRY: '1' }, stdio: 'pipe' },
   )
+  doExpo = { android: ligadas('resolve', 'android'), ios: ligadas('resolve', 'ios') }
+  doReactNative = ligadas('react-native-config', 'android')
+  versaoLida = lerVersao()
 }, 180_000)
 
 afterAll(() => rmSync(projeto, { recursive: true, force: true }))
@@ -60,9 +90,12 @@ describe('SQLCipher', () => {
   })
 
   // O binário pronto que vem no pacote usa o SQLite comum.
-  it.each(['android', 'ios'])('o expo-sqlite é compilado do código em %s', (plataforma) => {
-    expect(ligadas('resolve', plataforma).configuration.buildFromSource).toContain('expo-sqlite')
-  })
+  it.each(['android', 'ios'] as const)(
+    'o expo-sqlite é compilado do código em %s',
+    (plataforma) => {
+      expect(doExpo[plataforma].configuration.buildFromSource).toContain('expo-sqlite')
+    },
+  )
 })
 
 describe('backup do sistema', () => {
@@ -104,18 +137,7 @@ it('não pede para enviar notificações, nem se uma biblioteca pedir', () => {
 // É a versão que as lojas mostram. A tela Sobre lê a do app.config, que o expo-constants põe no app.
 it('a versão do projeto nativo é a mesma que o app lê', () => {
   const { expo } = JSON.parse(ler('app.json')) as { expo: { version: string } }
-  const pasta = mkdtempSync(join(tmpdir(), 'pitoku-config-'))
-  try {
-    execFileSync(
-      process.execPath,
-      [join(raiz, 'node_modules/expo-constants/scripts/getAppConfig.js'), projeto, pasta],
-      { cwd: projeto, stdio: 'pipe' },
-    )
-    const lida = JSON.parse(readFileSync(join(pasta, 'app.config'), 'utf8')) as { version: string }
-    expect(lida.version).toBe(expo.version)
-  } finally {
-    rmSync(pasta, { recursive: true, force: true })
-  }
+  expect(versaoLida).toBe(expo.version)
   expect(ler('android/app/build.gradle')).toContain(`versionName "${expo.version}"`)
   expect(ler('ios/Pitoku/Info.plist').replace(/\s+/g, '')).toContain(
     `<key>CFBundleShortVersionString</key><string>${expo.version}</string>`,
@@ -136,14 +158,10 @@ describe('permissões do Android', () => {
   }
 
   it('o projeto e os pacotes pedem só as que a página de bibliotecas explica', () => {
-    const doExpo = ligadas('resolve', 'android') as {
-      modules: { projects: { sourceDir: string }[] }[]
-    }
-    const doReactNative = ligadas('react-native-config', 'android') as {
-      dependencies: Record<string, { platforms: { android?: { sourceDir: string } | null } }>
-    }
     const pastas = [
-      ...doExpo.modules.flatMap(({ projects }) => projects.map(({ sourceDir }) => sourceDir)),
+      ...doExpo.android.modules.flatMap(({ projects }) =>
+        projects.map(({ sourceDir }) => sourceDir),
+      ),
       ...Object.values(doReactNative.dependencies).flatMap(
         ({ platforms }) => platforms.android?.sourceDir ?? [],
       ),
