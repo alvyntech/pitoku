@@ -75,7 +75,7 @@ flowchart LR
     B -.->|a família exporta| P
     C -->|pasta ou folha de compartilhamento| F["Onde a família escolher"]
     P -.->|folha de compartilhamento ou papel| E["Escola e quem mais receber"]
-    N -->|só o endereço da página| G["Sites oficiais da Ajuda"]
+    N -->|só o endereço da página| G["Sites oficiais da Ajuda e a nossa política"]
 ```
 
 | Caminho | O que sai | Quem recebe | Quem decide |
@@ -83,7 +83,8 @@ flowchart LR
 | [Cópia cifrada](#cópia) | O diário inteiro, cifrado | O lugar ou app escolhido | A família |
 | [PDF da reunião](#pdf-da-reunião) | O resumo do período, legível | A escola e quem mais a família quiser | A família |
 | [Backup do sistema](#backup-do-sistema) | Nada do diário | Ninguém | O app impede |
-| Links da Ajuda | O endereço da página e o que todo site recebe, como o IP. Nada do diário | Os sites oficiais | A família, ao tocar |
+| Links da Ajuda e da política | O endereço da página e o que todo site recebe, como o IP. Nada do diário | Os sites oficiais ou o nosso | A família, ao tocar |
+| E-mail, na tela Sobre | O que a família escrever. O app só preenche o nosso endereço | A Alvyn Tech | A família, ao enviar |
 | [Lojas e beta](#beta) | Dados de quem instala e falhas. Não o diário | Apple, Google e, por elas, a Alvyn Tech | A loja e as opções do aparelho |
 
 Não há outro caminho no código. As bibliotecas estão em [uma página própria](bibliotecas.md).
@@ -202,7 +203,7 @@ O jovem também tem direitos sobre o que se escreve dele. A v1 é usada pela fam
 - [ ] O que sobra depois de Apagar tudo, e a imagem em apps recentes ([#28](https://github.com/alvyntech/pitoku/issues/28))
 - [ ] Um relato de falha de verdade, para ver se traz texto do diário
 - [ ] Rever a avaliação e a política quando o PDF entrar ([#26](https://github.com/alvyntech/pitoku/issues/26))
-- [ ] Pôr o link da política dentro do app, que a [Apple](https://developer.apple.com/app-store/review/guidelines/#5.1.1) e o [Google](https://support.google.com/googleplay/android-developer/answer/10144311) exigem. Cabe na [#31](https://github.com/alvyntech/pitoku/issues/31), depois de a página estar no ar
+- [ ] Ver o link da política abrir a página, em um aparelho. Ele já está na tela Sobre, mas a página ainda não foi publicada. A [Apple](https://developer.apple.com/app-store/review/guidelines/#5.1.1) e o [Google](https://support.google.com/googleplay/android-developer/answer/10144311) exigem esse link ([#31](https://github.com/alvyntech/pitoku/issues/31))
 - [ ] Definir quem responde pela privacidade, o nome completo da empresa na política e os prazos do e-mail e do beta
 
 ## Perguntas para a revisão jurídica

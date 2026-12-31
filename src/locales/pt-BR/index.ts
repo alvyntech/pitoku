@@ -14,6 +14,7 @@ import { registro } from './registro'
 import { resumo } from './resumo'
 import { reuniao } from './reuniao'
 import { semana } from './semana'
+import { sobre } from './sobre'
 
 // Uma linha por funcionalidade, em ordem alfabética.
 export const ptBR = (termos: Termos) => ({
@@ -32,4 +33,5 @@ export const ptBR = (termos: Termos) => ({
   resumo: resumo(termos),
   reuniao: reuniao(),
   semana: semana(),
+  sobre: sobre(),
 })

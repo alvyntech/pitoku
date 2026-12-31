@@ -5,7 +5,7 @@ Tudo acontece dentro do aparelho. As telas chamam regras puras, e só a camada d
 ```mermaid
 flowchart TB
     subgraph Aparelho
-        T["Telas: Boas-vindas · Hoje · Diário · Plano · Reunião · Ajustes · Ajuda"]
+        T["Telas: Boas-vindas · Hoje · Diário · Plano · Reunião · Ajustes · Ajuda · Sobre"]
         R["Regras: registro · revisão semanal · resumo · cópia"]
         L["Localidade: vocabulário, anos escolares e fontes"]
         D["Dados: repositórios e migrações"]
@@ -49,6 +49,8 @@ flowchart LR
     C -->|diário trocado| H
     J --> X["Apagar tudo"]
     X -->|duas confirmações| V
+    J --> O["Sobre o Pitoku"]
+    O --> Z["Licenças"]
     V -->|já tenho uma cópia| H
 ```
 
