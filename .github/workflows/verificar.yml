@@ -42,7 +42,11 @@ jobs:
         run: npm run check
 
       - name: Bundle de iOS e Android, sem publicar
-        run: npx expo export --platform ios --platform android
+        run: npx expo export --platform ios --platform android --source-maps
+
+      # Uma biblioteca que entra por meio de outra só aparece no bundle.
+      - name: Lista de licenças em dia
+        run: node scripts/licencas.mjs dist --conferir
 
       # É um passo, e não um workflow com `paths`: um workflow pulado deixaria a verificação
       # obrigatória esperando para sempre. Se a comparação falhar, o site é conferido.

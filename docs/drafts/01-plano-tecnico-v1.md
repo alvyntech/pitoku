@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros, o detalhe de cada registro com editar, histórico e apagar, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião provisória, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada, o apagar tudo e os Ajustes. As regras do resumo da reunião também existem, ainda sem tela. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros, o detalhe de cada registro com editar, histórico e apagar, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião provisória, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada, o apagar tudo, os Ajustes e a tela Sobre. As regras do resumo da reunião também existem, ainda sem tela. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -204,6 +204,17 @@ Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](.
 - A tela diz o que sai e o que fica, e oferece **Guardar uma cópia** antes. A cópia é um convite, e não uma condição.
 - No fim, o app volta às boas-vindas e avisa que tudo foi apagado.
 
+## Sobre o Pitoku
+
+Sai de Ajustes. Conta onde os dados ficam, o que acontece ao apagar o app e o que ele não faz. **Decided**
+
+- Essa explicação cabe em uma tela de 390 × 844, pela conta do Yoga. A política, o contato, a versão e as licenças vêm depois, com rolagem.
+- Tudo vem no app. Só a política e o e-mail saem dele, com um toque. O e-mail abre sem versão, aparelho nem nada do diário preenchido.
+- A versão é a do `app.json`, lida com `expo-constants`. O `expo prebuild` põe a mesma no projeto nativo, e é essa que a loja mostra. O número do build, que fica no EAS, não aparece.
+- As licenças são geradas por [`licencas.mjs`](../../scripts/licencas.mjs), e não escritas à mão. Ele junta o que o Metro põe no bundle, o que o Expo liga ao código nativo e o que vem dentro desses pacotes, como o SQLCipher e o OpenSSL. O `package.json` sozinho deixaria de fora mais da metade.
+- A lista não traz versões, para uma atualização sem mudança de licença não mexer no arquivo. O CI falha se ela ficar velha.
+- Quando o resumo em PDF existir, a frase sobre o que sai do aparelho precisa falar dele.
+
 ## Regras que os testes precisam cobrir
 
 - O resumo abre por “O que funcionou”, mesmo sem exemplos no período.
@@ -226,6 +237,8 @@ Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](.
 - Apagar tudo pede duas confirmações, não deixa banco, chave nem arquivo temporário da família e termina na próxima abertura se o app fechar no meio.
 - O modo e o movimento seguem o aparelho ou o que foi fixado, mudam na hora e continuam ao reabrir. Apagar tudo os esquece.
 - Com movimento reduzido, no aparelho ou no app, telas e folhas não têm animação.
+- A tela Sobre abre sem internet, e a versão dela é a do projeto nativo gerado. O endereço da política e o e-mail são os do site.
+- Toda biblioteca do app aparece nas licenças, com o texto.
 - Mudar o apelido ou o ano aparece na hora nas telas abertas.
 - O projeto Android gerado não pede permissão de notificação.
 - As boas-vindas aparecem só sem perfil, e uma falha de leitura não oferece criar outro diário.
@@ -252,6 +265,8 @@ Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](.
 | Conferir a cópia em aparelho | Os testes guardam e restauram com SQLite e OpenSSL de verdade, sem simulador. Falta compilar com a biblioteca nova, levar uma cópia do iPhone para o Android e de volta, tudo em modo avião, medir a derivação em um celular simples e ver as telas com leitor de tela e letra grande ([#27](https://github.com/alvyntech/pitoku/issues/27)) | **Open** |
 | Conferir o apagar tudo em aparelho | Os testes usam um cofre e um disco simulados. Falta ver, no Android e no iPhone, que não sobra arquivo no espaço do app nem chave no cofre, conferir se o sistema guardou imagens de tela com o diário ([ADR 0009](../adr/0009-apagar-tudo-com-marca.md)), fechar o app no meio, repetir em modo avião e ouvir as telas com leitor de tela ([#28](https://github.com/alvyntech/pitoku/issues/28)) | **Open** |
 | Conferir os Ajustes em aparelho | Os testes percorrem a tela com o modo, o movimento e o disco simulados. Falta ver, no Android e no iPhone, a troca de modo com o app aberto, o teclado, o calendário e as perguntas do sistema no modo fixado, a abertura com o modo contrário ao do aparelho, as telas sem animação e a folha subindo com o teclado. Falta também confirmar que nenhuma pergunta de notificação aparece e ouvir a tela com leitor de tela ([#29](https://github.com/alvyntech/pitoku/issues/29)) | **Open** |
+| Conferir a tela Sobre em aparelho | Os testes simulam o navegador e o app de e-mail. Falta abrir em modo avião, tocar na política depois de publicada e no e-mail, ouvir a tela e as licenças com leitor de tela e comparar a versão com a da loja ([#31](https://github.com/alvyntech/pitoku/issues/31)) | **Open** |
+| Licenças do que o Gradle e o CocoaPods baixam | A lista tem o OpenSSL e o Hermes, postos à mão. As outras, como as do AndroidX e as que o React Native usa por dentro, só aparecem ao compilar. Falta gerar a lista delas no primeiro build e completar antes de ir para as lojas | **Open** |
 | Conferir Hoje em aparelho | O layout foi calculado, e não visto. Falta ver os seis tipos em uma tela de 390 × 844, o calendário do sistema nos dois modos e a tela com leitor de tela e letra grande ([#16](https://github.com/alvyntech/pitoku/issues/16)) | **Open** |
 | Conferir o novo registro em aparelho | Os testes percorrem os seis tipos sobre um SQLite em arquivo, com outra conexão no lugar do app reaberto. Falta fechar o app à força com o banco cifrado, receber uma ligação no meio do texto, ver a volta para Hoje, o teclado, a letra grande e o leitor de tela ([#17](https://github.com/alvyntech/pitoku/issues/17)), e medir os 20 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)) | **Open** |
 | Conferir o Diário em aparelho | Os testes conferem os filtros e a consulta com 1.000 registros fictícios em um SQLite sem cifra, e montam a lista sem medir a rolagem. Falta rolar 1.000 registros com o banco cifrado em um celular simples e ver a tela com leitor de tela e letra grande ([#18](https://github.com/alvyntech/pitoku/issues/18)) | **Open** |
