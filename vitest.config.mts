@@ -11,7 +11,9 @@ export default defineConfig({
       'react-native': caminho('./tests/apoio/react-native.tsx'),
       '@react-native-community/datetimepicker': caminho('./tests/apoio/datetimepicker.ts'),
       'react-native-safe-area-context': caminho('./tests/apoio/react-native-safe-area-context.ts'),
+      'expo-clipboard': caminho('./tests/apoio/expo-clipboard.ts'),
       'expo-file-system': caminho('./tests/apoio/expo-arquivos.ts'),
+      'expo-print': caminho('./tests/apoio/expo-print.ts'),
       'expo-sharing': caminho('./tests/apoio/expo-sharing.ts'),
       'expo-sqlite': caminho('./tests/apoio/expo-sqlite.ts'),
       // A mesma interface e o mesmo OpenSSL, sem o módulo nativo.

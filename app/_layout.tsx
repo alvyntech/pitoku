@@ -1,5 +1,6 @@
 import { Stack, ThemeProvider } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
+import { useEffect } from 'react'
 
 import { useReduzirMovimento } from '@/design-system/useReduzirMovimento'
 import { useTemaDoFundo } from '@/features/abertura/useTemaDoFundo'
@@ -7,6 +8,7 @@ import { AparenciaProvider, useAparencia } from '@/features/aparencia/AparenciaP
 import { PortaDoBanco } from '@/features/banco/PortaDoBanco'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { PortaDoPerfil } from '@/features/perfil/PortaDoPerfil'
+import { apagarPdfs } from '@/features/reuniao/pdf'
 
 // Quem chega por um link direto, como pitoku://ajuda, também encontra as abas ao voltar.
 export const unstable_settings = { anchor: '(abas)' }
@@ -22,6 +24,8 @@ export default function Layout() {
 function App() {
   const { relerAparencia } = useAparencia()
   const reduzirMovimento = useReduzirMovimento()
+  // O app pode ter fechado logo depois de compartilhar um resumo.
+  useEffect(apagarPdfs, [])
 
   return (
     <ThemeProvider value={useTemaDoFundo()}>

@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros, o detalhe de cada registro com editar, histórico e apagar, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião com a prévia do resumo, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada, o apagar tudo, os Ajustes e a tela Sobre. O PDF e o envio do resumo ainda não existem. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros, o detalhe de cada registro com editar, histórico e apagar, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião com a prévia do resumo, o PDF e o texto para copiar, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada, o apagar tudo, os Ajustes e a tela Sobre. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -165,7 +165,7 @@ As regras são funções puras em `src/domain/`. A tela e o PDF só mostram o re
 | `montarResumo` | O resumo inteiro do período, em seções e itens com id | A tela, que pode esconder ou mudar um item sem tocar no diário |
 | `ajustarResumo` | O resumo com o que a família mudou ou escondeu, sem mudar o original | A tela, antes de `paginarResumo` e `textoDoResumo` |
 | `paginarResumo` | As linhas prontas de uma folha A4 e quantos itens ficaram fora | A prévia e o PDF, com as medidas de `FOLHA` |
-| `textoDoResumo` | O texto completo, com todos os itens | A tela, em **Ver o texto completo**. Depois, copiar e compartilhar |
+| `textoDoResumo` | O texto completo, com todos os itens | A tela, em **Ver o texto completo**, e o **Copiar o texto** |
 
 - As seções vêm sempre nesta ordem: O que funcionou, Dias na escola, Incidentes, Conversas, Apoios e Metas e perguntas. Só a primeira não pode ser desligada. Uma seção vazia continua na página e diz que não há registros.
 - O período filtra os registros e as semanas que tocam nele. As metas são as ativas de hoje, com as em aberto primeiro e a pergunta de `perguntaDaMeta`.
@@ -181,7 +181,7 @@ As regras são funções puras em `src/domain/`. A tela e o PDF só mostram o re
 5. As linhas que sobrarem voltam para os textos cortados, uma por vez para cada um.
 6. Cada seção diz quantos itens faltam, e o rodapé soma os que ficaram fora e os que aparecem só em parte.
 
-O app não mede a letra na tela. A largura de cada letra é um teto, conferido nos testes com a fonte Inter. Por isso o mesmo resumo dá a mesma página em qualquer aparelho. A prévia e o PDF devem usar a Inter e não podem quebrar as linhas de novo. Emoji e outros alfabetos têm só uma folga estimada.
+O app não mede a letra na tela. A largura de cada letra é um teto, conferido nos testes com a fonte Inter. Por isso o mesmo resumo dá a mesma página em qualquer aparelho. A prévia e o PDF usam a Inter e não quebram as linhas de novo. Emoji e outros alfabetos têm só uma folga estimada.
 
 ### A tela
 
@@ -196,6 +196,21 @@ Fica na aba Reunião, com as escolhas, a prévia e os itens, nesta ordem. **Deci
 - Se os fatos de um item mudarem depois da edição, como a contagem de dias em outro período, ele volta ao texto original, e a tela pede para conferir. A forma de mostrar a data não conta como mudança. A contagem dos dias e as respostas de um apoio são totais do período: trocar as datas já pede para conferir, mesmo que o número seja igual, porque a família pode ter citado o período no texto. A virada do dia também muda as datas de um período pronto.
 - Uma seção com todos os itens escondidos sai da folha, porque dizer que não há registros seria falso. “O que funcionou” continua e diz que nenhum exemplo foi incluído.
 - A pergunta de uma meta em aberto não pode ser editada. Dá para esconder a meta inteira.
+
+### O PDF e o texto
+
+**Compartilhar em PDF** fica logo abaixo da prévia, e **Copiar o texto**, dentro do texto completo. **Decided**
+
+- `htmlDaFolha` recebe a mesma página que a prévia desenha, já com as edições e sem os itens escondidos. O teste compara as linhas das duas.
+- A folha é um SVG que ocupa a largura do papel, dentro do HTML. Cada linha tem o lugar marcado, e por isso nenhuma quebra de novo. Também não importa quantos pontos cada sistema põe em uma página.
+- O desenho acaba 10 pontos antes do fim do papel, dentro da margem branca. É a folga para um arredondamento não criar uma segunda página.
+- Todo texto é escapado. A página não tem script nem endereço, e a política de segurança dela barra os dois. A Inter vai junto, em `letras.json`: `npm run letras` separa as letras latinas nos dois pesos usados. Um emoji ou outro alfabeto sai com uma fonte do aparelho.
+- O texto e o traço são em preto puro, porque o cinza sai pontilhado em uma impressora sem cor.
+- O `textZoom` fica em 100. Sem ele, o Android aumentaria a letra do papel junto com a do aparelho.
+- O arquivo se chama `resumo-da-reuniao-AAAA-MM-DD.pdf`, sem o apelido.
+- No iPhone, o PDF sai da pasta temporária quando a folha de compartilhamento fecha. No Android, um minuto depois de a pessoa voltar ao app: o sistema não diz se ela desistiu, e o outro app ainda pode estar lendo. Se algo falhar, sai na hora. O app também limpa a pasta antes de cada PDF e sempre que abre.
+- O texto copiado não aparece no aviso do Android nem vai para os outros aparelhos da Apple. O app não limpa a área de transferência depois.
+- No computador, o Chromium imprimiu a folha em uma página A4, também com 387 registros. **Falta ver em um iPhone e em um Android**, que usam outros motores, e no papel.
 
 ## Ajustes
 
@@ -228,12 +243,12 @@ Sai de Ajustes. Conta onde os dados ficam, o que acontece ao apagar o app e o qu
 - A versão é a do `app.json`, lida com `expo-constants`. O `expo prebuild` põe a mesma no projeto nativo, e é essa que a loja mostra. O número do build, que fica no EAS, não aparece.
 - As licenças são geradas por [`licencas.mjs`](../../scripts/licencas.mjs), e não escritas à mão. Ele junta o que o Metro põe no bundle, o que o Expo liga ao código nativo e o que vem dentro desses pacotes, como o SQLCipher e o OpenSSL. O `package.json` sozinho deixaria de fora mais da metade.
 - A lista não traz versões, para uma atualização sem mudança de licença não mexer no arquivo. O CI falha se ela ficar velha.
-- Quando o resumo em PDF existir, a frase sobre o que sai do aparelho precisa falar dele.
 
 ## Regras que os testes precisam cobrir
 
 - O resumo abre por “O que funcionou”, mesmo sem exemplos no período.
 - O resumo cabe em uma página A4. Quando há seleção, a prévia avisa e o texto completo traz tudo.
+- O PDF tem as linhas da prévia, o texto da família não vira código nele, e o arquivo sai do app também quando compartilhar falha.
 - O mesmo resumo dá sempre a mesma página, e a soma do que entrou com o que ficou fora é o total.
 - Toda meta ativa sem critério mostra a pergunta no plano e a leva ao resumo.
 - Arquivar uma meta não apaga registros nem revisões.

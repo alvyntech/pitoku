@@ -1,4 +1,4 @@
-import { conferirData, type Data } from './data'
+import { conferirData, dataDe, type Data } from './data'
 import { DadosInvalidos } from './dados-invalidos'
 import { emUmaLinha } from './linhas'
 import {
@@ -266,6 +266,9 @@ function itensDasMetas(metas: readonly Meta[], pergunta: string): ItemDoResumo[]
       .map((meta) => item(meta.id, juntar([meta.texto, meta.criterio]))),
   ]
 }
+
+/** Só a data: o nome do arquivo fica à vista de quem recebe e não pode trazer o apelido. */
+export const nomeDoPdf = (agora: Date): string => `resumo-da-reuniao-${dataDe(agora)}.pdf`
 
 /** O texto completo, com tudo o que a página possa ter deixado de fora. */
 export function textoDoResumo({ titulo, subtitulo, secoes, assinatura }: Resumo): string {

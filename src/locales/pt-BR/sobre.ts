@@ -6,7 +6,7 @@ export const sobre = () => ({
   onde: {
     titulo: 'Onde o diário fica',
     texto:
-      'Só neste aparelho, cifrado. Não há conta, anúncio nem medição de uso, e nós não recebemos o diário. Ele só sai daqui se você guardar ou compartilhar uma cópia.',
+      'Só neste aparelho, cifrado. Não há conta, anúncio nem medição de uso, e nós não recebemos o diário. Ele só sai daqui se você guardar uma cópia ou levar o resumo da reunião.',
   },
   aoApagar: {
     titulo: 'Se você apagar o app',

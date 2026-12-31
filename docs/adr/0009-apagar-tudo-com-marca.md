@@ -21,7 +21,7 @@ Apagar tudo (RF-08) mexe em lugares que não têm uma transação em comum: o co
 **O que conta como tudo**
 
 - A pasta do banco inteira, menos a marca: o banco, o `-journal`, o `-wal` e o `-shm`.
-- O cache do app, onde ficam a cópia compartilhada e, quando existir, o PDF da reunião. No iPhone, também a pasta `tmp`, para onde o sistema copia o arquivo escolhido em **Trazer uma cópia**.
+- O cache do app, onde ficam a cópia compartilhada e, até ser apagado, o PDF da reunião. No iPhone, também a pasta `tmp`, para onde o sistema copia o arquivo escolhido em **Trazer uma cópia**.
 - O sistema também escreve nessas pastas temporárias e pode não deixar apagar o que é dele. Isso só conta como falha se sobrar um `.pitoku` ou um `.pdf`. Uma imagem de tela que o sistema não deixe apagar não conta (veja as consequências).
 - O perfil fica no banco e sai com ele. As escolhas de aparência e movimento ficam em `pitoku.aparencia.json`, na mesma pasta, e saem no passo 4. Depois de cada abertura o app as lê de novo, e a tela volta ao padrão sem reiniciar.
 

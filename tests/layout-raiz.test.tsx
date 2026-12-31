@@ -11,6 +11,8 @@ const banco = {
   getFirstAsync: async () => ({ id: 'p1', apelido: 'Léo', anoEscolar: 8, localidade: 'br' }),
 }
 vi.mock('@/data/banco/banco', () => ({ abrirBanco: async () => ({ tipo: 'aberto', banco }) }))
+const apagarPdfs = vi.hoisted(() => vi.fn())
+vi.mock('@/features/reuniao/pdf', () => ({ apagarPdfs }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
 vi.mock('expo-router', () => ({
@@ -28,4 +30,10 @@ it.each([
   sistema.reduzirMovimento = reduzir
   const app = await renderizar(<Layout />)
   expect(todos(app, 'Stack')[0]?.props.screenOptions).toMatchObject({ animation })
+})
+
+it('ao abrir, tira o PDF que sobrou se o app fechou logo depois de compartilhar', async () => {
+  apagarPdfs.mockClear()
+  await renderizar(<Layout />)
+  expect(apagarPdfs).toHaveBeenCalledOnce()
 })
