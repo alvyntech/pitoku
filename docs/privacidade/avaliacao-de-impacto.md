@@ -102,7 +102,7 @@ O arquivo `.pitoku` leva o diário inteiro, inclusive versões antigas e rascunh
 
 ## PDF da reunião
 
-**Ainda não existe.** O desenho está no [plano técnico](../drafts/01-plano-tecnico-v1.md) e nas issues [#24](https://github.com/alvyntech/pitoku/issues/24), [#25](https://github.com/alvyntech/pitoku/issues/25) e [#26](https://github.com/alvyntech/pitoku/issues/26). Esta parte avalia o que está planejado e diz o que o código precisa cumprir.
+**Ainda não existe.** Por enquanto há só a prévia, que fica na tela e não sai do aparelho. O desenho está no [plano técnico](../drafts/01-plano-tecnico-v1.md) e nas issues [#24](https://github.com/alvyntech/pitoku/issues/24), [#25](https://github.com/alvyntech/pitoku/issues/25) e [#26](https://github.com/alvyntech/pitoku/issues/26). Esta parte avalia o que está planejado e diz o que o código precisa cumprir.
 
 É o caminho de maior risco, porque o documento é legível e feito para ser entregue.
 
@@ -171,7 +171,7 @@ A gravidade e a chance são uma estimativa da equipe, com as medidas de hoje. O 
 
 | Risco | Gravidade | Chance | Medida principal | Estado |
 |---|---|---|---|---|
-| O PDF chega a quem não devia | Alta | Média | Prévia, escolha das seções e aviso | A fazer, com o PDF |
+| O PDF chega a quem não devia | Alta | Média | Prévia, escolha das seções e aviso | A prévia e a escolha estão prontas. O aviso vem com o PDF |
 | Outra pessoa abre o app em um celular desbloqueado, inclusive o próprio jovem ou alguém com quem há conflito | Alta | Média | Bloqueio do aparelho. Uma trava própria não está na v1 | Aceito por ora. Perguntar às famílias no beta |
 | Uma captura do beta mostra o diário | Alta | Média | Pedir que não enviem e apagar o que chegar | Proposta |
 | Perda do diário com o celular | Média | Média | Cópia com senha e avisos | Feito |

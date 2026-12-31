@@ -14,6 +14,7 @@ Regras para quem desenha ou programa as telas. As que têm número vêm do [PRD,
 ## Letra grande
 
 - O texto acompanha o tamanho escolhido no sistema, sem limite. Nada de `numberOfLines`, `maxFontSizeMultiplier` ou altura fixa em volta de um texto.
+- A exceção é a folha da prévia do resumo, que é o desenho de um A4. Ela sempre oferece **Ampliar a folha** e **Ver o texto completo**, que seguem o tamanho do sistema.
 - Texto ao lado de ícone ou botão quebra em várias linhas (`flexShrink: 1`).
 - Toda tela rola. O aviso com Desfazer fica depois da área que rola, e não por cima do conteúdo.
 
@@ -36,6 +37,12 @@ Os [componentes](../../../src/design-system/README.md) já seguem estas regras.
 - Depois de guardar, Hoje confirma e oferece **Desfazer**.
 - Editar mantém a versão anterior, com data e hora.
 - Apagar um registro oferece **Desfazer**, sem relógio: vale até sair da tela ou fechar o aviso. Apagar tudo pede duas confirmações.
+
+## Preparar a reunião
+
+- Nada sai do aparelho antes de a família ver a folha que a escola vai receber.
+- Mudar ou esconder um item vale só para o resumo. A tela diz que o diário continua como está.
+- Quando algo fica fora da folha, diga quantos itens e mostre como ver todos.
 
 ## Tom
 

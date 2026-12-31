@@ -1,6 +1,6 @@
 # Do diário ao resumo da reunião
 
-A prévia e o PDF saem do mesmo conteúdo, para que a família imprima o que viu na tela. O gerador já existe em `src/domain/`. A tela e o PDF ainda são planejados.
+A prévia e o PDF saem do mesmo conteúdo, para que a família imprima o que viu na tela. O gerador e a tela já existem. Copiar o texto e exportar o PDF ainda são planejados.
 
 ```mermaid
 sequenceDiagram
@@ -9,11 +9,14 @@ sequenceDiagram
     participant R as Gerador do resumo
     participant D as Banco cifrado
     participant P as expo-print
-    F->>T: escolhe período e seções
     T->>D: busca registros, metas, apoios e revisões
     D-->>T: fatos
+    F->>T: escolhe período e seções
     T->>R: montarResumo
     R-->>T: resumo inteiro, com "O que funcionou" primeiro
+    F->>T: muda ou esconde um item, só no resumo
+    T->>R: ajustarResumo
+    R-->>T: resumo com os ajustes
     T->>R: paginarResumo
     R-->>T: linhas de uma folha A4 e quantos itens ficaram fora
     alt cabe em uma página
