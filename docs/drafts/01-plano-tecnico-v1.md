@@ -319,6 +319,13 @@ Sai de Ajustes. Conta onde os dados ficam, o que acontece ao apagar o app e o qu
 | Capturar a rede e revisar a política | A [avaliação de impacto](../privacidade/avaliacao-de-impacto.md) está escrita, a [política](https://pitoku.alvyntech.com/privacidade/) está no ar, e as bibliotecas foram auditadas no código. Falta capturar a rede com um build de lançamento e passar pela revisão jurídica ([#40](https://github.com/alvyntech/pitoku/issues/40), [#41](https://github.com/alvyntech/pitoku/issues/41)) | **Open** |
 | Beta e lojas | Apple Developer: organização maarkN Dev Solutions LTDA; Google Play: organização Alvyn Tech. Pitoku existe nas duas lojas com `com.alvyntech.pitoku`. A exigência de pelo menos 12 testadores em teste fechado por 14 dias contínuos se aplica a contas pessoais do Google Play criadas após 13/11/2023, não à conta organizacional usada. Ainda falta definir acessos e verificar credenciais no repositório ([#39](https://github.com/alvyntech/pitoku/issues/39)). | **Open** |
 
+## Testes nas lojas
+
+No TestFlight, o build precisa ser enviado e elegível, com o identificador no perfil de provisionamento; é preciso verificar a documentação de criptografia e exportação aplicável. Até 100 usuários do App Store Connect com acesso ao conteúdo podem testar internamente e até 10.000 pessoas externamente. O primeiro build enviado a um grupo externo passa por revisão; os testes começam após aprovação. Cada build pode ser testado por até 90 dias. Fonte: [TestFlight Overview](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/).
+
+Fonte para a regra de contas pessoais no Google Play: [https://support.google.com/googleplay/android-developer/answer/14151465?hl=en](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en).
+
+
 ## Estimativa
 
 O plano original previa cerca de 220 horas para a fase 1, com 20 horas por semana de uma pessoa, em três idiomas. A v1 em um idioma tende a custar menos, mas isso não foi reestimado.
