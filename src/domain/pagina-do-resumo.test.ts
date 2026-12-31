@@ -18,6 +18,7 @@ const lista = (
   Array.from({ length: n }, (_, i) => ({
     id: `${prefixo}${i}`,
     texto,
+    fatos: texto,
     pergunta: null,
     prioritario: false,
     ...outros,

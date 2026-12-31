@@ -12,7 +12,6 @@ A moldura das telas vem pronta de [`navegacao/`](navegacao):
 |---|---|
 | `TelaDeAba` | Moldura das quatro abas, com o menu e o título. Uma lista longa entra por `lista`, e não por `children`: dentro de outra rolagem, ela montaria todos os itens de uma vez |
 | `TelaEmpilhada` | Moldura do que abre por cima das abas, com o botão de voltar. Use `modal` no que se fecha com X |
-| `EmConstrucao` | Conteúdo provisório. Sai quando a tela ganha o conteúdo de verdade |
 | `useConfirmarSaida` | Pergunta antes de sair com texto não guardado |
 
 ## Texto não guardado

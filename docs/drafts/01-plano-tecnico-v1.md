@@ -1,6 +1,6 @@
 # Plano técnico da v1
 
-Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros, o detalhe de cada registro com editar, histórico e apagar, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião provisória, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada, o apagar tudo, os Ajustes e a tela Sobre. As regras do resumo da reunião também existem, ainda sem tela. As etapas estão nas issues do repositório.
+Como pretendemos construir a [fase 1 do PRD](../prd-pitoku.md#5-requisitos-funcionais-por-fase). Parte do plano do Diário do IEP, de 13/12/2026, ajustado para começar pelo Brasil. Por enquanto existem o projeto Expo, as boas-vindas, a tela Hoje com o Dia completo, os formulários dos seis tipos de registro, o Diário com filtros, o detalhe de cada registro com editar, histórico e apagar, as metas e os apoios do plano, a revisão semanal dos apoios, a aba Reunião com a prévia do resumo, a Ajuda com as palavras da escola e os canais oficiais, a base de textos e localidades, os componentes visuais, o banco com as regras e os repositórios, a cópia cifrada, o apagar tudo, os Ajustes e a tela Sobre. O PDF e o envio do resumo ainda não existem. As etapas estão nas issues do repositório.
 
 ## O que a v1 entrega
 
@@ -163,8 +163,9 @@ As regras são funções puras em `src/domain/`. A tela e o PDF só mostram o re
 | Função | O que devolve | Quem usa |
 |---|---|---|
 | `montarResumo` | O resumo inteiro do período, em seções e itens com id | A tela, que pode esconder ou mudar um item sem tocar no diário |
+| `ajustarResumo` | O resumo com o que a família mudou ou escondeu, sem mudar o original | A tela, antes de `paginarResumo` e `textoDoResumo` |
 | `paginarResumo` | As linhas prontas de uma folha A4 e quantos itens ficaram fora | A prévia e o PDF, com as medidas de `FOLHA` |
-| `textoDoResumo` | O texto completo, com todos os itens | Copiar e compartilhar |
+| `textoDoResumo` | O texto completo, com todos os itens | A tela, em **Ver o texto completo**. Depois, copiar e compartilhar |
 
 - As seções vêm sempre nesta ordem: O que funcionou, Dias na escola, Incidentes, Conversas, Apoios e Metas e perguntas. Só a primeira não pode ser desligada. Uma seção vazia continua na página e diz que não há registros.
 - O período filtra os registros e as semanas que tocam nele. As metas são as ativas de hoje, com as em aberto primeiro e a pergunta de `perguntaDaMeta`.
@@ -181,6 +182,20 @@ As regras são funções puras em `src/domain/`. A tela e o PDF só mostram o re
 6. Cada seção diz quantos itens faltam, e o rodapé soma os que ficaram fora e os que aparecem só em parte.
 
 O app não mede a letra na tela. A largura de cada letra é um teto, conferido nos testes com a fonte Inter. Por isso o mesmo resumo dá a mesma página em qualquer aparelho. A prévia e o PDF devem usar a Inter e não podem quebrar as linhas de novo. Emoji e outros alfabetos têm só uma folga estimada.
+
+### A tela
+
+Fica na aba Reunião, com as escolhas, a prévia e os itens, nesta ordem. **Decided**
+
+- O período pode ser as últimas 4 semanas, que é o padrão, as últimas 12 semanas, este ano desde janeiro ou datas próprias. Os prontos acabam hoje, com o dia de hoje, e as datas próprias não passam dele. As datas próprias começam pelo período que estava à vista.
+- A tela lê o diário inteiro ao abrir e ao voltar para ela. Trocar o período ou as seções só refaz a conta, e por isso a prévia muda na hora. Se a leitura falhar, não aparece folha nenhuma: uma prévia velha poderia levar algo que a família já corrigiu.
+- A prévia desenha as linhas de `paginarResumo`, em preto sobre branco nos dois modos. A folha inteira cabe na largura da tela. **Ampliar a folha** deixa a letra do tamanho da do app, e **Ver o texto completo** mostra tudo sem cortes.
+- O aviso de quantos itens ficaram fora aparece antes da folha e também dentro dela. Na lista, cada item que não entrou tem uma etiqueta.
+- Editar ou esconder um item vale só para o resumo, e nada disso é escrito no banco. Os ajustes ficam na memória e somem quando o app fecha. A tela avisa.
+- Um ajuste continua quando o item sai do período ou da seção e depois volta.
+- Se os fatos de um item mudarem depois da edição, como a contagem de dias em outro período, ele volta ao texto original, e a tela pede para conferir. A forma de mostrar a data não conta como mudança. A contagem dos dias e as respostas de um apoio são totais do período: trocar as datas já pede para conferir, mesmo que o número seja igual, porque a família pode ter citado o período no texto. A virada do dia também muda as datas de um período pronto.
+- Uma seção com todos os itens escondidos sai da folha, porque dizer que não há registros seria falso. “O que funcionou” continua e diz que nenhum exemplo foi incluído.
+- A pergunta de uma meta em aberto não pode ser editada. Dá para esconder a meta inteira.
 
 ## Ajustes
 

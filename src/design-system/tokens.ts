@@ -32,6 +32,9 @@ const claro = {
   veu: '#19133266',
 }
 
+/** A folha da reunião é papel impresso em preto e branco: igual nos dois modos. */
+export const PAPEL = { fundo: '#ffffff', texto: '#1a1a1a', linha: '#767676' }
+
 export type Cores = typeof claro
 export type Cor = keyof Cores
 

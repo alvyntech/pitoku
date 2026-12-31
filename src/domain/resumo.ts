@@ -52,6 +52,12 @@ export type ItemDoResumo = {
   /** O id do registro, do apoio ou da meta. A linha das contagens usa `contagem`. */
   id: string
   texto: string
+  /**
+   * O que a linha diz, sem depender de como o período mostra as datas. Um total do período leva junto as
+   * datas dele: a mesma contagem em outro período é outro fato. Se mudar, uma edição feita antes fala de
+   * outros fatos (veja `ajustes-do-resumo.ts`).
+   */
+  fatos: string
   /** A pergunta de uma meta em aberto. Fica em linha própria e nunca é cortada. */
   pergunta: string | null
   /** Entra na página antes dos outros quando não cabe tudo. */
@@ -106,10 +112,19 @@ const juntar = (partes: readonly (string | null | undefined | false)[]) =>
 const item = (id: string, texto: string, outros: Partial<ItemDoResumo> = {}): ItemDoResumo => ({
   id,
   texto: emUmaLinha(texto),
+  fatos: emUmaLinha(texto),
   pergunta: null,
   prioritario: false,
   ...outros,
 })
+
+/** Uma linha que soma o período inteiro, como a contagem dos dias e as respostas de um apoio. */
+const total = (
+  id: string,
+  texto: string,
+  { inicio, fim }: Pick<OpcoesDoResumo, 'inicio' | 'fim'>,
+  outros: Partial<ItemDoResumo> = {},
+) => item(id, texto, { fatos: emUmaLinha(juntar([inicio, fim, texto])), ...outros })
 
 const comparar = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 /** Do mais recente ao mais antigo, com um desempate que não depende da ordem de chegada. */
@@ -136,7 +151,7 @@ export function montarResumo(
     dias: () => {
       const contagem = contarDias(doPeriodo, resumo)
       return [
-        ...(contagem ? [item('contagem', contagem, { prioritario: true })] : []),
+        ...(contagem ? [total('contagem', contagem, { inicio, fim }, { prioritario: true })] : []),
         // Um dia completo já está na contagem. Só entra na lista quando a família escreveu algo nele.
         ...doTipo('dia_completo', 'dia_encurtado', 'ficar_em_casa')
           .filter(({ tipo, nota }) => tipo !== 'dia_completo' || nota)
@@ -172,7 +187,7 @@ function linhaDoRegistro(
 ) {
   const nomeDoApoio = new Map(apoios.map(({ id, texto }) => [id, texto]))
 
-  return (registro: Registro, comTipo = false): ItemDoResumo => {
+  const escrever = (registro: Registro, comTipo: boolean, comAno: boolean): string => {
     const { data, tipo, papel, meio, horasFora, respondidaEm, apoioId, nota } = registro
     // A resposta pode ser posterior ao período e cair em outro ano.
     const respostaComAno = comAno || respondidaEm?.slice(0, 4) !== data.slice(0, 4)
@@ -183,18 +198,20 @@ function linhaDoRegistro(
       apoioId !== null && nomeDoApoio.get(apoioId),
       nota,
     ])
-    return item(
-      registro.id,
-      juntar([
-        // Vem antes do texto da família, para continuar na página quando ele é cortado.
-        registro.aguardandoResposta && textos.aguardando,
-        resumo.dia(data, comAno),
-        (comTipo || !detalhes) && textos.tipos[tipo].titulo,
-        respondidaEm && resumo.respondidaEm(resumo.dia(respondidaEm, respostaComAno)),
-        detalhes,
-      ]),
-    )
+    return juntar([
+      // Vem antes do texto da família, para continuar na página quando ele é cortado.
+      registro.aguardandoResposta && textos.aguardando,
+      resumo.dia(data, comAno),
+      (comTipo || !detalhes) && textos.tipos[tipo].titulo,
+      respondidaEm && resumo.respondidaEm(resumo.dia(respondidaEm, respostaComAno)),
+      detalhes,
+    ])
   }
+
+  return (registro: Registro, comTipo = false): ItemDoResumo =>
+    item(registro.id, escrever(registro, comTipo, comAno), {
+      fatos: emUmaLinha(escrever(registro, comTipo, true)),
+    })
 }
 
 /** Um tipo sem registro não aparece como zero: pode só não ter sido anotado. */
@@ -230,7 +247,8 @@ function itensDosApoios(
       const semanas = respostas.filter((revisao) => revisao.resposta === resposta).length
       return semanas > 0 ? [resumo.respostaDoApoio(semana.respostas[resposta], semanas)] : []
     })
-    return [item(id, juntar([texto, contagem.join(', ') || resumo.apoioSemResposta]))]
+    const linha = juntar([texto, contagem.join(', ') || resumo.apoioSemResposta])
+    return [total(id, linha, { inicio, fim })]
   })
 }
 

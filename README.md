@@ -2,7 +2,7 @@
 
 Diário local para famílias acompanharem o plano escolar individualizado (**PEI/PAEE** no Brasil). A família anota em poucos toques o que aconteceu na escola e o que ajudou, e leva um resumo de uma página para a reunião.
 
-**Situação:** protótipo pronto, app no começo: ele já cria o diário com apelido e ano escolar, guarda os seis tipos de registro e as metas e os apoios do plano escolar, mostra o diário com filtros, edita registros com histórico, apaga com Desfazer, marca por semana quais apoios aconteceram, abre a Ajuda, guarda e restaura uma cópia com senha, apaga tudo, deixa mudar o perfil e a aparência em Ajustes e conta, em Sobre o Pitoku, onde os dados ficam e o que ele não faz. A aba Reunião ainda é provisória. A v1 é a fase 1 do [PRD](docs/prd-pitoku.md), para iOS e Android, em português do Brasil.
+**Situação:** protótipo pronto, app no começo: ele já cria o diário com apelido e ano escolar, guarda os seis tipos de registro e as metas e os apoios do plano escolar, mostra o diário com filtros, edita registros com histórico, apaga com Desfazer, marca por semana quais apoios aconteceram, mostra a prévia do resumo da reunião, com o período, as seções e os itens que a família escolher, abre a Ajuda, guarda e restaura uma cópia com senha, apaga tudo, deixa mudar o perfil e a aparência em Ajustes e conta, em Sobre o Pitoku, onde os dados ficam e o que ele não faz. O PDF e o envio do resumo ainda não existem. A v1 é a fase 1 do [PRD](docs/prd-pitoku.md), para iOS e Android, em português do Brasil.
 
 [Site](https://pitoku.alvyntech.com) · [Protótipo](docs/prototype/README.md) · [Página na Alvyn Tech](https://alvyntech.com/pitoku/) · [Issues da v1](https://github.com/alvyntech/pitoku/issues)
 

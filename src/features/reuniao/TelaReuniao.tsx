@@ -1,13 +1,74 @@
-import { useTextos } from '@/features/localidade/LocalidadeProvider'
-import { EmConstrucao } from '@/features/navegacao/EmConstrucao'
-import { TelaDeAba } from '@/features/navegacao/TelaDeAba'
+import { useState } from 'react'
 
+import { Botao } from '@/design-system/Botao'
+import { Cartao } from '@/design-system/Cartao'
+import { MensagemDeErro } from '@/design-system/MensagemDeErro'
+import { Texto } from '@/design-system/Texto'
+import type { ItemAjustado } from '@/domain/ajustes-do-resumo'
+import { useTextos } from '@/features/localidade/LocalidadeProvider'
+import { TelaDeAba } from '@/features/navegacao/TelaDeAba'
+import { Escolhas } from './Escolhas'
+import { FolhaDaEdicao } from './FolhaDaEdicao'
+import { ItensDaSecao } from './ItensDaSecao'
+import { Previa } from './Previa'
+import { useReuniao } from './useReuniao'
+
+/** A família escolhe o que leva e vê a folha antes de qualquer coisa sair do aparelho. */
 export function TelaReuniao() {
   const { reuniao } = useTextos()
+  const { montado, periodo, ...tela } = useReuniao()
+  const [emEdicao, setEmEdicao] = useState<ItemAjustado | null>(null)
+  const secoesComItens = montado?.secoes.filter(({ itens }) => itens.length > 0) ?? []
 
   return (
     <TelaDeAba titulo={reuniao.titulo}>
-      <EmConstrucao descricao={reuniao.descricao} />
+      <Texto>{reuniao.introducao}</Texto>
+      <Escolhas
+        hoje={tela.hoje}
+        escolha={tela.escolha}
+        periodo={periodo}
+        aoEscolherPeriodo={tela.escolherPeriodo}
+        aoMudarDatas={tela.mudarDatas}
+        secoes={tela.secoes}
+        aoEscolherSecoes={tela.escolherSecoes}
+      />
+
+      {tela.naoLeu && (
+        <Cartao>
+          <MensagemDeErro texto={reuniao.naoLeu} />
+          <Botao tipo="secundario" rotulo={reuniao.tentarDeNovo} aoTocar={() => void tela.ler()} />
+        </Cartao>
+      )}
+
+      {montado && <Previa montado={montado} periodo={periodo} />}
+
+      {montado && secoesComItens.length > 0 && (
+        <>
+          <Texto variante="secao" cabecalho>
+            {reuniao.itens.titulo}
+          </Texto>
+          <Texto cor="textoSecundario">{reuniao.itens.ajuda}</Texto>
+          {secoesComItens.map((secao) => (
+            <ItensDaSecao
+              key={secao.id}
+              secao={secao}
+              naPagina={montado.pagina.secoes.find(({ id }) => id === secao.id)}
+              aoEditar={setEmEdicao}
+              aoEsconder={tela.esconder}
+              aoMostrar={tela.mostrar}
+              aoVoltarAoOriginal={tela.voltarAoOriginal}
+            />
+          ))}
+        </>
+      )}
+
+      {emEdicao && (
+        <FolhaDaEdicao
+          item={emEdicao}
+          aoUsar={(texto) => tela.editar(emEdicao, texto)}
+          aoFechar={() => setEmEdicao(null)}
+        />
+      )}
     </TelaDeAba>
   )
 }
