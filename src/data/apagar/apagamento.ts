@@ -27,9 +27,11 @@ export async function pedirApagamento(partes: PartesDoApagamento): Promise<void>
   if (!(await partes.marcado())) throw new Error('O pedido de apagar não foi guardado')
 }
 
-/** `false` se algo sobrou. A marca fica, e a próxima chamada tenta tudo de novo. */
-export async function terminarApagamento(partes: PartesDoApagamento): Promise<boolean> {
-  if (!(await partes.marcado())) return true
+/** `sobrou`: a marca fica, e a próxima chamada tenta tudo de novo. */
+export type FimDoApagamento = 'sem-pedido' | 'apagou' | 'sobrou'
+
+export async function terminarApagamento(partes: PartesDoApagamento): Promise<FimDoApagamento> {
+  if (!(await partes.marcado())) return 'sem-pedido'
 
   let sobrou = false
   // A chave sai antes do arquivo: a partir daí, o que ainda estiver no disco não abre mais.
@@ -41,9 +43,9 @@ export async function terminarApagamento(partes: PartesDoApagamento): Promise<bo
       sobrou = true
     }
   }
-  if (sobrou) return false
+  if (sobrou) return 'sobrou'
 
   await partes.desmarcar().catch(() => undefined)
   // Com a marca ainda no lugar, o próximo diário seria apagado na abertura seguinte.
-  return !(await partes.marcado())
+  return (await partes.marcado()) ? 'sobrou' : 'apagou'
 }

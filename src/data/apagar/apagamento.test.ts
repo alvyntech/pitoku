@@ -71,7 +71,7 @@ const PASSOS = [
 it('marca antes de tudo, tira a chave antes do banco e só desmarca no fim', async () => {
   const aparelho = new Aparelho()
   await pedirApagamento(aparelho.partes)
-  expect(await terminarApagamento(aparelho.partes)).toBe(true)
+  expect(await terminarApagamento(aparelho.partes)).toBe('apagou')
   expect(aparelho.feitos).toEqual(['marcar', ...PASSOS])
   expect(aparelho.guardado).toEqual(VAZIO)
   expect(aparelho.marca).toBe(false)
@@ -79,7 +79,7 @@ it('marca antes de tudo, tira a chave antes do banco e só desmarca no fim', asy
 
 it('sem pedido, não toca em nada', async () => {
   const aparelho = new Aparelho()
-  expect(await terminarApagamento(aparelho.partes)).toBe(true)
+  expect(await terminarApagamento(aparelho.partes)).toBe('sem-pedido')
   expect(aparelho.feitos).toEqual([])
   expect(aparelho.guardado).toEqual(TUDO)
 })
@@ -89,7 +89,7 @@ it('se a marca não ficar guardada, avisa e não apaga nada, nem na próxima abe
   aparelho.falham.add('marcar')
   await expect(pedirApagamento(aparelho.partes)).rejects.toThrow()
   aparelho.reabrir()
-  expect(await terminarApagamento(aparelho.partes)).toBe(true)
+  expect(await terminarApagamento(aparelho.partes)).toBe('sem-pedido')
   expect(aparelho.guardado).toEqual(TUDO)
 })
 
@@ -108,7 +108,8 @@ describe.each(PASSOS)('no passo %s', (passo) => {
       aparelho[quando] = passo
       await aparelho.apagarAteFechar()
       aparelho.reabrir()
-      expect(await terminarApagamento(aparelho.partes)).toBe(true)
+      // Se só faltava saber que a marca saiu, já não há pedido.
+      expect(await terminarApagamento(aparelho.partes)).not.toBe('sobrou')
       expect(aparelho.guardado).toEqual(VAZIO)
       expect(aparelho.marca).toBe(false)
     },
@@ -118,12 +119,12 @@ describe.each(PASSOS)('no passo %s', (passo) => {
     const aparelho = new Aparelho()
     aparelho.falham.add(passo)
     await pedirApagamento(aparelho.partes)
-    expect(await terminarApagamento(aparelho.partes)).toBe(false)
+    expect(await terminarApagamento(aparelho.partes)).toBe('sobrou')
     expect(aparelho.marca).toBe(true)
     expect(aparelho.feitos).toContain('apagarTemporarios')
 
     aparelho.falham.clear()
-    expect(await terminarApagamento(aparelho.partes)).toBe(true)
+    expect(await terminarApagamento(aparelho.partes)).toBe('apagou')
     expect(aparelho.guardado).toEqual(VAZIO)
     expect(aparelho.marca).toBe(false)
   })

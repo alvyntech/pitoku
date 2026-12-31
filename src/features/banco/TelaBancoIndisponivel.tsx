@@ -10,14 +10,21 @@ import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 interface Props {
   falha: FalhaAoAbrir
+  /** O diário de antes já foi apagado, a pedido da família. O que não abriu foi o novo. */
+  depoisDeApagar?: boolean
   tentando: boolean
   aoTentarDeNovo: () => void
 }
 
-export function TelaBancoIndisponivel({ falha, tentando, aoTentarDeNovo }: Props) {
+export function TelaBancoIndisponivel({
+  falha,
+  depoisDeApagar = false,
+  tentando,
+  aoTentarDeNovo,
+}: Props) {
   const cores = useCores()
   const { banco } = useTextos()
-  const { titulo, paragrafos } = banco.falhas[falha]
+  const { titulo, paragrafos } = (depoisDeApagar ? banco.falhasDepoisDeApagar : banco.falhas)[falha]
 
   return (
     <SafeAreaView style={[estilos.tela, { backgroundColor: cores.fundo }]}>

@@ -4,7 +4,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-import { MIGRACOES } from '@/data/banco/migracoes'
+import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
+import { migrar } from '@/data/banco/migrar'
 
 // A política promete que o app não envia o diário nem mede o uso. Estes testes acusam a mudança que
 // tornaria isso falso sem ninguém reler docs/privacidade/ e site/privacidade/.
@@ -75,9 +76,75 @@ describe('código do app', () => {
   })
 })
 
-it('a avaliação de impacto diz o que cada tabela guarda', () => {
-  const mapa = ler('docs/privacidade/avaliacao-de-impacto.md')
-  const tabelas = [...MIGRACOES.join('\n').matchAll(/CREATE TABLE (\w+)/g)].map(([, nome]) => nome)
-  expect(tabelas.length).toBeGreaterThan(0)
-  for (const tabela of tabelas) expect(mapa).toContain(`| \`${tabela}\` |`)
+describe('o que cada coluna guarda', () => {
+  const SORTEADO = ['códigos sorteados', 'códigos sorteados'] as const
+
+  // Como a política e a avaliação chamam cada coluna. Uma coluna nova só passa depois de entrar aqui
+  // e nos dois textos.
+  const COLUNAS: Record<string, readonly [naPolitica: string, naAvaliacao: string]> = {
+    'perfil.id': SORTEADO,
+    'perfil.apelido': ['um apelido', 'Apelido'],
+    'perfil.ano_escolar': ['o ano escolar', 'ano escolar'],
+    'perfil.localidade': ['o país da escola', 'país'],
+    'perfil.criado_em': ['o dia e a hora em que o diário', 'quando o diário foi criado'],
+    'meta.id': SORTEADO,
+    'meta.perfil_id': SORTEADO,
+    'meta.texto': ['as metas', 'A meta'],
+    'meta.criterio': ['o critério de cada meta', 'o critério'],
+    'meta.arquivada': ['o que já foi arquivado', 'se foi arquivada'],
+    'meta.criado_em': ['cada meta, cada apoio e cada registro foram guardados', 'foi guardada'],
+    'apoio.id': SORTEADO,
+    'apoio.perfil_id': SORTEADO,
+    'apoio.texto': ['os apoios do plano escolar', 'O apoio combinado'],
+    'apoio.arquivado': ['o que já foi arquivado', 'se foi arquivado'],
+    'apoio.criado_em': ['cada apoio e cada registro foram guardados', 'quando foi guardado'],
+    'revisao_semanal.apoio_id': ['cada apoio aconteceu', 'por apoio'],
+    'revisao_semanal.semana': ['por semana', 'semana'],
+    'revisao_semanal.resposta': ['se cada apoio aconteceu', 'Sim, Em parte, Não ou Não sei'],
+    'registro.id': SORTEADO,
+    'registro.perfil_id': SORTEADO,
+    'registro.tipo': ['o tipo', 'Tipo'],
+    'registro.data': ['a data', 'data'],
+    'registro.nota': ['a sua observação', 'texto livre'],
+    'registro.papel': ['quem participou', 'papel'],
+    'registro.meio': ['em uma conversa, também o meio', 'meio da conversa'],
+    'registro.horas_fora': ['as horas fora', 'horas fora'],
+    'registro.aguardando_resposta': ['se falta resposta', 'resposta pendente'],
+    'registro.respondida_em': ['o dia da resposta', 'dia da resposta'],
+    'registro.apoio_id': ['o apoio que ajudou', 'apoio que ajudou'],
+    'registro.criado_em': ['cada registro foram guardados', 'quando foi guardado'],
+    'registro_versao.id': SORTEADO,
+    'registro_versao.registro_id': SORTEADO,
+    'registro_versao.conteudo': ['como um registro era antes', 'Como o registro era antes'],
+    'registro_versao.alterado_em': ['quando cada registro foi mudado', 'quando foi mudado'],
+    'rascunho.perfil_id': SORTEADO,
+    'rascunho.conteudo': ['o registro que você ainda está escrevendo', 'está sendo escrito'],
+  }
+
+  const [, politica] = /<h2 id="guarda">(.*?)<\/section>/s.exec(ler('site/privacidade/index.html'))!
+  const avaliacao = ler('docs/privacidade/avaliacao-de-impacto.md')
+  /** Só a célula que diz o que a tabela guarda. */
+  const naTabela = (tabela: string) =>
+    avaliacao
+      .split('\n')
+      .find((linha) => linha.startsWith(`| \`${tabela}\` |`))
+      ?.split('|')[2]
+
+  it('o mapa tem todas as colunas do banco, e nenhuma que saiu', async () => {
+    const conexao = conexaoDeTeste()
+    await migrar(conexao)
+    const linhas = await conexao.getAllAsync<{ coluna: string }>(
+      `SELECT t.name || '.' || c.name AS coluna
+       FROM pragma_table_list t JOIN pragma_table_info(t.name) c
+       WHERE t.schema = 'main' AND t.type = 'table' AND t.name NOT LIKE 'sqlite_%'`,
+      [],
+    )
+    expect(Object.keys(COLUNAS).sort()).toEqual(linhas.map(({ coluna }) => coluna).sort())
+  })
+
+  it.each(Object.entries(COLUNAS))('%s está nos dois textos', (coluna, textos) => {
+    const [naPolitica, naAvaliacao] = textos
+    expect(politica).toContain(naPolitica)
+    expect(textos === SORTEADO ? avaliacao : naTabela(coluna.split('.')[0]!)).toContain(naAvaliacao)
+  })
 })

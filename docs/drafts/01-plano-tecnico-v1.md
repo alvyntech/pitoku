@@ -21,7 +21,7 @@ RF-01 a RF-09: um perfil, plano, registros, revisão semanal, linha do tempo, re
 | PDF | HTML em `expo-print` (`printToFileAsync`) e `expo-sharing` | **Decided** |
 | Textos | [Arquivos por idioma](../../src/locales/README.md), separados dos [pacotes de localidade](../../src/localidades/README.md), em TypeScript e sem biblioteca | **Decided** |
 | Testes | Vitest nas regras, sem simulador. `test-renderer` onde o comportamento depende do React. `yoga-layout`, o motor de layout do React Native, onde algo precisa caber na tela | **Decided** |
-| Verificação | GitHub Actions em cada pull request e na `main`: tipos, lint, formatação, testes e bundle, sem publicar | **Decided** |
+| Verificação | GitHub Actions em cada pull request e na `main`: tipos, lint, formatação, testes e bundle, sem publicar. Está escrita, mas [ainda não rodou](#em-aberto) | **Decided** |
 | Builds | EAS, com numeração remota | **Decided** |
 
 ## Estrutura
@@ -34,7 +34,7 @@ A v1 traz só o Brasil. O PRD pede cinco localidades, mas os termos de Ontário,
 
 - Os quatro pacotes não estão no código nem aparecem na escolha. O texto deles está só no protótipo.
 - Cada um entra depois como um arquivo em `src/localidades/`, quando os termos forem revisados. As telas não mudam.
-- Os textos recebem os termos por parâmetro. Trocar a localidade refaz todos de uma vez, sem reiniciar.
+- Os textos recebem os termos por parâmetro. Trocar a localidade refaz todos de uma vez, sem reiniciar. Isso está pronto e testado, mas nenhuma tela oferece a troca: a escolha em Ajustes [fica para a segunda localidade](#em-aberto).
 - A Ajuda vem inteira no app. Cada texto mostra a fonte e a data, e [quem prepara a versão confere tudo](../../src/localidades/README.md#conferir-as-fontes) antes de cada envio às lojas, em janeiro e em julho.
 - O perfil guarda o código da localidade e a posição do ano escolar, e não o nome. Assim a troca muda o que aparece, e não os registros.
 
@@ -51,7 +51,7 @@ Uma tela só, em vez das três do protótipo, para chegar ao primeiro registro e
 
 Segue a variante A do protótipo, com os seis tipos à vista. **Decided**
 
-- **Dia completo** é guardado no toque, com Desfazer. Um dia que já está como completo não é guardado de novo: a tela avisa.
+- **Dia completo** é guardado no toque, com Desfazer. Depois de desfazer, **Trazer de volta** devolve o registro igual, até fechar o aviso, guardar outro registro ou sair da tela. Um dia que já está como completo não é guardado de novo: a tela avisa.
 - Os outros cinco tipos abrem `/novo-registro` com `tipo` e `data` no endereço.
 - A data vai só até hoje. Quando o dia vira, mesmo com a tela aberta, a data passa para a nova.
 - “Aguardando resposta” lista todas as conversas pendentes, sem contar há quantos dias. “Últimos registros” mostra três.
@@ -81,7 +81,7 @@ Um formulário só, em `/novo-registro`, que mostra os campos de `CAMPOS_DO_TIPO
 - **Trocar o tipo** mantém o que foi escrito. Vão para o diário só os campos do tipo final.
 - Em Registrar, **Dia completo** também abre o formulário, com data e observação. A regra de não repetir o dia é a mesma de Hoje.
 - As horas aceitam “1,5” ou “1.5”, de 0 a 24. O app não tira horas, papéis nem resposta do texto livre ([ADR 0003](../adr/0003-registrar-sem-interpretar.md)).
-- Depois de guardar, volta para Hoje, que confirma e oferece **Desfazer**.
+- Depois de guardar, volta para Hoje, que confirma e oferece **Desfazer**. Um toque errado ali não perde o texto: **Trazer de volta** vale até fechar o aviso, guardar outro registro ou sair da tela. O que saiu fica só na memória.
 
 ### Rascunho
 
@@ -232,7 +232,7 @@ Sai de Ajustes e abre uma tela própria. A ordem de apagar está no [ADR 0009](.
 
 - São dois passos depois de Ajustes: o botão da tela e a pergunta do sistema. O toque em Ajustes só abre a tela.
 - A tela diz o que sai e o que fica, e oferece **Guardar uma cópia** antes. A cópia é um convite, e não uma condição.
-- No fim, o app volta às boas-vindas e avisa que tudo foi apagado.
+- No fim, o app volta às boas-vindas e avisa que tudo foi apagado. Se o diário novo não abrir, a tela de falha também diz que o apagamento terminou.
 
 ## Sobre o Pitoku
 
@@ -284,6 +284,9 @@ Sai de Ajustes. Conta onde os dados ficam, o que acontece ao apagar o app e o qu
 
 | Tema | Por que importa | Status |
 |---|---|---|
+| Fazer o CI rodar e exigir a verificação na `main` | Os jobs do GitHub Actions param antes de começar, porque a conta da organização está bloqueada por um problema de cobrança. Por isso, a verificação nunca rodou no GitHub, só no computador de quem abre o pull request, e a `main` ainda não a exige para mesclar. Quem administra a organização resolve a cobrança. Depois vêm ver a verificação passar e falhar e só então exigi-la ([#9](https://github.com/alvyntech/pitoku/issues/9)) | **Open** |
+| O diário que não abre | A tela explica a falha e oferece tentar de novo. Falta decidir como a família recomeça ou traz uma cópia dali, sem risco de perder um diário que ainda abriria ([ADR 0005](../adr/0005-chave-e-backup-do-banco.md)). Até lá, com o diário fechado, também não dá para chegar a **Apagar tudo** | **Open** |
+| Trocar a localidade em Ajustes | A base troca os termos na hora, e um teste com SQLite confere que nenhum registro muda. A escolha na tela entra com a segunda localidade, porque hoje só há o Brasil ([#14](https://github.com/alvyntech/pitoku/issues/14), [#29](https://github.com/alvyntech/pitoku/issues/29)) | **Open** |
 | Identificador do app | O projeto usa `com.alvyntech.pitoku` no iOS e no Android. Ele não muda depois do primeiro envio às lojas e ainda precisa ser confirmado ([#39](https://github.com/alvyntech/pitoku/issues/39)) | **Proposed** |
 | Projeto na conta Expo | O `eas.json` está pronto, mas falta criar o projeto na conta e gravar o `projectId` no `app.json`. Sem isso, o EAS não gera builds | **Open** |
 | Conferir a chave e o backup em aparelho | O [ADR 0005](../adr/0005-chave-e-backup-do-banco.md) define cada caso, e os testes cobrem a decisão. Falta reinstalar, restaurar e trocar de aparelho de verdade | **Open** |
@@ -291,7 +294,7 @@ Sai de Ajustes. Conta onde os dados ficam, o que acontece ao apagar o app e o qu
 | Conferir a navegação em aparelho | Os testes cobrem a pergunta antes de sair, com o Expo Router simulado. Falta ver o Voltar do Android, o gesto do iPhone, o TalkBack e o VoiceOver ([#11](https://github.com/alvyntech/pitoku/issues/11)) | **Open** |
 | Conferir a Ajuda em aparelho | Os testes cobrem fonte, data e links, com o navegador simulado. Falta abrir em modo avião, tocar nos links e ouvir a tela com TalkBack e VoiceOver ([#23](https://github.com/alvyntech/pitoku/issues/23)) | **Open** |
 | Telefone do MEC e Ministério Público na Ajuda | Ficaram fora. A página do MEC pede uma verificação humana e não foi lida, e cada estado tem o próprio Ministério Público. Entram quando alguém conferir na fonte | **Open** |
-| Conferir as boas-vindas em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta medir os 60 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)), quando já der para guardar registros, e ver a tela em modo avião, com leitor de tela, letra grande e teclado aberto ([#15](https://github.com/alvyntech/pitoku/issues/15)) | **Open** |
+| Conferir as boas-vindas em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta medir os 60 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)), o que já é possível, porque o app guarda registros. Falta também ver a tela em modo avião, com leitor de tela, letra grande e teclado aberto ([#15](https://github.com/alvyntech/pitoku/issues/15)) | **Open** |
 | Conferir a cópia em aparelho | Os testes guardam e restauram com SQLite e OpenSSL de verdade, sem simulador. Falta compilar com a biblioteca nova, levar uma cópia do iPhone para o Android e de volta, tudo em modo avião, medir a derivação em um celular simples e ver as telas com leitor de tela e letra grande ([#27](https://github.com/alvyntech/pitoku/issues/27)) | **Open** |
 | Conferir o apagar tudo em aparelho | Os testes usam um cofre e um disco simulados. Falta ver, no Android e no iPhone, que não sobra arquivo no espaço do app nem chave no cofre, conferir se o sistema guardou imagens de tela com o diário ([ADR 0009](../adr/0009-apagar-tudo-com-marca.md)), fechar o app no meio, repetir em modo avião e ouvir as telas com leitor de tela ([#28](https://github.com/alvyntech/pitoku/issues/28)) | **Open** |
 | Conferir os Ajustes em aparelho | Os testes percorrem a tela com o modo, o movimento e o disco simulados. Falta ver, no Android e no iPhone, a troca de modo com o app aberto, o teclado, o calendário e as perguntas do sistema no modo fixado, a abertura com o modo contrário ao do aparelho, as telas sem animação e a folha subindo com o teclado. Falta também confirmar que nenhuma pergunta de notificação aparece e ouvir a tela com leitor de tela ([#29](https://github.com/alvyntech/pitoku/issues/29)) | **Open** |

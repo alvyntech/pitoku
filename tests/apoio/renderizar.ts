@@ -13,10 +13,19 @@ function refDeMentira(no: TestInstance) {
     return { scrollTo: ({ y }: { y: number }) => sistema.rolagens.push(y) }
 }
 
+const raizes = new Set<ReturnType<typeof createRoot>>()
+
 export async function renderizar(elemento: ReactElement) {
   const raiz = createRoot({ createRefValue: refDeMentira })
+  raizes.add(raiz)
   await act(async () => raiz.render(elemento))
   return raiz.container
+}
+
+/** Desmonta tudo o que o teste abriu. Sem isto, uma tela de um teste ainda reage ao seguinte. */
+export async function desmontarTudo() {
+  await act(async () => raizes.forEach((raiz) => raiz.unmount()))
+  raizes.clear()
 }
 
 export type Estilo = Record<string, unknown>

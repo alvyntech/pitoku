@@ -80,6 +80,7 @@ export function PortaDoBanco({ children, aoAbrir }: Props) {
     return (
       <TelaBancoIndisponivel
         falha={abertura.falha}
+        depoisDeApagar={abertura.depoisDeApagar}
         tentando={tentando}
         aoTentarDeNovo={() => void tentarDeNovo()}
       />

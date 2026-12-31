@@ -1,7 +1,8 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react'
 import { AppState } from 'react-native'
 
+import type { RegistroApagado } from '@/data/repositorios/registros'
 import { dataDe, type Data } from '@/domain/data'
 import type { Registro } from '@/domain/registro'
 import { useRepositorios } from '@/features/banco/useRepositorios'
@@ -12,8 +13,10 @@ const QUANTOS_ULTIMOS = 3
 type Aviso =
   | { tipo: 'guardado'; registro: Registro }
   | { tipo: 'jaGuardado'; data: Data }
-  | { tipo: 'desfeito' }
-type Falha = 'naoLeu' | 'naoGuardou' | 'naoDesfez'
+  /** O que saiu do banco fica só aqui, na memória, até o aviso fechar ou outro registro ser guardado. */
+  | { tipo: 'desfeito'; apagado: RegistroApagado }
+  | { tipo: 'devolvido' }
+type Falha = 'naoLeu' | 'jaGuardado' | 'naoGuardou' | 'naoDesfez' | 'naoDevolveu'
 type Listas = { aguardando: Registro[]; ultimos: Registro[] }
 
 const diaDeAgora = () => dataDe(new Date())
@@ -112,7 +115,7 @@ export function useHoje() {
   }, [guardado, registros, router])
 
   /** Uma escrita por vez: dois toques seguidos não guardam o mesmo dia duas vezes. */
-  async function escrever(seFalhar: Falha, acao: () => Promise<Aviso>) {
+  async function escrever(seFalhar: Falha, acao: () => Promise<SetStateAction<Aviso | null>>) {
     if (guardando.current) return
     guardando.current = true
     setFalha(null)
@@ -128,15 +131,26 @@ export function useHoje() {
 
   const guardarDiaCompleto = () =>
     escrever('naoGuardou', async () => {
-      if (await registros.temDiaCompleto(perfilId, data)) return { tipo: 'jaGuardado', data }
+      if (await registros.temDiaCompleto(perfilId, data)) {
+        if (aviso?.tipo !== 'desfeito') return { tipo: 'jaGuardado', data }
+        // Nada foi guardado: o Trazer de volta continua, e a mensagem aparece junto dele.
+        setFalha('jaGuardado')
+        return (atual) => atual
+      }
       const registro = await registros.criar(perfilId, { tipo: 'dia_completo', data })
       return { tipo: 'guardado', registro }
     })
 
   const desfazer = (registro: Registro) =>
-    escrever('naoDesfez', async () => {
-      await registros.apagar(registro.id)
-      return { tipo: 'desfeito' }
+    escrever('naoDesfez', async () => ({
+      tipo: 'desfeito',
+      apagado: await registros.apagar(registro.id),
+    }))
+
+  const devolver = (apagado: RegistroApagado) =>
+    escrever('naoDevolveu', async () => {
+      await registros.devolver(apagado)
+      return { tipo: 'devolvido' }
     })
 
   return {
@@ -151,5 +165,6 @@ export function useHoje() {
     ler,
     guardarDiaCompleto,
     desfazer,
+    devolver,
   }
 }

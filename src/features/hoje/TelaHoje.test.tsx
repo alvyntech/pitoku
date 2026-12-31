@@ -221,6 +221,67 @@ describe('ao voltar do formulário', () => {
     expect(tem(tela, 'Registro desfeito.')).toBe(true)
   })
 
+  const NOTA = 'Contou o que combinamos na entrada. '.repeat(40).trim()
+  async function desfazerNotaLonga() {
+    const registro = await repositorios.registros.criar(app.perfil.id, {
+      tipo: 'incidente',
+      data: '2026-12-25',
+      nota: NOTA,
+    })
+    app.guardado = registro.id
+    const tela = await abrir()
+    await tocarEm(tela, 'Desfazer')
+    expect(await repositorios.registros.porId(registro.id)).toBeNull()
+    return { tela, registro }
+  }
+
+  it('desfazer não perde o texto: dá para trazer o registro de volta igual', async () => {
+    const { tela, registro } = await desfazerNotaLonga()
+    await tocarEm(tela, 'Trazer de volta')
+    expect(await repositorios.registros.porId(registro.id)).toEqual(registro)
+    expect(tem(tela, 'O registro voltou ao diário.')).toBe(true)
+    expect(cartao(tela, 'Últimos registros')).toContain('Incidente')
+    expect(() => achar(tela, 'Pressable', 'Trazer de volta')).toThrow()
+  })
+
+  it('se não der para trazer de volta, avisa e deixa tentar de novo', async () => {
+    const { tela, registro } = await desfazerNotaLonga()
+    vi.spyOn(repositorios.registros, 'devolver').mockRejectedValueOnce(new Error('cheio'))
+    await tocarEm(tela, 'Trazer de volta')
+    expect(textoDe(tela)).toContain('Não foi possível trazer o registro de volta.')
+    await tocarEm(tela, 'Trazer de volta')
+    expect(await repositorios.registros.porId(registro.id)).toEqual(registro)
+    expect(textoDe(tela)).not.toContain('Não foi possível')
+  })
+
+  it('fechar o aviso encerra o prazo, e o registro não volta', async () => {
+    const { tela } = await desfazerNotaLonga()
+    await tocarEm(tela, 'Fechar aviso')
+    expect(() => achar(tela, 'Pressable', 'Trazer de volta')).toThrow()
+    expect(await guardados()).toEqual([])
+  })
+
+  it('tocar em Dia completo num dia já guardado avisa e não tira o Trazer de volta', async () => {
+    await criar({ tipo: 'dia_completo', data: '2026-12-25' })
+    const { tela, registro } = await desfazerNotaLonga()
+    await tocarEm(tela, 'Dia completo')
+    expect(tem(tela, 'Este dia já está no diário como dia completo.')).toBe(true)
+    expect(await guardados()).toHaveLength(1)
+
+    await tocarEm(tela, 'Trazer de volta')
+    expect(await repositorios.registros.porId(registro.id)).toEqual(registro)
+    expect(tem(tela, 'Este dia já está no diário como dia completo.')).toBe(false)
+  })
+
+  it('guardar outro registro encerra o prazo: o Desfazer passa a ser do novo', async () => {
+    const { tela, registro } = await desfazerNotaLonga()
+    await tocarEm(tela, 'Dia completo')
+    expect(tem(tela, 'Dia completo guardado.')).toBe(true)
+    achar(tela, 'Pressable', 'Desfazer')
+    expect(() => achar(tela, 'Pressable', 'Trazer de volta')).toThrow()
+    expect(await repositorios.registros.porId(registro.id)).toBeNull()
+  })
+
   it('um endereço com um id que não existe não confirma nada', async () => {
     app.guardado = 'nenhum'
     const tela = await abrir()
@@ -443,9 +504,13 @@ describe('layout calculado com o Yoga', () => {
     await tocarEm(raiz, 'Dia completo')
     expect(tem(raiz, 'Dia completo de 24 de dez de 2025 guardado.')).toBe(true)
     achar(raiz, 'Pressable', 'Voltar para hoje')
-    achar(raiz, 'Pressable', 'Desfazer')
     const { rolagem, fim } = calcular()
     expect(fim).toBeLessThanOrEqual(rolagem.base)
+
+    await tocarEm(raiz, 'Desfazer')
+    achar(raiz, 'Pressable', 'Trazer de volta')
+    const desfeito = calcular()
+    expect(desfeito.fim).toBeLessThanOrEqual(desfeito.rolagem.base)
   })
 
   it('a conta acusa quando não cabe', async () => {
