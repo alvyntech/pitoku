@@ -2,7 +2,7 @@
 
 O que o Pitoku guarda sobre uma criança, por onde isso pode sair do aparelho e o que fazemos a respeito. Segue o conteúdo mínimo do relatório de impacto da LGPD ([art. 38](https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html)) e as [orientações da ANPD](https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/relatorio-de-impacto-a-protecao-de-dados-pessoais-ripd).
 
-- **Situação:** primeira versão, de 26/12/2026, sobre o código dessa data. O app ainda não está nas lojas nem com famílias.
+- **Situação:** primeira versão, de 26/12/2026, sobre o código dessa data. Em 31/12/2026, o mapa foi conferido coluna por coluna. O app ainda não está nas lojas nem com famílias.
 - **Ainda não revisada por advogado.** É o que a [#41](https://github.com/alvyntech/pitoku/issues/41) vai fazer. As [perguntas](#perguntas-para-a-revisão-jurídica) estão no fim.
 - **De onde veio:** leitura do código, testes automáticos e projetos nativos gerados. Nada aqui foi visto em um aparelho, e o que falta está em [O que falta conferir](#o-que-falta-conferir).
 
@@ -35,13 +35,15 @@ Tudo fica em `pitoku.db`, cifrado com SQLCipher ([ADR 0002](../adr/0002-banco-ci
 
 | Tabela | O que guarda | Para quê | Até quando |
 |---|---|---|---|
-| `perfil` | Apelido, ano escolar e país | Reconhecer o diário e usar as palavras certas | Apagar tudo ou trocar por uma cópia |
-| `meta` | A meta e o critério, copiados do plano | Lembrar o que foi combinado | Apagar tudo ou trocar por uma cópia. Sair do plano só arquiva |
-| `apoio` | O apoio combinado com a escola | O mesmo | Apagar tudo ou trocar por uma cópia. Sair do plano só arquiva |
+| `perfil` | Apelido, ano escolar, país e quando o diário foi criado | Reconhecer o diário e usar as palavras certas | Apagar tudo ou trocar por uma cópia |
+| `meta` | A meta e o critério, copiados do plano, se foi arquivada e quando foi guardada | Lembrar o que foi combinado | Apagar tudo ou trocar por uma cópia. Sair do plano só arquiva |
+| `apoio` | O apoio combinado com a escola, se foi arquivado e quando foi guardado | O mesmo | Apagar tudo ou trocar por uma cópia. Sair do plano só arquiva |
 | `revisao_semanal` | Sim, Em parte, Não ou Não sei, por apoio e semana | Ver o que aconteceu com cada apoio | A família tirar a resposta, Apagar tudo ou trocar por uma cópia |
-| `registro` | Tipo, data, horas fora, papel, meio, resposta pendente, apoio que ajudou e texto livre | O diário | A família apagar o registro ou desfazer logo depois de guardar, Apagar tudo ou trocar por uma cópia |
-| `registro_versao` | Como o registro era antes de cada edição | Não perder o que já foi escrito | O registro ser apagado, Apagar tudo ou trocar por uma cópia |
+| `registro` | Tipo, data, horas fora, papel, meio da conversa, resposta pendente, dia da resposta, apoio que ajudou, texto livre e quando foi guardado | O diário | A família apagar o registro ou desfazer logo depois de guardar, Apagar tudo ou trocar por uma cópia |
+| `registro_versao` | Como o registro era antes de cada edição e quando foi mudado | Não perder o que já foi escrito | O registro ser apagado, Apagar tudo ou trocar por uma cópia |
 | `rascunho` | O registro que está sendo escrito | Não perder o texto se o app fechar | Guardar, sair sem guardar, Apagar tudo ou trocar por uma cópia |
+
+As linhas têm também códigos sorteados, que ligam uma tabela à outra. Eles não saem do aparelho, a não ser dentro da cópia cifrada.
 
 **Trocar por uma cópia** é o que **Trazer uma cópia** faz: apaga o diário deste aparelho e põe o da cópia no lugar, com o que ela tiver.
 
@@ -56,6 +58,7 @@ Tudo fica em `pitoku.db`, cifrado com SQLCipher ([ADR 0002](../adr/0002-banco-ci
 | Cópia escolhida em **Trazer uma cópia** | No iPhone, pasta temporária do app | Sim, pela senha da cópia | Apagar tudo, ou quando o sistema limpar |
 | Marca de que é preciso apagar tudo | Ao lado do banco | Não tem dado da família | O fim do apagar tudo |
 | Modo claro ou escuro e movimento, escolhidos em Ajustes | `pitoku.aparencia.json`, ao lado do banco e fora do backup | Sem cifra. Não tem dado do diário | Apagar tudo |
+| No Android, a permissão para usar o arquivo escolhido em **Trazer uma cópia** ou a pasta de **Salvar em uma pasta** | Sistema | Não tem texto do diário. Liga o app a um arquivo ou a uma pasta | Limpar os dados do app nas configurações do Android. **Continua depois de Apagar tudo** ([ADR 0009](../adr/0009-apagar-tudo-com-marca.md)) |
 | Cor de fundo | Preferências do app | Não tem dado da família | Desinstalar |
 | Imagem da última tela | Área do sistema | **Não sabemos.** Pode mostrar o diário | O sistema decide |
 
@@ -189,7 +192,7 @@ A gravidade e a chance são uma estimativa da equipe, com as medidas de hoje. O 
 |---|---|
 | Ver e corrigir | No app. O apelido e o ano escolar mudam em Ajustes. Um registro é corrigido na tela dele, que também mostra as versões anteriores |
 | Levar embora | **Guardar uma cópia**. O arquivo só abre no Pitoku |
-| Apagar | **Apagar tudo**, sem pedir a ninguém. Não temos o que apagar do nosso lado. **Apagar registro** tira do banco, na hora, o registro e as versões anteriores. Dá para desfazer até sair da tela ou fechar o aviso; até lá, o que saiu fica só na memória do app |
+| Apagar | **Apagar tudo**, sem pedir a ninguém. Não temos o que apagar do nosso lado. **Apagar registro** tira do banco, na hora, o registro e as versões anteriores. Dá para desfazer até sair da tela ou fechar o aviso; até lá, o que saiu fica só na memória do app. Em Hoje, **Desfazer** logo depois de guardar segue a mesma regra. **Se o diário não abrir**, Ajustes também não abre, e só resta desinstalar. Falta [decidir como recomeçar ou trazer uma cópia](../drafts/01-plano-tecnico-v1.md#em-aberto) |
 | Perguntar ou pedir algo sobre e-mail e beta | `contato@alvyntech.com` |
 
 O jovem também tem direitos sobre o que se escreve dele. A v1 é usada pela família e não tem um espaço dele: a Voz do jovem é da fase 2.
@@ -201,6 +204,7 @@ O jovem também tem direitos sobre o que se escreve dele. A v1 é usada pela fam
 - [ ] Publicar a política e ver que abre sem script nem cookie
 - [ ] Backup e troca de aparelho de verdade, nos dois sistemas
 - [ ] O que sobra depois de Apagar tudo, e a imagem em apps recentes ([#28](https://github.com/alvyntech/pitoku/issues/28))
+- [ ] No Android, a permissão do arquivo ou da pasta escolhida: ver que ela continua depois de Apagar tudo e sai ao limpar os dados do app ou ao desinstalar. Só lemos o código do `expo-file-system` e, para a limpeza dos dados, o do Android
 - [ ] Um relato de falha de verdade, para ver se traz texto do diário
 - [ ] Rever a avaliação e a política quando o PDF entrar ([#26](https://github.com/alvyntech/pitoku/issues/26))
 - [ ] Ver o link da política abrir a página, em um aparelho. Ele já está na tela Sobre, mas a página ainda não foi publicada. A [Apple](https://developer.apple.com/app-store/review/guidelines/#5.1.1) e o [Google](https://support.google.com/googleplay/android-developer/answer/10144311) exigem esse link ([#31](https://github.com/alvyntech/pitoku/issues/31))
