@@ -68,6 +68,14 @@
     "vitest": "^5.1.2",
     "yoga-layout": "^3.2.1"
   },
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.31"
+    },
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    }
+  },
   "expo": {
     "autolinking": {
       "android": {
