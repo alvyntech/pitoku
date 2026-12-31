@@ -1,5 +1,5 @@
 import { act, createElement, Fragment } from 'react'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TestInstance } from 'test-renderer'
 
 import type { Conexao } from '@/data/banco/conexao'
@@ -18,6 +18,8 @@ const aparelho = vi.hoisted(() => ({
   presos: new Set<string>(),
   cofreFalha: false,
   discoCheio: false,
+  /** Lê e apaga, mas não guarda uma chave nova. */
+  cofreNaoGuarda: false,
 }))
 const router = vi.hoisted(() => ({ navigate: vi.fn(), dismissTo: vi.fn() }))
 
@@ -35,7 +37,10 @@ vi.mock('expo-crypto', async () => {
 vi.mock('expo-secure-store', () => ({
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 0,
   getItemAsync: async (nome: string) => aparelho.cofre.get(nome) ?? null,
-  setItemAsync: async (nome: string, valor: string) => void aparelho.cofre.set(nome, valor),
+  setItemAsync: async (nome: string, valor: string) => {
+    if (aparelho.cofreNaoGuarda) throw new Error('cofre')
+    aparelho.cofre.set(nome, valor)
+  },
   deleteItemAsync: async (nome: string) => {
     if (aparelho.cofreFalha) throw new Error('cofre')
     aparelho.cofre.delete(nome)
@@ -168,7 +173,12 @@ beforeEach(() => {
   aparelho.cofre.clear()
   aparelho.disco.clear()
   aparelho.presos.clear()
-  Object.assign(aparelho, { abertas: 0, cofreFalha: false, discoCheio: false })
+  Object.assign(aparelho, {
+    abertas: 0,
+    cofreFalha: false,
+    cofreNaoGuarda: false,
+    discoCheio: false,
+  })
 })
 
 let sistema: typeof Sistema
@@ -357,6 +367,64 @@ it('se o app fechar no meio, termina antes de abrir o próximo diário', async (
   aparelho.presos.clear()
   await abrirApp('Abrir diário')
   await esperaAparelhoVazio(antiga)
+})
+
+describe('se tudo foi apagado e o diário novo não abre', () => {
+  const JA_APAGOU = 'Tudo foi apagado, como você pediu.'
+
+  /** Continua dizendo o mesmo ao tentar de novo, e o diário novo começa quando der. */
+  async function esperaComecarDepois(app: TestInstance, antiga: string | undefined) {
+    expect(textoDe(app)).not.toContain('não apagou nada')
+    await tocar(app, 'Pressable', 'Tentar de novo')
+    await ate(app, 'Tentar de novo')
+    expect(textoDe(app)).toContain(JA_APAGOU)
+
+    aparelho.cofreNaoGuarda = false
+    await tocar(app, 'Pressable', 'Tentar de novo')
+    await ate(app, 'Abrir diário')
+    await esperaAparelhoVazio(antiga)
+  }
+
+  it('na hora, a tela não diz que nada foi apagado', async () => {
+    const app = await appComDiario()
+    const antiga = chave()
+    aparelho.cofreNaoGuarda = true
+    await confirmar(app)
+    await ate(app, JA_APAGOU)
+    await esperaComecarDepois(app, antiga)
+  })
+
+  it('também quando o app reabre e termina de apagar', async () => {
+    const app = await appComDiario()
+    const antiga = chave()
+    aparelho.presos.add(BANCO)
+    await confirmar(app)
+    await ate(app, 'Falta terminar de apagar')
+
+    aparelho.presos.clear()
+    aparelho.cofreNaoGuarda = true
+    await esperaComecarDepois(await abrirApp(JA_APAGOU), antiga)
+  })
+
+  it('e, se o app reabrir depois de ter terminado, o texto continua verdadeiro', async () => {
+    const app = await appComDiario()
+    aparelho.cofreNaoGuarda = true
+    await confirmar(app)
+    await ate(app, JA_APAGOU)
+    const reaberto = await abrirApp('Esta falha não apagou nada.')
+    expect(textoDe(reaberto)).not.toContain('Nada foi apagado')
+  })
+})
+
+it('uma falha sem pedido de apagar não diz que apagou', async () => {
+  await appComDiario()
+  aparelho.cofre.clear()
+  const app = await abrirApp('O diário está aqui, mas sem a chave')
+  expect(textoDe(app)).toContain('Esta falha não apagou nada.')
+  expect(textoDe(app)).not.toContain('Tudo foi apagado')
+  // A cópia é citada, mas a tela só tem o botão que existe.
+  expect(textoDe(app)).toContain('Se você guardou uma cópia')
+  expect(todos(app, 'Pressable').map(textoDe)).toEqual(['Tentar de novo'])
 })
 
 it('um arquivo do sistema que não sai do cache não impede de terminar', async () => {

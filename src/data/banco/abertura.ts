@@ -24,7 +24,13 @@ export type FalhaAoAbrir =
   | 'apagar-incompleto'
 
 export type Abertura<Conexao> =
-  { tipo: 'aberto'; banco: Conexao } | { tipo: 'falha'; falha: FalhaAoAbrir }
+  | { tipo: 'aberto'; banco: Conexao }
+  | {
+      tipo: 'falha'
+      falha: FalhaAoAbrir
+      /** Tudo foi apagado, a pedido da família, e o que não abriu foi o diário novo. */
+      depoisDeApagar?: boolean
+    }
 
 export interface Partes<Conexao> {
   /** Resposta de `PRAGMA cipher_version`, sem tocar no arquivo do diário. */

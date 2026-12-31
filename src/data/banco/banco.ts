@@ -108,13 +108,19 @@ const partesDoApagamento: apagamento.PartesDoApagamento = {
   apagarTemporarios: arquivos.apagarTemporarios,
 }
 
+/** O apagamento terminou, e o diário novo ainda não abriu. Vale também nas próximas tentativas. */
+let apagouSemReabrir = false
+
 // Termina antes o que ficou pela metade: sem a chave, o resto pareceria um diário que não abre.
 async function abrir(): Promise<Abertura<Banco>> {
-  if (!(await apagamento.terminarApagamento(partesDoApagamento))) {
-    return { tipo: 'falha', falha: 'apagar-incompleto' }
-  }
+  const fim = await apagamento.terminarApagamento(partesDoApagamento)
+  if (fim === 'sobrou') return { tipo: 'falha', falha: 'apagar-incompleto' }
+  if (fim === 'apagou') apagouSemReabrir = true
+
   const abertura = await abrirBancoCifrado(partes)
-  if (abertura.tipo === 'aberto') aberto = abertura.banco
+  if (abertura.tipo === 'falha') return { ...abertura, depoisDeApagar: apagouSemReabrir }
+  aberto = abertura.banco
+  apagouSemReabrir = false
   return abertura
 }
 
