@@ -81,11 +81,13 @@ function abrirFonte(caminho: string) {
   }
 }
 
-const abertas = new Map<string, ReturnType<typeof abrirFonte>>()
+// Lidas ao importar: dentro do primeiro teste que mede, um disco ocupado contaria no tempo dele.
+const abertas = new Map(
+  Object.entries(FONTES).map(([nome, caminho]) => [nome, abrirFonte(caminho)] as const),
+)
 function fonte(nome: string) {
-  if (!FONTES[nome]) throw new Error(`Fonte sem arquivo: ${nome}`)
-  const achada = abertas.get(nome) ?? abrirFonte(FONTES[nome])
-  abertas.set(nome, achada)
+  const achada = abertas.get(nome)
+  if (!achada) throw new Error(`Fonte sem arquivo: ${nome}`)
   return achada
 }
 
@@ -125,6 +127,11 @@ function medirTexto(no: TestInstance, fontScale: number) {
       const junto = atual === 0 ? palavra : atual + espaco + palavra
       if (atual > 0 && junto > limite) linhas.push(palavra)
       else linhas[linhas.length - 1] = junto
+      // Uma palavra maior que a linha é partida em quantas forem precisas.
+      for (let resto = linhas.at(-1)!; resto > limite && limite > 0; resto -= limite) {
+        linhas[linhas.length - 1] = limite
+        linhas.push(resto - limite)
+      }
     }
     const maior = Math.min(Math.max(...linhas), limite)
     return {
@@ -169,21 +176,26 @@ const APLICAR: Record<string, Aplicar> = {
   paddingBottom: (n, v: number) => n.setPadding(Edge.Bottom, v),
   paddingLeft: (n, v: number) => n.setPadding(Edge.Left, v),
   paddingRight: (n, v: number) => n.setPadding(Edge.Right, v),
+  marginTop: (n, v: number) => n.setMargin(Edge.Top, v),
   borderWidth: (n, v: number) => n.setBorder(Edge.All, v),
   borderTopWidth: (n, v: number) => n.setBorder(Edge.Top, v),
   width: (n, v: number) => n.setWidth(v),
   height: (n, v: number) => n.setHeight(v),
   minWidth: (n, v: number) => n.setMinWidth(v),
   minHeight: (n, v: number) => n.setMinHeight(v),
+  maxHeight: (n, v: number) => n.setMaxHeight(v),
   maxWidth: (n, v: number) => n.setMaxWidth(v),
   aspectRatio: (n, v: number) => n.setAspectRatio(v),
   position: (n, v: string) =>
     n.setPositionType(v === 'absolute' ? PositionType.Absolute : PositionType.Relative),
   left: (n, v: number) => n.setPosition(Edge.Left, v),
+  right: (n, v: number) => n.setPosition(Edge.Right, v),
+  top: (n, v: number) => n.setPosition(Edge.Top, v),
+  bottom: (n, v: number) => n.setPosition(Edge.Bottom, v),
 }
 // Não mudam o tamanho nem o lugar de nada.
 const SEM_EFEITO =
-  /^(color|backgroundColor|border\w*(Color|Radius)|overflow|textAlign|font\w+|lineHeight)$/
+  /^(color|backgroundColor|border\w*(Color|Radius)|overflow|textAlign(Vertical)?|font\w+|lineHeight)$/
 
 function aplicar(node: Node, estilo: Record<string, unknown>) {
   for (const [nome, valor] of Object.entries(estilo)) {
@@ -216,8 +228,9 @@ export function medir(
       node.setMeasureFunc(medirTexto(no, fontScale))
       return node
     }
-    // O estilo de base da ScrollView no React Native.
-    if (no.type === 'ScrollView') aplicar(node, { flexGrow: 1, flexShrink: 1 })
+    // O estilo de base da ScrollView no React Native, que também é o da lista.
+    if (no.type === 'ScrollView' || no.type === 'SectionList')
+      aplicar(node, { flexGrow: 1, flexShrink: 1 })
     if (no.type === 'SafeAreaView') {
       const bordas = (no.props.edges ?? [
         'top',

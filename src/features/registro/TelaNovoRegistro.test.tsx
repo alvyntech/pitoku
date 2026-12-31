@@ -9,7 +9,16 @@ import { contraste } from '../../../tests/apoio/contraste'
 import { aberturas } from '../../../tests/apoio/datetimepicker'
 import { fundoDe } from '../../../tests/apoio/fundo'
 import { Platform, sistema } from '../../../tests/apoio/react-native'
-import { achar, estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
+import {
+  achar,
+  estiloDe,
+  nomeDe,
+  opcoesDe,
+  renderizar,
+  textoDe,
+  tocar,
+  todos,
+} from '../../../tests/apoio/renderizar'
 import type { Conexao } from '@/data/banco/conexao'
 import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
 import { migrar } from '@/data/banco/migrar'
@@ -139,8 +148,7 @@ const responder = (rotulo: string) =>
   })
 const guardados = () => repositorios.registros.listar('id-1')
 const rascunho = () => repositorios.rascunhos.ler('id-1')
-const campos = (tela: TestInstance) =>
-  todos(tela, 'TextInput').map(({ props }) => props.accessibilityLabel as string)
+const campos = (tela: TestInstance) => todos(tela, 'TextInput').map(nomeDe)
 const vazio = {
   nota: null,
   papel: null,
@@ -247,9 +255,7 @@ describe('os campos de cada tipo', () => {
   it('quem participou é uma lista de papéis, com os nomes do lugar, e pode voltar a ficar em branco', async () => {
     const tela = await abrir('incidente')
     await tocarEm(tela, 'Não informado. Quem participou?')
-    const opcoes = todos(tela, 'Pressable').filter(
-      ({ props }) => props.accessibilityRole === 'radio',
-    )
+    const opcoes = opcoesDe(tela)
     expect(opcoes.map(textoDe)).toEqual([
       'Não informado',
       'Professor(a)',

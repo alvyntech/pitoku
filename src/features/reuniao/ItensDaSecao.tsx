@@ -40,7 +40,9 @@ export function ItensDaSecao({
 
   return (
     <Cartao>
-      <Texto variante="rotulo">{titulo}</Texto>
+      <Texto variante="rotulo" cabecalho>
+        {titulo}
+      </Texto>
       <Texto cor="textoSecundario">{textos.quantos(itens.length)}</Texto>
       {itens.slice(0, quantos).map((item) => {
         const { id, texto, pergunta, escondido, edicao } = item

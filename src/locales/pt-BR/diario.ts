@@ -44,7 +44,7 @@ export const diario = () => ({
     respondidaEm: 'Respondida em',
     pergunta: 'A escola já respondeu?',
     dataDaResposta: 'Dia da resposta',
-    dicaDaData: 'Escolhe o dia da resposta',
+    dicaDaData: 'Abre o calendário',
     marcar: 'Marcar como respondida',
     marcada: 'Conversa respondida. Ela continua no diário.',
     desfeito: 'A conversa voltou a aguardar resposta.',

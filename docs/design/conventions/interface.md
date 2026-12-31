@@ -16,9 +16,21 @@ Regras para quem desenha ou programa as telas. As que têm número vêm do [PRD,
 - O texto acompanha o tamanho escolhido no sistema, sem limite. Nada de `numberOfLines`, `maxFontSizeMultiplier` ou altura fixa em volta de um texto.
 - A exceção é a folha da prévia do resumo, que é o desenho de um A4. Ela sempre oferece **Ampliar a folha** e **Ver o texto completo**, que seguem o tamanho do sistema.
 - Texto ao lado de ícone ou botão quebra em várias linhas (`flexShrink: 1`).
-- Toda tela rola. O aviso com Desfazer fica depois da área que rola, e não por cima do conteúdo.
+- Toda tela rola. O aviso com Desfazer fica depois da área que rola, e não por cima do conteúdo. Ele ocupa no máximo metade da altura e, se não couber, rola por dentro.
+- A partir de 1,5 vez o tamanho normal, o menu do topo das abas rola com a tela, para sobrar espaço para o conteúdo.
 
 Os [componentes](../../../src/design-system/README.md) já seguem estas regras.
+
+## Leitor de tela
+
+- Todo controle tem papel e um nome que não se repete na tela, a não ser que leve ao mesmo lugar. Se o texto se repete, como em **Editar**, diga de quê: “Editar: Participar em grupo”.
+- O nome basta sozinho. A dica só acrescenta, porque dá para desligá-la no aparelho.
+- No iPhone, não use os papéis `radio` e `checkbox` nem o estado `busy`: o React Native os diz em inglês. `ListaDeOpcoes` e `Botao` já cuidam disso.
+- No Android, um campo recebe o nome do texto acima dele, e não de um `accessibilityLabel`, que pode ser lido no lugar do que a pessoa escreveu. `Campo` já cuida disso.
+- O que surge ou muda sem a pessoa ir até lá é anunciado nos dois sistemas.
+- O gesto de voltar do VoiceOver fecha folhas e telas. A view que recebe `onAccessibilityEscape` precisa existir no iPhone: sem cor de fundo ou `accessibilityViewIsModal`, use `collapsable={false}`. Falta conferir o gesto em aparelho.
+
+O [roteiro para conferir em aparelho](leitor-de-tela.md) tem os percursos e o que ainda é dúvida.
 
 ## Navegar
 

@@ -16,6 +16,7 @@ import { mudarModoDoAparelho, mudarMovimentoDoAparelho, sistema } from './apoio/
 import {
   achar,
   desmontarTudo,
+  estaMarcada,
   estiloDe,
   renderizar,
   textoDe,
@@ -141,7 +142,7 @@ const corDoTitulo = (app: TestInstance) => estiloDe(achar(app, 'Text', 'Ajustes'
 const animacao = (app: TestInstance) => todos(app, 'Stack')[0]!.props.animation
 const marcadas = (app: TestInstance) =>
   todos(app, 'Pressable')
-    .filter((no) => (no.props.accessibilityState as { checked?: boolean })?.checked)
+    .filter(estaMarcada)
     .map((no) => textoDe(todos(no, 'Text')[0]!))
 const perfilGuardado = () =>
   conexao.getFirstAsync('SELECT apelido, ano_escolar AS ano, localidade FROM perfil', [])

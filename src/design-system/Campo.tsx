@@ -1,5 +1,5 @@
-import { useState, type ComponentRef, type Ref } from 'react'
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
+import { useId, useState, type ComponentRef, type Ref } from 'react'
+import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
 
 import { MensagemDeErro } from './MensagemDeErro'
 import { Texto } from './Texto'
@@ -42,16 +42,22 @@ export function Campo({
   teclado,
 }: Props) {
   const cores = useCores()
+  const idDoRotulo = useId()
   const [comFoco, setComFoco] = useState(false)
   const borda = erro ? cores.perigo : comFoco ? cores.destaque : cores.contorno
 
   return (
     <View style={estilos.grupo}>
-      <Texto variante="rotulo">{rotulo}</Texto>
+      <Texto variante="rotulo" id={idDoRotulo}>
+        {rotulo}
+      </Texto>
       <TextInput
         {...teclado}
         ref={ref}
-        accessibilityLabel={rotulo}
+        // No Android, um accessibilityLabel no campo pode ser lido no lugar do que a pessoa escreveu.
+        {...(Platform.OS === 'android'
+          ? { accessibilityLabelledBy: idDoRotulo }
+          : { accessibilityLabel: rotulo })}
         accessibilityHint={[erro, ajuda].filter(Boolean).join(' ') || undefined}
         value={valor}
         onChangeText={aoMudar}

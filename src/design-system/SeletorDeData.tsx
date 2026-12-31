@@ -59,7 +59,15 @@ export function SeletorDeData({
 
   return (
     <>
-      <Botao tipo="secundario" icone={CalendarDays} rotulo={rotulo} dica={dica} aoTocar={abrir} />
+      <Botao
+        tipo="secundario"
+        icone={CalendarDays}
+        rotulo={rotulo}
+        // Sem o título, quem desliga as dicas do leitor de tela ouviria só uma data.
+        nomeAcessivel={`${rotulo}. ${titulo}`}
+        dica={dica}
+        aoTocar={abrir}
+      />
       <FolhaInferior
         visivel={rascunho !== null}
         titulo={titulo}
