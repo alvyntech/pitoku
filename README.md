@@ -68,7 +68,7 @@ O comando gera a pasta `android/` ou `ios/`, compila, instala o app e abre o ser
 
 `npm run letras` separa da Inter as letras que o PDF da reunião leva dentro. Rode depois de atualizar `@expo-google-fonts/inter`. Um teste avisa.
 
-Cada pull request roda o `npm run check`, gera o bundle de iOS e Android, confere se a lista de licenças está em dia e, quando `site/` muda, confere o site. Está em [`verificar.yml`](.github/workflows/verificar.yml). Por enquanto os jobs não começam, por um problema de cobrança na conta do GitHub ([#9](https://github.com/alvyntech/pitoku/issues/9)): rode os comandos no seu computador antes de abrir o pull request.
+Cada pull request roda o `npm run check`, gera o bundle de iOS e Android, confere se a lista de licenças está em dia e, quando `site/` muda, confere o site. Está em [`verificar.yml`](.github/workflows/verificar.yml). Por enquanto ele está desativado, por um problema de cobrança na conta do GitHub ([#9](https://github.com/alvyntech/pitoku/issues/9)): rode os comandos no seu computador antes de abrir o pull request.
 
 Para instalar uma biblioteca nativa, use `npx expo install <pacote>`. Depois, rode `npm run licencas` e inclua o arquivo que mudar.
 
@@ -100,6 +100,7 @@ O `eas.json` tem os perfis `development` (aparelho e emulador Android), `develop
 | [Glossário](docs/GLOSSARY.md) | Os termos do produto e os que evitamos |
 | [Decisões](docs/adr) | Dados só no aparelho, banco cifrado, registrar sem interpretar, Expo SDK 58, chave e backup, estilos sem biblioteca, migrações em SQL, formato da cópia, apagar tudo |
 | [Plano técnico da v1](docs/drafts/01-plano-tecnico-v1.md) | Stack, testes e o que está em aberto |
+| [Caminho até o beta](docs/drafts/02-caminho-ate-o-beta.md) | Nome, contas das lojas, entrevistas, revisões e beta fechado |
 | [Privacidade](docs/privacidade/README.md) | A avaliação de impacto, o que cada biblioteca faz com a rede e a política para as famílias |
 | [Diagramas](docs/diagrams) | [Uso](docs/diagrams/use-cases.md), [aplicativo](docs/diagrams/application.md), [resumo da reunião](docs/diagrams/meeting-summary.md) e [banco](docs/diagrams/database.md) |
 | [Marca](docs/design/branding/README.md) e [convenções](docs/design/conventions/interface.md) | Símbolo, cores, regras de interface e tom |

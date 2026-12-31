@@ -9,6 +9,12 @@ Number the files in reading order (`01-architecture.md`, `02-features.md`) and l
 | Document | Read it to learn about |
 |---|---|
 | [01-plano-tecnico-v1.md](01-plano-tecnico-v1.md) | A stack da v1, o que os testes cobrem e o que ainda está em aberto |
+| [02-caminho-ate-o-beta.md](02-caminho-ate-o-beta.md) | O passo a passo do que não é código: nome, contas, revisões e beta fechado |
+| [03-entrevistas.md](03-entrevistas.md) | Como conversar com famílias e professores antes do beta |
+| [04-termo-das-entrevistas.md](04-termo-das-entrevistas.md) | O modelo de termo dessas conversas, à espera do jurídico |
+| [05-fichas-das-lojas.md](05-fichas-das-lojas.md) | Os textos e as respostas para a App Store e o Google Play |
+
+O arquivo [materiais/diario-ficticio.pitoku](materiais/diario-ficticio.pitoku) é uma cópia com 1.000 registros inventados, para testar o app. A senha é `diario ficticio`.
 
 ## Status labels
 
