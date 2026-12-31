@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { scrypt } from 'react-native-quick-crypto'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { FalhaDaCopia } from '@/domain/copia'
 import type { Conexao } from '../banco/conexao'
@@ -10,6 +11,12 @@ import { criarRepositorios } from '../repositorios'
 import { abrir, fechar } from './cifra'
 import { abrirCopia, criarCopia } from './copia'
 import { conferirDiario, lerDiario, resumirDiario, trocarDiario } from './diario'
+
+// A cifra continua de verdade. Só dá para saber se a derivação, que é a parte cara, foi chamada.
+vi.mock('react-native-quick-crypto', async (original) => {
+  const biblioteca = await original<typeof import('node:crypto')>()
+  return { ...biblioteca, scrypt: vi.fn(biblioteca.scrypt) }
+})
 
 const SENHA = 'girafa azul no telhado'
 const AGORA = new Date('2026-03-10T15:00:00.000Z')
@@ -189,14 +196,18 @@ describe('uma cópia que não serve', () => {
     ['repetições demais', 9, 255],
     ['nenhuma repetição', 9, 0],
   ])('que pede %s, sem gastar tempo com ela', async (_caso, posicao, valor) => {
-    const inicio = performance.now()
+    vi.mocked(scrypt).mockClear()
     await expect(
       abrir(
         mudar(posicao, () => valor),
         SENHA,
       ),
     ).rejects.toEqual(falha('danificada'))
-    expect(performance.now() - inicio).toBeLessThan(50)
+    expect(scrypt).not.toHaveBeenCalled()
+
+    // O mesmo caminho, com o custo certo, passa pela derivação.
+    await abrir(arquivo, SENHA)
+    expect(scrypt).toHaveBeenCalledOnce()
   })
 
   it('feita em um formato futuro', async () => {

@@ -48,6 +48,8 @@ vi.mock('expo-router', () => ({
 }))
 
 const SENHA = 'girafa azul no telhado'
+// Na hora do aparelho: a tela mostra o dia de lá, e em UTC ele mudaria com o fuso.
+const AGORA = new Date(2026, 2, 10, 15)
 
 async function diario(apelido?: string): Promise<Conexao> {
   const conexao = conexaoDeTeste()
@@ -55,14 +57,13 @@ async function diario(apelido?: string): Promise<Conexao> {
   if (!apelido) return conexao
   const { perfis, registros } = criarRepositorios(conexao, {
     novoId: () => `${apelido}-${Math.random()}`,
-    agora: () => new Date('2026-03-10T15:00:00.000Z'),
+    agora: () => AGORA,
   })
   const { id } = await perfis.criar({ apelido, anoEscolar: 8, localidade: 'br' })
   await registros.criar(id, { tipo: 'dia_completo', data: '2026-03-09' })
   return conexao
 }
-const copiaDe = async (apelido: string) =>
-  criarCopia(await diario(apelido), SENHA, new Date('2026-03-10T15:00:00.000Z'))
+const copiaDe = async (apelido: string) => criarCopia(await diario(apelido), SENHA, AGORA)
 
 let conexao: Conexao
 

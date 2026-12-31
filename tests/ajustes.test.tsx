@@ -1,5 +1,5 @@
 import { act, createElement, Fragment } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TestInstance } from 'test-renderer'
 
 import Layout from '../app/_layout'
@@ -13,7 +13,15 @@ import { usePerfil } from '@/features/perfil/PortaDoPerfil'
 import { contraste } from './apoio/contraste'
 import { fundoDe } from './apoio/fundo'
 import { mudarModoDoAparelho, mudarMovimentoDoAparelho, sistema } from './apoio/react-native'
-import { achar, estiloDe, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
+import {
+  achar,
+  desmontarTudo,
+  estiloDe,
+  renderizar,
+  textoDe,
+  tocar,
+  todos,
+} from './apoio/renderizar'
 
 // O app inteiro sobre um SQLite de verdade. A abertura cifrada, a navegação e o disco são de mentira.
 const aparelho = vi.hoisted(() => ({
@@ -117,6 +125,8 @@ beforeEach(async () => {
     focos: [],
   })
 })
+
+afterEach(desmontarTudo)
 
 // O banco de teste responde em outra volta do laço de eventos.
 const esperar = () => act(async () => new Promise<void>((seguir) => setTimeout(seguir, 20)))
