@@ -24,6 +24,8 @@ export const resumo = ({ rotuloDoPlano }: Termos) => ({
     apoios: { titulo: 'Apoios nas semanas do período', vazio: 'Nenhum apoio no plano.' },
     metas: { titulo: 'Metas e perguntas', vazio: 'Nenhuma meta no plano.' },
   },
+  /** Quando a família escondeu todos os exemplos: dizer que não há registros seria falso. */
+  semExemplos: 'Nenhum exemplo incluído neste resumo.',
   diasCompletos: (n: number) => contar(n, 'dia completo', 'dias completos'),
   diasEncurtados: (n: number) => contar(n, 'dia encurtado', 'dias encurtados'),
   pedidosParaFicarEmCasa: (n: number) =>

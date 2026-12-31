@@ -52,6 +52,11 @@ export type ItemDoResumo = {
   /** O id do registro, do apoio ou da meta. A linha das contagens usa `contagem`. */
   id: string
   texto: string
+  /**
+   * O que a linha diz, sem depender de como o período mostra as datas. Se mudar, uma edição feita antes
+   * fala de outros fatos (veja `ajustes-do-resumo.ts`).
+   */
+  fatos: string
   /** A pergunta de uma meta em aberto. Fica em linha própria e nunca é cortada. */
   pergunta: string | null
   /** Entra na página antes dos outros quando não cabe tudo. */
@@ -106,6 +111,7 @@ const juntar = (partes: readonly (string | null | undefined | false)[]) =>
 const item = (id: string, texto: string, outros: Partial<ItemDoResumo> = {}): ItemDoResumo => ({
   id,
   texto: emUmaLinha(texto),
+  fatos: emUmaLinha(texto),
   pergunta: null,
   prioritario: false,
   ...outros,
@@ -172,7 +178,7 @@ function linhaDoRegistro(
 ) {
   const nomeDoApoio = new Map(apoios.map(({ id, texto }) => [id, texto]))
 
-  return (registro: Registro, comTipo = false): ItemDoResumo => {
+  const escrever = (registro: Registro, comTipo: boolean, comAno: boolean): string => {
     const { data, tipo, papel, meio, horasFora, respondidaEm, apoioId, nota } = registro
     // A resposta pode ser posterior ao período e cair em outro ano.
     const respostaComAno = comAno || respondidaEm?.slice(0, 4) !== data.slice(0, 4)
@@ -183,18 +189,20 @@ function linhaDoRegistro(
       apoioId !== null && nomeDoApoio.get(apoioId),
       nota,
     ])
-    return item(
-      registro.id,
-      juntar([
-        // Vem antes do texto da família, para continuar na página quando ele é cortado.
-        registro.aguardandoResposta && textos.aguardando,
-        resumo.dia(data, comAno),
-        (comTipo || !detalhes) && textos.tipos[tipo].titulo,
-        respondidaEm && resumo.respondidaEm(resumo.dia(respondidaEm, respostaComAno)),
-        detalhes,
-      ]),
-    )
+    return juntar([
+      // Vem antes do texto da família, para continuar na página quando ele é cortado.
+      registro.aguardandoResposta && textos.aguardando,
+      resumo.dia(data, comAno),
+      (comTipo || !detalhes) && textos.tipos[tipo].titulo,
+      respondidaEm && resumo.respondidaEm(resumo.dia(respondidaEm, respostaComAno)),
+      detalhes,
+    ])
   }
+
+  return (registro: Registro, comTipo = false): ItemDoResumo =>
+    item(registro.id, escrever(registro, comTipo, comAno), {
+      fatos: emUmaLinha(escrever(registro, comTipo, true)),
+    })
 }
 
 /** Um tipo sem registro não aparece como zero: pode só não ter sido anotado. */

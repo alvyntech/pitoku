@@ -11,7 +11,6 @@ export const navegacao = () => ({
   ajustes: 'Ajustes',
   voltar: 'Voltar',
   fechar: 'Fechar',
-  emConstrucao: 'Em construção',
   sairSemGuardar: {
     titulo: 'Sair sem guardar?',
     mensagem: 'O que você escreveu ainda não foi guardado e vai se perder.',

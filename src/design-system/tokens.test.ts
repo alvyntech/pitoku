@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { contraste } from '../../tests/apoio/contraste'
 import { ESCALAS_ANDROID, spParaDp } from '../../tests/apoio/escala-android'
-import { CORES, TEXTO, TOQUE_MINIMO, type Cor } from './tokens'
+import { CORES, PAPEL, TEXTO, TOQUE_MINIMO, type Cor } from './tokens'
 
 // Texto: 4,5:1 (WCAG 1.4.3).
 const TEXTOS: [Cor, Cor[]][] = [
@@ -34,6 +34,11 @@ describe.each(['claro', 'escuro'] as const)('contraste no modo %s', (modo) => {
       expect(contraste(cores[frente], cores[fundo])).toBeGreaterThanOrEqual(minimo)
     },
   )
+})
+
+it('a folha da reunião tem contraste de sobra para a impressão em preto e branco', () => {
+  expect(contraste(PAPEL.texto, PAPEL.fundo)).toBeGreaterThanOrEqual(7)
+  expect(contraste(PAPEL.linha, PAPEL.fundo)).toBeGreaterThanOrEqual(3)
 })
 
 it('mede o contraste como a WCAG', () => {

@@ -26,15 +26,16 @@ vi.mock('expo-router', () => ({
   useFocusEffect: (efeito: () => void) => useEffect(efeito, [efeito]),
 }))
 
-// Hoje e o plano leem o banco. Cada um tem o próprio teste: TelaHoje.test.tsx e plano.test.tsx.
+// As abas leem o banco. Cada uma tem o próprio teste.
 const repositorios = vi.hoisted(() => ({
   registros: { listar: async () => [] },
   metas: { listar: async () => [] },
   apoios: { listar: async () => [] },
+  revisoes: { listar: async () => [] },
 }))
 vi.mock('@/features/banco/useRepositorios', () => ({ useRepositorios: () => repositorios }))
 vi.mock('@/features/perfil/PortaDoPerfil', () => ({
-  usePerfil: () => ({ id: 'p1', apelido: 'Léo' }),
+  usePerfil: () => ({ id: 'p1', apelido: 'Léo', anoEscolar: 8 }),
 }))
 
 beforeEach(() => vi.clearAllMocks())
