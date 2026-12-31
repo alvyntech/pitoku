@@ -28,7 +28,7 @@ Os [componentes](../../../src/design-system/README.md) já seguem estas regras.
 - No iPhone, não use os papéis `radio` e `checkbox` nem o estado `busy`: o React Native os diz em inglês. `ListaDeOpcoes` e `Botao` já cuidam disso.
 - No Android, um campo recebe o nome do texto acima dele, e não de um `accessibilityLabel`, que pode ser lido no lugar do que a pessoa escreveu. `Campo` já cuida disso.
 - O que surge ou muda sem a pessoa ir até lá é anunciado nos dois sistemas.
-- O gesto de voltar do VoiceOver fecha folhas e telas.
+- O gesto de voltar do VoiceOver fecha folhas e telas. A view que recebe `onAccessibilityEscape` precisa existir no iPhone: sem cor de fundo ou `accessibilityViewIsModal`, use `collapsable={false}`. Falta conferir o gesto em aparelho.
 
 O [roteiro para conferir em aparelho](leitor-de-tela.md) tem os percursos e o que ainda é dúvida.
 

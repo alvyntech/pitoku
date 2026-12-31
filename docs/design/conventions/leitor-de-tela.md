@@ -54,6 +54,7 @@ Faça cada um só pelo leitor de tela, com a cortina de tela ligada ou sem olhar
 ## Dúvidas que só o aparelho responde
 
 - **Primeira leitura:** ao abrir uma tela, o que é lido antes, o título ou **Voltar**?
+- **Gesto de voltar no iPhone:** o Z com dois dedos fecha uma folha e uma tela aberta por cima das abas, como um registro? Com texto não guardado, a pergunta aparece?
 - **Avisos no Android:** o TalkBack lê a mensagem que já nasce escrita, como “Dia completo guardado.”?
 - **Grupos no Android:** o nome de uma lista de opções é lido uma vez, e não duas?
 - **Interruptor no iPhone:** as opções de marcar são lidas como botão de alternância, com ativado ou desativado?

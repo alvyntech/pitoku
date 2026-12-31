@@ -334,6 +334,8 @@ describe('sair pelo gesto do VoiceOver', () => {
     await guardarExemplos()
     const raiz = await montar(tela)
     const [moldura] = todos(raiz, 'KeyboardAvoidingView')
+    // Sem isso, o React Native não cria a view no iPhone, e o gesto não chega a ninguém.
+    expect(moldura!.props.collapsable).toBe(false)
     await act(async () => (moldura!.props.onAccessibilityEscape as () => void)())
     expect(aparelho.back).toHaveBeenCalledOnce()
   })

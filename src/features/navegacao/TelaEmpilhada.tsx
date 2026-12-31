@@ -37,6 +37,8 @@ export function TelaEmpilhada({ titulo, children, modal = false, rodape }: Props
         enabled={Platform.OS === 'android'}
         // O gesto de voltar do VoiceOver, um Z com dois dedos. A saída com texto não guardado pergunta antes.
         onAccessibilityEscape={voltar}
+        // Sem fundo nem borda, o React Native descartaria esta view no iPhone, e o gesto junto.
+        collapsable={false}
         style={estilos.tela}
       >
         <View style={estilos.topo}>
