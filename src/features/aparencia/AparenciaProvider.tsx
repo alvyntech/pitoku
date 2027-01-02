@@ -2,7 +2,7 @@ import { createContext, use, useLayoutEffect, useState, type ReactNode } from 'r
 import { Appearance } from 'react-native'
 
 import { saveAppearance, loadAppearance } from '@/data/appearance/file'
-import { SemMovimento } from '@/design-system/useReduceMotion'
+import { ReducedMotionContext } from '@/design-system/useReduceMotion'
 import type { AppearancePreference } from '@/domain/appearance'
 
 type Valor = {
@@ -34,7 +34,7 @@ export function AparenciaProvider({ children }: { children: ReactNode }) {
     <Contexto
       value={{ aparencia, mudarAparencia, relerAparencia: () => setAparencia(loadAppearance()) }}
     >
-      <SemMovimento value={movimento === 'reduced'}>{children}</SemMovimento>
+      <ReducedMotionContext value={movimento === 'reduced'}>{children}</ReducedMotionContext>
     </Contexto>
   )
 }

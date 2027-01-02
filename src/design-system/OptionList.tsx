@@ -4,79 +4,79 @@ import Square from 'lucide-react-native/icons/square'
 import SquareCheck from 'lucide-react-native/icons/square-check'
 import { Platform, Pressable, StyleSheet, View, type AccessibilityProps } from 'react-native'
 
-import { Icone } from './Icon'
-import { Texto } from './AppText'
-import { ESPACO, RAIO, TOQUE_MINIMO } from './tokens'
-import { useCores } from './useColors'
+import { Icon } from './Icon'
+import { AppText } from './AppText'
+import { SPACE, RADIUS, MIN_TOUCH_SIZE } from './tokens'
+import { useColors } from './useColors'
 
-type Opcao<Valor> = { valor: Valor; rotulo: string; ajuda?: string }
+type Option<Value> = { value: Value; rotulo: string; ajuda?: string }
 
-type Props<Valor> = { rotulo: string; opcoes: readonly Opcao<Valor>[] } & (
-  | { varias?: false; escolhida: Valor | null; aoEscolher: (valor: Valor) => void }
-  | { varias: true; escolhidas: readonly Valor[]; aoEscolher: (valores: Valor[]) => void }
+type Props<Value> = { label: string; options: readonly Option<Value>[] } & (
+  | { multiple?: false; selected: Value | null; onSelect: (value: Value) => void }
+  | { multiple: true; selectedValues: readonly Value[]; onSelect: (values: Value[]) => void }
 )
 
 /**
  * No iPhone, o React Native fala “radio button”, “checkbox” e “checked” em inglês, porque as traduções dele
  * vêm vazias. Estes papéis e estados são do próprio VoiceOver, que os diz no idioma do aparelho.
  */
-const paraOLeitor = (varias: boolean, marcada: boolean): AccessibilityProps =>
+const forScreenReader = (multiple: boolean, checked: boolean): AccessibilityProps =>
   Platform.OS === 'ios'
-    ? varias
-      ? { accessibilityRole: 'switch', accessibilityState: { checked: marcada } }
-      : { accessibilityRole: 'button', accessibilityState: { selected: marcada } }
+    ? multiple
+      ? { accessibilityRole: 'switch', accessibilityState: { checked } }
+      : { accessibilityRole: 'button', accessibilityState: { selected: checked } }
     : {
-        accessibilityRole: varias ? 'checkbox' : 'radio',
-        accessibilityState: { checked: marcada },
+        accessibilityRole: multiple ? 'checkbox' : 'radio',
+        accessibilityState: { checked },
       }
 
-/** Uma escolha só, ou várias com `varias`. A linha inteira é o alvo. */
-export function ListaDeOpcoes<Valor extends string>(props: Props<Valor>) {
-  const cores = useCores()
-  const { rotulo, opcoes, varias } = props
+/** Uma escolha só, ou várias com `multiple`. A linha inteira é o alvo. */
+export function OptionList<Value extends string>(props: Props<Value>) {
+  const colors = useColors()
+  const { label, options, multiple } = props
 
-  const estaEscolhida = (valor: Valor) =>
-    props.varias ? props.escolhidas.includes(valor) : props.escolhida === valor
+  const isSelected = (value: Value) =>
+    props.multiple ? props.selectedValues.includes(value) : props.selected === value
 
-  const escolher = (valor: Valor) => {
-    if (!props.varias) props.aoEscolher(valor)
-    else if (estaEscolhida(valor)) props.aoEscolher(props.escolhidas.filter((v) => v !== valor))
-    else props.aoEscolher([...props.escolhidas, valor])
+  const select = (value: Value) => {
+    if (!props.multiple) props.onSelect(value)
+    else if (isSelected(value)) props.onSelect(props.selectedValues.filter((v) => v !== value))
+    else props.onSelect([...props.selectedValues, value])
   }
 
   return (
     <View
-      accessibilityRole={varias ? undefined : 'radiogroup'}
-      accessibilityLabel={varias ? undefined : rotulo}
-      style={estilos.lista}
+      accessibilityRole={multiple ? undefined : 'radiogroup'}
+      accessibilityLabel={multiple ? undefined : label}
+      style={styles.list}
     >
-      <Texto variante="rotulo">{rotulo}</Texto>
-      {opcoes.map((opcao) => {
-        const marcada = estaEscolhida(opcao.valor)
-        const desenho = varias ? (marcada ? SquareCheck : Square) : marcada ? CircleCheck : Circle
+      <AppText variant="label">{label}</AppText>
+      {options.map((option) => {
+        const checked = isSelected(option.value)
+        const glyph = multiple ? (checked ? SquareCheck : Square) : checked ? CircleCheck : Circle
 
         return (
           <Pressable
-            key={opcao.valor}
-            {...paraOLeitor(varias === true, marcada)}
-            onPress={() => escolher(opcao.valor)}
+            key={option.value}
+            {...forScreenReader(multiple === true, checked)}
+            onPress={() => select(option.value)}
             style={({ pressed }) => [
-              estilos.opcao,
+              styles.option,
               {
-                backgroundColor: marcada || pressed ? cores.destaqueSuave : cores.cartao,
-                borderColor: marcada ? cores.destaque : cores.contorno,
+                backgroundColor: checked || pressed ? colors.accentSubtle : colors.card,
+                borderColor: checked ? colors.accent : colors.outline,
               },
             ]}
           >
-            <Icone desenho={desenho} cor={marcada ? 'destaque' : 'contorno'} tamanho={22} />
-            <View style={estilos.textos}>
-              <Texto variante={marcada ? 'rotulo' : 'corpo'} cor={marcada ? 'destaque' : 'texto'}>
-                {opcao.rotulo}
-              </Texto>
-              {opcao.ajuda && (
-                <Texto variante="apoio" cor="textoSecundario">
-                  {opcao.ajuda}
-                </Texto>
+            <Icon glyph={glyph} color={checked ? 'accent' : 'outline'} size={22} />
+            <View style={styles.texts}>
+              <AppText variant={checked ? 'label' : 'body'} color={checked ? 'accent' : 'text'}>
+                {option.rotulo}
+              </AppText>
+              {option.ajuda && (
+                <AppText variant="caption" color="textSecondary">
+                  {option.ajuda}
+                </AppText>
               )}
             </View>
           </Pressable>
@@ -86,18 +86,18 @@ export function ListaDeOpcoes<Valor extends string>(props: Props<Valor>) {
   )
 }
 
-const estilos = StyleSheet.create({
-  lista: { gap: ESPACO.p },
-  opcao: {
-    minHeight: TOQUE_MINIMO,
-    minWidth: TOQUE_MINIMO,
+const styles = StyleSheet.create({
+  list: { gap: SPACE.s },
+  option: {
+    minHeight: MIN_TOUCH_SIZE,
+    minWidth: MIN_TOUCH_SIZE,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: ESPACO.m,
-    paddingVertical: ESPACO.p,
-    paddingHorizontal: ESPACO.m,
+    gap: SPACE.m,
+    paddingVertical: SPACE.s,
+    paddingHorizontal: SPACE.m,
     borderWidth: 1,
-    borderRadius: RAIO.campo,
+    borderRadius: RADIUS.field,
   },
-  textos: { flex: 1 },
+  texts: { flex: 1 },
 })

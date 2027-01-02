@@ -2,27 +2,27 @@ import { createContext, use, useEffect, useState } from 'react'
 import { AccessibilityInfo } from 'react-native'
 
 /** `true` quando a pessoa pediu menos movimento só no Pitoku. */
-export const SemMovimento = createContext(false)
+export const ReducedMotionContext = createContext(false)
 
 /**
  * Vale o pedido do sistema ou o do app, o que vier. Começa em `true`: até o sistema responder, nada se
  * move.
  */
-export function useReduzirMovimento() {
-  const semMovimento = use(SemMovimento)
-  const [reduzir, setReduzir] = useState(true)
+export function useReduceMotion() {
+  const reducedMotion = use(ReducedMotionContext)
+  const [reduce, setReduce] = useState(true)
 
   useEffect(() => {
-    let ativo = true
-    void AccessibilityInfo.isReduceMotionEnabled().then((valor) => {
-      if (ativo) setReduzir(valor)
+    let active = true
+    void AccessibilityInfo.isReduceMotionEnabled().then((value) => {
+      if (active) setReduce(value)
     })
-    const inscricao = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduzir)
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce)
     return () => {
-      ativo = false
-      inscricao.remove()
+      active = false
+      subscription.remove()
     }
   }, [])
 
-  return semMovimento || reduzir
+  return reducedMotion || reduce
 }

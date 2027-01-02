@@ -1,23 +1,23 @@
 import { useId, useState, type ComponentRef, type Ref } from 'react'
 import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
 
-import { MensagemDeErro } from './ErrorMessage'
-import { Texto } from './AppText'
-import { ESPACO, RAIO, TEXTO, TOQUE_MINIMO } from './tokens'
-import { useCores } from './useColors'
+import { ErrorMessage } from './ErrorMessage'
+import { AppText } from './AppText'
+import { SPACE, RADIUS, TYPOGRAPHY, MIN_TOUCH_SIZE } from './tokens'
+import { useColors } from './useColors'
 
 type Props = {
   /** Para levar o foco ao campo, com `focus()`. */
   ref?: Ref<ComponentRef<typeof TextInput>>
-  rotulo: string
-  valor: string
-  aoMudar: (valor: string) => void
-  exemplo?: string
-  ajuda?: string
-  erro?: string
-  variasLinhas?: boolean
+  label: string
+  value: string
+  onChange: (value: string) => void
+  example?: string
+  help?: string
+  error?: string
+  multiline?: boolean
   /** O resto do teclado: tipo, preenchimento automático, tecla de envio. */
-  teclado?: Pick<
+  keyboard?: Pick<
     TextInputProps,
     | 'autoCapitalize'
     | 'autoComplete'
@@ -30,71 +30,71 @@ type Props = {
   >
 }
 
-export function Campo({
+export function TextField({
   ref,
-  rotulo,
-  valor,
-  aoMudar,
-  exemplo,
-  ajuda,
-  erro,
-  variasLinhas = false,
-  teclado,
+  label,
+  value,
+  onChange,
+  example,
+  help,
+  error,
+  multiline = false,
+  keyboard,
 }: Props) {
-  const cores = useCores()
-  const idDoRotulo = useId()
-  const [comFoco, setComFoco] = useState(false)
-  const borda = erro ? cores.perigo : comFoco ? cores.destaque : cores.contorno
+  const colors = useColors()
+  const labelId = useId()
+  const [focused, setFocused] = useState(false)
+  const border = error ? colors.danger : focused ? colors.accent : colors.outline
 
   return (
-    <View style={estilos.grupo}>
-      <Texto variante="rotulo" id={idDoRotulo}>
-        {rotulo}
-      </Texto>
+    <View style={styles.group}>
+      <AppText variant="label" id={labelId}>
+        {label}
+      </AppText>
       <TextInput
-        {...teclado}
+        {...keyboard}
         ref={ref}
         // No Android, um accessibilityLabel no campo pode ser lido no lugar do que a pessoa escreveu.
         {...(Platform.OS === 'android'
-          ? { accessibilityLabelledBy: idDoRotulo }
-          : { accessibilityLabel: rotulo })}
-        accessibilityHint={[erro, ajuda].filter(Boolean).join(' ') || undefined}
-        value={valor}
-        onChangeText={aoMudar}
-        onFocus={() => setComFoco(true)}
-        onBlur={() => setComFoco(false)}
-        placeholder={exemplo}
-        placeholderTextColor={cores.textoSecundario}
-        cursorColor={cores.destaque}
-        multiline={variasLinhas}
+          ? { accessibilityLabelledBy: labelId }
+          : { accessibilityLabel: label })}
+        accessibilityHint={[error, help].filter(Boolean).join(' ') || undefined}
+        value={value}
+        onChangeText={onChange}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        placeholder={example}
+        placeholderTextColor={colors.textSecondary}
+        cursorColor={colors.accent}
+        multiline={multiline}
         style={[
-          estilos.campo,
-          variasLinhas && estilos.variasLinhas,
-          { color: cores.texto, backgroundColor: cores.cartao, borderColor: borda },
+          styles.field,
+          multiline && styles.multiline,
+          { color: colors.text, backgroundColor: colors.card, borderColor: border },
         ]}
       />
-      {erro && <MensagemDeErro texto={erro} />}
-      {ajuda && (
-        <Texto variante="apoio" cor="textoSecundario">
-          {ajuda}
-        </Texto>
+      {error && <ErrorMessage text={error} />}
+      {help && (
+        <AppText variant="caption" color="textSecondary">
+          {help}
+        </AppText>
       )}
     </View>
   )
 }
 
-const estilos = StyleSheet.create({
-  grupo: { gap: ESPACO.p },
-  campo: {
-    fontFamily: TEXTO.corpo.fontFamily,
-    fontWeight: TEXTO.corpo.fontWeight,
-    fontSize: TEXTO.corpo.fontSize,
-    minHeight: TOQUE_MINIMO,
-    minWidth: TOQUE_MINIMO,
-    paddingVertical: ESPACO.m,
-    paddingHorizontal: ESPACO.m,
+const styles = StyleSheet.create({
+  group: { gap: SPACE.s },
+  field: {
+    fontFamily: TYPOGRAPHY.body.fontFamily,
+    fontWeight: TYPOGRAPHY.body.fontWeight,
+    fontSize: TYPOGRAPHY.body.fontSize,
+    minHeight: MIN_TOUCH_SIZE,
+    minWidth: MIN_TOUCH_SIZE,
+    paddingVertical: SPACE.m,
+    paddingHorizontal: SPACE.m,
     borderWidth: 1.5,
-    borderRadius: RAIO.campo,
+    borderRadius: RADIUS.field,
   },
-  variasLinhas: { minHeight: 96, textAlignVertical: 'top' },
+  multiline: { minHeight: 96, textAlignVertical: 'top' },
 })

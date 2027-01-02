@@ -2,100 +2,94 @@ import CircleCheck from 'lucide-react-native/icons/circle-check'
 import X from 'lucide-react-native/icons/x'
 import { Pressable, StyleSheet, View } from 'react-native'
 
-import { BotaoDeIcone } from './IconButton'
-import { Icone } from './Icon'
-import { Texto } from './AppText'
-import { ESPACO, RAIO, TOQUE_MINIMO } from './tokens'
-import { useAnuncioNoIOS } from './useIosAnnouncement'
-import { useCores } from './useColors'
+import { IconButton } from './IconButton'
+import { Icon } from './Icon'
+import { AppText } from './AppText'
+import { SPACE, RADIUS, MIN_TOUCH_SIZE } from './tokens'
+import { useIosAnnouncement } from './useIosAnnouncement'
+import { useColors } from './useColors'
 
 type Props = {
-  mensagem: string
-  textoDesfazer: string
+  message: string
+  undoText: string
   /** Sem ele, o aviso só informa. */
-  aoDesfazer?: () => void
-  textoFechar: string
-  aoFechar: () => void
+  onUndo?: () => void
+  closeText: string
+  onClose: () => void
 }
 
 /**
  * Confirma o que foi feito e deixa voltar atrás. Não some sozinho: quem precisa de mais tempo para ler
  * não perde o Desfazer. Coloque depois da área que rola, para não cobrir o conteúdo com letra grande.
  */
-export function AvisoComDesfazer({
-  mensagem,
-  textoDesfazer,
-  aoDesfazer,
-  textoFechar,
-  aoFechar,
-}: Props) {
-  const cores = useCores()
-  useAnuncioNoIOS(mensagem)
+export function UndoNotice({ message, undoText, onUndo, closeText, onClose }: Props) {
+  const colors = useColors()
+  useIosAnnouncement(message)
 
   return (
-    <View style={[estilos.aviso, { backgroundColor: cores.aviso }]}>
-      <View accessibilityLiveRegion="polite" style={estilos.mensagem}>
-        <Icone desenho={CircleCheck} cor="iconeSobreAviso" tamanho={22} />
-        <Texto variante="corpo" cor="textoSobreAviso" estilo={estilos.texto}>
-          {mensagem}
-        </Texto>
+    <View style={[styles.notice, { backgroundColor: colors.notice }]}>
+      <View accessibilityLiveRegion="polite" style={styles.message}>
+        <Icon glyph={CircleCheck} color="iconOnNotice" size={22} />
+        <AppText variant="body" color="textOnNotice" style={styles.text}>
+          {message}
+        </AppText>
       </View>
-      <View style={estilos.acoes}>
-        {aoDesfazer && (
+      <View style={styles.actions}>
+        {onUndo && (
           <Pressable
             accessibilityRole="button"
-            onPress={aoDesfazer}
+            onPress={onUndo}
             style={({ pressed }) => [
-              estilos.desfazer,
-              pressed && { backgroundColor: cores.avisoPressionado },
+              styles.undo,
+              pressed && { backgroundColor: colors.noticePressed },
             ]}
           >
-            <Texto variante="rotulo" cor="destaqueSobreAviso">
-              {textoDesfazer}
-            </Texto>
+            <AppText variant="label" color="accentOnNotice">
+              {undoText}
+            </AppText>
           </Pressable>
         )}
-        <BotaoDeIcone
-          rotulo={textoFechar}
-          icone={X}
-          aoTocar={aoFechar}
-          cor="destaqueSobreAviso"
-          corAoTocar="avisoPressionado"
+        <IconButton
+          label={closeText}
+          icon={X}
+          onPress={onClose}
+          color="accentOnNotice"
+          pressedColor="noticePressed"
         />
       </View>
     </View>
   )
 }
 
-const estilos = StyleSheet.create({
-  aviso: {
+const styles = StyleSheet.create({
+  notice: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    columnGap: ESPACO.p,
-    paddingVertical: ESPACO.pp,
-    paddingLeft: ESPACO.g,
-    paddingRight: ESPACO.pp,
-    borderRadius: RAIO.botao,
+    columnGap: SPACE.s,
+    paddingVertical: SPACE.xs,
+    paddingLeft: SPACE.l,
+    paddingRight: SPACE.xs,
+    borderRadius: RADIUS.button,
   },
-  mensagem: {
+  message: {
     flexGrow: 1,
     flexShrink: 1,
     flexBasis: 160,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: ESPACO.m,
-    paddingVertical: ESPACO.p,
+    gap: SPACE.m,
+    paddingVertical: SPACE.s,
   },
-  texto: { flex: 1 },
-  acoes: { flexShrink: 1, flexDirection: 'row', alignItems: 'center' },
-  desfazer: {
+  text: { flex: 1 },
+  actions: { flexShrink: 1, flexDirection: 'row', alignItems: 'center' },
+  undo: {
     flexShrink: 1,
-    minHeight: TOQUE_MINIMO,
-    minWidth: TOQUE_MINIMO,
+    minHeight: MIN_TOUCH_SIZE,
+    minWidth: MIN_TOUCH_SIZE,
     justifyContent: 'center',
-    paddingHorizontal: ESPACO.m,
-    borderRadius: RAIO.botao,
+    paddingHorizontal: SPACE.m,
+    borderRadius: RADIUS.button,
   },
 })

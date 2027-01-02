@@ -1,9 +1,9 @@
 import { useRef, useState, type ComponentRef } from 'react'
 import type { TextInput } from 'react-native'
 
-import { Botao } from '@/design-system/Button'
-import { FolhaInferior } from '@/design-system/Sheet'
-import { MensagemDeErro } from '@/design-system/ErrorMessage'
+import { Button } from '@/design-system/Button'
+import { Sheet } from '@/design-system/Sheet'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { usePerguntaAntesDeSair } from '@/features/navegacao/useConfirmarSaida'
 import { CampoDoApelido } from './CampoDoApelido'
@@ -44,12 +44,7 @@ export function FolhaDoApelido({ aoFechar }: { aoFechar: () => void }) {
   }
 
   return (
-    <FolhaInferior
-      visivel
-      titulo={rotulos.mudarApelido}
-      textoFechar={navegacao.fechar}
-      aoFechar={fechar}
-    >
+    <Sheet visible title={rotulos.mudarApelido} closeText={navegacao.fechar} onClose={fechar}>
       <CampoDoApelido
         ref={campo}
         valor={apelido}
@@ -59,12 +54,12 @@ export function FolhaDoApelido({ aoFechar }: { aoFechar: () => void }) {
         }}
         erro={falta ? rotulos.faltaApelido : undefined}
       />
-      {situacao === 'falhou' && <MensagemDeErro texto={rotulos.naoGuardouApelido} />}
-      <Botao
-        rotulo={guardando ? rotulos.guardando : rotulos.guardar}
-        ocupado={guardando}
-        aoTocar={() => void guardar()}
+      {situacao === 'falhou' && <ErrorMessage text={rotulos.naoGuardouApelido} />}
+      <Button
+        label={guardando ? rotulos.guardando : rotulos.guardar}
+        busy={guardando}
+        onPress={() => void guardar()}
       />
-    </FolhaInferior>
+    </Sheet>
   )
 }

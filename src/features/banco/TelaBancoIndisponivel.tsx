@@ -4,11 +4,11 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { canStartOver, type OpenFailure } from '@/data/database/opening'
 import type { CheckedDiary } from '@/data/backup/diary'
-import { Botao } from '@/design-system/Button'
-import { FolhaInferior } from '@/design-system/Sheet'
-import { Texto } from '@/design-system/AppText'
-import { ESPACO } from '@/design-system/tokens'
-import { useCores } from '@/design-system/useColors'
+import { Button } from '@/design-system/Button'
+import { Sheet } from '@/design-system/Sheet'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
+import { useColors } from '@/design-system/useColors'
 import { PassosDaCopia } from '@/features/copia/PassosDaCopia'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { ComecarDeNovo } from './ComecarDeNovo'
@@ -36,7 +36,7 @@ export function TelaBancoIndisponivel({
   aoTentarDeNovo,
   aoRecomecar,
 }: Props) {
-  const cores = useCores()
+  const cores = useColors()
   const { banco, navegacao } = useTextos()
   const [folha, setFolha] = useState<'copia' | 'recomecar' | null>(null)
   const [recomecando, setRecomecando] = useState(false)
@@ -59,65 +59,65 @@ export function TelaBancoIndisponivel({
   }
 
   return (
-    <SafeAreaView style={[estilos.tela, { backgroundColor: cores.fundo }]}>
+    <SafeAreaView style={[estilos.tela, { backgroundColor: cores.background }]}>
       <ScrollView contentContainerStyle={estilos.conteudo}>
-        <Texto variante="titulo" cabecalho>
+        <AppText variant="title" header>
           {titulo}
-        </Texto>
+        </AppText>
         {paragrafos.map((paragrafo) => (
-          <Texto key={paragrafo} cor="textoSecundario">
+          <AppText key={paragrafo} color="textSecondary">
             {paragrafo}
-          </Texto>
+          </AppText>
         ))}
-        {temCopiaEmEspera && <Texto>{banco.copiaEmEspera}</Texto>}
-        <Botao
-          rotulo={tentando ? banco.tentando : banco.tentarDeNovo}
-          ocupado={tentando}
-          aoTocar={aoTentarDeNovo}
+        {temCopiaEmEspera && <AppText>{banco.copiaEmEspera}</AppText>}
+        <Button
+          label={tentando ? banco.tentando : banco.tentarDeNovo}
+          busy={tentando}
+          onPress={aoTentarDeNovo}
         />
         {temSaida && (
           <>
-            <Texto variante="secao" cabecalho>
+            <AppText variant="section" header>
               {banco.seNaoAbrir}
-            </Texto>
-            <Texto cor="textoSecundario">{banco.saidas}</Texto>
-            <Botao
-              tipo="secundario"
-              rotulo={banco.trazerCopia}
-              desativado={tentando}
-              aoTocar={() => setFolha('copia')}
+            </AppText>
+            <AppText color="textSecondary">{banco.saidas}</AppText>
+            <Button
+              variant="secondary"
+              label={banco.trazerCopia}
+              disabled={tentando}
+              onPress={() => setFolha('copia')}
             />
-            <Botao
-              tipo="secundario"
-              rotulo={banco.recomecar.titulo}
-              desativado={tentando}
-              aoTocar={() => setFolha('recomecar')}
+            <Button
+              variant="secondary"
+              label={banco.recomecar.titulo}
+              disabled={tentando}
+              onPress={() => setFolha('recomecar')}
             />
           </>
         )}
       </ScrollView>
       {/* Folhas, porque aqui não há rotas: elas só existem com o diário aberto. */}
-      <FolhaInferior
-        visivel={temSaida && folha === 'copia'}
-        titulo={banco.trazerCopia}
-        textoFechar={navegacao.fechar}
-        aoFechar={fechar}
+      <Sheet
+        visible={temSaida && folha === 'copia'}
+        title={banco.trazerCopia}
+        closeText={navegacao.fechar}
+        onClose={fechar}
       >
         <PassosDaCopia lerAtual={async () => 'nao-abre'} aoTrocar={recomecar} />
-      </FolhaInferior>
-      <FolhaInferior
-        visivel={temSaida && folha === 'recomecar'}
-        titulo={banco.recomecar.titulo}
-        textoFechar={navegacao.fechar}
-        aoFechar={fechar}
+      </Sheet>
+      <Sheet
+        visible={temSaida && folha === 'recomecar'}
+        title={banco.recomecar.titulo}
+        closeText={navegacao.fechar}
+        onClose={fechar}
       >
         <ComecarDeNovo aoConfirmar={() => recomecar(null)} />
-      </FolhaInferior>
+      </Sheet>
     </SafeAreaView>
   )
 }
 
 const estilos = StyleSheet.create({
   tela: { flex: 1 },
-  conteudo: { flexGrow: 1, justifyContent: 'center', padding: ESPACO.gg, gap: ESPACO.m },
+  conteudo: { flexGrow: 1, justifyContent: 'center', padding: SPACE.xl, gap: SPACE.m },
 })

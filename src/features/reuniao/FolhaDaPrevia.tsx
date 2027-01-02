@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 
-import { PAPEL } from '@/design-system/tokens'
+import { PAPER } from '@/design-system/tokens'
 import {
   PAGE,
   BULLET,
@@ -46,7 +46,7 @@ export function FolhaDaPrevia({ pagina, escala }: Props) {
         fontWeight: forte ? '700' : '400',
         fontSize: tamanho * escala,
         lineHeight: altura * escala,
-        color: PAPEL.texto,
+        color: PAPER.text,
         // Mais larga que a folha: um arredondamento do aparelho não pode quebrar a linha.
         width: 2 * PAGE.width * escala,
       }}
@@ -111,7 +111,7 @@ export function FolhaDaPrevia({ pagina, escala }: Props) {
         accessibilityLabel={juntar([pagina.notice, pagina.signature])}
         style={[estilos.rodape, { height: PAGE.footer * escala }]}
       >
-        <View style={{ height: 1, width: UTIL * escala, backgroundColor: PAPEL.linha }} />
+        <View style={{ height: 1, width: UTIL * escala, backgroundColor: PAPER.separator }} />
         <View>
           {pagina.notice && linha(pagina.notice, PAGE.fontSize.footer, PAGE.line)}
           {linha(pagina.signature, PAGE.fontSize.footer, PAGE.line)}
@@ -122,7 +122,7 @@ export function FolhaDaPrevia({ pagina, escala }: Props) {
 }
 
 const estilos = StyleSheet.create({
-  folha: { backgroundColor: PAPEL.fundo, overflow: 'hidden' },
+  folha: { backgroundColor: PAPER.background, overflow: 'hidden' },
   recuada: { flexDirection: 'row' },
   sobra: { flex: 1 },
   rodape: { justifyContent: 'space-between' },

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { Botao } from '@/design-system/Button'
-import { Cartao } from '@/design-system/Card'
-import { Etiqueta } from '@/design-system/Tag'
-import { Texto } from '@/design-system/AppText'
-import { ESPACO } from '@/design-system/tokens'
-import { useCores } from '@/design-system/useColors'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { Tag } from '@/design-system/Tag'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
+import { useColors } from '@/design-system/useColors'
 import type { AdjustedItem, AdjustedSummary } from '@/domain/summary-adjustments'
 import type { PageSection } from '@/domain/summary-page'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
@@ -33,67 +33,67 @@ export function ItensDaSecao({
   aoVoltarAoOriginal,
 }: Props) {
   const { reuniao } = useTextos()
-  const cores = useCores()
+  const cores = useColors()
   const [quantos, setQuantos] = useState(0)
   const { title: titulo, items: itens } = secao
   const textos = reuniao.itens
 
   return (
-    <Cartao>
-      <Texto variante="rotulo" cabecalho>
+    <Card>
+      <AppText variant="label" header>
         {titulo}
-      </Texto>
-      <Texto cor="textoSecundario">{textos.quantos(itens.length)}</Texto>
+      </AppText>
+      <AppText color="textSecondary">{textos.quantos(itens.length)}</AppText>
       {itens.slice(0, quantos).map((item) => {
         const { id, text: texto, question: pergunta, hidden: escondido, edit: edicao } = item
         const daFolha = naPagina?.items.find((outro) => outro.id === id)
         return (
-          <View key={id} style={[estilos.item, { borderColor: cores.linha }]}>
-            <Texto cor={escondido ? 'textoSecundario' : 'texto'}>{texto}</Texto>
-            {pergunta !== null && <Texto cor="textoSecundario">{pergunta}</Texto>}
-            {escondido && <Etiqueta texto={textos.escondido} />}
-            {edicao === 'in_use' && <Etiqueta texto={textos.editado} />}
-            {edicao === 'stale' && <Etiqueta tom="aguardando" texto={textos.antiga} />}
-            {!escondido && !daFolha && <Etiqueta texto={textos.foraDaPagina} />}
-            {!escondido && daFolha?.truncated && <Etiqueta texto={textos.emParte} />}
+          <View key={id} style={[estilos.item, { borderColor: cores.separator }]}>
+            <AppText color={escondido ? 'textSecondary' : 'text'}>{texto}</AppText>
+            {pergunta !== null && <AppText color="textSecondary">{pergunta}</AppText>}
+            {escondido && <Tag text={textos.escondido} />}
+            {edicao === 'in_use' && <Tag text={textos.editado} />}
+            {edicao === 'stale' && <Tag tone="waiting" text={textos.antiga} />}
+            {!escondido && !daFolha && <Tag text={textos.foraDaPagina} />}
+            {!escondido && daFolha?.truncated && <Tag text={textos.emParte} />}
             <View style={estilos.acoes}>
               {escondido ? (
-                <Botao
-                  tipo="texto"
-                  rotulo={textos.mostrar}
-                  nomeAcessivel={textos.nomeDeMostrar(texto)}
-                  aoTocar={() => aoMostrar(id)}
+                <Button
+                  variant="text"
+                  label={textos.mostrar}
+                  a11yLabel={textos.nomeDeMostrar(texto)}
+                  onPress={() => aoMostrar(id)}
                 />
               ) : (
                 <>
-                  <Botao
-                    tipo="texto"
-                    rotulo={textos.editar}
-                    nomeAcessivel={textos.nomeDeEditar(texto)}
-                    aoTocar={() => aoEditar(item)}
+                  <Button
+                    variant="text"
+                    label={textos.editar}
+                    a11yLabel={textos.nomeDeEditar(texto)}
+                    onPress={() => aoEditar(item)}
                   />
-                  <Botao
-                    tipo="texto"
-                    rotulo={textos.esconder}
-                    nomeAcessivel={textos.nomeDeEsconder(texto)}
-                    aoTocar={() => aoEsconder(id)}
+                  <Button
+                    variant="text"
+                    label={textos.esconder}
+                    a11yLabel={textos.nomeDeEsconder(texto)}
+                    onPress={() => aoEsconder(id)}
                   />
                 </>
               )}
               {edicao === 'in_use' && (
-                <Botao
-                  tipo="texto"
-                  rotulo={textos.voltarAoOriginal}
-                  nomeAcessivel={textos.nomeDeVoltarAoOriginal(texto)}
-                  aoTocar={() => aoVoltarAoOriginal(id)}
+                <Button
+                  variant="text"
+                  label={textos.voltarAoOriginal}
+                  a11yLabel={textos.nomeDeVoltarAoOriginal(texto)}
+                  onPress={() => aoVoltarAoOriginal(id)}
                 />
               )}
               {edicao === 'stale' && (
-                <Botao
-                  tipo="texto"
-                  rotulo={textos.conferido}
-                  nomeAcessivel={textos.nomeDeConferido(texto)}
-                  aoTocar={() => aoVoltarAoOriginal(id)}
+                <Button
+                  variant="text"
+                  label={textos.conferido}
+                  a11yLabel={textos.nomeDeConferido(texto)}
+                  onPress={() => aoVoltarAoOriginal(id)}
                 />
               )}
             </View>
@@ -101,24 +101,24 @@ export function ItensDaSecao({
         )
       })}
       {quantos > 0 && quantos < itens.length && (
-        <Botao
-          tipo="secundario"
-          rotulo={textos.verMais}
-          nomeAcessivel={textos.nomeDeVerMais(titulo)}
-          aoTocar={() => setQuantos(quantos + POR_VEZ)}
+        <Button
+          variant="secondary"
+          label={textos.verMais}
+          a11yLabel={textos.nomeDeVerMais(titulo)}
+          onPress={() => setQuantos(quantos + POR_VEZ)}
         />
       )}
-      <Botao
-        tipo={quantos > 0 ? 'texto' : 'secundario'}
-        rotulo={quantos > 0 ? textos.recolher : textos.ver}
-        nomeAcessivel={quantos > 0 ? textos.nomeDeRecolher(titulo) : textos.nomeDeVer(titulo)}
-        aoTocar={() => setQuantos(quantos > 0 ? 0 : POR_VEZ)}
+      <Button
+        variant={quantos > 0 ? 'text' : 'secondary'}
+        label={quantos > 0 ? textos.recolher : textos.ver}
+        a11yLabel={quantos > 0 ? textos.nomeDeRecolher(titulo) : textos.nomeDeVer(titulo)}
+        onPress={() => setQuantos(quantos > 0 ? 0 : POR_VEZ)}
       />
-    </Cartao>
+    </Card>
   )
 }
 
 const estilos = StyleSheet.create({
-  item: { borderTopWidth: 1, paddingTop: ESPACO.m, gap: ESPACO.p },
-  acoes: { flexDirection: 'row', flexWrap: 'wrap', gap: ESPACO.p },
+  item: { borderTopWidth: 1, paddingTop: SPACE.m, gap: SPACE.s },
+  acoes: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.s },
 })

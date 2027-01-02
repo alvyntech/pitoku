@@ -4,9 +4,9 @@ import Mail from 'lucide-react-native/icons/mail'
 import type { ReactNode } from 'react'
 import { Platform } from 'react-native'
 
-import { Botao } from '@/design-system/Button'
-import { Cartao } from '@/design-system/Card'
-import { Texto } from '@/design-system/AppText'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { AppText } from '@/design-system/AppText'
 import { LinkExterno } from '@/features/ajuda/LinkExterno'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
@@ -22,22 +22,22 @@ export function TelaSobre() {
   return (
     <TelaEmpilhada titulo={sobre.titulo}>
       <Parte titulo={sobre.onde.titulo}>
-        <Texto>{sobre.onde.texto}</Texto>
+        <AppText>{sobre.onde.texto}</AppText>
       </Parte>
       <Parte titulo={sobre.aoApagar.titulo}>
-        <Texto>{sobre.aoApagar.texto}</Texto>
-        {Platform.OS === 'ios' && <Texto>{sobre.aoApagar.chaveNoIPhone}</Texto>}
+        <AppText>{sobre.aoApagar.texto}</AppText>
+        {Platform.OS === 'ios' && <AppText>{sobre.aoApagar.chaveNoIPhone}</AppText>}
       </Parte>
       <Parte titulo={sobre.naoFaz.titulo}>
-        <Texto>{sobre.naoFaz.texto}</Texto>
+        <AppText>{sobre.naoFaz.texto}</AppText>
       </Parte>
 
       <Parte titulo={sobre.politica.titulo}>
-        <Texto>{sobre.politica.texto}</Texto>
+        <AppText>{sobre.politica.texto}</AppText>
         <LinkExterno rotulo={sobre.politica.abrir} destino={sobre.politica.titulo} url={POLITICA} />
       </Parte>
       <Parte titulo={sobre.contato.titulo}>
-        <Texto>{sobre.contato.texto(EMAIL)}</Texto>
+        <AppText>{sobre.contato.texto(EMAIL)}</AppText>
         <LinkExterno
           rotulo={sobre.contato.abrir}
           destino={EMAIL}
@@ -48,11 +48,11 @@ export function TelaSobre() {
         />
       </Parte>
       <Parte titulo={sobre.app.titulo}>
-        {versao && <Texto>{sobre.app.versao(versao)}</Texto>}
-        <Botao
-          tipo="secundario"
-          rotulo={sobre.app.licencas}
-          aoTocar={() => router.navigate('/licencas')}
+        {versao && <AppText>{sobre.app.versao(versao)}</AppText>}
+        <Button
+          variant="secondary"
+          label={sobre.app.licencas}
+          onPress={() => router.navigate('/licencas')}
         />
       </Parte>
     </TelaEmpilhada>
@@ -61,11 +61,11 @@ export function TelaSobre() {
 
 function Parte({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <Cartao>
-      <Texto variante="rotulo" cabecalho>
+    <Card>
+      <AppText variant="label" header>
         {titulo}
-      </Texto>
+      </AppText>
       {children}
-    </Cartao>
+    </Card>
   )
 }

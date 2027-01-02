@@ -1,10 +1,10 @@
 import { useRef, useState, type ComponentRef } from 'react'
 import type { TextInput } from 'react-native'
 
-import { Botao } from '@/design-system/Button'
-import { Campo } from '@/design-system/TextField'
-import { FolhaInferior } from '@/design-system/Sheet'
-import { Texto } from '@/design-system/AppText'
+import { Button } from '@/design-system/Button'
+import { TextField } from '@/design-system/TextField'
+import { Sheet } from '@/design-system/Sheet'
+import { AppText } from '@/design-system/AppText'
 import type { AdjustedItem } from '@/domain/summary-adjustments'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { usePerguntaAntesDeSair } from '@/features/navegacao/useConfirmarSaida'
@@ -31,26 +31,26 @@ export function FolhaDaEdicao({ item, aoUsar, aoFechar }: Props) {
   }
 
   return (
-    <FolhaInferior
-      visivel
-      titulo={textos.titulo}
-      textoFechar={navegacao.fechar}
-      aoFechar={() => (texto === item.text ? aoFechar() : perguntarAntesDeSair(aoFechar))}
+    <Sheet
+      visible
+      title={textos.titulo}
+      closeText={navegacao.fechar}
+      onClose={() => (texto === item.text ? aoFechar() : perguntarAntesDeSair(aoFechar))}
     >
-      <Campo
+      <TextField
         ref={campo}
-        variasLinhas
-        rotulo={textos.texto}
-        valor={texto}
-        aoMudar={(novo) => {
+        multiline
+        label={textos.texto}
+        value={texto}
+        onChange={(novo) => {
           setTexto(novo)
           setFalta(false)
         }}
-        ajuda={textos.ajuda}
-        erro={falta ? textos.falta : undefined}
+        help={textos.ajuda}
+        error={falta ? textos.falta : undefined}
       />
-      {item.question !== null && <Texto cor="textoSecundario">{item.question}</Texto>}
-      <Botao rotulo={textos.usar} aoTocar={usar} />
-    </FolhaInferior>
+      {item.question !== null && <AppText color="textSecondary">{item.question}</AppText>}
+      <Button label={textos.usar} onPress={usar} />
+    </Sheet>
   )
 }

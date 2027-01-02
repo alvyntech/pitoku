@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react-native'
 import ExternalLink from 'lucide-react-native/icons/external-link'
 import { Alert, Linking } from 'react-native'
 
-import { Botao } from '@/design-system/Button'
+import { Button } from '@/design-system/Button'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 type Props = {
@@ -36,13 +36,13 @@ export function LinkExterno({
     )
 
   return (
-    <Botao
-      rotulo={rotulo}
-      nomeAcessivel={`${rotulo}: ${destino}`}
-      dica={dica ?? ajuda.fontes.dica}
-      tipo="secundario"
-      icone={icone}
-      aoTocar={abrir}
+    <Button
+      label={rotulo}
+      a11yLabel={`${rotulo}: ${destino}`}
+      hint={dica ?? ajuda.fontes.dica}
+      variant="secondary"
+      icon={icone}
+      onPress={abrir}
     />
   )
 }

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
-import { Botao } from '@/design-system/Button'
-import { Cartao } from '@/design-system/Card'
-import { MensagemDeErro } from '@/design-system/ErrorMessage'
-import { Texto } from '@/design-system/AppText'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
 import type { AdjustedItem } from '@/domain/summary-adjustments'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaDeAba } from '@/features/navegacao/TelaDeAba'
@@ -22,7 +22,7 @@ export function TelaReuniao() {
 
   return (
     <TelaDeAba titulo={reuniao.titulo}>
-      <Texto>{reuniao.introducao}</Texto>
+      <AppText>{reuniao.introducao}</AppText>
       <Escolhas
         hoje={tela.hoje}
         escolha={tela.escolha}
@@ -34,20 +34,24 @@ export function TelaReuniao() {
       />
 
       {tela.naoLeu && (
-        <Cartao>
-          <MensagemDeErro texto={reuniao.naoLeu} />
-          <Botao tipo="secundario" rotulo={reuniao.tentarDeNovo} aoTocar={() => void tela.ler()} />
-        </Cartao>
+        <Card>
+          <ErrorMessage text={reuniao.naoLeu} />
+          <Button
+            variant="secondary"
+            label={reuniao.tentarDeNovo}
+            onPress={() => void tela.ler()}
+          />
+        </Card>
       )}
 
       {montado && <Previa montado={montado} periodo={periodo} />}
 
       {montado && secoesComItens.length > 0 && (
         <>
-          <Texto variante="secao" cabecalho>
+          <AppText variant="section" header>
             {reuniao.itens.titulo}
-          </Texto>
-          <Texto cor="textoSecundario">{reuniao.itens.ajuda}</Texto>
+          </AppText>
+          <AppText color="textSecondary">{reuniao.itens.ajuda}</AppText>
           {secoesComItens.map((secao) => (
             <ItensDaSecao
               key={secao.id}

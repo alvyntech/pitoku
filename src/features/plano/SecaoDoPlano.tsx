@@ -5,11 +5,11 @@ import Plus from 'lucide-react-native/icons/plus'
 import { useState, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { Botao } from '@/design-system/Button'
-import { Cartao } from '@/design-system/Card'
-import { MensagemDeErro } from '@/design-system/ErrorMessage'
-import { Texto } from '@/design-system/AppText'
-import { ESPACO } from '@/design-system/tokens'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
 import type { Tentar } from './useAvisosDoPlano'
 
 /** O que cada seção recebe da tela. */
@@ -78,15 +78,15 @@ export function SecaoDoPlano<Item extends { id: string; text: string }, Dados>({
   if (itens === 'failure') {
     return (
       <View style={estilos.secao}>
-        <Texto variante="secao" cabecalho>
+        <AppText variant="section" header>
           {textos.titulo}
-        </Texto>
-        <MensagemDeErro texto={textos.naoLeu} />
-        <Botao
-          tipo="secundario"
-          rotulo={textos.tentarDeNovo}
-          nomeAcessivel={textos.nomeDeTentarDeNovo}
-          aoTocar={lerDeNovo}
+        </AppText>
+        <ErrorMessage text={textos.naoLeu} />
+        <Button
+          variant="secondary"
+          label={textos.tentarDeNovo}
+          a11yLabel={textos.nomeDeTentarDeNovo}
+          onPress={lerDeNovo}
         />
       </View>
     )
@@ -96,38 +96,38 @@ export function SecaoDoPlano<Item extends { id: string; text: string }, Dados>({
   const arquivados = itens.filter(estaArquivado)
 
   const cartao = (item: Item, acoes: ReactNode) => (
-    <Cartao key={item.id}>
-      <Texto variante="rotulo">{item.text}</Texto>
+    <Card key={item.id}>
+      <AppText variant="label">{item.text}</AppText>
       {detalhe?.(item)}
       <View style={estilos.acoes}>{acoes}</View>
-    </Cartao>
+    </Card>
   )
 
   return (
     <View style={estilos.secao}>
-      <Texto variante="secao" cabecalho>
+      <AppText variant="section" header>
         {textos.titulo}
-      </Texto>
-      <Texto cor="textoSecundario">{textos.introducao}</Texto>
+      </AppText>
+      <AppText color="textSecondary">{textos.introducao}</AppText>
 
       {ativos.map((item) =>
         cartao(
           item,
           <>
-            <Botao
-              tipo="texto"
-              icone={Pencil}
-              rotulo={textos.editar}
-              nomeAcessivel={textos.nomeDeEditar(item.text)}
-              aoTocar={() => setAberta(item)}
+            <Button
+              variant="text"
+              icon={Pencil}
+              label={textos.editar}
+              a11yLabel={textos.nomeDeEditar(item.text)}
+              onPress={() => setAberta(item)}
             />
-            <Botao
-              tipo="texto"
-              icone={Archive}
-              rotulo={textos.arquivar}
-              nomeAcessivel={textos.nomeDeArquivar(item.text)}
-              dica={textos.dicaDeArquivar}
-              aoTocar={() =>
+            <Button
+              variant="text"
+              icon={Archive}
+              label={textos.arquivar}
+              a11yLabel={textos.nomeDeArquivar(item.text)}
+              hint={textos.dicaDeArquivar}
+              onPress={() =>
                 void tentar(() => arquivar(item.id), {
                   mensagem: textos.avisoDeArquivar,
                   desfazer: () => arquivar(item.id, false),
@@ -137,32 +137,32 @@ export function SecaoDoPlano<Item extends { id: string; text: string }, Dados>({
           </>,
         ),
       )}
-      <Botao
-        tipo="secundario"
-        icone={Plus}
-        rotulo={textos.adicionar}
-        aoTocar={() => setAberta('nova')}
+      <Button
+        variant="secondary"
+        icon={Plus}
+        label={textos.adicionar}
+        onPress={() => setAberta('nova')}
       />
 
       {arquivados.length > 0 && (
-        <Botao
-          tipo="texto"
-          rotulo={
+        <Button
+          variant="text"
+          label={
             verArquivados ? textos.esconderArquivados : textos.verArquivados(arquivados.length)
           }
-          aoTocar={() => setVerArquivados(!verArquivados)}
+          onPress={() => setVerArquivados(!verArquivados)}
         />
       )}
       {verArquivados &&
         arquivados.map((item) =>
           cartao(
             item,
-            <Botao
-              tipo="texto"
-              icone={ArchiveRestore}
-              rotulo={textos.devolver}
-              nomeAcessivel={textos.nomeDeDevolver(item.text)}
-              aoTocar={() => void tentar(() => arquivar(item.id, false))}
+            <Button
+              variant="text"
+              icon={ArchiveRestore}
+              label={textos.devolver}
+              a11yLabel={textos.nomeDeDevolver(item.text)}
+              onPress={() => void tentar(() => arquivar(item.id, false))}
             />,
           ),
         )}
@@ -181,6 +181,6 @@ export function SecaoDoPlano<Item extends { id: string; text: string }, Dados>({
 }
 
 const estilos = StyleSheet.create({
-  secao: { gap: ESPACO.g },
-  acoes: { flexDirection: 'row', flexWrap: 'wrap', gap: ESPACO.p },
+  secao: { gap: SPACE.l },
+  acoes: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.s },
 })

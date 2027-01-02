@@ -31,7 +31,7 @@ async function guardar() {
 
 O segundo parâmetro roda quando a pessoa escolhe sair sem guardar. O novo registro o usa para apagar o rascunho.
 
-A tela precisa estar empilhada sobre as abas. Formulário em uma `FolhaInferior` se fecha sem trocar de tela: nele, chame `usePerguntaAntesDeSair` no `aoFechar`. Trocar de aba não apaga o que foi escrito.
+A tela precisa estar empilhada sobre as abas. Formulário em uma `Sheet` se fecha sem trocar de tela: nele, chame `usePerguntaAntesDeSair` no `onClose`. Trocar de aba não apaga o que foi escrito.
 
 Rota nova entra também na lista de [`tests/rotas.test.tsx`](../../tests/rotas.test.tsx), que barra telas da fase 2.
 

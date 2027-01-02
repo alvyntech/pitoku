@@ -1,12 +1,12 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down'
 import { useState } from 'react'
 
-import { Botao } from '@/design-system/Button'
-import { Cartao } from '@/design-system/Card'
-import { FolhaInferior } from '@/design-system/Sheet'
-import { ListaDeOpcoes } from '@/design-system/OptionList'
-import { SeletorDeData } from '@/design-system/DatePicker'
-import { Texto } from '@/design-system/AppText'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { Sheet } from '@/design-system/Sheet'
+import { OptionList } from '@/design-system/OptionList'
+import { DatePicker } from '@/design-system/DatePicker'
+import { AppText } from '@/design-system/AppText'
 import type { IsoDate } from '@/domain/date'
 import { PERIOD_PRESETS, type Period } from '@/domain/period'
 import { SUMMARY_SECTIONS, type OptionalSection } from '@/domain/summary'
@@ -42,89 +42,95 @@ export function Escolhas({
   // A primeira seção também conta, porque está sempre no resumo.
   const nomeDasSecoes = reuniao.secoes.escolhidas(secoes.length + 1, SUMMARY_SECTIONS.length)
   const calendario = {
-    textoUsar: textosDoCalendario.usarData,
-    textoCancelar: textosDoCalendario.cancelar,
-    textoFechar: navegacao.fechar,
+    confirmText: textosDoCalendario.usarData,
+    cancelText: textosDoCalendario.cancelar,
+    closeText: navegacao.fechar,
   }
 
   return (
-    <Cartao>
-      <Texto variante="rotulo">{reuniao.periodo.rotulo}</Texto>
-      <Botao
-        tipo="secundario"
-        icone={ChevronDown}
-        rotulo={nomeDoPeriodo}
-        nomeAcessivel={`${nomeDoPeriodo}. ${reuniao.periodo.rotulo}`}
-        aoTocar={() => setAberta('periodo')}
+    <Card>
+      <AppText variant="label">{reuniao.periodo.rotulo}</AppText>
+      <Button
+        variant="secondary"
+        icon={ChevronDown}
+        label={nomeDoPeriodo}
+        a11yLabel={`${nomeDoPeriodo}. ${reuniao.periodo.rotulo}`}
+        onPress={() => setAberta('periodo')}
       />
       {escolha === 'datas' && (
         <>
-          <SeletorDeData
+          <DatePicker
             {...calendario}
-            data={periodo.start}
-            ate={periodo.end}
-            aoMudar={(inicio) => aoMudarDatas({ start: inicio })}
-            rotulo={reuniao.periodo.de(datas.porExtenso(periodo.start, hoje))}
-            dica={reuniao.periodo.dicaDoPrimeiro}
-            titulo={reuniao.periodo.primeiroDia}
+            date={periodo.start}
+            to={periodo.end}
+            onChange={(inicio) => aoMudarDatas({ start: inicio })}
+            label={reuniao.periodo.de(datas.porExtenso(periodo.start, hoje))}
+            hint={reuniao.periodo.dicaDoPrimeiro}
+            title={reuniao.periodo.primeiroDia}
           />
-          <SeletorDeData
+          <DatePicker
             {...calendario}
-            data={periodo.end}
-            desde={periodo.start}
-            ate={hoje}
-            aoMudar={(fim) => aoMudarDatas({ end: fim })}
-            rotulo={reuniao.periodo.ate(datas.porExtenso(periodo.end, hoje))}
-            dica={reuniao.periodo.dicaDoUltimo}
-            titulo={reuniao.periodo.ultimoDia}
+            date={periodo.end}
+            from={periodo.start}
+            to={hoje}
+            onChange={(fim) => aoMudarDatas({ end: fim })}
+            label={reuniao.periodo.ate(datas.porExtenso(periodo.end, hoje))}
+            hint={reuniao.periodo.dicaDoUltimo}
+            title={reuniao.periodo.ultimoDia}
           />
         </>
       )}
 
-      <Texto variante="rotulo">{reuniao.secoes.rotulo}</Texto>
-      <Botao
-        tipo="secundario"
-        icone={ChevronDown}
-        rotulo={nomeDasSecoes}
-        nomeAcessivel={`${nomeDasSecoes}. ${reuniao.secoes.rotulo}`}
-        aoTocar={() => setAberta('secoes')}
+      <AppText variant="label">{reuniao.secoes.rotulo}</AppText>
+      <Button
+        variant="secondary"
+        icon={ChevronDown}
+        label={nomeDasSecoes}
+        a11yLabel={`${nomeDasSecoes}. ${reuniao.secoes.rotulo}`}
+        onPress={() => setAberta('secoes')}
       />
 
-      <FolhaInferior
-        visivel={aberta === 'periodo'}
-        titulo={reuniao.periodo.rotulo}
-        textoFechar={navegacao.fechar}
-        aoFechar={fechar}
+      <Sheet
+        visible={aberta === 'periodo'}
+        title={reuniao.periodo.rotulo}
+        closeText={navegacao.fechar}
+        onClose={fechar}
       >
-        <ListaDeOpcoes<EscolhaDePeriodo>
-          rotulo={reuniao.periodo.rotulo}
-          opcoes={[
-            ...PERIOD_PRESETS.map((valor) => ({ valor, rotulo: reuniao.periodo.prontos[valor] })),
-            { valor: 'datas', rotulo: reuniao.periodo.datas },
+        <OptionList<EscolhaDePeriodo>
+          label={reuniao.periodo.rotulo}
+          options={[
+            ...PERIOD_PRESETS.map((valor) => ({
+              value: valor,
+              rotulo: reuniao.periodo.prontos[valor],
+            })),
+            { value: 'datas', rotulo: reuniao.periodo.datas },
           ]}
-          escolhida={escolha}
-          aoEscolher={(nova) => {
+          selected={escolha}
+          onSelect={(nova) => {
             fechar()
             aoEscolherPeriodo(nova)
           }}
         />
-      </FolhaInferior>
+      </Sheet>
 
-      <FolhaInferior
-        visivel={aberta === 'secoes'}
-        titulo={reuniao.secoes.rotulo}
-        textoFechar={navegacao.fechar}
-        aoFechar={fechar}
+      <Sheet
+        visible={aberta === 'secoes'}
+        title={reuniao.secoes.rotulo}
+        closeText={navegacao.fechar}
+        onClose={fechar}
       >
-        <Texto>{reuniao.secoes.sempre}</Texto>
-        <ListaDeOpcoes
-          varias
-          rotulo={reuniao.secoes.rotulo}
-          opcoes={SECOES_OPCIONAIS.map((valor) => ({ valor, rotulo: reuniao.secoes.nomes[valor] }))}
-          escolhidas={secoes}
-          aoEscolher={aoEscolherSecoes}
+        <AppText>{reuniao.secoes.sempre}</AppText>
+        <OptionList
+          multiple
+          label={reuniao.secoes.rotulo}
+          options={SECOES_OPCIONAIS.map((valor) => ({
+            value: valor,
+            rotulo: reuniao.secoes.nomes[valor],
+          }))}
+          selectedValues={secoes}
+          onSelect={aoEscolherSecoes}
         />
-      </FolhaInferior>
-    </Cartao>
+      </Sheet>
+    </Card>
   )
 }

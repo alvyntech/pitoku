@@ -2,10 +2,10 @@ import ChevronDown from 'lucide-react-native/icons/chevron-down'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { Botao } from '@/design-system/Button'
-import { FolhaInferior } from '@/design-system/Sheet'
-import { ListaDeOpcoes } from '@/design-system/OptionList'
-import { ESPACO } from '@/design-system/tokens'
+import { Button } from '@/design-system/Button'
+import { Sheet } from '@/design-system/Sheet'
+import { OptionList } from '@/design-system/OptionList'
+import { SPACE } from '@/design-system/tokens'
 import { ENTRY_TYPES, type EntryType } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import type { Filtro } from './useDiario'
@@ -26,44 +26,44 @@ export function Filtros({ filtro, aoFiltrar, aoLimpar }: Props) {
 
   return (
     <View style={estilos.filtros}>
-      <ListaDeOpcoes
-        varias
-        rotulo={diario.filtrar}
-        opcoes={[{ valor: 'aguardando', rotulo: registro.waiting }]}
-        escolhidas={filtro.aguardando ? ['aguardando'] : []}
-        aoEscolher={(marcadas) => aoFiltrar({ aguardando: marcadas.length > 0 })}
+      <OptionList
+        multiple
+        label={diario.filtrar}
+        options={[{ value: 'waiting', rotulo: registro.waiting }]}
+        selectedValues={filtro.aguardando ? ['waiting'] : []}
+        onSelect={(marcadas) => aoFiltrar({ aguardando: marcadas.length > 0 })}
       />
-      <Botao
-        tipo="secundario"
-        icone={ChevronDown}
-        rotulo={tipo}
-        nomeAcessivel={`${tipo}. ${diario.tipo}`}
-        aoTocar={() => setAberta(true)}
+      <Button
+        variant="secondary"
+        icon={ChevronDown}
+        label={tipo}
+        a11yLabel={`${tipo}. ${diario.tipo}`}
+        onPress={() => setAberta(true)}
       />
       {(filtro.tipo || filtro.aguardando) && (
-        <Botao tipo="texto" rotulo={diario.limpar} aoTocar={aoLimpar} />
+        <Button variant="text" label={diario.limpar} onPress={aoLimpar} />
       )}
-      <FolhaInferior
-        visivel={aberta}
-        titulo={diario.filtrar}
-        textoFechar={navegacao.fechar}
-        aoFechar={() => setAberta(false)}
+      <Sheet
+        visible={aberta}
+        title={diario.filtrar}
+        closeText={navegacao.fechar}
+        onClose={() => setAberta(false)}
       >
-        <ListaDeOpcoes<EntryType | typeof TODOS>
-          rotulo={diario.tipo}
-          opcoes={[
-            { valor: TODOS, rotulo: diario.todosOsTipos },
-            ...ENTRY_TYPES.map((valor) => ({ valor, rotulo: registro.types[valor].title })),
+        <OptionList<EntryType | typeof TODOS>
+          label={diario.tipo}
+          options={[
+            { value: TODOS, rotulo: diario.todosOsTipos },
+            ...ENTRY_TYPES.map((valor) => ({ value: valor, rotulo: registro.types[valor].title })),
           ]}
-          escolhida={filtro.tipo ?? TODOS}
-          aoEscolher={(novo) => {
+          selected={filtro.tipo ?? TODOS}
+          onSelect={(novo) => {
             setAberta(false)
             aoFiltrar({ tipo: novo === TODOS ? null : novo })
           }}
         />
-      </FolhaInferior>
+      </Sheet>
     </View>
   )
 }
 
-const estilos = StyleSheet.create({ filtros: { gap: ESPACO.p } })
+const estilos = StyleSheet.create({ filtros: { gap: SPACE.s } })

@@ -1,19 +1,19 @@
 import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { ESPACO, RAIO } from './tokens'
-import { useCores } from './useColors'
+import { SPACE, RADIUS } from './tokens'
+import { useColors } from './useColors'
 
-export function Cartao({ children }: { children: ReactNode }) {
-  const cores = useCores()
+export function Card({ children }: { children: ReactNode }) {
+  const colors = useColors()
 
   return (
-    <View style={[estilos.cartao, { backgroundColor: cores.cartao, borderColor: cores.linha }]}>
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.separator }]}>
       {children}
     </View>
   )
 }
 
-const estilos = StyleSheet.create({
-  cartao: { borderWidth: 1, borderRadius: RAIO.cartao, padding: ESPACO.g, gap: ESPACO.m },
+const styles = StyleSheet.create({
+  card: { borderWidth: 1, borderRadius: RADIUS.card, padding: SPACE.l, gap: SPACE.m },
 })

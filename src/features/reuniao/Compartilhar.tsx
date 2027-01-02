@@ -1,10 +1,10 @@
 import Share from 'lucide-react-native/icons/share-2'
 import { useState } from 'react'
 
-import { Botao } from '@/design-system/Button'
-import { Cartao } from '@/design-system/Card'
-import { MensagemDeErro } from '@/design-system/ErrorMessage'
-import { Texto } from '@/design-system/AppText'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
 import type { SummaryPage } from '@/domain/summary-page'
 import { pdfFileName } from '@/domain/summary'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
@@ -27,15 +27,15 @@ export function Compartilhar({ pagina }: { pagina: SummaryPage }) {
   }
 
   return (
-    <Cartao>
-      <Texto>{textos.antes}</Texto>
-      {situacao === 'falhou' && <MensagemDeErro texto={textos.falhou} />}
-      <Botao
-        icone={Share}
-        rotulo={gerando ? textos.gerando : textos.compartilhar}
-        ocupado={gerando}
-        aoTocar={() => void compartilhar()}
+    <Card>
+      <AppText>{textos.antes}</AppText>
+      {situacao === 'falhou' && <ErrorMessage text={textos.falhou} />}
+      <Button
+        icon={Share}
+        label={gerando ? textos.gerando : textos.compartilhar}
+        busy={gerando}
+        onPress={() => void compartilhar()}
       />
-    </Cartao>
+    </Card>
   )
 }

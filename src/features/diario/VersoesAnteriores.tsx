@@ -2,10 +2,10 @@ import Clock3 from 'lucide-react-native/icons/clock-3'
 import History from 'lucide-react-native/icons/history'
 import { useState } from 'react'
 
-import { Botao } from '@/design-system/Button'
-import { Cartao } from '@/design-system/Card'
-import { Etiqueta } from '@/design-system/Tag'
-import { Texto } from '@/design-system/AppText'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { Tag } from '@/design-system/Tag'
+import { AppText } from '@/design-system/AppText'
 import type { IsoDate } from '@/domain/date'
 import type { EntryVersion } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
@@ -28,28 +28,26 @@ export function VersoesAnteriores({ versoes, apoioDe, hoje }: Props) {
 
   return (
     <>
-      <Botao
-        tipo="texto"
-        icone={History}
-        rotulo={aberta ? textos.esconderVersoes : textos.verVersoes(versoes.length)}
-        aoTocar={() => setAberta(!aberta)}
+      <Button
+        variant="text"
+        icon={History}
+        label={aberta ? textos.esconderVersoes : textos.verVersoes(versoes.length)}
+        onPress={() => setAberta(!aberta)}
       />
       {aberta && (
         <>
-          <Texto variante="secao" cabecalho>
+          <AppText variant="section" header>
             {textos.versoes}
-          </Texto>
+          </AppText>
           {versoes.map(({ id, changedAt: alteradoEm, data: dados }) => (
-            <Cartao key={id}>
-              <Texto variante="rotulo" cabecalho>
+            <Card key={id}>
+              <AppText variant="label" header>
                 {textos.ate(datas.comHora(alteradoEm, hoje))}
-              </Texto>
-              <Texto>{registro.types[dados.type].title}</Texto>
+              </AppText>
+              <AppText>{registro.types[dados.type].title}</AppText>
               <Fatos dados={dados} apoio={apoioDe(dados.supportId)} hoje={hoje} />
-              {dados.waiting && (
-                <Etiqueta tom="aguardando" icone={Clock3} texto={registro.waiting} />
-              )}
-            </Cartao>
+              {dados.waiting && <Tag tone="waiting" icon={Clock3} text={registro.waiting} />}
+            </Card>
           ))}
         </>
       )}

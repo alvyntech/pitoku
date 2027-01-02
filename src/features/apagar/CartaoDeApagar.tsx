@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router'
 import Trash from 'lucide-react-native/icons/trash-2'
 
-import { Botao } from '@/design-system/Button'
-import { Cartao } from '@/design-system/Card'
-import { Texto } from '@/design-system/AppText'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { AppText } from '@/design-system/AppText'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** A entrada em Ajustes. Só abre a tela: um toque aqui não apaga nada. */
@@ -12,17 +12,17 @@ export function CartaoDeApagar() {
   const router = useRouter()
 
   return (
-    <Cartao>
-      <Texto variante="secao" cabecalho>
+    <Card>
+      <AppText variant="section" header>
         {apagar.secao}
-      </Texto>
-      <Texto>{apagar.resumo}</Texto>
-      <Botao
-        tipo="secundario"
-        icone={Trash}
-        rotulo={apagar.abrir}
-        aoTocar={() => router.navigate('/apagar-tudo')}
+      </AppText>
+      <AppText>{apagar.resumo}</AppText>
+      <Button
+        variant="secondary"
+        icon={Trash}
+        label={apagar.abrir}
+        onPress={() => router.navigate('/apagar-tudo')}
       />
-    </Cartao>
+    </Card>
   )
 }

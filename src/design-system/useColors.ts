@@ -1,8 +1,8 @@
 import { useColorScheme } from 'react-native'
 
-import { CORES } from './tokens'
+import { COLORS } from './tokens'
 
 /** As cores do modo claro ou escuro, conforme o sistema. */
-export function useCores() {
-  return useColorScheme() === 'dark' ? CORES.escuro : CORES.claro
+export function useColors() {
+  return useColorScheme() === 'dark' ? COLORS.dark : COLORS.light
 }

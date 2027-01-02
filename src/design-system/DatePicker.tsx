@@ -4,98 +4,98 @@ import { useState } from 'react'
 import { Platform, useColorScheme } from 'react-native'
 
 import { dateOf, instantOf, type IsoDate } from '@/domain/date'
-import { Botao } from './Button'
-import { FolhaInferior } from './Sheet'
-import { useCores } from './useColors'
+import { Button } from './Button'
+import { Sheet } from './Sheet'
+import { useColors } from './useColors'
 
 type Props = {
-  data: IsoDate
+  date: IsoDate
   /** O primeiro dia que dá para escolher. Sem ele, não há limite. */
-  desde?: IsoDate
+  from?: IsoDate
   /** O último dia que dá para escolher. */
-  ate: IsoDate
-  aoMudar: (data: IsoDate) => void
+  to: IsoDate
+  onChange: (date: IsoDate) => void
   /** O que o botão mostra, como “Sexta-feira, 25 de dezembro”. */
-  rotulo: string
-  dica: string
-  titulo: string
-  textoUsar: string
-  textoCancelar: string
-  textoFechar: string
+  label: string
+  hint: string
+  title: string
+  confirmText: string
+  cancelText: string
+  closeText: string
 }
 
 /** Um botão que abre o calendário do sistema: um diálogo no Android, uma folha no iPhone. */
-export function SeletorDeData({
-  data,
-  desde,
-  ate,
-  aoMudar,
-  rotulo,
-  dica,
-  titulo,
-  textoUsar,
-  textoCancelar,
-  textoFechar,
+export function DatePicker({
+  date,
+  from,
+  to,
+  onChange,
+  label,
+  hint,
+  title,
+  confirmText,
+  cancelText,
+  closeText,
 }: Props) {
-  const cores = useCores()
-  const modo = useColorScheme()
+  const colors = useColors()
+  const scheme = useColorScheme()
   // No iPhone, a data só muda ao confirmar: trocar de mês no calendário já mudaria o valor.
-  const [rascunho, setRascunho] = useState<IsoDate | null>(null)
+  const [draft, setDraft] = useState<IsoDate | null>(null)
 
-  const minimumDate = desde === undefined ? undefined : instantOf(desde)
+  const minimumDate = from === undefined ? undefined : instantOf(from)
 
-  function abrir() {
-    if (Platform.OS !== 'android') return setRascunho(data)
+  function open() {
+    if (Platform.OS !== 'android') return setDraft(date)
     DateTimePickerAndroid.open({
       mode: 'date',
-      value: instantOf(data),
+      value: instantOf(date),
       minimumDate,
-      maximumDate: instantOf(ate),
-      positiveButton: { label: textoUsar },
-      negativeButton: { label: textoCancelar },
-      onValueChange: (_, escolhida) => aoMudar(dateOf(escolhida)),
+      maximumDate: instantOf(to),
+      positiveButton: { label: confirmText },
+      negativeButton: { label: cancelText },
+      onValueChange: (_, selected) => onChange(dateOf(selected)),
     })
   }
 
   return (
     <>
-      <Botao
-        tipo="secundario"
-        icone={CalendarDays}
-        rotulo={rotulo}
+      <Button
+        variant="secondary"
+        icon={CalendarDays}
+        label={label}
         // Sem o título, quem desliga as dicas do leitor de tela ouviria só uma data.
-        nomeAcessivel={`${rotulo}. ${titulo}`}
-        dica={dica}
-        aoTocar={abrir}
+        a11yLabel={`${label}. ${title}`}
+        hint={hint}
+        onPress={open}
       />
-      <FolhaInferior
-        visivel={rascunho !== null}
-        titulo={titulo}
-        textoFechar={textoFechar}
-        aoFechar={() => setRascunho(null)}
+      <Sheet
+        visible={draft !== null}
+        title={title}
+        closeText={closeText}
+        onClose={() => setDraft(null)}
       >
-        {rascunho !== null && (
+        {draft !== null && (
           <>
             <DateTimePicker
               mode="date"
               display="inline"
-              value={instantOf(rascunho)}
+              value={instantOf(draft)}
               minimumDate={minimumDate}
-              maximumDate={instantOf(ate)}
-              accentColor={cores.destaque}
-              themeVariant={modo === 'dark' ? 'dark' : 'light'}
-              onValueChange={(_, escolhida) => setRascunho(dateOf(escolhida))}
+              maximumDate={instantOf(to)}
+              accentColor={colors.accent}
+              themeVariant={scheme === 'dark' ? 'dark' : 'light'}
+              onValueChange={(_, selected) => setDraft(dateOf(selected))}
             />
-            <Botao
-              rotulo={textoUsar}
-              aoTocar={() => {
-                setRascunho(null)
-                aoMudar(rascunho)
+            <Button
+              label={confirmText}
+              onPress={() => {
+                setDraft(null)
+                onChange(draft)
               }}
             />
           </>
         )}
-      </FolhaInferior>
+      </Sheet>
     </>
   )
 }

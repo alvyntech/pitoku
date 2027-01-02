@@ -1,10 +1,10 @@
 import { useState } from 'react'
 
-import { Botao } from '@/design-system/Button'
-import { Cartao } from '@/design-system/Card'
-import { MensagemDeErro } from '@/design-system/ErrorMessage'
-import { Texto } from '@/design-system/AppText'
-import { useAnuncioNoIOS } from '@/design-system/useIosAnnouncement'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
+import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import type { IsoDate } from '@/domain/date'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
@@ -25,7 +25,7 @@ export function TelaSemana() {
   const [aoAbrir] = useState(periodo)
   const [mudou, setMudou] = useState(false)
   if (!mudou && periodo !== aoAbrir) setMudou(true)
-  useAnuncioNoIOS(mudou ? periodo : undefined)
+  useIosAnnouncement(mudou ? periodo : undefined)
 
   const abrirDoHistorico = (outra: IsoDate) => {
     revisao.irPara(outra)
@@ -44,22 +44,22 @@ export function TelaSemana() {
       />
 
       {revisao.naoLeu && (
-        <Cartao>
-          <MensagemDeErro texto={textos.naoLeu} />
-          <Botao
-            tipo="secundario"
-            rotulo={textos.tentarDeNovo}
-            aoTocar={() => void revisao.ler()}
+        <Card>
+          <ErrorMessage text={textos.naoLeu} />
+          <Button
+            variant="secondary"
+            label={textos.tentarDeNovo}
+            onPress={() => void revisao.ler()}
           />
-        </Cartao>
+        </Card>
       )}
 
       {itens && itens.length > 0 && (
         <>
-          <Texto variante="secao" cabecalho>
+          <AppText variant="section" header>
             {textos.pergunta}
-          </Texto>
-          <Texto cor="textoSecundario">{textos.ajuda}</Texto>
+          </AppText>
+          <AppText color="textSecondary">{textos.ajuda}</AppText>
           {itens.map((item) => (
             <CartaoDoApoio
               key={item.support.id}
@@ -70,7 +70,7 @@ export function TelaSemana() {
           ))}
         </>
       )}
-      {itens?.length === 0 && <Texto>{textos.semApoios}</Texto>}
+      {itens?.length === 0 && <AppText>{textos.semApoios}</AppText>}
 
       {historico && historico.length > 0 && (
         <Historico semanas={historico} hoje={hoje} aoRever={abrirDoHistorico} />

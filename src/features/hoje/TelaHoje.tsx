@@ -1,13 +1,13 @@
 import { useRouter } from 'expo-router'
 import { Image, StyleSheet, useWindowDimensions, View } from 'react-native'
 
-import { AvisoComDesfazer } from '@/design-system/UndoNotice'
-import { Botao } from '@/design-system/Button'
-import { Cartao } from '@/design-system/Card'
-import { MensagemDeErro } from '@/design-system/ErrorMessage'
-import { SeletorDeData } from '@/design-system/DatePicker'
-import { Texto } from '@/design-system/AppText'
-import { ESPACO, RAIO } from '@/design-system/tokens'
+import { UndoNotice } from '@/design-system/UndoNotice'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { DatePicker } from '@/design-system/DatePicker'
+import { AppText } from '@/design-system/AppText'
+import { SPACE, RADIUS } from '@/design-system/tokens'
 import type { IsoDate } from '@/domain/date'
 import type { Entry, EntryType } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
@@ -59,47 +59,47 @@ export function TelaHoje() {
       rodape={
         (aviso || erroDeEscrita) && (
           <View style={estilos.rodape}>
-            {erroDeEscrita && <MensagemDeErro texto={textos[falha]} />}
+            {erroDeEscrita && <ErrorMessage text={textos[falha]} />}
             {aviso && (
-              <AvisoComDesfazer
-                mensagem={mensagem()}
-                textoDesfazer={aviso.tipo === 'desfeito' ? textos.devolver : textos.desfazer}
-                aoDesfazer={voltarAtras()}
-                textoFechar={textos.fecharAviso}
-                aoFechar={acoes.fecharAviso}
+              <UndoNotice
+                message={mensagem()}
+                undoText={aviso.tipo === 'desfeito' ? textos.devolver : textos.desfazer}
+                onUndo={voltarAtras()}
+                closeText={textos.fecharAviso}
+                onClose={acoes.fecharAviso}
               />
             )}
           </View>
         )
       }
     >
-      <SeletorDeData
-        data={data}
-        ate={hoje}
-        aoMudar={acoes.escolherData}
-        rotulo={textos.dataEscolhida(porExtenso)}
-        dica={textos.dicaDaData}
-        titulo={textos.tituloDaData}
-        textoUsar={textos.usarData}
-        textoCancelar={textos.cancelar}
-        textoFechar={navegacao.fechar}
+      <DatePicker
+        date={data}
+        to={hoje}
+        onChange={acoes.escolherData}
+        label={textos.dataEscolhida(porExtenso)}
+        hint={textos.dicaDaData}
+        title={textos.tituloDaData}
+        confirmText={textos.usarData}
+        cancelText={textos.cancelar}
+        closeText={navegacao.fechar}
       />
       {data !== hoje && (
-        <Botao
-          tipo="texto"
-          rotulo={textos.voltarParaHoje}
-          aoTocar={() => acoes.escolherData(hoje)}
+        <Button
+          variant="text"
+          label={textos.voltarParaHoje}
+          onPress={() => acoes.escolherData(hoje)}
         />
       )}
 
       <View style={estilos.abertura}>
         <View style={estilos.pergunta}>
-          <Texto variante="secao" cabecalho>
+          <AppText variant="section" header>
             {textos.pergunta(apelido)}
-          </Texto>
-          <Texto variante="apoio" cor="textoSecundario">
+          </AppText>
+          <AppText variant="caption" color="textSecondary">
             {textos.umToque}
-          </Texto>
+          </AppText>
         </View>
         {/* Enfeite: o leitor de tela vai da pergunta aos botões. */}
         {fontScale <= LETRA_COM_DESENHO && (
@@ -126,10 +126,14 @@ export function TelaHoje() {
       />
 
       {falha === 'naoLeu' && (
-        <Cartao>
-          <MensagemDeErro texto={textos.naoLeu} />
-          <Botao tipo="secundario" rotulo={textos.tentarDeNovo} aoTocar={() => void acoes.ler()} />
-        </Cartao>
+        <Card>
+          <ErrorMessage text={textos.naoLeu} />
+          <Button
+            variant="secondary"
+            label={textos.tentarDeNovo}
+            onPress={() => void acoes.ler()}
+          />
+        </Card>
       )}
       {listas && listas.aguardando.length > 0 && (
         <Lista
@@ -141,20 +145,20 @@ export function TelaHoje() {
       )}
       {listas && listas.ultimos.length > 0 && (
         <Lista titulo={textos.ultimos} registros={listas.ultimos} hoje={hoje} aoAbrir={abrir}>
-          <Botao
-            tipo="texto"
-            rotulo={textos.verDiario}
-            aoTocar={() => router.navigate('/diario')}
+          <Button
+            variant="text"
+            label={textos.verDiario}
+            onPress={() => router.navigate('/diario')}
           />
         </Lista>
       )}
       {listas?.ultimos.length === 0 && (
-        <Cartao>
-          <Texto variante="secao" cabecalho>
+        <Card>
+          <AppText variant="section" header>
             {textos.primeiroDia.titulo}
-          </Texto>
-          <Texto>{textos.primeiroDia.descricao}</Texto>
-        </Cartao>
+          </AppText>
+          <AppText>{textos.primeiroDia.descricao}</AppText>
+        </Card>
       )}
     </TelaDeAba>
   )
@@ -170,10 +174,10 @@ type PropsDaLista = {
 
 function Lista({ titulo, registros, hoje, aoAbrir, children }: PropsDaLista) {
   return (
-    <Cartao>
-      <Texto variante="secao" cabecalho>
+    <Card>
+      <AppText variant="section" header>
         {titulo}
-      </Texto>
+      </AppText>
       {registros.map((registro) => (
         <LinhaDoRegistro
           key={registro.id}
@@ -183,15 +187,15 @@ function Lista({ titulo, registros, hoje, aoAbrir, children }: PropsDaLista) {
         />
       ))}
       {children}
-    </Cartao>
+    </Card>
   )
 }
 
 const estilos = StyleSheet.create({
-  abertura: { flexDirection: 'row', alignItems: 'center', gap: ESPACO.m },
-  pergunta: { flex: 1, gap: ESPACO.pp },
+  abertura: { flexDirection: 'row', alignItems: 'center', gap: SPACE.m },
+  pergunta: { flex: 1, gap: SPACE.xs },
   // A cena é larga: aqui aparece só o passarinho, que fica entre 30% e 75% da largura.
-  recorte: { width: 124, height: 100, borderRadius: RAIO.cartao, overflow: 'hidden' },
+  recorte: { width: 124, height: 100, borderRadius: RADIUS.card, overflow: 'hidden' },
   desenho: { position: 'absolute', left: -76, width: 262, height: 100 },
-  rodape: { gap: ESPACO.p, paddingHorizontal: ESPACO.g, paddingVertical: ESPACO.p },
+  rodape: { gap: SPACE.s, paddingHorizontal: SPACE.l, paddingVertical: SPACE.s },
 })

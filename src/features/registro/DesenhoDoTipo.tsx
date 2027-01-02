@@ -3,7 +3,7 @@ import { Image, useWindowDimensions } from 'react-native'
 import type { EntryType } from '@/domain/entry'
 import { DESENHOS } from './desenhos'
 
-/** Cresce com a letra, até o dobro, como o `Icone`. É enfeite: o texto ao lado diz o mesmo. */
+/** Cresce com a letra, até o dobro, como o `Icon`. É enfeite: o texto ao lado diz o mesmo. */
 export function DesenhoDoTipo({ tipo, tamanho }: { tipo: EntryType; tamanho: number }) {
   const { fontScale } = useWindowDimensions()
   const lado = tamanho * Math.min(Math.max(fontScale, 1), 2)

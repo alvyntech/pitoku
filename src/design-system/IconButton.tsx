@@ -1,46 +1,46 @@
 import type { LucideIcon } from 'lucide-react-native'
 import { Pressable, StyleSheet } from 'react-native'
 
-import { Icone } from './Icon'
-import { RAIO, TOQUE_MINIMO, type Cor } from './tokens'
-import { useCores } from './useColors'
+import { Icon } from './Icon'
+import { RADIUS, MIN_TOUCH_SIZE, type Color } from './tokens'
+import { useColors } from './useColors'
 
 type Props = {
   /** Lido pelo leitor de tela. Quem enxerga vê só o ícone, então use um que todos conheçam. */
-  rotulo: string
-  icone: LucideIcon
-  aoTocar: () => void
-  cor?: Cor
-  corAoTocar?: Cor
+  label: string
+  icon: LucideIcon
+  onPress: () => void
+  color?: Color
+  pressedColor?: Color
 }
 
-export function BotaoDeIcone({
-  rotulo,
-  icone,
-  aoTocar,
-  cor = 'textoSecundario',
-  corAoTocar = 'destaqueSuave',
+export function IconButton({
+  label,
+  icon,
+  onPress,
+  color = 'textSecondary',
+  pressedColor = 'accentSubtle',
 }: Props) {
-  const cores = useCores()
+  const colors = useColors()
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={rotulo}
-      onPress={aoTocar}
-      style={({ pressed }) => [estilos.botao, pressed && { backgroundColor: cores[corAoTocar] }]}
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.button, pressed && { backgroundColor: colors[pressedColor] }]}
     >
-      <Icone desenho={icone} cor={cor} tamanho={22} />
+      <Icon glyph={icon} color={color} size={22} />
     </Pressable>
   )
 }
 
-const estilos = StyleSheet.create({
-  botao: {
-    minHeight: TOQUE_MINIMO,
-    minWidth: TOQUE_MINIMO,
+const styles = StyleSheet.create({
+  button: {
+    minHeight: MIN_TOUCH_SIZE,
+    minWidth: MIN_TOUCH_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: RAIO.botao,
+    borderRadius: RADIUS.button,
   },
 })

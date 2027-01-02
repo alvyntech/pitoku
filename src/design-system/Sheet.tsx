@@ -3,69 +3,69 @@ import type { ReactNode } from 'react'
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { BotaoDeIcone } from './IconButton'
-import { Texto } from './AppText'
-import { ESPACO, RAIO } from './tokens'
-import { useCores } from './useColors'
-import { useReduzirMovimento } from './useReduceMotion'
+import { IconButton } from './IconButton'
+import { AppText } from './AppText'
+import { SPACE, RADIUS } from './tokens'
+import { useColors } from './useColors'
+import { useReduceMotion } from './useReduceMotion'
 
 type Props = {
-  visivel: boolean
-  titulo: string
-  textoFechar: string
+  visible: boolean
+  title: string
+  closeText: string
   /** Também é chamado pelo toque fora da folha e pelo botão Voltar do Android. */
-  aoFechar: () => void
+  onClose: () => void
   children: ReactNode
 }
 
-export function FolhaInferior({ visivel, titulo, textoFechar, aoFechar, children }: Props) {
-  const cores = useCores()
-  const margens = useSafeAreaInsets()
-  const reduzirMovimento = useReduzirMovimento()
+export function Sheet({ visible, title, closeText, onClose, children }: Props) {
+  const colors = useColors()
+  const insets = useSafeAreaInsets()
+  const reduceMotion = useReduceMotion()
 
   return (
     <Modal
       transparent
       statusBarTranslucent
       navigationBarTranslucent
-      visible={visivel}
-      animationType={reduzirMovimento ? 'none' : 'fade'}
+      visible={visible}
+      animationType={reduceMotion ? 'none' : 'fade'}
       supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
-      onRequestClose={aoFechar}
+      onRequestClose={onClose}
     >
       <KeyboardAvoidingView
         behavior="padding"
-        style={[estilos.tela, { paddingTop: margens.top + ESPACO.xg }]}
+        style={[styles.screen, { paddingTop: insets.top + SPACE.xxl }]}
       >
         {/* Fora do leitor de tela, que já tem o botão de fechar. */}
         <Pressable
           accessible={false}
           importantForAccessibility="no"
-          onPress={aoFechar}
-          style={[StyleSheet.absoluteFill, { backgroundColor: cores.veu }]}
+          onPress={onClose}
+          style={[StyleSheet.absoluteFill, { backgroundColor: colors.veil }]}
         />
         <View
           accessibilityViewIsModal
-          onAccessibilityEscape={aoFechar}
-          style={[estilos.folha, { backgroundColor: cores.cartao }]}
+          onAccessibilityEscape={onClose}
+          style={[styles.sheet, { backgroundColor: colors.card }]}
         >
           {/* O título rola junto: com letra grande, preso no topo ele tomaria a folha toda. */}
           <ScrollView
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={[
-              estilos.conteudo,
+              styles.content,
               {
-                paddingBottom: margens.bottom + ESPACO.gg,
-                paddingLeft: margens.left + ESPACO.gg,
-                paddingRight: margens.right + ESPACO.gg,
+                paddingBottom: insets.bottom + SPACE.xl,
+                paddingLeft: insets.left + SPACE.xl,
+                paddingRight: insets.right + SPACE.xl,
               },
             ]}
           >
-            <View style={estilos.topo}>
-              <Texto variante="secao" cabecalho estilo={estilos.titulo}>
-                {titulo}
-              </Texto>
-              <BotaoDeIcone rotulo={textoFechar} icone={X} aoTocar={aoFechar} />
+            <View style={styles.top}>
+              <AppText variant="section" header style={styles.title}>
+                {title}
+              </AppText>
+              <IconButton label={closeText} icon={X} onPress={onClose} />
             </View>
             {children}
           </ScrollView>
@@ -75,17 +75,17 @@ export function FolhaInferior({ visivel, titulo, textoFechar, aoFechar, children
   )
 }
 
-const estilos = StyleSheet.create({
-  tela: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  folha: {
+const styles = StyleSheet.create({
+  screen: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
+  sheet: {
     flexShrink: 1,
     width: '100%',
     maxWidth: 560,
-    borderTopLeftRadius: RAIO.folha,
-    borderTopRightRadius: RAIO.folha,
+    borderTopLeftRadius: RADIUS.sheet,
+    borderTopRightRadius: RADIUS.sheet,
     overflow: 'hidden',
   },
-  conteudo: { paddingTop: ESPACO.m, gap: ESPACO.g },
-  topo: { flexDirection: 'row', alignItems: 'flex-start', gap: ESPACO.p },
-  titulo: { flex: 1, paddingTop: ESPACO.m },
+  content: { paddingTop: SPACE.m, gap: SPACE.l },
+  top: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.s },
+  title: { flex: 1, paddingTop: SPACE.m },
 })

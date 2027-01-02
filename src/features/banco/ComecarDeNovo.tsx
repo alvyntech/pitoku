@@ -2,9 +2,9 @@ import Trash from 'lucide-react-native/icons/trash-2'
 import { useState } from 'react'
 import { Alert } from 'react-native'
 
-import { Botao } from '@/design-system/Button'
-import { MensagemDeErro } from '@/design-system/ErrorMessage'
-import { Texto } from '@/design-system/AppText'
+import { Button } from '@/design-system/Button'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** Explica o que se perde. O diário só sai depois de dois toques: este botão e o da pergunta do sistema. */
@@ -39,16 +39,16 @@ export function ComecarDeNovo({ aoConfirmar }: { aoConfirmar: () => Promise<void
 
   return (
     <>
-      <Texto>{recomecar.oQueSai}</Texto>
-      <Texto>{recomecar.semVolta}</Texto>
-      <Texto>{recomecar.comCopia}</Texto>
-      {naoComecou && <MensagemDeErro texto={apagar.naoComecou} />}
-      <Botao
-        tipo="perigo"
-        icone={Trash}
-        rotulo={apagando ? apagar.apagando : recomecar.apagar}
-        ocupado={apagando}
-        aoTocar={confirmar}
+      <AppText>{recomecar.oQueSai}</AppText>
+      <AppText>{recomecar.semVolta}</AppText>
+      <AppText>{recomecar.comCopia}</AppText>
+      {naoComecou && <ErrorMessage text={apagar.naoComecou} />}
+      <Button
+        variant="danger"
+        icon={Trash}
+        label={apagando ? apagar.apagando : recomecar.apagar}
+        busy={apagando}
+        onPress={confirmar}
       />
     </>
   )

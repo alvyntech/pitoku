@@ -2,10 +2,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
 import { Alert } from 'react-native'
 
-import { Botao } from '@/design-system/Button'
-import { Cartao } from '@/design-system/Card'
-import { MensagemDeErro } from '@/design-system/ErrorMessage'
-import { Texto } from '@/design-system/AppText'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
 import { dateOf, isValidDate } from '@/domain/date'
 import { isEntryType, hasContent } from '@/domain/draft'
 import type { EntryType } from '@/domain/entry'
@@ -54,8 +54,8 @@ export function TelaNovoRegistro() {
     <TelaEmpilhada modal titulo={textos.titulo}>
       {acoes.naoLeu && (
         <>
-          <MensagemDeErro texto={textos.naoLeu} />
-          <Botao tipo="secundario" rotulo={textos.tentarDeNovo} aoTocar={acoes.lerDeNovo} />
+          <ErrorMessage text={textos.naoLeu} />
+          <Button variant="secondary" label={textos.tentarDeNovo} onPress={acoes.lerDeNovo} />
         </>
       )}
       {!acoes.lendo && (rascunho === null || trocando) && (
@@ -64,10 +64,10 @@ export function TelaNovoRegistro() {
       {rascunho !== null && !trocando && (
         <>
           {acoes.recuperado && (
-            <Cartao>
-              <Texto>{textos.recuperado}</Texto>
-              <Botao tipo="texto" rotulo={textos.comecarOutro} aoTocar={comecarOutro} />
-            </Cartao>
+            <Card>
+              <AppText>{textos.recuperado}</AppText>
+              <Button variant="text" label={textos.comecarOutro} onPress={comecarOutro} />
+            </Card>
           )}
           <FormularioDoRegistro
             rascunho={rascunho}

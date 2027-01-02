@@ -1,20 +1,20 @@
-import { Campo } from '@/design-system/TextField'
+import { TextField } from '@/design-system/TextField'
 
 type Props = {
-  rotulo: string
-  valor: string
-  aoMudar: (valor: string) => void
+  label: string
+  value: string
+  onChange: (valor: string) => void
   visivel: boolean
-  ajuda?: string
-  erro?: string
+  help?: string
+  error?: string
 }
 
 /** Sem correção nem maiúscula automática: elas mudariam a senha sem a pessoa notar. */
 export function CampoDeSenha({ visivel, ...campo }: Props) {
   return (
-    <Campo
+    <TextField
       {...campo}
-      teclado={{
+      keyboard={{
         autoCapitalize: 'none',
         autoComplete: 'off',
         autoCorrect: false,

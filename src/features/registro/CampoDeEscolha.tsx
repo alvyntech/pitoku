@@ -2,18 +2,18 @@ import ChevronDown from 'lucide-react-native/icons/chevron-down'
 import { useState } from 'react'
 import { Keyboard, StyleSheet, View } from 'react-native'
 
-import { Botao } from '@/design-system/Button'
-import { FolhaInferior } from '@/design-system/Sheet'
-import { ListaDeOpcoes } from '@/design-system/OptionList'
-import { Texto } from '@/design-system/AppText'
-import { ESPACO } from '@/design-system/tokens'
+import { Button } from '@/design-system/Button'
+import { Sheet } from '@/design-system/Sheet'
+import { OptionList } from '@/design-system/OptionList'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 const NENHUMA = ''
 
 type Props<Valor extends string> = {
   rotulo: string
-  opcoes: readonly { valor: Valor; rotulo: string }[]
+  opcoes: readonly { value: Valor; rotulo: string }[]
   escolhida: Valor | null
   aoEscolher: (valor: Valor | null) => void
 }
@@ -27,39 +27,39 @@ export function CampoDeEscolha<Valor extends string>({
 }: Props<Valor>) {
   const { entry: registro, navegacao } = useTextos()
   const [aberta, setAberta] = useState(false)
-  const valor = opcoes.find((opcao) => opcao.valor === escolhida)?.rotulo ?? registro.naoInformado
+  const valor = opcoes.find((opcao) => opcao.value === escolhida)?.rotulo ?? registro.naoInformado
 
   return (
     <View style={estilos.grupo}>
-      <Texto variante="rotulo">{rotulo}</Texto>
-      <Botao
-        tipo="secundario"
-        icone={ChevronDown}
-        rotulo={valor}
-        nomeAcessivel={`${valor}. ${rotulo}`}
-        aoTocar={() => {
+      <AppText variant="label">{rotulo}</AppText>
+      <Button
+        variant="secondary"
+        icon={ChevronDown}
+        label={valor}
+        a11yLabel={`${valor}. ${rotulo}`}
+        onPress={() => {
           Keyboard.dismiss()
           setAberta(true)
         }}
       />
-      <FolhaInferior
-        visivel={aberta}
-        titulo={registro.escolhaUmaOpcao}
-        textoFechar={navegacao.fechar}
-        aoFechar={() => setAberta(false)}
+      <Sheet
+        visible={aberta}
+        title={registro.escolhaUmaOpcao}
+        closeText={navegacao.fechar}
+        onClose={() => setAberta(false)}
       >
-        <ListaDeOpcoes<Valor | typeof NENHUMA>
-          rotulo={rotulo}
-          opcoes={[{ valor: NENHUMA, rotulo: registro.naoInformado }, ...opcoes]}
-          escolhida={escolhida ?? NENHUMA}
-          aoEscolher={(nova) => {
+        <OptionList<Valor | typeof NENHUMA>
+          label={rotulo}
+          options={[{ value: NENHUMA, rotulo: registro.naoInformado }, ...opcoes]}
+          selected={escolhida ?? NENHUMA}
+          onSelect={(nova) => {
             setAberta(false)
             aoEscolher(nova === NENHUMA ? null : nova)
           }}
         />
-      </FolhaInferior>
+      </Sheet>
     </View>
   )
 }
 
-const estilos = StyleSheet.create({ grupo: { gap: ESPACO.p } })
+const estilos = StyleSheet.create({ grupo: { gap: SPACE.s } })

@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { Botao } from '@/design-system/Button'
-import { Cartao } from '@/design-system/Card'
-import { Texto } from '@/design-system/AppText'
-import { ESPACO } from '@/design-system/tokens'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
 import type { IsoDate } from '@/domain/date'
 import type { HistoryWeek } from '@/domain/review'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
@@ -25,40 +25,40 @@ export function Historico({ semanas, hoje, aoRever }: Props) {
 
   return (
     <View style={estilos.secao}>
-      <Texto variante="secao" cabecalho>
+      <AppText variant="section" header>
         {textos.historico.titulo}
-      </Texto>
+      </AppText>
       {semanas.slice(0, quantas).map(({ week: semana, items: itens }) => {
         const periodo = datas.semana(semana, hoje)
         return (
-          <Cartao key={semana}>
-            <Texto variante="rotulo" cabecalho>
+          <Card key={semana}>
+            <AppText variant="label" header>
               {periodo}
-            </Texto>
-            {itens.length === 0 && <Texto>{textos.naoRespondida}</Texto>}
+            </AppText>
+            {itens.length === 0 && <AppText>{textos.naoRespondida}</AppText>}
             {itens.map(({ support: apoio, answer: resposta }) => (
-              <Texto key={apoio.id}>
+              <AppText key={apoio.id}>
                 {textos.historico.item(apoio.text, textos.answers[resposta])}
-              </Texto>
+              </AppText>
             ))}
-            <Botao
-              tipo="texto"
-              rotulo={textos.historico.rever}
-              nomeAcessivel={textos.historico.nomeDeRever(periodo)}
-              aoTocar={() => aoRever(semana)}
+            <Button
+              variant="text"
+              label={textos.historico.rever}
+              a11yLabel={textos.historico.nomeDeRever(periodo)}
+              onPress={() => aoRever(semana)}
             />
-          </Cartao>
+          </Card>
         )
       })}
       {semanas.length > quantas && (
-        <Botao
-          tipo="secundario"
-          rotulo={textos.historico.verMais}
-          aoTocar={() => setQuantas(quantas + SEMANAS_POR_VEZ)}
+        <Button
+          variant="secondary"
+          label={textos.historico.verMais}
+          onPress={() => setQuantas(quantas + SEMANAS_POR_VEZ)}
         />
       )}
     </View>
   )
 }
 
-const estilos = StyleSheet.create({ secao: { gap: ESPACO.g } })
+const estilos = StyleSheet.create({ secao: { gap: SPACE.l } })

@@ -1,5 +1,5 @@
-import { CORES } from '@/design-system/tokens'
+import { COLORS } from '@/design-system/tokens'
 
 // O fundo da tela de abertura, em app.json, usa estes mesmos valores: é o que evita o clarão ao entrar
 // no app. Um teste em tests/marca.test.ts confere.
-export const FUNDO = { claro: CORES.claro.fundo, escuro: CORES.escuro.fundo }
+export const FUNDO = { claro: COLORS.light.background, escuro: COLORS.dark.background }

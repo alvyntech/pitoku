@@ -5,11 +5,11 @@ import { useState } from 'react'
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Botao } from '@/design-system/Button'
-import { Texto } from '@/design-system/AppText'
-import { ESPACO, TEXTO } from '@/design-system/tokens'
-import { useAnuncioNoIOS } from '@/design-system/useIosAnnouncement'
-import { useCores } from '@/design-system/useColors'
+import { Button } from '@/design-system/Button'
+import { AppText } from '@/design-system/AppText'
+import { SPACE, TYPOGRAPHY } from '@/design-system/tokens'
+import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
+import { useColors } from '@/design-system/useColors'
 import type { AdjustedSummary } from '@/domain/summary-adjustments'
 import { PAGE, type SummaryPage } from '@/domain/summary-page'
 import type { Period } from '@/domain/period'
@@ -23,7 +23,7 @@ type Props = { montado: AdjustedSummary & { pagina: SummaryPage }; periodo: Peri
 /** A folha que a escola vai receber e o que ficou fora dela. */
 export function Previa({ montado, periodo }: Props) {
   const { reuniao, summary: textosDoResumo } = useTextos()
-  const cores = useCores()
+  const cores = useColors()
   const margens = useSafeAreaInsets()
   const { width, fontScale } = useWindowDimensions()
   const [ampliada, setAmpliada] = useState(false)
@@ -42,41 +42,41 @@ export function Previa({ montado, periodo }: Props) {
   const [aoAbrir] = useState(paraAnunciar)
   const [mudou, setMudou] = useState(false)
   if (!mudou && paraAnunciar !== aoAbrir) setMudou(true)
-  useAnuncioNoIOS(mudou ? paraAnunciar : undefined)
+  useIosAnnouncement(mudou ? paraAnunciar : undefined)
 
-  const disponivel = width - margens.left - margens.right - 2 * ESPACO.g - 2 * BORDA
+  const disponivel = width - margens.left - margens.right - 2 * SPACE.l - 2 * BORDA
   const inteira = Math.min(disponivel / PAGE.width, 1)
   // Ampliada, a letra do papel fica do tamanho da letra do app, com o ajuste do sistema.
-  const legivel = (TEXTO.corpo.fontSize * fontScale) / PAGE.fontSize.body
+  const legivel = (TYPOGRAPHY.body.fontSize * fontScale) / PAGE.fontSize.body
   const folha = <FolhaDaPrevia pagina={pagina} escala={ampliada ? legivel : inteira} />
 
   return (
     <View style={estilos.grupo}>
-      <Texto variante="secao" cabecalho>
+      <AppText variant="section" header>
         {textos.titulo}
-      </Texto>
+      </AppText>
       <View accessibilityLiveRegion="polite" style={estilos.situacao}>
         {situacao.map((frase) => (
-          <Texto key={frase}>{frase}</Texto>
+          <AppText key={frase}>{frase}</AppText>
         ))}
       </View>
-      <Botao
-        tipo="secundario"
-        icone={FileText}
-        rotulo={textos.verTexto}
-        aoTocar={() => setVerTexto(true)}
+      <Button
+        variant="secondary"
+        icon={FileText}
+        label={textos.verTexto}
+        onPress={() => setVerTexto(true)}
       />
-      <Botao
-        tipo="texto"
-        icone={ampliada ? ZoomOut : ZoomIn}
-        rotulo={ampliada ? textos.reduzir : textos.ampliar}
-        aoTocar={() => setAmpliada(!ampliada)}
+      <Button
+        variant="text"
+        icon={ampliada ? ZoomOut : ZoomIn}
+        label={ampliada ? textos.reduzir : textos.ampliar}
+        onPress={() => setAmpliada(!ampliada)}
       />
-      {ampliada && <Texto cor="textoSecundario">{textos.dicaDaFolha}</Texto>}
+      {ampliada && <AppText color="textSecondary">{textos.dicaDaFolha}</AppText>}
       <View
         style={[
           estilos.moldura,
-          { alignSelf: ampliada ? 'stretch' : 'center', borderColor: cores.contorno },
+          { alignSelf: ampliada ? 'stretch' : 'center', borderColor: cores.outline },
         ]}
       >
         {ampliada ? <ScrollView horizontal>{folha}</ScrollView> : folha}
@@ -90,7 +90,7 @@ export function Previa({ montado, periodo }: Props) {
 const BORDA = 1
 
 const estilos = StyleSheet.create({
-  grupo: { gap: ESPACO.m },
-  situacao: { gap: ESPACO.p },
+  grupo: { gap: SPACE.m },
+  situacao: { gap: SPACE.s },
   moldura: { borderWidth: BORDA },
 })

@@ -1,7 +1,7 @@
 import type { ComponentRef, Ref } from 'react'
 import type { TextInput } from 'react-native'
 
-import { Campo } from '@/design-system/TextField'
+import { TextField } from '@/design-system/TextField'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 type Props = {
@@ -15,15 +15,15 @@ export function CampoDoApelido({ ref, valor, aoMudar, erro }: Props) {
   const { boasVindas } = useTextos()
 
   return (
-    <Campo
+    <TextField
       ref={ref}
-      rotulo={boasVindas.apelido}
-      valor={valor}
-      aoMudar={aoMudar}
-      exemplo={boasVindas.exemploDeApelido}
-      ajuda={boasVindas.ajudaDoApelido}
-      erro={erro}
-      teclado={{
+      label={boasVindas.apelido}
+      value={valor}
+      onChange={aoMudar}
+      example={boasVindas.exemploDeApelido}
+      help={boasVindas.ajudaDoApelido}
+      error={erro}
+      keyboard={{
         autoCapitalize: 'words',
         autoComplete: 'off',
         autoCorrect: false,

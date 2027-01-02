@@ -1,20 +1,20 @@
 import type { LucideIcon } from 'lucide-react-native'
 import { useWindowDimensions } from 'react-native'
 
-import type { Cor } from './tokens'
-import { useCores } from './useColors'
+import type { Color } from './tokens'
+import { useColors } from './useColors'
 
 type Props = {
   /** Importe de `lucide-react-native/icons/<nome>`, para não levar os outros ícones ao app. */
-  desenho: LucideIcon
-  cor?: Cor
-  tamanho?: number
+  glyph: LucideIcon
+  color?: Color
+  size?: number
 }
 
 /** Acompanha o tamanho da fonte do sistema, até o dobro. É decorativo: o texto ao lado diz o mesmo. */
-export function Icone({ desenho: Desenho, cor = 'texto', tamanho = 20 }: Props) {
-  const cores = useCores()
+export function Icon({ glyph: Glyph, color = 'text', size = 20 }: Props) {
+  const colors = useColors()
   const { fontScale } = useWindowDimensions()
 
-  return <Desenho color={cores[cor]} size={tamanho * Math.min(Math.max(fontScale, 1), 2)} />
+  return <Glyph color={colors[color]} size={size * Math.min(Math.max(fontScale, 1), 2)} />
 }

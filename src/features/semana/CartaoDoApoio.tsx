@@ -1,11 +1,11 @@
 import { StyleSheet, View } from 'react-native'
 
-import { Botao } from '@/design-system/Button'
-import { Cartao } from '@/design-system/Card'
-import { ListaDeOpcoes } from '@/design-system/OptionList'
-import { MensagemDeErro } from '@/design-system/ErrorMessage'
-import { Texto } from '@/design-system/AppText'
-import { ESPACO, TOQUE_MINIMO } from '@/design-system/tokens'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { OptionList } from '@/design-system/OptionList'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
+import { SPACE, MIN_TOUCH_SIZE } from '@/design-system/tokens'
 import { ANSWERS, type Answer } from '@/domain/plan'
 import type { ReviewItem } from '@/domain/review'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
@@ -32,34 +32,34 @@ export function CartaoDoApoio({
       : null
 
   return (
-    <Cartao>
-      <ListaDeOpcoes
-        rotulo={apoio.text}
-        opcoes={ANSWERS.map((valor) => ({ valor, rotulo: textos.answers[valor] }))}
-        escolhida={resposta}
-        aoEscolher={aoResponder}
+    <Card>
+      <OptionList
+        label={apoio.text}
+        options={ANSWERS.map((valor) => ({ value: valor, rotulo: textos.answers[valor] }))}
+        selected={resposta}
+        onSelect={aoResponder}
       />
-      {naoGuardou && <MensagemDeErro texto={textos.naoGuardou} />}
+      {naoGuardou && <ErrorMessage text={textos.naoGuardou} />}
       {/* A linha tem a altura do botão: responder não empurra o próximo apoio sob o dedo. */}
       <View style={estilos.rodape}>
         {situacao === null ? (
-          <Botao
-            tipo="texto"
-            rotulo={textos.tirarResposta}
-            nomeAcessivel={textos.nomeDeTirarResposta(apoio.text)}
-            aoTocar={() => aoResponder(null)}
+          <Button
+            variant="text"
+            label={textos.tirarResposta}
+            a11yLabel={textos.nomeDeTirarResposta(apoio.text)}
+            onPress={() => aoResponder(null)}
           />
         ) : (
-          <Texto variante="rotulo" cor="textoSecundario" estilo={estilos.situacao}>
+          <AppText variant="label" color="textSecondary" style={estilos.situacao}>
             {situacao}
-          </Texto>
+          </AppText>
         )}
       </View>
-    </Cartao>
+    </Card>
   )
 }
 
 const estilos = StyleSheet.create({
-  rodape: { minHeight: TOQUE_MINIMO, flexDirection: 'row', alignItems: 'center' },
-  situacao: { flexShrink: 1, paddingVertical: ESPACO.m, paddingHorizontal: ESPACO.g },
+  rodape: { minHeight: MIN_TOUCH_SIZE, flexDirection: 'row', alignItems: 'center' },
+  situacao: { flexShrink: 1, paddingVertical: SPACE.m, paddingHorizontal: SPACE.l },
 })

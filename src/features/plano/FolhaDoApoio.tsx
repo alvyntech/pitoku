@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { ListaDeOpcoes } from '@/design-system/OptionList'
+import { OptionList } from '@/design-system/OptionList'
 import type { SupportData } from '@/domain/plan'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { FolhaDoPlano } from './FolhaDoPlano'
@@ -35,11 +35,11 @@ export function FolhaDoApoio({ apoio, cadastrados, aoGuardar, aoFechar }: Props)
       aoFechar={aoFechar}
     >
       {oferecer && (
-        <ListaDeOpcoes
-          rotulo={textos.comecarPorExemplo}
-          opcoes={exemplos.map((exemplo) => ({ valor: exemplo, rotulo: exemplo }))}
-          escolhida={texto}
-          aoEscolher={setTexto}
+        <OptionList
+          label={textos.comecarPorExemplo}
+          options={exemplos.map((exemplo) => ({ value: exemplo, rotulo: exemplo }))}
+          selected={texto}
+          onSelect={setTexto}
         />
       )}
     </FolhaDoPlano>

@@ -6,12 +6,12 @@ import { useState, type ReactElement, type ReactNode } from 'react'
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Botao } from '@/design-system/Button'
-import { BotaoDeIcone } from '@/design-system/IconButton'
-import { FolhaInferior } from '@/design-system/Sheet'
-import { Texto } from '@/design-system/AppText'
-import { ESPACO, TEXTO } from '@/design-system/tokens'
-import { useCores } from '@/design-system/useColors'
+import { Button } from '@/design-system/Button'
+import { IconButton } from '@/design-system/IconButton'
+import { Sheet } from '@/design-system/Sheet'
+import { AppText } from '@/design-system/AppText'
+import { SPACE, TYPOGRAPHY } from '@/design-system/tokens'
+import { useColors } from '@/design-system/useColors'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { Rodape } from './Rodape'
 
@@ -30,7 +30,7 @@ type Props = {
 
 /** A moldura das quatro abas: menu no topo, título e conteúdo que rola. */
 export function TelaDeAba({ titulo, children, lista, rodape }: Props) {
-  const cores = useCores()
+  const cores = useColors()
   const router = useRouter()
   const { navegacao } = useTextos()
   const topoRola = useWindowDimensions().fontScale >= LETRA_GRANDE
@@ -43,25 +43,25 @@ export function TelaDeAba({ titulo, children, lista, rodape }: Props) {
 
   const topo = (
     <View style={estilos.topo}>
-      <BotaoDeIcone rotulo={navegacao.abrirMenu} icone={Menu} aoTocar={() => setMenuAberto(true)} />
-      <Texto variante="secao" estilo={estilos.marca}>
+      <IconButton label={navegacao.abrirMenu} icon={Menu} onPress={() => setMenuAberto(true)} />
+      <AppText variant="section" style={estilos.marca}>
         {navegacao.marca}
-      </Texto>
+      </AppText>
     </View>
   )
   const cabecalho = (
     <>
       {topoRola && topo}
-      <Texto variante="titulo" cabecalho>
+      <AppText variant="title" header>
         {titulo}
-      </Texto>
+      </AppText>
     </>
   )
 
   return (
     <SafeAreaView
       edges={['top', 'left', 'right']}
-      style={[estilos.tela, { backgroundColor: cores.fundo }]}
+      style={[estilos.tela, { backgroundColor: cores.background }]}
     >
       {!topoRola && topo}
       {lista ? (
@@ -74,25 +74,25 @@ export function TelaDeAba({ titulo, children, lista, rodape }: Props) {
       )}
       {rodape && <Rodape>{rodape}</Rodape>}
 
-      <FolhaInferior
-        visivel={menuAberto}
-        titulo={navegacao.menu}
-        textoFechar={navegacao.fecharMenu}
-        aoFechar={() => setMenuAberto(false)}
+      <Sheet
+        visible={menuAberto}
+        title={navegacao.menu}
+        closeText={navegacao.fecharMenu}
+        onClose={() => setMenuAberto(false)}
       >
-        <Botao
-          tipo="secundario"
-          icone={CircleQuestionMark}
-          rotulo={navegacao.ajuda}
-          aoTocar={() => abrir('/ajuda')}
+        <Button
+          variant="secondary"
+          icon={CircleQuestionMark}
+          label={navegacao.ajuda}
+          onPress={() => abrir('/ajuda')}
         />
-        <Botao
-          tipo="secundario"
-          icone={Settings}
-          rotulo={navegacao.ajustes}
-          aoTocar={() => abrir('/ajustes')}
+        <Button
+          variant="secondary"
+          icon={Settings}
+          label={navegacao.ajustes}
+          onPress={() => abrir('/ajustes')}
         />
-      </FolhaInferior>
+      </Sheet>
     </SafeAreaView>
   )
 }
@@ -102,14 +102,14 @@ const estilos = StyleSheet.create({
   topo: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: ESPACO.pp,
-    paddingHorizontal: ESPACO.p,
-    paddingVertical: ESPACO.pp,
+    gap: SPACE.xs,
+    paddingHorizontal: SPACE.s,
+    paddingVertical: SPACE.xs,
   },
   marca: {
     flexShrink: 1,
-    fontFamily: TEXTO.marca.fontFamily,
-    fontWeight: TEXTO.marca.fontWeight,
+    fontFamily: TYPOGRAPHY.brand.fontFamily,
+    fontWeight: TYPOGRAPHY.brand.fontWeight,
   },
-  conteudo: { padding: ESPACO.g, gap: ESPACO.g },
+  conteudo: { padding: SPACE.l, gap: SPACE.l },
 })

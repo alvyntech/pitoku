@@ -5,10 +5,10 @@ import type { ReactNode } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { BotaoDeIcone } from '@/design-system/IconButton'
-import { Texto } from '@/design-system/AppText'
-import { ESPACO } from '@/design-system/tokens'
-import { useCores } from '@/design-system/useColors'
+import { IconButton } from '@/design-system/IconButton'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
+import { useColors } from '@/design-system/useColors'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { Rodape } from './Rodape'
 
@@ -23,14 +23,14 @@ type Props = {
 
 /** A moldura das telas que abrem por cima das abas, com o botão de voltar. */
 export function TelaEmpilhada({ titulo, children, modal = false, rodape }: Props) {
-  const cores = useCores()
+  const cores = useColors()
   const router = useRouter()
   const { navegacao } = useTextos()
 
   const voltar = () => (router.canGoBack() ? router.back() : router.replace('/'))
 
   return (
-    <SafeAreaView style={[estilos.tela, { backgroundColor: cores.fundo }]}>
+    <SafeAreaView style={[estilos.tela, { backgroundColor: cores.background }]}>
       {/* No iPhone, quem abre espaço para o teclado é a própria ScrollView. */}
       <KeyboardAvoidingView
         behavior="padding"
@@ -42,10 +42,10 @@ export function TelaEmpilhada({ titulo, children, modal = false, rodape }: Props
         style={estilos.tela}
       >
         <View style={estilos.topo}>
-          <BotaoDeIcone
-            rotulo={modal ? navegacao.fechar : navegacao.voltar}
-            icone={modal ? X : ArrowLeft}
-            aoTocar={voltar}
+          <IconButton
+            label={modal ? navegacao.fechar : navegacao.voltar}
+            icon={modal ? X : ArrowLeft}
+            onPress={voltar}
           />
         </View>
         <ScrollView
@@ -53,9 +53,9 @@ export function TelaEmpilhada({ titulo, children, modal = false, rodape }: Props
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={estilos.conteudo}
         >
-          <Texto variante="titulo" cabecalho>
+          <AppText variant="title" header>
             {titulo}
-          </Texto>
+          </AppText>
           {children}
         </ScrollView>
         {rodape && <Rodape>{rodape}</Rodape>}
@@ -66,6 +66,6 @@ export function TelaEmpilhada({ titulo, children, modal = false, rodape }: Props
 
 const estilos = StyleSheet.create({
   tela: { flex: 1 },
-  topo: { flexDirection: 'row', paddingHorizontal: ESPACO.p, paddingVertical: ESPACO.pp },
-  conteudo: { padding: ESPACO.g, gap: ESPACO.g },
+  topo: { flexDirection: 'row', paddingHorizontal: SPACE.s, paddingVertical: SPACE.xs },
+  conteudo: { padding: SPACE.l, gap: SPACE.l },
 })

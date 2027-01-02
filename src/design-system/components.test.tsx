@@ -12,12 +12,12 @@ import {
   tocar,
   todos,
 } from '../../tests/apoio/renderizar'
-import { AvisoComDesfazer } from './UndoNotice'
-import { Botao } from './Button'
-import { Campo } from './TextField'
-import { FolhaInferior } from './Sheet'
-import { ListaDeOpcoes } from './OptionList'
-import { CORES } from './tokens'
+import { UndoNotice } from './UndoNotice'
+import { Button } from './Button'
+import { TextField } from './TextField'
+import { Sheet } from './Sheet'
+import { OptionList } from './OptionList'
+import { COLORS } from './tokens'
 
 beforeEach(() => {
   sistema.modo = 'light'
@@ -26,150 +26,158 @@ beforeEach(() => {
   Platform.OS = 'ios'
 })
 
-describe('Botao', () => {
-  it('avisa o toque', async () => {
-    const aoTocar = vi.fn()
+describe('Button', () => {
+  it('reports the press', async () => {
+    const onPress = vi.fn()
     await tocar(
-      await renderizar(<Botao rotulo="Guardar" aoTocar={aoTocar} />),
+      await renderizar(<Button label="Guardar" onPress={onPress} />),
       'Pressable',
       'Guardar',
     )
-    expect(aoTocar).toHaveBeenCalledOnce()
+    expect(onPress).toHaveBeenCalledOnce()
   })
 
-  it('desativado, não responde e diz isso ao leitor de tela', async () => {
+  it('when disabled, does not respond and says so to the screen reader', async () => {
     Platform.OS = 'android'
-    const tela = await renderizar(<Botao desativado rotulo="Guardar" aoTocar={() => {}} />)
-    const { disabled, accessibilityState } = achar(tela, 'Pressable', 'Guardar').props
+    const screen = await renderizar(<Button disabled label="Guardar" onPress={() => {}} />)
+    const { disabled, accessibilityState } = achar(screen, 'Pressable', 'Guardar').props
     expect(disabled).toBe(true)
     expect(accessibilityState).toEqual({ disabled: true, busy: false })
   })
 
-  it('ocupado, não responde e diz que está trabalhando', async () => {
+  it('when busy, does not respond and says it is working', async () => {
     Platform.OS = 'android'
-    const tela = await renderizar(<Botao ocupado rotulo="Guardando…" aoTocar={() => {}} />)
-    const { disabled, accessibilityState } = achar(tela, 'Pressable', 'Guardando…').props
+    const screen = await renderizar(<Button busy label="Guardando…" onPress={() => {}} />)
+    const { disabled, accessibilityState } = achar(screen, 'Pressable', 'Guardando…').props
     expect(disabled).toBe(true)
     expect(accessibilityState).toEqual({ disabled: true, busy: true })
   })
 
-  it('no iPhone, não manda o estado que o React Native diria em inglês', async () => {
-    const tela = await renderizar(<Botao ocupado rotulo="Guardando…" aoTocar={() => {}} />)
-    const { accessibilityState } = achar(tela, 'Pressable', 'Guardando…').props
+  it('on iPhone, does not send the state that React Native would say in English', async () => {
+    const screen = await renderizar(<Button busy label="Guardando…" onPress={() => {}} />)
+    const { accessibilityState } = achar(screen, 'Pressable', 'Guardando…').props
     expect(accessibilityState).toEqual({ disabled: true, busy: undefined })
   })
 
-  it('segue o modo do sistema', async () => {
-    const corDoRotulo = async () => {
-      const tela = await renderizar(<Botao tipo="texto" rotulo="Ver" aoTocar={() => {}} />)
-      return estiloDe(todos(tela, 'Text')[0]!).color
+  it('follows the system color scheme', async () => {
+    const labelColor = async () => {
+      const screen = await renderizar(<Button variant="text" label="Ver" onPress={() => {}} />)
+      return estiloDe(todos(screen, 'Text')[0]!).color
     }
-    expect(await corDoRotulo()).toBe(CORES.claro.destaque)
+    expect(await labelColor()).toBe(COLORS.light.accent)
     sistema.modo = 'dark'
-    expect(await corDoRotulo()).toBe(CORES.escuro.destaque)
+    expect(await labelColor()).toBe(COLORS.dark.accent)
   })
 })
 
-describe('Campo', () => {
-  it('leva rótulo, erro e ajuda ao leitor de tela', async () => {
-    const tela = await renderizar(
-      <Campo rotulo="Horas" valor="27" aoMudar={() => {}} erro="Use até 24." ajuda="Opcional." />,
+describe('TextField', () => {
+  it('gives the label, error and help to the screen reader', async () => {
+    const screen = await renderizar(
+      <TextField
+        label="Horas"
+        value="27"
+        onChange={() => {}}
+        error="Use até 24."
+        help="Opcional."
+      />,
     )
-    const { accessibilityLabel, accessibilityHint } = todos(tela, 'TextInput')[0]!.props
+    const { accessibilityLabel, accessibilityHint } = todos(screen, 'TextInput')[0]!.props
     expect(accessibilityLabel).toBe('Horas')
     expect(accessibilityHint).toBe('Use até 24. Opcional.')
   })
 
   // O nome não pode ir como accessibilityLabel: ele entraria no lugar do que a pessoa escreveu.
-  it('no Android, o nome vem do texto acima do campo', async () => {
+  it('on Android, the name comes from the text above the field', async () => {
     Platform.OS = 'android'
-    const tela = await renderizar(
+    const screen = await renderizar(
       <>
-        <Campo rotulo="Senha" valor="" aoMudar={() => {}} />
-        <Campo rotulo="Horas" valor="27" aoMudar={() => {}} />
+        <TextField label="Senha" value="" onChange={() => {}} />
+        <TextField label="Horas" value="27" onChange={() => {}} />
       </>,
     )
-    const campos = todos(tela, 'TextInput')
-    expect(campos.map(({ props }) => props.accessibilityLabel)).toEqual([undefined, undefined])
-    expect(campos.map(nomeDe)).toEqual(['Senha', 'Horas'])
+    const fields = todos(screen, 'TextInput')
+    expect(fields.map(({ props }) => props.accessibilityLabel)).toEqual([undefined, undefined])
+    expect(fields.map(nomeDe)).toEqual(['Senha', 'Horas'])
   })
 
-  it('mostra o erro por escrito, não só na borda', async () => {
-    const tela = await renderizar(
-      <Campo rotulo="Horas" valor="27" aoMudar={() => {}} erro="Use até 24." />,
+  it('shows the error in words, not only on the border', async () => {
+    const screen = await renderizar(
+      <TextField label="Horas" value="27" onChange={() => {}} error="Use até 24." />,
     )
-    expect(estiloDe(todos(tela, 'TextInput')[0]!).borderColor).toBe(CORES.claro.perigo)
-    expect(() => achar(tela, 'Text', 'Use até 24.')).not.toThrow()
+    expect(estiloDe(todos(screen, 'TextInput')[0]!).borderColor).toBe(COLORS.light.danger)
+    expect(() => achar(screen, 'Text', 'Use até 24.')).not.toThrow()
   })
 
-  it('anuncia o erro quando ele surge ou muda, uma vez só em cada sistema', async () => {
-    function Horas() {
-      const [valor, setValor] = useState('1')
-      const erro = valor === '' ? 'Diga quantas.' : Number(valor) > 24 ? 'Use até 24.' : undefined
-      return <Campo rotulo="Horas" valor={valor} aoMudar={setValor} erro={erro} />
+  it('announces the error when it appears or changes, only once on each system', async () => {
+    function Hours() {
+      const [value, setValue] = useState('1')
+      const error = value === '' ? 'Diga quantas.' : Number(value) > 24 ? 'Use até 24.' : undefined
+      return <TextField label="Horas" value={value} onChange={setValue} error={error} />
     }
-    const digitar = async (...valores: string[]) => {
-      const tela = await renderizar(<Horas />)
-      for (const valor of valores) {
-        const { onChangeText } = todos(tela, 'TextInput')[0]!.props
-        await act(async () => (onChangeText as (valor: string) => void)(valor))
+    const type = async (...values: string[]) => {
+      const screen = await renderizar(<Hours />)
+      for (const value of values) {
+        const { onChangeText } = todos(screen, 'TextInput')[0]!.props
+        await act(async () => (onChangeText as (value: string) => void)(value))
       }
-      return tela
+      return screen
     }
 
-    await digitar('2')
+    await type('2')
     expect(sistema.anuncios).toEqual([])
-    await digitar('27', '270', '')
+    await type('27', '270', '')
     expect(sistema.anuncios).toEqual(['Use até 24.', 'Diga quantas.'])
 
     Platform.OS = 'android'
-    const tela = await digitar('27')
+    const screen = await type('27')
     expect(sistema.anuncios).toHaveLength(2)
-    const avisos = todos(tela, 'View').filter((no) => no.props.accessibilityLiveRegion === 'polite')
-    expect(avisos.map(textoDe)).toEqual(['Use até 24.'])
+    const notices = todos(screen, 'View').filter(
+      (node) => node.props.accessibilityLiveRegion === 'polite',
+    )
+    expect(notices.map(textoDe)).toEqual(['Use até 24.'])
   })
 
-  it('a borda muda com o foco', async () => {
-    const tela = await renderizar(<Campo rotulo="Horas" valor="" aoMudar={() => {}} />)
-    const campo = todos(tela, 'TextInput')[0]!
-    expect(estiloDe(campo).borderColor).toBe(CORES.claro.contorno)
-    await act(async () => (campo.props.onFocus as () => void)())
-    expect(estiloDe(todos(tela, 'TextInput')[0]!).borderColor).toBe(CORES.claro.destaque)
+  it('the border changes with focus', async () => {
+    const screen = await renderizar(<TextField label="Horas" value="" onChange={() => {}} />)
+    const field = todos(screen, 'TextInput')[0]!
+    expect(estiloDe(field).borderColor).toBe(COLORS.light.outline)
+    await act(async () => (field.props.onFocus as () => void)())
+    expect(estiloDe(todos(screen, 'TextInput')[0]!).borderColor).toBe(COLORS.light.accent)
   })
 })
 
-describe('ListaDeOpcoes', () => {
-  const opcoes = [
-    { valor: 'yes', rotulo: 'Sim' },
-    { valor: 'no', rotulo: 'Não' },
+describe('OptionList', () => {
+  const options = [
+    { value: 'yes', rotulo: 'Sim' },
+    { value: 'no', rotulo: 'Não' },
   ] as const
 
-  it('com uma escolha, troca a opção', async () => {
-    const aoEscolher = vi.fn()
-    const tela = await renderizar(
-      <ListaDeOpcoes rotulo="Aconteceu?" opcoes={opcoes} escolhida="yes" aoEscolher={aoEscolher} />,
+  it('with single choice, replaces the option', async () => {
+    const onSelect = vi.fn()
+    const screen = await renderizar(
+      <OptionList label="Aconteceu?" options={options} selected="yes" onSelect={onSelect} />,
     )
-    expect(todos(tela, 'Pressable').map(estaMarcada)).toEqual([true, false])
-    await tocar(tela, 'Pressable', 'Não')
-    expect(aoEscolher).toHaveBeenCalledWith('no')
+    expect(todos(screen, 'Pressable').map(estaMarcada)).toEqual([true, false])
+    await tocar(screen, 'Pressable', 'Não')
+    expect(onSelect).toHaveBeenCalledWith('no')
   })
 
-  it('com várias, marca e desmarca', async () => {
-    const aoEscolher = vi.fn()
-    const tela = await renderizar(
-      <ListaDeOpcoes
-        varias
-        rotulo="Quais?"
-        opcoes={opcoes}
-        escolhidas={['yes']}
-        aoEscolher={aoEscolher}
+  it('with multiple choice, checks and unchecks', async () => {
+    const onSelect = vi.fn()
+    const screen = await renderizar(
+      <OptionList
+        multiple
+        label="Quais?"
+        options={options}
+        selectedValues={['yes']}
+        onSelect={onSelect}
       />,
     )
-    expect(todos(tela, 'Pressable').map(estaMarcada)).toEqual([true, false])
-    await tocar(tela, 'Pressable', 'Não')
-    expect(aoEscolher).toHaveBeenLastCalledWith(['yes', 'no'])
-    await tocar(tela, 'Pressable', 'Sim')
-    expect(aoEscolher).toHaveBeenLastCalledWith([])
+    expect(todos(screen, 'Pressable').map(estaMarcada)).toEqual([true, false])
+    await tocar(screen, 'Pressable', 'Não')
+    expect(onSelect).toHaveBeenLastCalledWith(['yes', 'no'])
+    await tocar(screen, 'Pressable', 'Sim')
+    expect(onSelect).toHaveBeenLastCalledWith([])
   })
 })
 
@@ -181,88 +189,83 @@ it.each([
   ['ios', false, 'button', { selected: true }],
   ['ios', true, 'switch', { checked: true }],
 ] as const)(
-  'no %s, com várias: %s, a opção marcada é %s',
-  async (sistemaAtual, varias, papel, estado) => {
-    Platform.OS = sistemaAtual
-    const lista = {
-      rotulo: 'Quais?',
-      opcoes: [{ valor: 'yes', rotulo: 'Sim' }],
-      aoEscolher: () => {},
+  'on %s, with multiple: %s, the checked option is %s',
+  async (platform, multiple, role, state) => {
+    Platform.OS = platform
+    const list = {
+      label: 'Quais?',
+      options: [{ value: 'yes', rotulo: 'Sim' }],
+      onSelect: () => {},
     }
-    const tela = await renderizar(
-      varias ? (
-        <ListaDeOpcoes {...lista} varias escolhidas={['yes']} />
+    const screen = await renderizar(
+      multiple ? (
+        <OptionList {...list} multiple selectedValues={['yes']} />
       ) : (
-        <ListaDeOpcoes {...lista} escolhida="yes" />
+        <OptionList {...list} selected="yes" />
       ),
     )
-    const { accessibilityRole, accessibilityState } = achar(tela, 'Pressable', 'Sim').props
-    expect([accessibilityRole, accessibilityState]).toEqual([papel, estado])
+    const { accessibilityRole, accessibilityState } = achar(screen, 'Pressable', 'Sim').props
+    expect([accessibilityRole, accessibilityState]).toEqual([role, state])
   },
 )
 
-describe('AvisoComDesfazer', () => {
-  const montar = (aoDesfazer = () => {}, aoFechar = () => {}) =>
+describe('UndoNotice', () => {
+  const build = (onUndo = () => {}, onClose = () => {}) =>
     renderizar(
-      <AvisoComDesfazer
-        mensagem="Registro apagado."
-        textoDesfazer="Desfazer"
-        aoDesfazer={aoDesfazer}
-        textoFechar="Fechar aviso"
-        aoFechar={aoFechar}
+      <UndoNotice
+        message="Registro apagado."
+        undoText="Desfazer"
+        onUndo={onUndo}
+        closeText="Fechar aviso"
+        onClose={onClose}
       />,
     )
 
-  it('desfaz e fecha', async () => {
-    const aoDesfazer = vi.fn()
-    const aoFechar = vi.fn()
-    const tela = await montar(aoDesfazer, aoFechar)
-    await tocar(tela, 'Pressable', 'Desfazer')
-    expect(aoDesfazer).toHaveBeenCalledOnce()
-    expect(aoFechar).not.toHaveBeenCalled()
-    await tocar(tela, 'Pressable', 'Fechar aviso')
-    expect(aoFechar).toHaveBeenCalledOnce()
+  it('undoes and closes', async () => {
+    const onUndo = vi.fn()
+    const onClose = vi.fn()
+    const screen = await build(onUndo, onClose)
+    await tocar(screen, 'Pressable', 'Desfazer')
+    expect(onUndo).toHaveBeenCalledOnce()
+    expect(onClose).not.toHaveBeenCalled()
+    await tocar(screen, 'Pressable', 'Fechar aviso')
+    expect(onClose).toHaveBeenCalledOnce()
   })
 
-  it('é anunciado uma vez só em cada sistema', async () => {
-    await montar()
+  it('is announced only once on each system', async () => {
+    await build()
     expect(sistema.anuncios).toEqual(['Registro apagado.'])
     Platform.OS = 'android'
-    await montar()
+    await build()
     expect(sistema.anuncios).toHaveLength(1)
   })
 })
 
-describe('FolhaInferior', () => {
-  const montar = (visivel: boolean, aoFechar = () => {}) =>
+describe('Sheet', () => {
+  const build = (visible: boolean, onClose = () => {}) =>
     renderizar(
-      <FolhaInferior
-        visivel={visivel}
-        titulo="Novo registro"
-        textoFechar="Fechar"
-        aoFechar={aoFechar}
-      >
+      <Sheet visible={visible} title="Novo registro" closeText="Fechar" onClose={onClose}>
         {null}
-      </FolhaInferior>,
+      </Sheet>,
     )
 
-  it('só aparece quando visível', async () => {
-    expect(todos(await montar(false), 'Modal')).toEqual([])
-    expect(todos(await montar(true), 'Modal')).toHaveLength(1)
+  it('only appears when visible', async () => {
+    expect(todos(await build(false), 'Modal')).toEqual([])
+    expect(todos(await build(true), 'Modal')).toHaveLength(1)
   })
 
-  it('fecha pelo botão, pelo toque fora e pelo Voltar do Android', async () => {
-    const aoFechar = vi.fn()
-    const tela = await montar(true, aoFechar)
-    await tocar(tela, 'Pressable', 'Fechar')
-    await tocar(tela, 'Pressable', '')
-    await act(async () => (todos(tela, 'Modal')[0]!.props.onRequestClose as () => void)())
-    expect(aoFechar).toHaveBeenCalledTimes(3)
+  it('closes with the button, with a press outside and with Back on Android', async () => {
+    const onClose = vi.fn()
+    const screen = await build(true, onClose)
+    await tocar(screen, 'Pressable', 'Fechar')
+    await tocar(screen, 'Pressable', '')
+    await act(async () => (todos(screen, 'Modal')[0]!.props.onRequestClose as () => void)())
+    expect(onClose).toHaveBeenCalledTimes(3)
   })
 
-  it('não se move com “reduzir movimento”', async () => {
-    expect(todos(await montar(true), 'Modal')[0]!.props.animationType).toBe('fade')
+  it('does not move with reduce motion on', async () => {
+    expect(todos(await build(true), 'Modal')[0]!.props.animationType).toBe('fade')
     sistema.reduzirMovimento = true
-    expect(todos(await montar(true), 'Modal')[0]!.props.animationType).toBe('none')
+    expect(todos(await build(true), 'Modal')[0]!.props.animationType).toBe('none')
   })
 })

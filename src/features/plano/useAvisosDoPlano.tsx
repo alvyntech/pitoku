@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { AvisoComDesfazer } from '@/design-system/UndoNotice'
-import { MensagemDeErro } from '@/design-system/ErrorMessage'
-import { ESPACO } from '@/design-system/tokens'
+import { UndoNotice } from '@/design-system/UndoNotice'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { SPACE } from '@/design-system/tokens'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 type Aviso = { mensagem: string; desfazer: () => Promise<void> }
@@ -40,14 +40,14 @@ export function useAvisosDoPlano() {
   const rodape = aviso && (
     <View key={vez} style={estilos.rodape}>
       {aviso === 'falhou' ? (
-        <MensagemDeErro texto={plano.naoGuardou} />
+        <ErrorMessage text={plano.naoGuardou} />
       ) : (
-        <AvisoComDesfazer
-          mensagem={aviso.mensagem}
-          textoDesfazer={plano.desfazer}
-          aoDesfazer={() => void tentar(aviso.desfazer)}
-          textoFechar={navegacao.fechar}
-          aoFechar={() => mostrar(null)}
+        <UndoNotice
+          message={aviso.mensagem}
+          undoText={plano.desfazer}
+          onUndo={() => void tentar(aviso.desfazer)}
+          closeText={navegacao.fechar}
+          onClose={() => mostrar(null)}
         />
       )}
     </View>
@@ -57,5 +57,5 @@ export function useAvisosDoPlano() {
 }
 
 const estilos = StyleSheet.create({
-  rodape: { paddingHorizontal: ESPACO.g, paddingVertical: ESPACO.p },
+  rodape: { paddingHorizontal: SPACE.l, paddingVertical: SPACE.s },
 })

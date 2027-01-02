@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { FolhaInferior } from '@/design-system/Sheet'
+import { Sheet } from '@/design-system/Sheet'
 import type { ProfileData } from '@/domain/profile'
 import { TelaBoasVindas } from '@/features/boas-vindas/TelaBoasVindas'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
@@ -20,11 +20,11 @@ export function BoasVindasComCopia({ aoCriar, aoRestaurar }: Props) {
   return (
     <>
       <TelaBoasVindas aoCriar={aoCriar} aoTrazerCopia={() => setTrazendo(true)} />
-      <FolhaInferior
-        visivel={trazendo}
-        titulo={copia.trazer.titulo}
-        textoFechar={navegacao.fechar}
-        aoFechar={() => setTrazendo(false)}
+      <Sheet
+        visible={trazendo}
+        title={copia.trazer.titulo}
+        closeText={navegacao.fechar}
+        onClose={() => setTrazendo(false)}
       >
         <TrazerCopia
           aoRestaurar={() => {
@@ -32,7 +32,7 @@ export function BoasVindasComCopia({ aoCriar, aoRestaurar }: Props) {
             avisar()
           }}
         />
-      </FolhaInferior>
+      </Sheet>
     </>
   )
 }

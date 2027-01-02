@@ -58,7 +58,7 @@ export function nomeDe(no: TestInstance): string {
     .join('')
 }
 
-/** As opções de uma `ListaDeOpcoes`. O papel muda no iPhone, mas só elas dizem se estão marcadas. */
+/** As opções de uma `OptionList`. O papel muda no iPhone, mas só elas dizem se estão marcadas. */
 export const opcoesDe = (no: TestInstance) =>
   todos(no, 'Pressable').filter((item) => estaMarcada(item) !== undefined)
 export function estaMarcada({ props }: TestInstance) {

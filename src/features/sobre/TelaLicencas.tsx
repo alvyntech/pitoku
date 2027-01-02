@@ -2,12 +2,12 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right'
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 
-import { Cartao } from '@/design-system/Card'
-import { FolhaInferior } from '@/design-system/Sheet'
-import { Icone } from '@/design-system/Icon'
-import { Texto } from '@/design-system/AppText'
-import { ESPACO, RAIO, TOQUE_MINIMO } from '@/design-system/tokens'
-import { useCores } from '@/design-system/useColors'
+import { Card } from '@/design-system/Card'
+import { Sheet } from '@/design-system/Sheet'
+import { Icon } from '@/design-system/Icon'
+import { AppText } from '@/design-system/AppText'
+import { SPACE, RADIUS, MIN_TOUCH_SIZE } from '@/design-system/tokens'
+import { useColors } from '@/design-system/useColors'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
 // Gerado por npm run licencas.
@@ -28,32 +28,32 @@ export function TelaLicencas() {
 
   return (
     <TelaEmpilhada titulo={sobre.licencas.titulo}>
-      <Texto>{sobre.licencas.descricao}</Texto>
-      <Cartao>
+      <AppText>{sobre.licencas.descricao}</AppText>
+      <Card>
         {bibliotecas.map((biblioteca, i) => (
           <Linha key={i} {...biblioteca} aoTocar={() => abrir(biblioteca)} />
         ))}
-      </Cartao>
-      <FolhaInferior
-        visivel={visivel}
-        titulo={escolhida?.nome ?? ''}
-        textoFechar={navegacao.fechar}
-        aoFechar={() => setVisivel(false)}
+      </Card>
+      <Sheet
+        visible={visivel}
+        title={escolhida?.nome ?? ''}
+        closeText={navegacao.fechar}
+        onClose={() => setVisivel(false)}
       >
         {/* Um texto por parágrafo, para o leitor de tela não ler tudo de uma vez. */}
         {escolhida &&
           textos[escolhida.texto]!.split('\n\n').map((paragrafo, i) => (
-            <Texto key={i} variante="apoio">
+            <AppText key={i} variant="caption">
               {paragrafo}
-            </Texto>
+            </AppText>
           ))}
-      </FolhaInferior>
+      </Sheet>
     </TelaEmpilhada>
   )
 }
 
 function Linha({ nome, licenca, aoTocar }: Biblioteca & { aoTocar: () => void }) {
-  const cores = useCores()
+  const cores = useColors()
   const { sobre } = useTextos()
 
   return (
@@ -61,27 +61,27 @@ function Linha({ nome, licenca, aoTocar }: Biblioteca & { aoTocar: () => void })
       accessibilityRole="button"
       accessibilityHint={sobre.licencas.dica}
       onPress={aoTocar}
-      style={({ pressed }) => [estilos.linha, pressed && { backgroundColor: cores.destaqueSuave }]}
+      style={({ pressed }) => [estilos.linha, pressed && { backgroundColor: cores.accentSubtle }]}
     >
       <View style={estilos.conteudo}>
-        <Texto variante="rotulo">{nome}</Texto>
-        <Texto variante="apoio" cor="textoSecundario">
+        <AppText variant="label">{nome}</AppText>
+        <AppText variant="caption" color="textSecondary">
           {licenca}
-        </Texto>
+        </AppText>
       </View>
-      <Icone desenho={ChevronRight} cor="contorno" />
+      <Icon glyph={ChevronRight} color="outline" />
     </Pressable>
   )
 }
 
 const estilos = StyleSheet.create({
   linha: {
-    minHeight: TOQUE_MINIMO,
-    minWidth: TOQUE_MINIMO,
+    minHeight: MIN_TOUCH_SIZE,
+    minWidth: MIN_TOUCH_SIZE,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: ESPACO.m,
-    borderRadius: RAIO.campo,
+    gap: SPACE.m,
+    borderRadius: RADIUS.field,
   },
   conteudo: { flex: 1 },
 })

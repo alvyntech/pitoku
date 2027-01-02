@@ -1,10 +1,10 @@
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react'
 import type { TextInput } from 'react-native'
 
-import { Botao } from '@/design-system/Button'
-import { Campo } from '@/design-system/TextField'
-import { FolhaInferior } from '@/design-system/Sheet'
-import { MensagemDeErro } from '@/design-system/ErrorMessage'
+import { Button } from '@/design-system/Button'
+import { TextField } from '@/design-system/TextField'
+import { Sheet } from '@/design-system/Sheet'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { usePerguntaAntesDeSair } from '@/features/navegacao/useConfirmarSaida'
 
@@ -70,26 +70,26 @@ export function FolhaDoPlano({
   }
 
   return (
-    <FolhaInferior visivel titulo={titulo} textoFechar={navegacao.fechar} aoFechar={fechar}>
-      <Campo
+    <Sheet visible title={titulo} closeText={navegacao.fechar} onClose={fechar}>
+      <TextField
         ref={campoDoTexto}
-        rotulo={textos.texto}
-        valor={texto}
-        aoMudar={(valor) => {
+        label={textos.texto}
+        value={texto}
+        onChange={(valor) => {
           aoMudarTexto(valor)
           setTentouSemTexto(false)
         }}
-        exemplo={textos.exemploDeTexto}
-        erro={tentouSemTexto && texto.trim() === '' ? textos.faltaTexto : undefined}
-        variasLinhas
+        example={textos.exemploDeTexto}
+        error={tentouSemTexto && texto.trim() === '' ? textos.faltaTexto : undefined}
+        multiline
       />
       {children}
-      {situacao === 'falhou' && <MensagemDeErro texto={textos.naoGuardou} />}
-      <Botao
-        rotulo={guardando ? textos.guardando : textos.guardar}
-        ocupado={guardando}
-        aoTocar={() => void guardar()}
+      {situacao === 'falhou' && <ErrorMessage text={textos.naoGuardou} />}
+      <Button
+        label={guardando ? textos.guardando : textos.guardar}
+        busy={guardando}
+        onPress={() => void guardar()}
       />
-    </FolhaInferior>
+    </Sheet>
   )
 }

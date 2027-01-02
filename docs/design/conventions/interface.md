@@ -7,7 +7,7 @@ Regras para quem desenha ou programa as telas. As que têm número vêm do [PRD,
 - Alvo de toque de pelo menos **48 px** (44 pt no iPhone). Em caixas de seleção, a linha inteira é o alvo.
 - Contraste WCAG 2.2 AA nos dois temas. O tema segue o sistema por padrão, e a pessoa pode fixar um em Ajustes.
 - Cor nunca é o único sinal: “Aguardando resposta” tem ícone e texto.
-- Animação curta, que não segura o avanço. Com movimento reduzido, no sistema ou em Ajustes, nenhuma. Use `useReduzirMovimento`.
+- Animação curta, que não segura o avanço. Com movimento reduzido, no sistema ou em Ajustes, nenhuma. Use `useReduceMotion`.
 - Sem som.
 - Nada de sequência de dias, contagem regressiva, selo ou lembrete ligado por padrão. Passar semanas sem abrir o app é uso normal.
 
@@ -25,8 +25,8 @@ Os [componentes](../../../src/design-system/README.md) já seguem estas regras.
 
 - Todo controle tem papel e um nome que não se repete na tela, a não ser que leve ao mesmo lugar. Se o texto se repete, como em **Editar**, diga de quê: “Editar: Participar em grupo”.
 - O nome basta sozinho. A dica só acrescenta, porque dá para desligá-la no aparelho.
-- No iPhone, não use os papéis `radio` e `checkbox` nem o estado `busy`: o React Native os diz em inglês. `ListaDeOpcoes` e `Botao` já cuidam disso.
-- No Android, um campo recebe o nome do texto acima dele, e não de um `accessibilityLabel`, que pode ser lido no lugar do que a pessoa escreveu. `Campo` já cuida disso.
+- No iPhone, não use os papéis `radio` e `checkbox` nem o estado `busy`: o React Native os diz em inglês. `OptionList` e `Button` já cuidam disso.
+- No Android, um campo recebe o nome do texto acima dele, e não de um `accessibilityLabel`, que pode ser lido no lugar do que a pessoa escreveu. `TextField` já cuida disso.
 - O que surge ou muda sem a pessoa ir até lá é anunciado nos dois sistemas.
 - O gesto de voltar do VoiceOver fecha folhas e telas. A view que recebe `onAccessibilityEscape` precisa existir no iPhone: sem cor de fundo ou `accessibilityViewIsModal`, use `collapsable={false}`. Falta conferir o gesto em aparelho.
 
