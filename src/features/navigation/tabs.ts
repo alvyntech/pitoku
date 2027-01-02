@@ -10,7 +10,13 @@ export const TABS = [
     sf: { default: 'book', selected: 'book.fill' },
     md: 'menu_book',
   },
-  { route: '(plan)', name: 'plan', sf: 'target', md: 'target' },
+  {
+    route: '(plan)',
+    name: 'plan',
+    // `target` has no filled version, and without one only the color would show the current tab.
+    sf: { default: 'target', selected: 'circle.circle.fill' },
+    md: 'target',
+  },
   {
     route: '(meeting)',
     name: 'meeting',

@@ -27,8 +27,8 @@ Regras para quem desenha ou programa as telas. As que têm número vêm do [PRD,
 - Texto ao lado de ícone ou botão quebra em várias linhas (`flexShrink: 1`).
 - Em uma linha de grupo, o que não cabe ao lado do nome vai para baixo dele.
 - Toda tela rola. O aviso com Desfazer fica depois da área que rola, e não por cima do conteúdo. Ele ocupa no máximo um terço da altura e, se não couber, rola por dentro.
-- Os nomes das abas também são desenhados pelo sistema. No iPhone, eles não crescem com a letra do aparelho.
 - O título do cabeçalho é a outra exceção. Quem o desenha é o sistema, em uma linha só. Antes do iOS 26, ele também não cresce com a letra do aparelho. Use um nome curto, e não ponha só ali nada que a pessoa precise ler inteiro: o tipo de um registro, por exemplo, fica no conteúdo.
+- Os nomes das abas também são desenhados pelo sistema. No iPhone, eles não crescem com a letra do aparelho.
 
 Os [componentes](../../../src/design-system/README.md) já seguem estas regras.
 
@@ -54,7 +54,7 @@ O [roteiro para conferir em aparelho](leitor-de-tela.md) tem os percursos e o qu
 - A barra de baixo é a do sistema e só leva de uma aba a outra: **Hoje**, **Diário**, **Plano** e **Reunião**. Nenhuma ação entra nela.
 - Use um nome de uma palavra só na barra. O título da tela pode ser mais longo, como “Plano escolar”.
 - No iPhone, não dê cor de fundo à barra: ela esconderia o vidro. Só a cor da aba atual é nossa. No Android, as cores vêm dos tokens. Sem elas, viriam do papel de parede.
-- Cada aba tem dois ícones: um SF Symbol no iPhone e um Material Symbol no Android. Na aba atual, o do iPhone fica preenchido, menos o alvo de Plano, que não tem essa versão. O Android põe um fundo atrás dele.
+- Cada aba tem dois ícones: um SF Symbol no iPhone e um Material Symbol no Android. Na aba atual, o do iPhone fica preenchido, para a cor não ser o único sinal. O alvo de Plano não tem essa versão e dá lugar a um círculo cheio. O Android põe um fundo atrás do ícone da aba atual.
 - O sistema diz ao leitor de tela o nome, a posição e qual aba está aberta. Não escreva um nome só para ele.
 - Tocar na aba aberta volta à primeira tela dela e, depois, ao topo. No Android, Voltar leva a Hoje antes de sair do app.
 - No iPhone, o conteúdo passa por baixo da barra, e o sistema deixa espaço no fim da área que rola. O que fica depois dela, como o aviso com Desfazer, precisa parar antes da barra. `Screen` já cuida disso.

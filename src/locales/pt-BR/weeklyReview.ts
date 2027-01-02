@@ -21,7 +21,7 @@ export const weeklyReview = () => ({
   clearAnswer: 'Tirar resposta',
   clearAnswerA11yLabel: (support: string) => `Tirar resposta: ${support}`,
   archived: 'Apoio arquivado',
-  noSupports: 'Nenhum apoio no plano agora. Os que você adicionar em Plano escolar aparecem aqui.',
+  noSupports: 'Nenhum apoio no plano agora. Os que você adicionar na aba Plano aparecem aqui.',
   saveFailed: 'Não foi possível guardar agora. Tente de novo.',
   loadFailed: 'Não foi possível mostrar as semanas agora. Nada foi apagado.',
   retry: 'Tentar de novo',

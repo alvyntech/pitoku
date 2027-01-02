@@ -355,6 +355,18 @@ describe('mark as replied', () => {
     expect(hasButton(screen, 'Desfazer')).toBe(false)
   })
 
+  // `Screen` already leaves it free here, and not inside the tabs.
+  it('on iPhone, the notice does not leave the bottom margin twice', async () => {
+    const { pending } = await createExamples()
+    const screen = await openEntry(pending.id)
+    await pressOn(screen, 'Marcar como respondida')
+    expect(findAll(screen, 'SafeAreaView')[0]!.props.edges).toContain('bottom')
+    const footer = ancestors(find(screen, 'Pressable', 'Desfazer')).find(
+      ({ type }) => type === 'ScrollView',
+    )
+    expect(styleOf(footer!).marginBottom).toBeUndefined()
+  })
+
   it('accepts another day, from the day of the chat to today', async () => {
     Platform.OS = 'android'
     const { pending } = await createExamples()

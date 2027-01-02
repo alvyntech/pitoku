@@ -33,18 +33,26 @@ it.each(['ios', 'android'] as const)(
     expect(tabs.map(({ type }) => type)).toEqual(['Tab', 'Tab', 'Tab', 'Tab'])
     // The system reads the visible name, and adds the position by itself.
     expect(tabs.map(textOf)).toEqual(['Hoje', 'Diário', 'Plano', 'Reunião'])
-    for (const { props } of tabs) expect(props.accessibilityLabel).toBeUndefined()
+    for (const { props } of tabs) {
+      expect(props.accessibilityLabel).toBeUndefined()
+      expect(props.hidden).toBeUndefined()
+    }
   },
 )
 
-it('each tab has an icon for each system and leads to a folder of routes', async () => {
+it('each tab leads to a folder of routes', async () => {
   const routes = fileURLToPath(new URL('../../../app/(tabs)', import.meta.url))
-  for (const tab of childrenOf(await open())) {
+  for (const tab of childrenOf(await open()))
     expect(existsSync(`${routes}/${tab.props.name as string}`), textOf(tab)).toBe(true)
-    const [icon] = findAll(tab, 'TabIcon')
-    expect(icon!.props.sf, textOf(tab)).toBeTruthy()
-    expect(icon!.props.md, textOf(tab)).toBeTruthy()
-  }
+})
+
+it('each tab has its own icon on each system, and on iPhone another one when it is the current', async () => {
+  const icons = findAll(await open(), 'TabIcon').map(
+    ({ props }) => props as { sf: { default: string; selected: string }; md: string },
+  )
+  expect(new Set(icons.map(({ md }) => md)).size).toBe(4)
+  // Before iOS 26, nothing else but the color shows the current tab.
+  expect(new Set(icons.flatMap(({ sf }) => [sf.default, sf.selected])).size).toBe(8)
 })
 
 it('on Android, Back leads to Today before leaving', async () => {
