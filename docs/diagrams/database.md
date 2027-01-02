@@ -1,6 +1,6 @@
 # O que o banco guarda
 
-Um perfil tem metas, apoios e registros. A revisão semanal liga um apoio a uma semana. As tabelas nascem nas [migrações](../../src/data/banco/migracoes/index.ts), e um teste confere se este diagrama tem as mesmas tabelas e colunas.
+Um perfil tem metas, apoios e registros. A revisão semanal liga um apoio a uma semana. As tabelas nascem nas [migrações](../../src/data/database/migrations/index.ts), e um teste confere se este diagrama tem as mesmas tabelas e colunas.
 
 ```mermaid
 erDiagram

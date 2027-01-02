@@ -2,7 +2,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react'
 import { AppState } from 'react-native'
 
-import type { RegistroApagado } from '@/data/repositorios/registros'
+import type { RegistroApagado } from '@/data/repositories/entries'
 import { dateOf, type IsoDate } from '@/domain/date'
 import type { Entry } from '@/domain/entry'
 import { useRepositorios } from '@/features/banco/useRepositorios'

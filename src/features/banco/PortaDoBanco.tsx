@@ -9,9 +9,9 @@ import {
 } from 'react'
 import { Alert } from 'react-native'
 
-import { podeRecomecar, type Abertura } from '@/data/banco/abertura'
-import { abrirBanco, pedirApagamento, type Banco } from '@/data/banco/banco'
-import { trocarDiario, type DiarioConferido } from '@/data/copia/diario'
+import { podeRecomecar, type Abertura } from '@/data/database/opening'
+import { abrirBanco, pedirApagamento, type Banco } from '@/data/database/database'
+import { trocarDiario, type DiarioConferido } from '@/data/backup/diary'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaApagando } from './TelaApagando'
 import { TelaBancoIndisponivel } from './TelaBancoIndisponivel'

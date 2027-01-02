@@ -4,8 +4,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
-import { migrar } from '@/data/banco/migrar'
+import { conexaoDeTeste } from '@/data/database/test-connection'
+import { migrar } from '@/data/database/migrate'
 
 // A política promete que o app não envia o diário nem mede o uso. Estes testes acusam a mudança que
 // tornaria isso falso sem ninguém reler docs/privacidade/ e site/privacidade/.

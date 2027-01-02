@@ -2,11 +2,11 @@ import { act, createElement, Fragment } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TestInstance } from 'test-renderer'
 
-import type { Conexao } from '@/data/banco/conexao'
-import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
-import { migrar } from '@/data/banco/migrar'
-import { criarCopia } from '@/data/copia/copia'
-import { criarRepositorios } from '@/data/repositorios'
+import type { Conexao } from '@/data/database/connection'
+import { conexaoDeTeste } from '@/data/database/test-connection'
+import { migrar } from '@/data/database/migrate'
+import { criarCopia } from '@/data/backup/backup'
+import { criarRepositorios } from '@/data/repositories'
 import type { sistema as Sistema } from './apoio/react-native'
 import { achar, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
 
@@ -42,8 +42,8 @@ const MARCA = `${PASTA}/pitoku.apagando`
 const CACHE = `${CASA}/Library/Caches`
 
 vi.mock('@/features/copia/arquivos', () => ({ escolherArquivo }))
-vi.mock('@/data/copia/memoria', async () => {
-  const { conexaoDeTeste } = await import('@/data/banco/conexao-de-teste')
+vi.mock('@/data/backup/memory', async () => {
+  const { conexaoDeTeste } = await import('@/data/database/test-connection')
   return { abrirMemoria: async () => conexaoDeTeste() }
 })
 vi.mock('expo-crypto', async () => {
@@ -67,7 +67,7 @@ vi.mock('expo-secure-store', () => ({
   },
 }))
 vi.mock('expo-sqlite', async () => {
-  const { conexaoDeTeste } = await import('@/data/banco/conexao-de-teste')
+  const { conexaoDeTeste } = await import('@/data/database/test-connection')
   type Arquivo = { chave?: string; conexao: Conexao }
   const caminho = (nome: string) => `/app/Documents/SQLite/${nome}`
   return {

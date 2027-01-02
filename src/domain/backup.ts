@@ -1,7 +1,7 @@
 import { dateOf } from './date'
 import { InvalidDataError } from './invalid-data'
 
-// As regras da cópia cifrada. O formato do arquivo e a cifra ficam em src/data/copia
+// As regras da cópia cifrada. O formato do arquivo e a cifra ficam em src/data/backup
 
 /** Quem tiver o arquivo pode tentar senhas à vontade. O tamanho é o que mais atrapalha. */
 export const MIN_PASSWORD_LENGTH = 10

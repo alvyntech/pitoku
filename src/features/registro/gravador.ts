@@ -1,4 +1,4 @@
-import type { Repositorios } from '@/data/repositorios'
+import type { Repositorios } from '@/data/repositories'
 import { hasAnyText, hasContent, type Draft } from '@/domain/draft'
 
 /**

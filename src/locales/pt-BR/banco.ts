@@ -1,4 +1,4 @@
-import type { FalhaAoAbrir } from '@/data/banco/abertura'
+import type { FalhaAoAbrir } from '@/data/database/opening'
 
 interface TextoDaFalha {
   titulo: string

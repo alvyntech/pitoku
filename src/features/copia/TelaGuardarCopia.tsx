@@ -5,7 +5,7 @@ import Smartphone from 'lucide-react-native/icons/smartphone'
 import { useState } from 'react'
 import { Platform, View } from 'react-native'
 
-import { criarCopia } from '@/data/copia/copia'
+import { criarCopia } from '@/data/backup/backup'
 import { Botao } from '@/design-system/Botao'
 import { Cartao } from '@/design-system/Cartao'
 import { MensagemDeErro } from '@/design-system/MensagemDeErro'

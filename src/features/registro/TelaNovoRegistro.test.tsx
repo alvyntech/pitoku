@@ -19,10 +19,10 @@ import {
   tocar,
   todos,
 } from '../../../tests/apoio/renderizar'
-import type { Conexao } from '@/data/banco/conexao'
-import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
-import { migrar } from '@/data/banco/migrar'
-import { criarRepositorios, type Repositorios } from '@/data/repositorios'
+import type { Conexao } from '@/data/database/connection'
+import { conexaoDeTeste } from '@/data/database/test-connection'
+import { migrar } from '@/data/database/migrate'
+import { criarRepositorios, type Repositorios } from '@/data/repositories'
 import { ENTRY_TYPES, type Entry, type EntryType } from '@/domain/entry'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { TelaNovoRegistro } from './TelaNovoRegistro'

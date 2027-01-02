@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TestInstance } from 'test-renderer'
 
 import Layout from '../app/_layout'
-import type { Conexao } from '@/data/banco/conexao'
-import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
-import { migrar } from '@/data/banco/migrar'
+import type { Conexao } from '@/data/database/connection'
+import { conexaoDeTeste } from '@/data/database/test-connection'
+import { migrar } from '@/data/database/migrate'
 import { CORES } from '@/design-system/tokens'
 import { TelaAjustes } from '@/features/ajustes/TelaAjustes'
 import { TelaDeComponentes } from '@/features/componentes/TelaDeComponentes'
@@ -63,7 +63,7 @@ vi.mock('expo-file-system', () => ({
   },
 }))
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' }))
-vi.mock('@/data/banco/banco', () => ({
+vi.mock('@/data/database/database', () => ({
   abrirBanco: async () => ({ tipo: 'aberto', banco: aparelho.banco }),
 }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))

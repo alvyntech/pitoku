@@ -1,7 +1,7 @@
 import { createContext, use, useLayoutEffect, useState, type ReactNode } from 'react'
 import { Appearance } from 'react-native'
 
-import { guardarAparencia, lerAparencia } from '@/data/aparencia/arquivo'
+import { guardarAparencia, lerAparencia } from '@/data/appearance/file'
 import { SemMovimento } from '@/design-system/useReduzirMovimento'
 import type { AppearancePreference } from '@/domain/appearance'
 

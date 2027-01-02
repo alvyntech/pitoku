@@ -1,10 +1,10 @@
 import { act, createElement, Fragment, useEffect } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import Layout from '../app/_layout'
-import type { Conexao } from '@/data/banco/conexao'
-import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
-import { migrar } from '@/data/banco/migrar'
-import { criarRepositorios } from '@/data/repositorios'
+import type { Conexao } from '@/data/database/connection'
+import { conexaoDeTeste } from '@/data/database/test-connection'
+import { migrar } from '@/data/database/migrate'
+import { criarRepositorios } from '@/data/repositories'
 import type { Region } from '@/domain/region'
 import { newDraft } from '@/domain/draft'
 import { TelaDiario } from '@/features/diario/TelaDiario'
@@ -20,7 +20,7 @@ const aparelho = vi.hoisted(() => ({
 }))
 
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' }))
-vi.mock('@/data/banco/banco', () => ({
+vi.mock('@/data/database/database', () => ({
   abrirBanco: async () => ({ tipo: 'aberto', banco: aparelho.banco }),
 }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))

@@ -2,9 +2,9 @@ import { act } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { TestInstance } from 'test-renderer'
 
-import type { Conexao } from '@/data/banco/conexao'
-import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
-import { migrar } from '@/data/banco/migrar'
+import type { Conexao } from '@/data/database/connection'
+import { conexaoDeTeste } from '@/data/database/test-connection'
+import { migrar } from '@/data/database/migrate'
 import { PortaDoBanco } from '@/features/banco/PortaDoBanco'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { PortaDoPerfil } from '@/features/perfil/PortaDoPerfil'
@@ -16,7 +16,7 @@ import { achar, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
 const aparelho = vi.hoisted(() => ({ banco: undefined as unknown }))
 let ultimoId = 0
 vi.mock('expo-crypto', () => ({ randomUUID: () => `id-${++ultimoId}` }))
-vi.mock('@/data/banco/banco', () => ({
+vi.mock('@/data/database/database', () => ({
   abrirBanco: async () => ({ tipo: 'aberto', banco: aparelho.banco }),
 }))
 const navigate = vi.hoisted(() => vi.fn())

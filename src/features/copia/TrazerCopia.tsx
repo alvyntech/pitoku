@@ -1,6 +1,6 @@
 import { Alert } from 'react-native'
 
-import { resumirDiario, trocarDiario } from '@/data/copia/diario'
+import { resumirDiario, trocarDiario } from '@/data/backup/diary'
 import { useBanco } from '@/features/banco/PortaDoBanco'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { PassosDaCopia } from './PassosDaCopia'

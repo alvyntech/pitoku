@@ -3,10 +3,10 @@ import { View } from 'react-native'
 import type { TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { Conexao } from '@/data/banco/conexao'
-import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
-import { migrar } from '@/data/banco/migrar'
-import { criarRepositorios } from '@/data/repositorios'
+import type { Conexao } from '@/data/database/connection'
+import { conexaoDeTeste } from '@/data/database/test-connection'
+import { migrar } from '@/data/database/migrate'
+import { criarRepositorios } from '@/data/repositories'
 import { TelaAjuda } from '@/features/ajuda/TelaAjuda'
 import { TelaAjustes } from '@/features/ajustes/TelaAjustes'
 import { TelaApagarTudo } from '@/features/apagar/TelaApagarTudo'
@@ -53,7 +53,7 @@ const aparelho = vi.hoisted(() => ({
 let ultimoId = 0
 vi.mock('expo-crypto', () => ({ randomUUID: () => `novo-${++ultimoId}` }))
 vi.mock('expo-constants', () => ({ default: { expoConfig: { version: '1.0.0' } } }))
-vi.mock('@/data/banco/banco', () => ({
+vi.mock('@/data/database/database', () => ({
   abrirBanco: async () => ({ tipo: 'aberto', banco: aparelho.banco }),
 }))
 vi.mock('expo-router', () => ({

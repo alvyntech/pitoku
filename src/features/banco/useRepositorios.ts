@@ -1,7 +1,7 @@
 import { randomUUID } from 'expo-crypto'
 import { useMemo } from 'react'
 
-import { criarRepositorios, type Repositorios } from '@/data/repositorios'
+import { criarRepositorios, type Repositorios } from '@/data/repositories'
 import { useBanco } from './PortaDoBanco'
 
 const doAparelho = { novoId: randomUUID, agora: () => new Date() }

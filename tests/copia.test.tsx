@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TestInstance } from 'test-renderer'
 
 import Layout from '../app/_layout'
-import type { Conexao } from '@/data/banco/conexao'
-import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
-import { migrar } from '@/data/banco/migrar'
-import { criarCopia } from '@/data/copia/copia'
-import { resumirDiario } from '@/data/copia/diario'
-import { criarRepositorios } from '@/data/repositorios'
+import type { Conexao } from '@/data/database/connection'
+import { conexaoDeTeste } from '@/data/database/test-connection'
+import { migrar } from '@/data/database/migrate'
+import { criarCopia } from '@/data/backup/backup'
+import { resumirDiario } from '@/data/backup/diary'
+import { criarRepositorios } from '@/data/repositories'
 import { TelaAjustes } from '@/features/ajustes/TelaAjustes'
 import { TelaGuardarCopia } from '@/features/copia/TelaGuardarCopia'
 import { TelaTrazerCopia } from '@/features/copia/TelaTrazerCopia'
@@ -29,9 +29,9 @@ const arquivos = vi.hoisted(() => ({
 }))
 const router = vi.hoisted(() => ({ navigate: vi.fn(), dismissTo: vi.fn() }))
 vi.mock('@/features/copia/arquivos', () => arquivos)
-vi.mock('@/data/copia/memoria', () => ({ abrirMemoria: async () => conexaoDeTeste() }))
+vi.mock('@/data/backup/memory', () => ({ abrirMemoria: async () => conexaoDeTeste() }))
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' }))
-vi.mock('@/data/banco/banco', () => ({
+vi.mock('@/data/database/database', () => ({
   abrirBanco: async () => ({ tipo: 'aberto', banco: aparelho.banco }),
 }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
