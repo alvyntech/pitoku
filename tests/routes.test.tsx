@@ -1,25 +1,21 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createElement, useEffect } from 'react'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { RegionProvider } from '@/features/region/RegionProvider'
 import { TABS } from '@/features/navigation/tabs'
-import { HelpScreen } from '@/features/help/HelpScreen'
 import { DiaryScreen } from '@/features/diary/DiaryScreen'
 import { TodayScreen } from '@/features/today/TodayScreen'
 import { PlanScreen } from '@/features/plan/PlanScreen'
 import { MeetingScreen } from '@/features/meeting/MeetingScreen'
-import { render, textOf, press, findAll } from './helpers/render'
+import { Platform } from './helpers/react-native'
+import { nameOf, render, textOf, press, findAll } from './helpers/render'
 import NotFound from '../app/+not-found'
 
-const router = vi.hoisted(() => ({
-  canGoBack: vi.fn(),
-  back: vi.fn(),
-  replace: vi.fn(),
-  navigate: vi.fn(),
-}))
-vi.mock('expo-router', () => ({
+const router = vi.hoisted(() => ({ navigate: vi.fn() }))
+vi.mock('expo-router', async () => ({
+  Stack: (await import('./helpers/expo-router-stack')).stackParts,
   Redirect: ({ href }: { href: string }) => createElement('Redirect', { href }),
   useRouter: () => router,
   useLocalSearchParams: () => ({}),
@@ -48,6 +44,9 @@ const open = (TestedScreen: () => React.ReactNode) =>
     </RegionProvider>,
   )
 
+const EVERY_TAB = `(${TABS.map(({ name }) => name).join(',')})`
+const inTabs = (file: string) => `(tabs)/${file}`
+
 // Each file in app/ becomes an address that a link can open. Voz do jovem, Perfis da família and Preparar
 // um e-mail belong to phase 2: a new screen only goes in this list if it is part of v1.
 it('the app only has the v1 routes', () => {
@@ -57,9 +56,12 @@ it('the app only has the v1 routes', () => {
   expect(routes.sort()).toEqual(
     [
       ...['_layout', '+not-found', '(tabs)/_layout'],
-      ...TABS.map(({ route }) => `(tabs)/${route}`),
-      ...['help', 'settings', 'erase-all', 'weekly-review', 'save-backup'],
-      ...['licenses', 'new-entry', 'about', 'restore-backup'],
+      ...['(today)/index', '(diary)/diary', '(plan)/plan', '(meeting)/meeting'].map(inTabs),
+      // These open inside the current tab.
+      ...['_layout', 'settings', 'help', 'about', 'licenses'].map((name) =>
+        inTabs(`${EVERY_TAB}/${name}`),
+      ),
+      ...['erase-all', 'weekly-review', 'save-backup', 'new-entry', 'restore-backup'],
       ...['entry/[id]', 'entry/[id]/edit'],
       'components', // Development only.
     ].sort(),
@@ -78,43 +80,36 @@ it('an address that does not exist goes back to the start', async () => {
   expect(findAll(screen, 'Redirect')[0]?.props.href).toBe('/')
 })
 
-it.each([
-  ['Hoje', TodayScreen],
-  ['Diário', DiaryScreen],
-  ['Plano escolar', PlanScreen],
-  ['Reunião', MeetingScreen],
-])(
-  '%s has its name as the title and opens Help and Settings from the menu',
-  async (title, TestedScreen) => {
+describe.each([
+  ['Hoje', TodayScreen, []],
+  ['Diário', DiaryScreen, []],
+  ['Plano escolar', PlanScreen, []],
+  ['Reunião', MeetingScreen, []],
+] as const)('%s', (title, TestedScreen, actions) => {
+  it('has its name as the title, and nothing else about the app above the content', async () => {
     const screen = await open(TestedScreen)
-    const titles = findAll(screen, 'Text').filter(
-      (node) => node.props.accessibilityRole === 'header',
-    )
-    // The section titles may come after the screen name.
-    expect(textOf(titles[0]!)).toBe(title)
+    expect(findAll(screen, 'Header').map(textOf)).toEqual([title])
+    expect(textOf(screen)).not.toContain('Pitoku')
+  })
 
-    for (const [name, route] of [
-      ['Ajuda', '/help'],
-      ['Ajustes', '/settings'],
-    ] as const) {
-      await press(screen, 'Pressable', 'Abrir menu')
-      const [menu] = findAll(screen, 'Modal')
-      expect(findAll(menu!, 'Pressable').map(textOf).filter(Boolean)).toEqual(['Ajuda', 'Ajustes'])
-      await press(menu!, 'Pressable', name)
-      expect(router.navigate).toHaveBeenLastCalledWith(route)
-      expect(findAll(screen, 'Modal')).toEqual([])
-    }
-  },
-)
+  it.each(['ios', 'android'] as const)(
+    'has Settings and the new entry in the header, always in the same place, on %s',
+    async (os) => {
+      Platform.OS = os
+      const [toolbar] = findAll(await open(TestedScreen), 'Toolbar')
+      expect(toolbar!.props.placement).toBe('right')
+      const names = findAll(toolbar!, 'Pressable').map(nameOf)
+      expect(names).toEqual([...actions, 'Ajustes', 'Registrar'])
 
-it.each([
-  [true, 'back'],
-  [false, 'replace'],
-] as const)(
-  'the back button always has somewhere to go (has history: %s)',
-  async (hasHistory, action) => {
-    router.canGoBack.mockReturnValue(hasHistory)
-    await press(await open(HelpScreen), 'Pressable', 'Voltar')
-    expect(router[action]).toHaveBeenCalledOnce()
-  },
-)
+      await press(toolbar!, 'Pressable', 'Ajustes')
+      expect(router.navigate).toHaveBeenLastCalledWith('/settings')
+      await press(toolbar!, 'Pressable', 'Registrar')
+      expect(router.navigate).toHaveBeenLastCalledWith('/new-entry')
+    },
+  )
+})
+
+it('the plan has a shortcut to Help', async () => {
+  await press(await open(PlanScreen), 'Pressable', 'O que é PEI / PAEE?')
+  expect(router.navigate).toHaveBeenCalledExactlyOnceWith('/help')
+})

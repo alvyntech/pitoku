@@ -8,7 +8,10 @@ import { RegionProvider } from '@/features/region/RegionProvider'
 import { DEFAULT_REGION } from '@/regions'
 import { HelpScreen } from './HelpScreen'
 
-vi.mock('expo-router', () => ({ useRouter: () => ({}) }))
+vi.mock('expo-router', async () => ({
+  Stack: (await import('../../../tests/helpers/expo-router-stack')).stackParts,
+  useRouter: () => ({}),
+}))
 
 const { terms, services, sources } = DEFAULT_REGION.help
 

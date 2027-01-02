@@ -3,18 +3,28 @@ import { setBackgroundColorAsync } from 'expo-system-ui'
 import { useEffect } from 'react'
 import { useColorScheme } from 'react-native'
 
+import { COLORS } from '@/design-system/tokens'
 import { BACKGROUND } from './background'
 
-const withBackground = (dark: boolean, background: string) => ({
-  ...DefaultTheme,
-  dark,
-  colors: { ...DefaultTheme.colors, background },
-})
-
-const THEMES = {
-  light: withBackground(false, BACKGROUND.light),
-  dark: withBackground(true, BACKGROUND.dark),
+const themeOf = (mode: 'light' | 'dark') => {
+  const { accent, text, separator } = COLORS[mode]
+  const background = BACKGROUND[mode]
+  return {
+    ...DefaultTheme,
+    dark: mode === 'dark',
+    colors: {
+      ...DefaultTheme.colors,
+      background,
+      primary: accent,
+      // The header on Android. On iPhone, the system draws its own.
+      card: background,
+      text,
+      border: separator,
+    },
+  }
 }
+
+const THEMES = { light: themeOf('light'), dark: themeOf('dark') }
 
 // Paints the window and the navigation background with the splash color, so that no white is left
 // behind the screens.

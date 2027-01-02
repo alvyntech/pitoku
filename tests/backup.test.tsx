@@ -36,9 +36,12 @@ vi.mock('@/data/database/database', () => ({
 }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
-vi.mock('expo-router', () => ({
+vi.mock('expo-router', async () => ({
   DefaultTheme: { colors: {} },
-  Stack: Object.assign(() => createElement(device.Screens), { Screen: () => null }),
+  Stack: Object.assign(
+    () => createElement(device.Screens),
+    (await import('./helpers/expo-router-stack')).stackParts,
+  ),
   ThemeProvider: Fragment,
   useRouter: () => router,
   usePreventRemove: (prevent: boolean) => {

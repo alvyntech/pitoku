@@ -17,6 +17,7 @@ import Yoga, {
 } from 'yoga-layout'
 
 import { insets } from './react-native-safe-area-context'
+import { Platform } from './react-native'
 import { styleOf, textOf } from './render'
 
 const FONTS: Record<string, string> = {
@@ -225,6 +226,19 @@ export function measure(
       apply(node, { width: instance.props.width, height: instance.props.height })
       return node
     }
+    // The system draws the header. On iPhone, this is the large title before scrolling. Lying down, there is none.
+    if (instance.type === 'Header') {
+      const bar = Platform.OS === 'ios' && width < height ? 106 : 56
+      apply(node, { height: insets.top + bar })
+      return node
+    }
+    if (instance.type === 'Toolbar')
+      apply(node, {
+        position: 'absolute',
+        top: insets.top,
+        [instance.props.placement as string]: 0,
+        flexDirection: 'row',
+      })
     // The system draws it. This is the largest size, on iOS 26.
     if (instance.type === 'Switch') apply(node, { width: 63, height: 28 })
     const style = styleOf(instance)

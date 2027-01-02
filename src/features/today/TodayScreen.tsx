@@ -11,7 +11,8 @@ import { SPACE, RADIUS } from '@/design-system/tokens'
 import type { IsoDate } from '@/domain/date'
 import type { Entry, EntryType } from '@/domain/entry'
 import { useTexts } from '@/features/region/RegionProvider'
-import { TabScreen } from '@/features/navigation/TabScreen'
+import { Screen } from '@/features/navigation/Screen'
+import { TabActions } from '@/features/navigation/TabActions'
 import { useProfile } from '@/features/profile/ProfileGate'
 import { EntryButtons } from '@/features/entry/EntryButtons'
 import { EntryRow } from '@/features/entry/EntryRow'
@@ -57,8 +58,9 @@ export function TodayScreen() {
   const writeError = failure !== null && failure !== 'loadFailed'
 
   return (
-    <TabScreen
+    <Screen
       title={texts.title}
+      header={<TabActions />}
       footer={
         (notice || writeError) && (
           <View style={styles.footer}>
@@ -142,7 +144,8 @@ export function TodayScreen() {
           <Button
             variant="text"
             label={texts.openDiary}
-            onPress={() => router.navigate('/diary')}
+            // It may have stayed on Settings or Help. Navigating would open a second diary over them.
+            onPress={() => router.dismissTo('/diary')}
           />
         </EntryList>
       )}
@@ -154,7 +157,7 @@ export function TodayScreen() {
           <AppText>{texts.firstDay.description}</AppText>
         </Card>
       )}
-    </TabScreen>
+    </Screen>
   )
 }
 

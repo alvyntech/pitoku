@@ -10,7 +10,8 @@ import { dateOf, isValidDate } from '@/domain/date'
 import { isEntryType, hasContent } from '@/domain/draft'
 import type { EntryType } from '@/domain/entry'
 import { useTexts } from '@/features/region/RegionProvider'
-import { StackScreen } from '@/features/navigation/StackScreen'
+import { CloseButton } from '@/features/navigation/CloseButton'
+import { Screen } from '@/features/navigation/Screen'
 import { useConfirmLeave } from '@/features/navigation/useConfirmLeave'
 import { TypePicker } from './TypePicker'
 import { EntryForm } from './EntryForm'
@@ -54,7 +55,7 @@ export function NewEntryScreen() {
   }
 
   return (
-    <StackScreen modal title={texts.title}>
+    <Screen overTabs header={<CloseButton />} title={texts.title}>
       {actions.loadFailed && (
         <>
           <ErrorMessage text={texts.loadFailed} />
@@ -83,6 +84,6 @@ export function NewEntryScreen() {
           />
         </>
       )}
-    </StackScreen>
+    </Screen>
   )
 }

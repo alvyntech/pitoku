@@ -18,15 +18,14 @@ import { EntryScreen } from './EntryScreen'
 // The screens on top of a real SQLite. The navigation and the system calendar are fake.
 const app = vi.hoisted(() => ({
   navigate: vi.fn(),
-  canGoBack: () => true,
-  back: vi.fn(),
   setParams: vi.fn(),
   id: '',
   focus: undefined as undefined | (() => void),
   repositories: undefined as unknown,
   profile: { id: '', nickname: 'Léo' },
 }))
-vi.mock('expo-router', () => ({
+vi.mock('expo-router', async () => ({
+  Stack: (await import('../../../tests/helpers/expo-router-stack')).stackParts,
   useRouter: () => app,
   useLocalSearchParams: () => ({ id: app.id }),
   useFocusEffect: (effect: () => void) => {
@@ -117,7 +116,7 @@ describe('the list', () => {
     await createExamples()
     const screen = await openDiary()
     expect(notes(screen)).toEqual(NOTES)
-    const titles = findAll(screen, 'Text').filter(
+    const titles = findAll(screen, 'Header', 'Text').filter(
       (node) => node.props.accessibilityRole === 'header',
     )
     expect(titles.map(textOf)).toEqual([

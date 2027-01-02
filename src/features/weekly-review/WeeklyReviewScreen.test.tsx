@@ -17,7 +17,8 @@ const app = vi.hoisted(() => ({
   repositories: undefined as unknown,
   profile: { id: '', nickname: 'Léo' },
 }))
-vi.mock('expo-router', () => ({
+vi.mock('expo-router', async () => ({
+  Stack: (await import('../../../tests/helpers/expo-router-stack')).stackParts,
   useRouter: () => ({}),
   useFocusEffect: (effect: () => () => void) => useEffect(effect, [effect]),
 }))

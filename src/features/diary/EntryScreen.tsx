@@ -17,7 +17,7 @@ import { SPACE } from '@/design-system/tokens'
 import type { IsoDate } from '@/domain/date'
 import type { Entry } from '@/domain/entry'
 import { useTexts } from '@/features/region/RegionProvider'
-import { StackScreen } from '@/features/navigation/StackScreen'
+import { Screen } from '@/features/navigation/Screen'
 import { TypeImage } from '@/features/entry/TypeImage'
 import { EntryFacts } from './EntryFacts'
 import { useEntry } from './useEntry'
@@ -43,7 +43,8 @@ export function EntryScreen() {
         : undefined
 
   return (
-    <StackScreen
+    <Screen
+      overTabs
       title={entry ? entryTexts.types[entry.type].title : texts.title}
       footer={
         (notice || writeError) && (
@@ -94,7 +95,7 @@ export function EntryScreen() {
           />
         </>
       )}
-    </StackScreen>
+    </Screen>
   )
 }
 

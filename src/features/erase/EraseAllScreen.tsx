@@ -10,7 +10,7 @@ import { ErrorMessage } from '@/design-system/ErrorMessage'
 import { AppText } from '@/design-system/AppText'
 import { useEraseAll } from '@/features/database/DatabaseGate'
 import { useTexts } from '@/features/region/RegionProvider'
-import { StackScreen } from '@/features/navigation/StackScreen'
+import { Screen } from '@/features/navigation/Screen'
 import { useProfile } from '@/features/profile/ProfileGate'
 
 /** Erases only after two presses: the button on this screen and the one in the system prompt. */
@@ -48,7 +48,7 @@ export function EraseAllScreen() {
   }
 
   return (
-    <StackScreen title={erase.title}>
+    <Screen overTabs title={erase.title}>
       <AppText>{erase.whatGoes(nickname)}</AppText>
       <AppText>{erase.noWayBack}</AppText>
       <AppText>{erase.whatStays}</AppText>
@@ -73,6 +73,6 @@ export function EraseAllScreen() {
         busy={erasing}
         onPress={confirm}
       />
-    </StackScreen>
+    </Screen>
   )
 }

@@ -8,7 +8,8 @@ import { dateOf } from '@/domain/date'
 import { editFromEntry, editChanged } from '@/domain/entry-edit'
 import type { EntryType } from '@/domain/entry'
 import { useTexts } from '@/features/region/RegionProvider'
-import { StackScreen } from '@/features/navigation/StackScreen'
+import { CloseButton } from '@/features/navigation/CloseButton'
+import { Screen } from '@/features/navigation/Screen'
 import { useConfirmLeave } from '@/features/navigation/useConfirmLeave'
 import { ReplyField } from './ReplyField'
 import { TypePicker } from './TypePicker'
@@ -43,7 +44,7 @@ export function EditEntryScreen() {
   }
 
   return (
-    <StackScreen modal title={texts.edit.title}>
+    <Screen overTabs header={<CloseButton />} title={texts.edit.title}>
       {loadFailed && (
         <>
           <ErrorMessage text={texts.edit.loadFailed} />
@@ -65,6 +66,6 @@ export function EditEntryScreen() {
           onSave={() => void save()}
         />
       )}
-    </StackScreen>
+    </Screen>
   )
 }

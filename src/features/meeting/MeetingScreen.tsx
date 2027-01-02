@@ -6,7 +6,8 @@ import { ErrorMessage } from '@/design-system/ErrorMessage'
 import { AppText } from '@/design-system/AppText'
 import type { AdjustedItem } from '@/domain/summary-adjustments'
 import { useTexts } from '@/features/region/RegionProvider'
-import { TabScreen } from '@/features/navigation/TabScreen'
+import { Screen } from '@/features/navigation/Screen'
+import { TabActions } from '@/features/navigation/TabActions'
 import { SummaryChoices } from './SummaryChoices'
 import { EditItemSheet } from './EditItemSheet'
 import { SectionItems } from './SectionItems'
@@ -21,7 +22,7 @@ export function MeetingScreen() {
   const filledSections = built?.sections.filter(({ items }) => items.length > 0) ?? []
 
   return (
-    <TabScreen title={meeting.title}>
+    <Screen title={meeting.title} header={<TabActions />}>
       <AppText>{meeting.introduction}</AppText>
       <SummaryChoices
         today={screen.today}
@@ -69,6 +70,6 @@ export function MeetingScreen() {
           onClose={() => setEditing(null)}
         />
       )}
-    </TabScreen>
+    </Screen>
   )
 }

@@ -17,7 +17,10 @@ import { LicensesScreen } from './LicensesScreen'
 import { AboutScreen } from './AboutScreen'
 
 const app = vi.hoisted(() => ({ navigate: vi.fn(), expoConfig: { version: '7.8.9' } }))
-vi.mock('expo-router', () => ({ useRouter: () => app }))
+vi.mock('expo-router', async () => ({
+  Stack: (await import('../../../tests/helpers/expo-router-stack')).stackParts,
+  useRouter: () => app,
+}))
 vi.mock('@/design-system/Sheet', { spy: true })
 vi.mock('expo-constants', () => ({ default: app }))
 
