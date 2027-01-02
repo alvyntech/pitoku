@@ -7,7 +7,7 @@ A v1 tem só o Brasil. O motivo está no [plano técnico](../../docs/drafts/01-p
 ## Acrescentar um lugar
 
 1. Confira os termos em mais de uma fonte oficial, como descrito abaixo.
-2. Crie o arquivo e acrescente a localidade à lista `LOCALIDADES`, em `index.ts`.
+2. Crie o arquivo e acrescente a localidade à lista `REGIONS`, em `index.ts`.
 3. Mantenha a quantidade e a ordem dos anos escolares. O perfil guarda a posição, e não o texto.
 
 Os testes conferem os campos vazios, os códigos repetidos, os anos e as fontes.

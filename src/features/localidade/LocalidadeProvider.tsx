@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useContext, useState } from 'react'
 import type { Region } from '@/domain/region'
 import { LANGUAGES, type Texts } from '@/locales'
-import { LOCALIDADE_PADRAO } from '@/regions'
+import { DEFAULT_REGION } from '@/regions'
 
 type Valor = {
   localidade: Region
@@ -13,7 +13,7 @@ type Valor = {
 const Contexto = createContext<Valor | null>(null)
 
 export function LocalidadeProvider({ children }: { children: ReactNode }) {
-  const [localidade, trocarLocalidade] = useState<Region>(LOCALIDADE_PADRAO)
+  const [localidade, trocarLocalidade] = useState<Region>(DEFAULT_REGION)
   const textos = LANGUAGES['pt-BR'](localidade.terms)
 
   return <Contexto value={{ localidade, textos, trocarLocalidade }}>{children}</Contexto>

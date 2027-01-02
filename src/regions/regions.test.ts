@@ -1,67 +1,68 @@
 import { describe, expect, it } from 'vitest'
 import { LANGUAGES } from '@/locales'
-import { LOCALIDADE_PADRAO, LOCALIDADES } from '.'
+import { DEFAULT_REGION, REGIONS } from '.'
 
-function textosDe(valor: unknown): string[] {
-  if (typeof valor === 'string') return [valor]
-  if (typeof valor === 'function') return []
-  return Object.values(valor as object).flatMap(textosDe)
+function textsOf(value: unknown): string[] {
+  if (typeof value === 'string') return [value]
+  if (typeof value === 'function') return []
+  return Object.values(value as object).flatMap(textsOf)
 }
 
-it('a v1 oferece só o Brasil', () => {
-  expect(LOCALIDADES.map(({ code: codigo }) => codigo)).toEqual(['br'])
-  expect(LOCALIDADES).toContain(LOCALIDADE_PADRAO)
+it('v1 offers only Brazil', () => {
+  expect(REGIONS.map(({ code }) => code)).toEqual(['br'])
+  expect(REGIONS).toContain(DEFAULT_REGION)
 })
 
-it('não repete código', () => {
-  const codigos = LOCALIDADES.map(({ code: codigo }) => codigo)
-  expect(new Set(codigos).size).toBe(codigos.length)
+it('does not repeat a code', () => {
+  const codes = REGIONS.map(({ code }) => code)
+  expect(new Set(codes).size).toBe(codes.length)
 })
 
-describe.each(LOCALIDADES)('$lugar', (localidade) => {
-  it('não tem texto vazio', () => {
-    expect(textosDe(localidade).filter((texto) => !texto.trim())).toEqual([])
+describe.each(REGIONS)('$place', (region) => {
+  it('has no empty text', () => {
+    expect(textsOf(region).filter((text) => !text.trim())).toEqual([])
   })
 
-  it('tem os mesmos anos escolares que a localidade padrão, para o ano guardado continuar valendo', () => {
-    expect(localidade.grades).toHaveLength(LOCALIDADE_PADRAO.grades.length)
+  it('has the same grades as the default region, so that the saved grade stays valid', () => {
+    expect(region.grades).toHaveLength(DEFAULT_REGION.grades.length)
   })
 
-  const { terms: termos, services: canais, sources: fontes } = localidade.help
+  const { terms, services, sources } = region.help
 
-  it('explica cada sigla que identifica o plano', () => {
-    const { acronym: sigla, name: nome } = localidade.terms.plan
-    expect(termos).toContainEqual(expect.objectContaining({ acronym: sigla, name: nome }))
-    const explicadas = termos.map((termo) => termo.acronym)
-    for (const parte of localidade.terms.planLabel.split(' / ')) {
-      expect(explicadas).toContain(parte)
+  it('explains each acronym that identifies the plan', () => {
+    const { acronym, name } = region.terms.plan
+    expect(terms).toContainEqual(expect.objectContaining({ acronym, name }))
+    const explained = terms.map((term) => term.acronym)
+    for (const part of region.terms.planLabel.split(' / ')) {
+      expect(explained).toContain(part)
     }
   })
 
-  it('lista toda fonte citada, sem sobrar nenhuma', () => {
-    const citadas = [...termos, ...canais].map(({ source: fonte }) => fonte)
-    expect(new Set(fontes)).toEqual(new Set(citadas))
-    expect(fontes).toHaveLength(new Set(citadas).size)
+  it('lists every cited source, with none left over', () => {
+    const cited = [...terms, ...services].map(({ source }) => source)
+    expect(new Set(sources)).toEqual(new Set(cited))
+    expect(sources).toHaveLength(new Set(cited).size)
   })
 
-  it('só abre endereço seguro', () => {
-    for (const { site } of canais) if (site) expect(new URL(site).protocol).toBe('https:')
+  it('opens only secure addresses', () => {
+    for (const { site } of services) if (site) expect(new URL(site).protocol).toBe('https:')
   })
 
   // Os textos explicam. Quem conclui se algo está certo ou errado não é o app (ADR 0003).
-  it('nenhum texto da ajuda acusa a escola', () => {
-    const { help: ajuda } = LANGUAGES['pt-BR'](localidade.terms)
-    const textos = [...textosDe(termos), ...textosDe(canais), ...textosDe(ajuda)]
-    const acusa = /descumpr|ilega|irregular|infra[çt]|infring|(escola|direção) (não|deixou|violou)/i
-    expect(textos.filter((texto) => acusa.test(texto))).toEqual([])
-    expect('A escola não cumpriu a lei').toMatch(acusa)
+  it('no help text accuses the school', () => {
+    const { help } = LANGUAGES['pt-BR'](region.terms)
+    const texts = [...textsOf(terms), ...textsOf(services), ...textsOf(help)]
+    const accuses =
+      /descumpr|ilega|irregular|infra[çt]|infring|(escola|direção) (não|deixou|violou)/i
+    expect(texts.filter((text) => accuses.test(text))).toEqual([])
+    expect('A escola não cumpriu a lei').toMatch(accuses)
   })
 
-  it('cita a fonte com endereço seguro e data', () => {
-    expect(fontes).not.toEqual([])
-    for (const { url, readOn: consultadaEm } of fontes) {
+  it('cites the source with a secure address and a date', () => {
+    expect(sources).not.toEqual([])
+    for (const { url, readOn } of sources) {
       expect(new URL(url).protocol).toBe('https:')
-      expect(new Date(consultadaEm).toISOString().slice(0, 10)).toBe(consultadaEm)
+      expect(new Date(readOn).toISOString().slice(0, 10)).toBe(readOn)
     }
   })
 })

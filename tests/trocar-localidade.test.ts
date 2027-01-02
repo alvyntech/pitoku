@@ -10,7 +10,7 @@ import { newDraft } from '@/domain/draft'
 import { TelaDiario } from '@/features/diario/TelaDiario'
 import { useLocalidade, useTextos } from '@/features/localidade/LocalidadeProvider'
 import { useEditarPerfil } from '@/features/perfil/PortaDoPerfil'
-import { LOCALIDADE_PADRAO } from '@/regions'
+import { DEFAULT_REGION } from '@/regions'
 import { desmontarTudo, renderizar, textoDe } from './apoio/renderizar'
 
 // O app sobre um SQLite de verdade. A abertura cifrada e a navegação são de mentira.
@@ -44,7 +44,7 @@ const FICTICIA: Region = {
     specialistTeacher: 'Professor(a) de teste',
     supportStaff: 'Apoio de teste',
   },
-  grades: LOCALIDADE_PADRAO.grades.map((_, posicao) => `Etapa ${posicao}`),
+  grades: DEFAULT_REGION.grades.map((_, posicao) => `Etapa ${posicao}`),
   help: { terms: [], services: [], sources: [] },
 }
 

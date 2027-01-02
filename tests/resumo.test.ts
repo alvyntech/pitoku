@@ -7,7 +7,7 @@ import { pageHeight, PAGE, paginateSummary, type SummaryPage } from '@/domain/su
 import { prepareEntry, ENTRY_TYPES, type NewEntry } from '@/domain/entry'
 import { buildSummary, summaryText, type SummaryData } from '@/domain/summary'
 import { LANGUAGES } from '@/locales'
-import { LOCALIDADES } from '@/regions'
+import { REGIONS } from '@/regions'
 import { larguraNaFonte } from './apoio/medir'
 
 const INICIO = '2026-11-24'
@@ -87,7 +87,7 @@ const excesso = (nota: string): typeof exemplo => ({
 })
 
 const casos = Object.entries(LANGUAGES).flatMap(([idioma, criar]) =>
-  LOCALIDADES.map((localidade) => ({ idioma, criar, localidade, lugar: localidade.place })),
+  REGIONS.map((localidade) => ({ idioma, criar, localidade, lugar: localidade.place })),
 )
 
 /** Cada linha da página, com o espaço que ela tem. */
@@ -169,7 +169,7 @@ describe.each(casos)('resumo em $idioma com os termos de $lugar', ({ criar, loca
 })
 
 describe('aviso', () => {
-  const { notice: aviso } = LANGUAGES['pt-BR'](LOCALIDADES[0]!.terms).summary
+  const { notice: aviso } = LANGUAGES['pt-BR'](REGIONS[0]!.terms).summary
 
   it.each([
     [1, 0, '1 item ficou fora desta página. O texto completo traz tudo.'],
