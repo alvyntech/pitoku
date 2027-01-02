@@ -7,7 +7,7 @@ import { pageHeight, PAGE, paginateSummary, type SummaryPage } from '@/domain/su
 import { prepareEntry, ENTRY_TYPES, type NewEntry } from '@/domain/entry'
 import { buildSummary, summaryText, type SummaryData } from '@/domain/summary'
 import { LANGUAGES } from '@/locales'
-import { LOCALIDADES } from '@/localidades'
+import { LOCALIDADES } from '@/regions'
 import { larguraNaFonte } from './apoio/medir'
 
 const INICIO = '2026-11-24'

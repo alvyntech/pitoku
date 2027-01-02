@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useContext, useState } from 'react'
 import type { Region } from '@/domain/region'
 import { LANGUAGES, type Texts } from '@/locales'
-import { LOCALIDADE_PADRAO } from '@/localidades'
+import { LOCALIDADE_PADRAO } from '@/regions'
 
 type Valor = {
   localidade: Region
