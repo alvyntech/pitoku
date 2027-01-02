@@ -10,7 +10,7 @@ import { SPACE, RADIUS, MIN_TOUCH_SIZE } from '@/design-system/tokens'
 import { useColors } from '@/design-system/useColors'
 import { useTexts } from '@/features/region/RegionProvider'
 import { StackScreen } from '@/features/navigation/StackScreen'
-// Gerado por npm run licencas.
+// Gerado por npm run licenses.
 import { libraries, texts } from './licenses.json'
 
 type Library = (typeof libraries)[number]

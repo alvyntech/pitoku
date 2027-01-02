@@ -1,26 +1,24 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
-const caminho = (arquivo: string) => fileURLToPath(new URL(arquivo, import.meta.url))
+const path = (file: string) => fileURLToPath(new URL(file, import.meta.url))
 
 export default defineConfig({
   resolve: {
     alias: {
-      '@': caminho('./src'),
+      '@': path('./src'),
       // O React Native de verdade só roda no aparelho.
-      'react-native': caminho('./tests/helpers/react-native.tsx'),
-      '@react-native-community/datetimepicker': caminho('./tests/helpers/datetimepicker.ts'),
-      'react-native-safe-area-context': caminho(
-        './tests/helpers/react-native-safe-area-context.ts',
-      ),
-      'expo-clipboard': caminho('./tests/helpers/expo-clipboard.ts'),
-      'expo-file-system': caminho('./tests/helpers/expo-file-system.ts'),
-      'expo-print': caminho('./tests/helpers/expo-print.ts'),
-      'expo-sharing': caminho('./tests/helpers/expo-sharing.ts'),
-      'expo-sqlite': caminho('./tests/helpers/expo-sqlite.ts'),
+      'react-native': path('./tests/helpers/react-native.tsx'),
+      '@react-native-community/datetimepicker': path('./tests/helpers/datetimepicker.ts'),
+      'react-native-safe-area-context': path('./tests/helpers/react-native-safe-area-context.ts'),
+      'expo-clipboard': path('./tests/helpers/expo-clipboard.ts'),
+      'expo-file-system': path('./tests/helpers/expo-file-system.ts'),
+      'expo-print': path('./tests/helpers/expo-print.ts'),
+      'expo-sharing': path('./tests/helpers/expo-sharing.ts'),
+      'expo-sqlite': path('./tests/helpers/expo-sqlite.ts'),
       // A mesma interface e o mesmo OpenSSL, sem o módulo nativo.
       'react-native-quick-crypto': 'node:crypto',
-      'react-native-svg': caminho('./tests/helpers/react-native-svg.ts'),
+      'react-native-svg': path('./tests/helpers/react-native-svg.ts'),
     },
   },
   test: {

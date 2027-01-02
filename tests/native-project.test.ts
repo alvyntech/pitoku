@@ -99,11 +99,11 @@ describe('system backup', () => {
   it('is turned off on Android', () => {
     const manifest = read('android/app/src/main/AndroidManifest.xml')
     expect(manifest).toContain('android:allowBackup="false"')
-    expect(manifest).toContain('android:dataExtractionRules="@xml/regras_de_extracao"')
+    expect(manifest).toContain('android:dataExtractionRules="@xml/data_extraction_rules"')
   })
 
   it('does not take the database or the key to another Android device', () => {
-    const rules = read('android/app/src/main/res/xml/regras_de_extracao.xml')
+    const rules = read('android/app/src/main/res/xml/data_extraction_rules.xml')
     expect(rules).not.toContain('<include')
     for (const section of ['cloud-backup', 'device-transfer']) {
       const content = rules.split(`<${section}>`)[1]?.split(`</${section}>`)[0]
@@ -115,7 +115,7 @@ describe('system backup', () => {
 
   it('does not take the database folder on iPhone', () => {
     const appDelegate = read('ios/Pitoku/AppDelegate.swift')
-    const mark = appDelegate.indexOf('foraDoBackup.isExcludedFromBackup = true')
+    const mark = appDelegate.indexOf('resourceValues.isExcludedFromBackup = true')
     expect(mark).toBeGreaterThan(-1)
     expect(mark).toBeLessThan(appDelegate.indexOf('let delegate = ReactNativeDelegate()'))
     expect(appDelegate).toContain('.appendingPathComponent("SQLite", isDirectory: true)')

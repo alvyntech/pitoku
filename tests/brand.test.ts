@@ -81,15 +81,20 @@ describe('brand images', () => {
       largestDifference = Math.max(largestDifference, Math.abs(done[i]! - expected[i]!))
     }
     // Folga para arredondamento entre processadores.
-    expect(largestDifference, 'rode npm run icones').toBeLessThanOrEqual(3)
+    expect(largestDifference, 'run npm run icons').toBeLessThanOrEqual(3)
   })
 })
 
 it.each([
   ['assets/brand/bird.png', 'docs/design/assets/passarinho-diario.svg', 1360],
-  ...['dia-completo', 'dia-encurtado', 'ficar-em-casa', 'incidente', 'conversa', 'funcionou'].map(
-    (type) => [`assets/registros/${type}.png`, `site/desenhos/${type}.svg`, 240] as const,
-  ),
+  ...[
+    ['full-day', 'dia-completo'],
+    ['short-day', 'dia-encurtado'],
+    ['stay-home', 'ficar-em-casa'],
+    ['incident', 'incidente'],
+    ['chat', 'conversa'],
+    ['worked', 'funcionou'],
+  ].map(([png, svg]) => [`assets/entries/${png}.png`, `site/desenhos/${svg}.svg`, 240] as const),
 ] as const)('%s matches %s', (file, svg, width) => {
   const png = read(file)
   const height = png.readUInt32BE(20)
@@ -102,7 +107,7 @@ it.each([
   }).render()
   expect([png.readUInt32BE(16), height]).toEqual([width, expected.height])
   const different = expected.pixels.filter((value, i) => Math.abs(done[i]! - value) > 3).length
-  expect(different, 'rode npm run icones').toBe(0)
+  expect(different, 'run npm run icons').toBe(0)
 })
 
 describe('Android', () => {

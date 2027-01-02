@@ -15,7 +15,7 @@ O livro aberto representa a conversa entre família e escola: uma página para c
 | [ios-escuro.svg](ios-escuro.svg), [ios-tingido.svg](ios-tingido.svg) | Versões do ícone para os modos escuro e tingido do iOS |
 | `pitoku-*.png` | Exportações de 16 a 1024 px |
 
-Mudou o símbolo? Rode `npm run icones`. Ele refaz os SVG derivados, os `pitoku-*.png` e as imagens do app em [`assets/brand/`](../../../assets/brand). Não edite os PNG à mão.
+Mudou o símbolo? Rode `npm run icons`. Ele refaz os SVG derivados, os `pitoku-*.png` e as imagens do app em [`assets/brand/`](../../../assets/brand). Não edite os PNG à mão.
 
 ### No app
 
@@ -32,11 +32,11 @@ O nome aparece em Montserrat, depois do símbolo, em `--ink`.
 
 ## Personagem
 
-O [passarinho roxo](../assets/passarinho-diario.svg) escreve no diário junto com a família. Aparece nas boas-vindas e no topo da tela Hoje. Não comenta, não cobra e não comemora sequência de dias. O app usa a versão em PNG, `assets/brand/bird.png`, que o `npm run icones` também refaz.
+O [passarinho roxo](../assets/passarinho-diario.svg) escreve no diário junto com a família. Aparece nas boas-vindas e no topo da tela Hoje. Não comenta, não cobra e não comemora sequência de dias. O app usa a versão em PNG, `assets/brand/bird.png`, que o `npm run icons` também refaz.
 
 ## Desenhos dos registros
 
-Cada tipo de registro tem um desenho em [`site/desenhos/`](../../../site/desenhos), usado pelo site. O `npm run icones` gera deles os PNG do app, em `assets/entries/`. O nome do tipo aparece sempre junto.
+Cada tipo de registro tem um desenho em [`site/desenhos/`](../../../site/desenhos), usado pelo site. O `npm run icons` gera deles os PNG do app, em `assets/entries/`. O nome do tipo aparece sempre junto.
 
 ## Cores
 

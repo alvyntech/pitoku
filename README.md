@@ -62,15 +62,15 @@ O comando gera a pasta `android/` ou `ios/`, compila, instala o app e abre o ser
 | `npm run format:check` | Confere a formatação. `npm run format` corrige |
 | `npm test` | Roda os testes, sem simulador. Um deles gera os projetos nativos em uma pasta temporária e confere a cifra e o backup |
 
-`npm run icones` refaz os ícones, a imagem de abertura e os desenhos dos registros, a partir da [marca](docs/design/branding/README.md) e de `site/desenhos/`.
+`npm run icons` refaz os ícones, a imagem de abertura e os desenhos dos registros, a partir da [marca](docs/design/branding/README.md) e de `site/desenhos/`.
 
-`npm run licencas` refaz a lista da tela Licenças, a partir do que vai no app. Rode depois de instalar, tirar ou atualizar uma biblioteca.
+`npm run licenses` refaz a lista da tela Licenças, a partir do que vai no app. Rode depois de instalar, tirar ou atualizar uma biblioteca.
 
-`npm run letras` separa da Inter as letras que o PDF da reunião leva dentro. Rode depois de atualizar `@expo-google-fonts/inter`. Um teste avisa.
+`npm run pdf-glyphs` separa da Inter as letras que o PDF da reunião leva dentro. Rode depois de atualizar `@expo-google-fonts/inter`. Um teste avisa.
 
-Cada pull request roda o `npm run check`, gera o bundle de iOS e Android, confere se a lista de licenças está em dia e, quando `site/` muda, confere o site. Está em [`verificar.yml`](.github/workflows/check.yml). Por enquanto ele está desativado, por um problema de cobrança na conta do GitHub ([#9](https://github.com/alvyntech/pitoku/issues/9)): rode os comandos no seu computador antes de abrir o pull request.
+Cada pull request roda o `npm run check`, gera o bundle de iOS e Android, confere se a lista de licenças está em dia e, quando `site/` muda, confere o site. Está em [`check.yml`](.github/workflows/check.yml). Por enquanto ele está desativado, por um problema de cobrança na conta do GitHub ([#9](https://github.com/alvyntech/pitoku/issues/9)): rode os comandos no seu computador antes de abrir o pull request.
 
-Para instalar uma biblioteca nativa, use `npx expo install <pacote>`. Depois, rode `npm run licencas` e inclua o arquivo que mudar.
+Para instalar uma biblioteca nativa, use `npx expo install <pacote>`. Depois, rode `npm run licenses` e inclua o arquivo que mudar.
 
 ### Pastas
 
@@ -84,8 +84,8 @@ Para instalar uma biblioteca nativa, use `npx expo install <pacote>`. Depois, ro
 | `plugins/` | Ajustes nos projetos nativos, aplicados pelo `expo prebuild` |
 | [`src/locales/`](src/locales/README.md) | Os textos da interface, por idioma |
 | [`src/regions/`](src/regions/README.md) | Os termos, as siglas e as fontes de cada lugar. A v1 tem só o Brasil |
-| `assets/brand/` | Ícones, imagem de abertura e passarinho, gerados por `npm run icones` |
-| `assets/entries/` | O desenho de cada tipo de registro, também gerado por `npm run icones` |
+| `assets/brand/` | Ícones, imagem de abertura e passarinho, gerados por `npm run icons` |
+| `assets/entries/` | O desenho de cada tipo de registro, também gerado por `npm run icons` |
 | `tests/` | Testes do projeto como um todo. Os das regras ficam ao lado delas |
 
 ### Builds no EAS
