@@ -12,13 +12,13 @@ const DP = {
   2: [16, 20, 24, 26, 30, 34, 36, 38, 100],
 }
 
-export type EscalaAndroid = keyof typeof DP
-export const ESCALAS_ANDROID = Object.keys(DP).map(Number) as EscalaAndroid[]
+export type AndroidScale = keyof typeof DP
+export const ANDROID_SCALES = Object.keys(DP).map(Number) as AndroidScale[]
 
 /** Quantos dp o Android dá a um valor em sp, de 8 a 100. */
-export function spParaDp(sp: number, escala: EscalaAndroid) {
-  const i = SP.findIndex((valor) => valor >= sp)
-  if (i < 1) throw new Error(`Fora da tabela: ${sp}sp`)
-  const [sp0, sp1, dp0, dp1] = [SP[i - 1]!, SP[i]!, DP[escala][i - 1]!, DP[escala][i]!]
+export function spToDp(sp: number, scale: AndroidScale) {
+  const i = SP.findIndex((value) => value >= sp)
+  if (i < 1) throw new Error(`Outside the table: ${sp}sp`)
+  const [sp0, sp1, dp0, dp1] = [SP[i - 1]!, SP[i]!, DP[scale][i - 1]!, DP[scale][i]!]
   return dp0 + ((dp1 - dp0) * (sp - sp0)) / (sp1 - sp0)
 }

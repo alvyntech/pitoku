@@ -15,186 +15,183 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // Gera os projetos nativos como o build faz, em uma cópia, e lê o resultado. É aqui que aparece um
 // app.json sem SQLCipher ou uma atualização do Expo que mude o caminho até o compilador.
-const raiz = fileURLToPath(new URL('..', import.meta.url))
-const NAO_COPIAR = ['.git', '.claude', '.expo', 'node_modules', 'android', 'ios', 'dist']
-let projeto: string
+const root = fileURLToPath(new URL('..', import.meta.url))
+const DO_NOT_COPY = ['.git', '.claude', '.expo', 'node_modules', 'android', 'ios', 'dist']
+let project: string
 /** O que cada comando respondeu. Eles rodam na preparação: cada um abre um Node, que demora com a máquina ocupada. */
-let doExpo: Record<'android' | 'ios', Ligadas>
-let doReactNative: LigadasAoReactNative
-let versaoLida: string
-const ler = (caminho: string) => readFileSync(join(projeto, caminho), 'utf8')
+let fromExpo: Record<'android' | 'ios', Linked>
+let fromReactNative: LinkedToReactNative
+let loadedVersion: string
+const read = (path: string) => readFileSync(join(project, path), 'utf8')
 
-type Ligadas = {
+type Linked = {
   configuration: { buildFromSource: string[] }
   modules: { projects: { sourceDir: string }[] }[]
 }
-type LigadasAoReactNative = {
+type LinkedToReactNative = {
   dependencies: Record<string, { platforms: { android?: { sourceDir: string } | null } }>
 }
-const ligadas = (comando: 'resolve' | 'react-native-config', plataforma: string) =>
+const linked = (command: 'resolve' | 'react-native-config', platform: string) =>
   JSON.parse(
     execFileSync(
       process.execPath,
       [
-        join(raiz, 'node_modules/expo-modules-autolinking/bin/expo-modules-autolinking.js'),
-        ...[comando, '--platform', plataforma, '--json'],
+        join(root, 'node_modules/expo-modules-autolinking/bin/expo-modules-autolinking.js'),
+        ...[command, '--platform', platform, '--json'],
       ],
-      { cwd: projeto, encoding: 'utf8' },
+      { cwd: project, encoding: 'utf8' },
     ),
   )
 
 /** A versão que o expo-constants põe no app. */
-function lerVersao() {
-  const pasta = mkdtempSync(join(tmpdir(), 'pitoku-config-'))
+function readVersion() {
+  const folder = mkdtempSync(join(tmpdir(), 'pitoku-config-'))
   try {
     execFileSync(
       process.execPath,
-      [join(raiz, 'node_modules/expo-constants/scripts/getAppConfig.js'), projeto, pasta],
-      { cwd: projeto, stdio: 'pipe' },
+      [join(root, 'node_modules/expo-constants/scripts/getAppConfig.js'), project, folder],
+      { cwd: project, stdio: 'pipe' },
     )
-    const { version } = JSON.parse(readFileSync(join(pasta, 'app.config'), 'utf8'))
+    const { version } = JSON.parse(readFileSync(join(folder, 'app.config'), 'utf8'))
     return version as string
   } finally {
-    rmSync(pasta, { recursive: true, force: true })
+    rmSync(folder, { recursive: true, force: true })
   }
 }
 
 beforeAll(() => {
-  projeto = mkdtempSync(join(tmpdir(), 'pitoku-nativo-'))
-  for (const item of readdirSync(raiz)) {
-    if (NAO_COPIAR.includes(item)) continue
-    cpSync(join(raiz, item), join(projeto, item), { recursive: true })
+  project = mkdtempSync(join(tmpdir(), 'pitoku-native-'))
+  for (const item of readdirSync(root)) {
+    if (DO_NOT_COPY.includes(item)) continue
+    cpSync(join(root, item), join(project, item), { recursive: true })
   }
-  symlinkSync(join(raiz, 'node_modules'), join(projeto, 'node_modules'))
+  symlinkSync(join(root, 'node_modules'), join(project, 'node_modules'))
   execFileSync(
     process.execPath,
-    [join(raiz, 'node_modules/expo/bin/cli'), 'prebuild', '--no-install'],
-    { cwd: projeto, env: { ...process.env, CI: '1', EXPO_NO_TELEMETRY: '1' }, stdio: 'pipe' },
+    [join(root, 'node_modules/expo/bin/cli'), 'prebuild', '--no-install'],
+    { cwd: project, env: { ...process.env, CI: '1', EXPO_NO_TELEMETRY: '1' }, stdio: 'pipe' },
   )
-  doExpo = { android: ligadas('resolve', 'android'), ios: ligadas('resolve', 'ios') }
-  doReactNative = ligadas('react-native-config', 'android')
-  versaoLida = lerVersao()
+  fromExpo = { android: linked('resolve', 'android'), ios: linked('resolve', 'ios') }
+  fromReactNative = linked('react-native-config', 'android')
+  loadedVersion = readVersion()
 }, 180_000)
 
-afterAll(() => rmSync(projeto, { recursive: true, force: true }))
+afterAll(() => rmSync(project, { recursive: true, force: true }))
 
 describe('SQLCipher', () => {
-  it('está ligado no Android', () => {
-    expect(ler('android/gradle.properties')).toMatch(/^expo\.sqlite\.useSQLCipher=true$/m)
+  it('is turned on for Android', () => {
+    expect(read('android/gradle.properties')).toMatch(/^expo\.sqlite\.useSQLCipher=true$/m)
   })
 
-  it('está ligado no iOS', () => {
-    expect(JSON.parse(ler('ios/Podfile.properties.json'))).toMatchObject({
+  it('is turned on for iOS', () => {
+    expect(JSON.parse(read('ios/Podfile.properties.json'))).toMatchObject({
       'expo.sqlite.useSQLCipher': 'true',
     })
   })
 
   // O binário pronto que vem no pacote usa o SQLite comum.
-  it.each(['android', 'ios'] as const)(
-    'o expo-sqlite é compilado do código em %s',
-    (plataforma) => {
-      expect(doExpo[plataforma].configuration.buildFromSource).toContain('expo-sqlite')
-    },
-  )
+  it.each(['android', 'ios'] as const)('expo-sqlite is built from source on %s', (platform) => {
+    expect(fromExpo[platform].configuration.buildFromSource).toContain('expo-sqlite')
+  })
 })
 
-describe('backup do sistema', () => {
-  it('fica desligado no Android', () => {
-    const manifesto = ler('android/app/src/main/AndroidManifest.xml')
-    expect(manifesto).toContain('android:allowBackup="false"')
-    expect(manifesto).toContain('android:dataExtractionRules="@xml/regras_de_extracao"')
+describe('system backup', () => {
+  it('is turned off on Android', () => {
+    const manifest = read('android/app/src/main/AndroidManifest.xml')
+    expect(manifest).toContain('android:allowBackup="false"')
+    expect(manifest).toContain('android:dataExtractionRules="@xml/regras_de_extracao"')
   })
 
-  it('não leva o banco nem a chave para outro Android', () => {
-    const regras = ler('android/app/src/main/res/xml/regras_de_extracao.xml')
-    expect(regras).not.toContain('<include')
-    for (const secao of ['cloud-backup', 'device-transfer']) {
-      const conteudo = regras.split(`<${secao}>`)[1]?.split(`</${secao}>`)[0]
-      for (const dominio of ['root', 'file', 'database', 'sharedpref', 'external']) {
-        expect(conteudo).toContain(`<exclude domain="${dominio}" path="."/>`)
+  it('does not take the database or the key to another Android device', () => {
+    const rules = read('android/app/src/main/res/xml/regras_de_extracao.xml')
+    expect(rules).not.toContain('<include')
+    for (const section of ['cloud-backup', 'device-transfer']) {
+      const content = rules.split(`<${section}>`)[1]?.split(`</${section}>`)[0]
+      for (const domain of ['root', 'file', 'database', 'sharedpref', 'external']) {
+        expect(content).toContain(`<exclude domain="${domain}" path="."/>`)
       }
     }
   })
 
-  it('não leva a pasta do banco no iPhone', () => {
-    const inicio = ler('ios/Pitoku/AppDelegate.swift')
-    const marcacao = inicio.indexOf('foraDoBackup.isExcludedFromBackup = true')
-    expect(marcacao).toBeGreaterThan(-1)
-    expect(marcacao).toBeLessThan(inicio.indexOf('let delegate = ReactNativeDelegate()'))
-    expect(inicio).toContain('.appendingPathComponent("SQLite", isDirectory: true)')
+  it('does not take the database folder on iPhone', () => {
+    const appDelegate = read('ios/Pitoku/AppDelegate.swift')
+    const mark = appDelegate.indexOf('foraDoBackup.isExcludedFromBackup = true')
+    expect(mark).toBeGreaterThan(-1)
+    expect(mark).toBeLessThan(appDelegate.indexOf('let delegate = ReactNativeDelegate()'))
+    expect(appDelegate).toContain('.appendingPathComponent("SQLite", isDirectory: true)')
   })
 })
 
-it('não pede para enviar notificações, nem se uma biblioteca pedir', () => {
-  expect(ler('android/app/src/main/AndroidManifest.xml')).toMatch(
+it('does not ask to send notifications, even if a library asks', () => {
+  expect(read('android/app/src/main/AndroidManifest.xml')).toMatch(
     /<uses-permission android:name="android\.permission\.POST_NOTIFICATIONS" tools:node="remove"\/>/,
   )
   // No iPhone, a pergunta só existe se algum código chamar. Nada aqui instala um que chame.
-  const { dependencies } = JSON.parse(ler('package.json')) as { dependencies: object }
-  expect(Object.keys(dependencies).filter((nome) => /notif|push/i.test(nome))).toEqual([])
+  const { dependencies } = JSON.parse(read('package.json')) as { dependencies: object }
+  expect(Object.keys(dependencies).filter((name) => /notif|push/i.test(name))).toEqual([])
 })
 
 // É a versão que as lojas mostram. A tela Sobre lê a do app.config, que o expo-constants põe no app.
-it('a versão do projeto nativo é a mesma que o app lê', () => {
-  const { expo } = JSON.parse(ler('app.json')) as { expo: { version: string } }
-  expect(versaoLida).toBe(expo.version)
-  expect(ler('android/app/build.gradle')).toContain(`versionName "${expo.version}"`)
-  expect(ler('ios/Pitoku/Info.plist').replace(/\s+/g, '')).toContain(
+it('the version of the native project is the same that the app reads', () => {
+  const { expo } = JSON.parse(read('app.json')) as { expo: { version: string } }
+  expect(loadedVersion).toBe(expo.version)
+  expect(read('android/app/build.gradle')).toContain(`versionName "${expo.version}"`)
+  expect(read('ios/Pitoku/Info.plist').replace(/\s+/g, '')).toContain(
     `<key>CFBundleShortVersionString</key><string>${expo.version}</string>`,
   )
 })
 
-it('não pede Face ID, que o app não usa', () => {
-  expect(ler('ios/Pitoku/Info.plist')).not.toContain('NSFaceIDUsageDescription')
+it('does not ask for Face ID, which the app does not use', () => {
+  expect(read('ios/Pitoku/Info.plist')).not.toContain('NSFaceIDUsageDescription')
 })
 
 // Mudou? Reveja docs/privacidade/bibliotecas.md. Isto lê o projeto gerado e os pacotes ligados a ele.
 // As bibliotecas que o Gradle baixa também trazem permissões, que só aparecem no APK ou no AAB.
-describe('permissões do Android', () => {
-  const pagina = readFileSync(join(raiz, 'docs/privacidade/bibliotecas.md'), 'utf8')
-  const explicadas = (titulo: string) => {
-    const secao = pagina.split(`\n### ${titulo}\n`)[1]?.split(/\n##+ /)[0] ?? ''
-    return [...secao.matchAll(/^\| `([A-Z_]+)`/gm)].map(([, nome]) => nome!)
+describe('Android permissions', () => {
+  const page = readFileSync(join(root, 'docs/privacidade/bibliotecas.md'), 'utf8')
+  const explained = (title: string) => {
+    const section = page.split(`\n### ${title}\n`)[1]?.split(/\n##+ /)[0] ?? ''
+    return [...section.matchAll(/^\| `([A-Z_]+)`/gm)].map(([, name]) => name!)
   }
 
-  it('o projeto e os pacotes pedem só as que a página de bibliotecas explica', () => {
-    const pastas = [
-      ...doExpo.android.modules.flatMap(({ projects }) =>
+  it('the project and the packages ask only for those that the libraries page explains', () => {
+    const folders = [
+      ...fromExpo.android.modules.flatMap(({ projects }) =>
         projects.map(({ sourceDir }) => sourceDir),
       ),
-      ...Object.values(doReactNative.dependencies).flatMap(
+      ...Object.values(fromReactNative.dependencies).flatMap(
         ({ platforms }) => platforms.android?.sourceDir ?? [],
       ),
     ]
-    const manifestos = pastas
-      .flatMap((pasta) => ['main', 'release'].map((tipo) => join(pasta, 'src', tipo)))
-      .map((pasta) => join(pasta, 'AndroidManifest.xml'))
-      .filter((caminho) => existsSync(caminho))
+    const manifests = folders
+      .flatMap((folder) => ['main', 'release'].map((type) => join(folder, 'src', type)))
+      .map((folder) => join(folder, 'AndroidManifest.xml'))
+      .filter((path) => existsSync(path))
     // Sem isto, uma mudança no autolinking deixaria o teste passar sem ler nenhum pacote.
-    expect(manifestos.some((caminho) => caminho.includes('expo-file-system'))).toBe(true)
+    expect(manifests.some((path) => path.includes('expo-file-system'))).toBe(true)
 
-    const permissoes = [
-      ler('android/app/src/main/AndroidManifest.xml'),
-      ...manifestos.map((caminho) => readFileSync(caminho, 'utf8')),
-    ].flatMap((manifesto) =>
-      [...manifesto.matchAll(/<uses-permission[^>]*?android:name="([^"]+)"[^>]*>/g)]
+    const permissions = [
+      read('android/app/src/main/AndroidManifest.xml'),
+      ...manifests.map((path) => readFileSync(path, 'utf8')),
+    ].flatMap((manifest) =>
+      [...manifest.matchAll(/<uses-permission[^>]*?android:name="([^"]+)"[^>]*>/g)]
         // As barradas em blockedPermissions aparecem no manifesto só para sair dele.
-        .filter(([pedido]) => !pedido.includes('tools:node="remove"'))
-        .map(([, nome]) => nome!.replace(/^android\.permission\./, '')),
+        .filter(([request]) => !request.includes('tools:node="remove"'))
+        .map(([, name]) => name!.replace(/^android\.permission\./, '')),
     )
-    expect([...new Set(permissoes)].toSorted()).toEqual(
-      explicadas('Do projeto e dos pacotes').toSorted(),
+    expect([...new Set(permissions)].toSorted()).toEqual(
+      explained('Do projeto e dos pacotes').toSorted(),
     )
   })
 
-  it('a página explica as de biometria enquanto o cofre trouxer essa biblioteca', () => {
+  it('the page explains the biometric ones while the secure store brings that library', () => {
     const gradle = readFileSync(
-      join(raiz, 'node_modules/expo-secure-store/android/build.gradle'),
+      join(root, 'node_modules/expo-secure-store/android/build.gradle'),
       'utf8',
     )
-    const doGradle = explicadas('Das bibliotecas que o Gradle baixa')
-    for (const permissao of ['USE_BIOMETRIC', 'USE_FINGERPRINT']) {
-      expect(doGradle.includes(permissao)).toBe(gradle.includes('androidx.biometric:biometric:'))
+    const fromGradle = explained('Das bibliotecas que o Gradle baixa')
+    for (const permission of ['USE_BIOMETRIC', 'USE_FINGERPRINT']) {
+      expect(fromGradle.includes(permission)).toBe(gradle.includes('androidx.biometric:biometric:'))
     }
   })
 })

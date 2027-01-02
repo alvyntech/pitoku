@@ -1,12 +1,12 @@
-const canal = (valor: number) => {
-  const c = valor / 255
+const colorChannel = (value: number) => {
+  const c = value / 255
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
 }
 
-function luminancia(cor: string) {
-  const partes = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(cor)
-  if (!partes) throw new Error(`Cor fora do formato #rrggbb: ${cor}`)
-  const [r, g, b] = partes.slice(1).map((parte) => canal(parseInt(parte, 16))) as [
+function luminance(color: string) {
+  const parts = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(color)
+  if (!parts) throw new Error(`Color not in the #rrggbb format: ${color}`)
+  const [r, g, b] = parts.slice(1).map((part) => colorChannel(parseInt(part, 16))) as [
     number,
     number,
     number,
@@ -15,7 +15,7 @@ function luminancia(cor: string) {
 }
 
 /** Razão de contraste da WCAG 2.2, de 1 a 21. */
-export function contraste(a: string, b: string) {
-  const [clara, escura] = [luminancia(a), luminancia(b)].sort((x, y) => y - x) as [number, number]
-  return (clara + 0.05) / (escura + 0.05)
+export function contrast(a: string, b: string) {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
+  return (light + 0.05) / (dark + 0.05)
 }

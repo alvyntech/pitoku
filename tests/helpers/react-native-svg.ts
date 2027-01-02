@@ -1,12 +1,12 @@
-import { peca } from './host-component'
+import { hostComponent } from './host-component'
 
-export const Svg = peca('Svg')
+export const Svg = hostComponent('Svg')
 export default Svg
-export const Path = peca('Path')
-export const Circle = peca('Circle')
-export const Rect = peca('Rect')
-export const Line = peca('Line')
-export const Polyline = peca('Polyline')
-export const Polygon = peca('Polygon')
-export const Ellipse = peca('Ellipse')
-export const G = peca('G')
+export const Path = hostComponent('Path')
+export const Circle = hostComponent('Circle')
+export const Rect = hostComponent('Rect')
+export const Line = hostComponent('Line')
+export const Polyline = hostComponent('Polyline')
+export const Polygon = hostComponent('Polygon')
+export const Ellipse = hostComponent('Ellipse')
+export const G = hostComponent('G')

@@ -1,17 +1,17 @@
 import type { TestInstance } from 'test-renderer'
 
-import { estiloDe, textoDe } from './render'
+import { styleOf, textOf } from './render'
 
-export const ancestrais = (no: TestInstance): TestInstance[] =>
-  no.parent ? [no.parent, ...ancestrais(no.parent)] : []
+export const ancestors = (node: TestInstance): TestInstance[] =>
+  node.parent ? [node.parent, ...ancestors(node.parent)] : []
 
 /** O fundo mais próximo atrás do elemento, com os botões soltos ou pressionados. */
-export function fundoDe(no: TestInstance, pressed: boolean) {
-  const cor = ancestrais(no)
-    .map((item) => estiloDe(item, pressed).backgroundColor)
+export function backgroundOf(node: TestInstance, pressed: boolean) {
+  const color = ancestors(node)
+    .map((item) => styleOf(item, pressed).backgroundColor)
     .find(Boolean)
-  if (!cor) throw new Error(`Sem fundo atrás de “${textoDe(no)}”`)
-  return cor as string
+  if (!color) throw new Error(`No background behind “${textOf(node)}”`)
+  return color as string
 }
 
-export const ehVeu = (no: TestInstance) => estiloDe(no).position === 'absolute'
+export const isVeil = (node: TestInstance) => styleOf(node).position === 'absolute'

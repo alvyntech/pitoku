@@ -27,249 +27,255 @@ import { NewEntryScreen } from '@/features/entry/NewEntryScreen'
 import { MeetingScreen } from '@/features/meeting/MeetingScreen'
 import { WeeklyReviewScreen } from '@/features/weekly-review/WeeklyReviewScreen'
 import { AboutScreen } from '@/features/about/AboutScreen'
-import { contraste } from './helpers/contrast'
-import { ancestrais, ehVeu, fundoDe } from './helpers/background'
-import { medir } from './helpers/measure'
-import { Platform, sistema } from './helpers/react-native'
-import { margens } from './helpers/react-native-safe-area-context'
-import {
-  achar,
-  desmontarTudo,
-  estiloDe,
-  nomeDe,
-  renderizar,
-  textoDe,
-  tocar,
-  todos,
-} from './helpers/render'
+import { contrast } from './helpers/contrast'
+import { ancestors, isVeil, backgroundOf } from './helpers/background'
+import { measure } from './helpers/measure'
+import { Platform, fakeSystem } from './helpers/react-native'
+import { insets } from './helpers/react-native-safe-area-context'
+import { find, unmountAll, styleOf, nameOf, render, textOf, press, findAll } from './helpers/render'
 
 // As telas de verdade, com dados, conferidas como o leitor de tela e a letra grande as encontram.
 // Não substitui um aparelho: o roteiro está em docs/design/conventions/leitor-de-tela.md.
-const aparelho = vi.hoisted(() => ({
-  banco: undefined as unknown,
-  parametros: {} as Record<string, string>,
+const device = vi.hoisted(() => ({
+  database: undefined as unknown,
+  params: {} as Record<string, string>,
   back: vi.fn(),
 }))
-let ultimoId = 0
-vi.mock('expo-crypto', () => ({ randomUUID: () => `novo-${++ultimoId}` }))
+let lastId = 0
+vi.mock('expo-crypto', () => ({ randomUUID: () => `novo-${++lastId}` }))
 vi.mock('expo-constants', () => ({ default: { expoConfig: { version: '1.0.0' } } }))
 vi.mock('@/data/database/database', () => ({
-  openDatabase: async () => ({ type: 'open', database: aparelho.banco }),
+  openDatabase: async () => ({ type: 'open', database: device.database }),
 }))
 vi.mock('expo-router', () => ({
   useRouter: () => ({
     canGoBack: () => true,
-    back: aparelho.back,
+    back: device.back,
     navigate: () => {},
     setParams: () => {},
     dismissTo: () => {},
   }),
-  useLocalSearchParams: () => aparelho.parametros,
+  useLocalSearchParams: () => device.params,
   usePreventRemove: () => {},
-  useFocusEffect: (efeito: () => () => void) => useEffect(efeito, [efeito]),
+  useFocusEffect: (effect: () => () => void) => useEffect(effect, [effect]),
 }))
 
-let conexao: Connection
+let connection: Connection
 
-async function guardarExemplos() {
+async function saveExamples() {
   let id = 0
-  const repositorios = createRepositories(conexao, {
+  const repositories = createRepositories(connection, {
     newId: () => `id-${++id}`,
     now: () => new Date(),
   })
-  const { profiles: perfis, entries: registros, goals: metas, supports: apoios } = repositorios
+  const { profiles, entries, goals, supports } = repositories
   // O apelido mais longo que o campo aceita.
-  const perfil = (await perfis.create({ nickname: 'Maria Clara Wandaw', grade: 8, region: 'br' }))
-    .id
-  const conversa = await registros.create(perfil, {
+  const profile = (
+    await profiles.create({ nickname: 'Maria Clara Wandaw', grade: 8, region: 'br' })
+  ).id
+  const chat = await entries.create(profile, {
     type: 'chat',
     date: '2026-12-22',
     note: 'Perguntei sobre a prova adaptada.',
     waiting: true,
   })
-  await registros.create(perfil, {
+  await entries.create(profile, {
     type: 'worked',
     date: '2026-12-23',
     note: 'O roteiro visual ajudou.',
   })
-  await registros.create(perfil, { type: 'short_day', date: '2026-12-23', hoursOut: 1.5 })
-  await registros.create(perfil, {
+  await entries.create(profile, { type: 'short_day', date: '2026-12-23', hoursOut: 1.5 })
+  await entries.create(profile, {
     type: 'incident',
     date: '2026-12-24',
     note: 'O sinal tocou na leitura.',
   })
-  await metas.create(perfil, { text: 'Participar em grupo', criterion: null })
-  await metas.create(perfil, { text: 'Começar a tarefa', criterion: 'Em 3 de 5 atividades' })
-  await apoios.create(perfil, { text: 'Lugar perto da professora ou do professor' })
-  await apoios.create(perfil, { text: 'Pausa em local tranquilo' })
-  aparelho.parametros = { id: conversa.id }
+  await goals.create(profile, { text: 'Participar em grupo', criterion: null })
+  await goals.create(profile, { text: 'Começar a tarefa', criterion: 'Em 3 de 5 atividades' })
+  await supports.create(profile, { text: 'Lugar perto da professora ou do professor' })
+  await supports.create(profile, { text: 'Pausa em local tranquilo' })
+  device.params = { id: chat.id }
 }
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 25, 15) })
-  conexao = testConnection()
-  await migrate(conexao)
-  aparelho.banco = conexao
-  aparelho.back.mockClear()
-  Object.assign(sistema, { modo: 'light', modoFixado: 'auto', fontScale: 1, largura: 390 })
-  Object.assign(margens, { top: 20, right: 0, bottom: 0, left: 0 })
+  connection = testConnection()
+  await migrate(connection)
+  device.database = connection
+  device.back.mockClear()
+  Object.assign(fakeSystem, { scheme: 'light', forcedScheme: 'auto', fontScale: 1, width: 390 })
+  Object.assign(insets, { top: 20, right: 0, bottom: 0, left: 0 })
   Platform.OS = 'ios'
 })
 afterEach(async () => {
-  await desmontarTudo()
+  await unmountAll()
   vi.useRealTimers()
 })
 
 // O banco de teste responde em outra volta do laço de eventos.
-const esperar = () => act(async () => new Promise<void>((seguir) => setTimeout(seguir, 20)))
-const botao = (nome: string) => async (tela: TestInstance) => {
-  await tocar(tela, 'Pressable', nome)
-  await esperar()
+const wait = () => act(async () => new Promise<void>((resolve) => setTimeout(resolve, 20)))
+const pressButton = (name: string) => async (screen: TestInstance) => {
+  await press(screen, 'Pressable', name)
+  await wait()
 }
 
-function NaAba({ indice, children }: { indice: number; children: ReactElement }) {
-  const routes = TABS.map(({ route: rota }) => ({ key: rota, name: rota }))
+function InTab({ index, children }: { index: number; children: ReactElement }) {
+  const routes = TABS.map(({ route }) => ({ key: route, name: route }))
   return (
     <View style={{ flex: 1 }}>
       {children}
-      <TabBar state={{ index: indice, routes }} emitter={{} as never} navigateToTab={() => {}} />
+      <TabBar state={{ index, routes }} emitter={{} as never} navigateToTab={() => {}} />
     </View>
   )
 }
 
-type Passo = (tela: TestInstance) => Promise<void>
-type Cenario = [nome: string, tela: ReactElement, passos?: Passo[]]
+type Step = (screen: TestInstance) => Promise<void>
+type Scenario = [name: string, screen: ReactElement, steps?: Step[]]
 
-const CENARIOS: Cenario[] = [
+const SCENARIOS: Scenario[] = [
   [
-    'Hoje',
-    <NaAba key="a" indice={0}>
+    'Today',
+    <InTab key="a" index={0}>
       <TodayScreen />
-    </NaAba>,
+    </InTab>,
   ],
   [
-    'Hoje, com o aviso',
-    <NaAba key="b" indice={0}>
+    'Today, with the notice',
+    <InTab key="b" index={0}>
       <TodayScreen />
-    </NaAba>,
-    [botao('Dia completo')],
+    </InTab>,
+    [pressButton('Dia completo')],
   ],
   [
-    'Diário',
-    <NaAba key="c" indice={1}>
+    'Diary',
+    <InTab key="c" index={1}>
       <DiaryScreen />
-    </NaAba>,
+    </InTab>,
   ],
   [
-    'Diário, escolhendo o tipo',
+    'Diary, selecting the type',
     <DiaryScreen key="d" />,
-    [botao('Todos os tipos. Tipo de registro')],
+    [pressButton('Todos os tipos. Tipo de registro')],
   ],
   [
-    'Plano',
-    <NaAba key="e" indice={2}>
+    'Plan',
+    <InTab key="e" index={2}>
       <PlanScreen />
-    </NaAba>,
+    </InTab>,
   ],
   [
-    'Plano, com o aviso',
-    <NaAba key="f" indice={2}>
+    'Plan, with the notice',
+    <InTab key="f" index={2}>
       <PlanScreen />
-    </NaAba>,
-    [botao('Arquivar: Participar em grupo')],
+    </InTab>,
+    [pressButton('Arquivar: Participar em grupo')],
   ],
   [
-    'Plano, nova meta sem texto',
+    'Plan, new goal without text',
     <PlanScreen key="g" />,
-    [botao('Adicionar meta'), botao('Guardar meta')],
+    [pressButton('Adicionar meta'), pressButton('Guardar meta')],
   ],
-  ['Plano, novo apoio', <PlanScreen key="h" />, [botao('Adicionar apoio')]],
+  ['Plan, new support', <PlanScreen key="h" />, [pressButton('Adicionar apoio')]],
   [
-    'Reunião',
-    <NaAba key="i" indice={3}>
+    'Meeting',
+    <InTab key="i" index={3}>
       <MeetingScreen />
-    </NaAba>,
+    </InTab>,
   ],
-  ['Reunião, com os itens', <MeetingScreen key="j" />, [botao('Ver os itens: O que funcionou')]],
   [
-    'Reunião, escolhendo as seções',
-    <MeetingScreen key="k" />,
-    [botao('Todas as seções. O que incluir')],
+    'Meeting, with the items',
+    <MeetingScreen key="j" />,
+    [pressButton('Ver os itens: O que funcionou')],
   ],
-  ['Reunião, texto completo', <MeetingScreen key="l" />, [botao('Ver o texto completo')]],
-  ['Registro', <EntryScreen key="m" />],
-  ['Registro, com o aviso', <EntryScreen key="n" />, [botao('Marcar como respondida')]],
-  ['Registro apagado', <EntryScreen key="o" />, [botao('Apagar registro')]],
-  ['Novo registro, escolhendo o tipo', <NewEntryScreen key="p" />],
-  ['Novo registro, formulário', <NewEntryScreen key="q" />, [botao('Conversa')]],
-  ['Editar registro', <EditEntryScreen key="r" />],
-  ['Apoios da semana', <WeeklyReviewScreen key="s" />],
-  ['Ajustes', <SettingsScreen key="t" />],
-  ['Guardar cópia, sem senha', <SaveBackupScreen key="u" />, [botao('Criar a cópia')]],
-  ['Trazer cópia', <RestoreBackupScreen key="v" />],
-  ['Apagar tudo', <EraseAllScreen key="w" />],
-  ['Ajuda', <HelpScreen key="x" />],
-  ['Sobre', <AboutScreen key="y" />],
+  [
+    'Meeting, selecting the sections',
+    <MeetingScreen key="k" />,
+    [pressButton('Todas as seções. O que incluir')],
+  ],
+  ['Meeting, full text', <MeetingScreen key="l" />, [pressButton('Ver o texto completo')]],
+  ['Entry', <EntryScreen key="m" />],
+  ['Entry, with the notice', <EntryScreen key="n" />, [pressButton('Marcar como respondida')]],
+  ['Removed entry', <EntryScreen key="o" />, [pressButton('Apagar registro')]],
+  ['New entry, selecting the type', <NewEntryScreen key="p" />],
+  ['New entry, form', <NewEntryScreen key="q" />, [pressButton('Conversa')]],
+  ['Edit entry', <EditEntryScreen key="r" />],
+  ['Weekly review', <WeeklyReviewScreen key="s" />],
+  ['Settings', <SettingsScreen key="t" />],
+  ['Save backup, without a password', <SaveBackupScreen key="u" />, [pressButton('Criar a cópia')]],
+  ['Restore backup', <RestoreBackupScreen key="v" />],
+  ['Erase all', <EraseAllScreen key="w" />],
+  ['Help', <HelpScreen key="x" />],
+  ['About', <AboutScreen key="y" />],
 ]
 
-const montar = async (tela: ReactElement, passos: Passo[] = []) => {
-  const raiz = await renderizar(
+const mount = async (screen: ReactElement, steps: Step[] = []) => {
+  const root = await render(
     <AppearanceProvider>
       <RegionProvider>
         <DatabaseGate>
-          <ProfileGate>{tela}</ProfileGate>
+          <ProfileGate>{screen}</ProfileGate>
         </DatabaseGate>
       </RegionProvider>
     </AppearanceProvider>,
   )
-  await esperar()
-  await esperar()
-  for (const passo of passos) await passo(raiz)
-  return raiz
+  await wait()
+  await wait()
+  for (const step of steps) await step(root)
+  return root
 }
 
 /** A folha aberta cobre a tela e prende o leitor de tela. Sem folha, a tela inteira. */
-const aVista = (raiz: TestInstance) => todos(raiz, 'Modal')[0] ?? raiz
-const alvos = (raiz: TestInstance) =>
-  todos(aVista(raiz), 'Pressable', 'TextInput').filter((no) => !ehVeu(no))
+const inView = (root: TestInstance) => findAll(root, 'Modal')[0] ?? root
+const targets = (root: TestInstance) =>
+  findAll(inView(root), 'Pressable', 'TextInput').filter((node) => !isVeil(node))
 /** A folha da prévia é o desenho de um A4, e a letra dela não segue o sistema. */
-const doPapel = (no: TestInstance) => no.props.allowFontScaling === false
+const isOnPaper = (node: TestInstance) => node.props.allowFontScaling === false
 
-const comAsBoasVindas: Cenario[] = [
-  ['Boas-vindas', <TodayScreen key="1" />],
-  ['Boas-vindas, sem apelido', <TodayScreen key="2" />, [botao('Abrir diário')]],
-  ['Boas-vindas, escolhendo o ano', <TodayScreen key="3" />, [botao('Escolher o ano escolar')]],
-  ['Boas-vindas, trazendo a cópia', <TodayScreen key="4" />, [botao('Já tenho uma cópia')]],
+const withOnboarding: Scenario[] = [
+  ['Onboarding', <TodayScreen key="1" />],
+  ['Onboarding, without a nickname', <TodayScreen key="2" />, [pressButton('Abrir diário')]],
+  [
+    'Onboarding, selecting the grade',
+    <TodayScreen key="3" />,
+    [pressButton('Escolher o ano escolar')],
+  ],
+  [
+    'Onboarding, restoring the backup',
+    <TodayScreen key="4" />,
+    [pressButton('Já tenho uma cópia')],
+  ],
 ]
-const TODOS = [
-  ...comAsBoasVindas.map((cenario) => [cenario, false] as const),
-  ...CENARIOS.map((cenario) => [cenario, true] as const),
-].map(([[nome, tela, passos], comDados]) => ({ nome, tela, passos, comDados }))
+const ALL = [
+  ...withOnboarding.map((scenario) => [scenario, false] as const),
+  ...SCENARIOS.map((scenario) => [scenario, true] as const),
+].map(([[name, screen, steps], withData]) => ({ name, screen, steps, withData }))
 
-describe.each(TODOS)('$nome', ({ tela, passos, comDados }) => {
-  const abrir = async () => {
-    if (comDados) await guardarExemplos()
-    return montar(tela, passos)
+describe.each(ALL)('$name', ({ screen, steps, withData }) => {
+  const open = async () => {
+    if (withData) await saveExamples()
+    return mount(screen, steps)
   }
 
   it.each(['ios', 'android'] as const)(
-    'todo controle tem papel e um nome só dele, no %s',
-    async (so) => {
-      Platform.OS = so
-      const raiz = await abrir()
-      const nomes = alvos(raiz).map((alvo) => {
-        const nome = nomeDe(alvo)
-        expect(nome.trim(), 'controle sem nome').not.toBe('')
-        if (alvo.type === 'Pressable') expect(alvo.props.accessibilityRole, nome).toBeTruthy()
+    'every control has a role and a name of its own, on %s',
+    async (os) => {
+      Platform.OS = os
+      const root = await open()
+      const names = targets(root).map((target) => {
+        const name = nameOf(target)
+        expect(name.trim(), 'control without a name').not.toBe('')
+        if (target.type === 'Pressable') expect(target.props.accessibilityRole, name).toBeTruthy()
         // As respostas se repetem em cada apoio, que dá nome ao grupo.
-        const grupo = ancestrais(alvo).find((no) => no.props.accessibilityRole === 'radiogroup')
-        return grupo ? `${grupo.props.accessibilityLabel as string}: ${nome}` : nome
+        const group = ancestors(target).find(
+          (node) => node.props.accessibilityRole === 'radiogroup',
+        )
+        return group ? `${group.props.accessibilityLabel as string}: ${name}` : name
       })
-      expect(nomes.length).toBeGreaterThan(0)
-      expect(nomes.filter((nome, i) => nomes.indexOf(nome) !== i)).toEqual([])
+      expect(names.length).toBeGreaterThan(0)
+      expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
       expect(
-        todos(aVista(raiz), 'Text').some((no) => no.props.accessibilityRole === 'header'),
-        'sem título',
+        findAll(inView(root), 'Text').some((node) => node.props.accessibilityRole === 'header'),
+        'no title',
       ).toBe(true)
     },
   )
@@ -280,65 +286,67 @@ describe.each(TODOS)('$nome', ({ tela, passos, comDados }) => {
     [667, 375, 3.571],
     [375, 667, 3.571],
     [360, 640, 2],
-  ])('em %i × %i, com a letra em %f, nada fica cortado', async (largura, altura, fontScale) => {
-    Object.assign(sistema, { largura, fontScale })
-    const raiz = await abrir()
-    const inicio = todos(raiz, 'Modal')[0]?.children[0] ?? raiz.children[0]
-    const caixa = medir(inicio as TestInstance, { width: largura, height: altura, fontScale })
-    const rolagens = todos(aVista(raiz), 'ScrollView', 'SectionList')
-    for (const rolagem of rolagens) {
-      const { topo, base } = caixa(rolagem)
-      expect(base - topo, 'a área que rola sumiu').toBeGreaterThanOrEqual(44)
-      expect(base, 'a área que rola passa da tela').toBeLessThanOrEqual(altura + 0.5)
+  ])('at %i × %i, with text at %f, nothing is cut', async (width, height, fontScale) => {
+    Object.assign(fakeSystem, { width, fontScale })
+    const root = await open()
+    const start = findAll(root, 'Modal')[0]?.children[0] ?? root.children[0]
+    const box = measure(start as TestInstance, { width, height, fontScale })
+    const scrolls = findAll(inView(root), 'ScrollView', 'SectionList')
+    for (const scroll of scrolls) {
+      const { top, bottom } = box(scroll)
+      expect(bottom - top, 'the scrolling area is gone').toBeGreaterThanOrEqual(44)
+      expect(bottom, 'the scrolling area goes past the screen').toBeLessThanOrEqual(height + 0.5)
     }
-    for (const no of [...todos(aVista(raiz), 'Text'), ...alvos(raiz)]) {
-      if (doPapel(no)) continue
-      const { esquerda, direita, base } = caixa(no)
-      const nome = nomeDe(no)
-      expect(esquerda, nome).toBeGreaterThanOrEqual(-0.5)
-      expect(direita, nome).toBeLessThanOrEqual(largura + 0.5)
-      const rola = ancestrais(no).some((item) => rolagens.includes(item))
-      if (!rola)
-        expect(base, `${nome}: fora da tela, sem como rolar`).toBeLessThanOrEqual(altura + 0.5)
-      expect(no.props.numberOfLines, nome).toBeUndefined()
-      expect(no.props.maxFontSizeMultiplier, nome).toBeUndefined()
+    for (const node of [...findAll(inView(root), 'Text'), ...targets(root)]) {
+      if (isOnPaper(node)) continue
+      const { left, right, bottom } = box(node)
+      const name = nameOf(node)
+      expect(left, name).toBeGreaterThanOrEqual(-0.5)
+      expect(right, name).toBeLessThanOrEqual(width + 0.5)
+      const scrollable = ancestors(node).some((item) => scrolls.includes(item))
+      if (!scrollable)
+        expect(bottom, `${name}: fora da tela, sem como rolar`).toBeLessThanOrEqual(height + 0.5)
+      expect(node.props.numberOfLines, name).toBeUndefined()
+      expect(node.props.maxFontSizeMultiplier, name).toBeUndefined()
     }
   })
 
-  it.each(['light', 'dark'] as const)('contraste AA no modo %s', async (modo) => {
-    sistema.modo = modo
-    const raiz = await abrir()
+  it.each(['light', 'dark'] as const)('AA contrast in %s mode', async (scheme) => {
+    fakeSystem.scheme = scheme
+    const root = await open()
     for (const pressed of [false, true]) {
-      for (const texto of todos(raiz, 'Text')) {
-        const cor = estiloDe(texto).color as string
-        expect(contraste(cor, fundoDe(texto, pressed)), textoDe(texto)).toBeGreaterThanOrEqual(4.5)
+      for (const text of findAll(root, 'Text')) {
+        const color = styleOf(text).color as string
+        expect(contrast(color, backgroundOf(text, pressed)), textOf(text)).toBeGreaterThanOrEqual(
+          4.5,
+        )
       }
-      for (const icone of todos(raiz, 'Svg')) {
-        const cor = icone.props.stroke as string
-        expect(contraste(cor, fundoDe(icone, pressed)), 'ícone').toBeGreaterThanOrEqual(3)
+      for (const icon of findAll(root, 'Svg')) {
+        const color = icon.props.stroke as string
+        expect(contrast(color, backgroundOf(icon, pressed)), 'icon').toBeGreaterThanOrEqual(3)
       }
     }
   })
 })
 
-describe('sair pelo gesto do VoiceOver', () => {
+describe('leaving with the VoiceOver gesture', () => {
   it.each([
-    ['uma tela por cima das abas', <EntryScreen key="1" />],
-    ['o formulário', <NewEntryScreen key="2" />],
-  ])('%s volta como pelo botão', async (_nome, tela) => {
-    await guardarExemplos()
-    const raiz = await montar(tela)
-    const [moldura] = todos(raiz, 'KeyboardAvoidingView')
+    ['a screen over the tabs', <EntryScreen key="1" />],
+    ['the form', <NewEntryScreen key="2" />],
+  ])('%s goes back as the button does', async (_name, screen) => {
+    await saveExamples()
+    const root = await mount(screen)
+    const [frame] = findAll(root, 'KeyboardAvoidingView')
     // Sem isso, o React Native não cria a view no iPhone, e o gesto não chega a ninguém.
-    expect(moldura!.props.collapsable).toBe(false)
-    await act(async () => (moldura!.props.onAccessibilityEscape as () => void)())
-    expect(aparelho.back).toHaveBeenCalledOnce()
+    expect(frame!.props.collapsable).toBe(false)
+    await act(async () => (frame!.props.onAccessibilityEscape as () => void)())
+    expect(device.back).toHaveBeenCalledOnce()
   })
 })
 
-it('o botão da data diz para que ela serve, mesmo sem as dicas do leitor de tela', async () => {
-  await guardarExemplos()
-  const raiz = await montar(<TodayScreen />)
-  const data = achar(raiz, 'Pressable', 'Sexta-feira, 25 de dezembro')
-  expect(nomeDe(data)).toBe('Sexta-feira, 25 de dezembro. Dia do registro')
+it('the date button says what it is for, even without the screen reader hints', async () => {
+  await saveExamples()
+  const root = await mount(<TodayScreen />)
+  const date = find(root, 'Pressable', 'Sexta-feira, 25 de dezembro')
+  expect(nameOf(date)).toBe('Sexta-feira, 25 de dezembro. Dia do registro')
 })

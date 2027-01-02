@@ -9,100 +9,100 @@ import { migrate } from '@/data/database/migrate'
 
 // A política promete que o app não envia o diário nem mede o uso. Estes testes acusam a mudança que
 // tornaria isso falso sem ninguém reler docs/privacidade/ e site/privacidade
-const raiz = fileURLToPath(new URL('..', import.meta.url))
-const ler = (caminho: string) => readFileSync(join(raiz, caminho), 'utf8')
+const root = fileURLToPath(new URL('..', import.meta.url))
+const read = (path: string) => readFileSync(join(root, path), 'utf8')
 
-const codigo = ['src', 'app'].flatMap((pasta) =>
-  readdirSync(join(raiz, pasta), { recursive: true, encoding: 'utf8' })
-    .filter((arquivo) => /\.tsx?$/.test(arquivo) && !arquivo.includes('.test.'))
-    .map((arquivo) => `${pasta}/${arquivo}`),
+const code = ['src', 'app'].flatMap((folder) =>
+  readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
+    .filter((file) => /\.tsx?$/.test(file) && !file.includes('.test.'))
+    .map((file) => `${folder}/${file}`),
 )
-const comTrecho = (trecho: RegExp) => codigo.filter((arquivo) => trecho.test(ler(arquivo)))
+const filesMatching = (pattern: RegExp) => code.filter((file) => pattern.test(read(file)))
 
-describe('bibliotecas', () => {
-  const listadas = [...ler('docs/privacidade/bibliotecas.md').matchAll(/^\| `([^`]+)` \|/gm)]
-    .map(([, nome]) => nome!)
+describe('libraries', () => {
+  const listed = [...read('docs/privacidade/bibliotecas.md').matchAll(/^\| `([^`]+)` \|/gm)]
+    .map(([, name]) => name!)
     // As permissões do Android também ficam em uma tabela.
-    .filter((nome) => nome !== nome.toUpperCase())
+    .filter((name) => name !== name.toUpperCase())
 
-  const nativas = ['android', 'ios'].flatMap((plataforma) => {
-    const resolver = (comando: string) =>
+  const native = ['android', 'ios'].flatMap((platform) => {
+    const resolver = (command: string) =>
       JSON.parse(
         execFileSync(
           process.execPath,
           [
-            join(raiz, 'node_modules/expo-modules-autolinking/bin/expo-modules-autolinking.js'),
-            ...[comando, '--platform', plataforma, '--json'],
+            join(root, 'node_modules/expo-modules-autolinking/bin/expo-modules-autolinking.js'),
+            ...[command, '--platform', platform, '--json'],
           ],
-          { cwd: raiz, encoding: 'utf8' },
+          { cwd: root, encoding: 'utf8' },
         ),
       )
-    const doExpo = resolver('resolve') as { modules: { packageName: string }[] }
-    const doReactNative = resolver('react-native-config') as { dependencies: object }
+    const fromExpo = resolver('resolve') as { modules: { packageName: string }[] }
+    const fromReactNative = resolver('react-native-config') as { dependencies: object }
     return [
-      ...doExpo.modules.map(({ packageName }) => packageName),
-      ...Object.keys(doReactNative.dependencies),
+      ...fromExpo.modules.map(({ packageName }) => packageName),
+      ...Object.keys(fromReactNative.dependencies),
     ]
   })
 
-  it('toda biblioteca que vai no app foi auditada, e nenhuma que saiu continua na lista', () => {
-    const { dependencies } = JSON.parse(ler('package.json')) as { dependencies: object }
-    const noApp = new Set([...Object.keys(dependencies), ...nativas])
-    expect(listadas.toSorted()).toEqual([...noApp].toSorted())
+  it('every library that goes in the app was audited, and none that left is still on the list', () => {
+    const { dependencies } = JSON.parse(read('package.json')) as { dependencies: object }
+    const inApp = new Set([...Object.keys(dependencies), ...native])
+    expect(listed.toSorted()).toEqual([...inApp].toSorted())
   })
 
-  it('nenhuma é de medição, anúncio ou relato de erros', () => {
-    const { packages } = JSON.parse(ler('package-lock.json')) as { packages: object }
-    const coletoras =
+  it('none is for analytics, ads or crash reports', () => {
+    const { packages } = JSON.parse(read('package-lock.json')) as { packages: object }
+    const trackers =
       /sentry|firebase|crashlytics|analytics|amplitude|mixpanel|posthog|segment|bugsnag|datadog|appsflyer|onesignal|fbsdk|admob|google-mobile-ads|expo-(insights|observe|updates|notifications|tracking-transparency)$/
-    expect(Object.keys(packages).filter((pacote) => coletoras.test(pacote))).toEqual([])
+    expect(Object.keys(packages).filter((packageName) => trackers.test(packageName))).toEqual([])
   })
 })
 
-describe('código do app', () => {
-  it('não usa a rede', () => {
+describe('app code', () => {
+  it('does not use the network', () => {
     expect(
-      comTrecho(
+      filesMatching(
         /\bfetch\s*\(|expo\/fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\b(download|upload)\w*(Async|Task)\b|downloadFile/,
       ),
     ).toEqual([])
   })
 
-  it('só abre os endereços da Ajuda e do Sobre, quando a família toca no link', () => {
-    expect(comTrecho(/openURL|openBrowser/)).toEqual(['src/features/help/ExternalLink.tsx'])
-    expect(
-      comTrecho(/https?:\/\//).filter((arquivo) => !arquivo.startsWith('src/regions/')),
-    ).toEqual(['src/features/about/links.ts'])
+  it('only opens the addresses of Help and About, when the family presses the link', () => {
+    expect(filesMatching(/openURL|openBrowser/)).toEqual(['src/features/help/ExternalLink.tsx'])
+    expect(filesMatching(/https?:\/\//).filter((file) => !file.startsWith('src/regions/'))).toEqual(
+      ['src/features/about/links.ts'],
+    )
   })
 })
 
-describe('o que cada coluna guarda', () => {
-  const SORTEADO = ['códigos sorteados', 'códigos sorteados'] as const
+describe('what each column stores', () => {
+  const RANDOM = ['códigos sorteados', 'códigos sorteados'] as const
 
   // Como a política e a avaliação chamam cada coluna. Uma coluna nova só passa depois de entrar aqui
   // e nos dois textos.
-  const COLUNAS: Record<string, readonly [naPolitica: string, naAvaliacao: string]> = {
-    'profile.id': SORTEADO,
+  const COLUMNS: Record<string, readonly [inPolicy: string, inAssessment: string]> = {
+    'profile.id': RANDOM,
     'profile.nickname': ['um apelido', 'Apelido'],
     'profile.grade': ['o ano escolar', 'ano escolar'],
     'profile.region': ['o país da escola', 'país'],
     'profile.created_at': ['o dia e a hora em que o diário', 'quando o diário foi criado'],
-    'goal.id': SORTEADO,
-    'goal.profile_id': SORTEADO,
+    'goal.id': RANDOM,
+    'goal.profile_id': RANDOM,
     'goal.text': ['as metas', 'A meta'],
     'goal.criterion': ['o critério de cada meta', 'o critério'],
     'goal.archived': ['o que já foi arquivado', 'se foi arquivada'],
     'goal.created_at': ['cada meta, cada apoio e cada registro foram guardados', 'foi guardada'],
-    'support.id': SORTEADO,
-    'support.profile_id': SORTEADO,
+    'support.id': RANDOM,
+    'support.profile_id': RANDOM,
     'support.text': ['os apoios do plano escolar', 'O apoio combinado'],
     'support.archived': ['o que já foi arquivado', 'se foi arquivado'],
     'support.created_at': ['cada apoio e cada registro foram guardados', 'quando foi guardado'],
     'weekly_review.support_id': ['cada apoio aconteceu', 'por apoio'],
     'weekly_review.week': ['por semana', 'semana'],
     'weekly_review.answer': ['se cada apoio aconteceu', 'Sim, Em parte, Não ou Não sei'],
-    'entry.id': SORTEADO,
-    'entry.profile_id': SORTEADO,
+    'entry.id': RANDOM,
+    'entry.profile_id': RANDOM,
     'entry.type': ['o tipo', 'Tipo'],
     'entry.date': ['a data', 'data'],
     'entry.note': ['a sua observação', 'texto livre'],
@@ -113,40 +113,38 @@ describe('o que cada coluna guarda', () => {
     'entry.replied_on': ['o dia da resposta', 'dia da resposta'],
     'entry.support_id': ['o apoio que ajudou', 'apoio que ajudou'],
     'entry.created_at': ['cada registro foram guardados', 'quando foi guardado'],
-    'entry_version.id': SORTEADO,
-    'entry_version.entry_id': SORTEADO,
+    'entry_version.id': RANDOM,
+    'entry_version.entry_id': RANDOM,
     'entry_version.content': ['como um registro era antes', 'Como o registro era antes'],
     'entry_version.changed_at': ['quando cada registro foi mudado', 'quando foi mudado'],
-    'draft.profile_id': SORTEADO,
+    'draft.profile_id': RANDOM,
     'draft.content': ['o registro que você ainda está escrevendo', 'está sendo escrito'],
   }
 
-  const [, politica] = /<h2 id="guarda">(.*?)<\/section>/s.exec(ler('site/privacidade/index.html'))!
-  const avaliacao = ler('docs/privacidade/avaliacao-de-impacto.md')
+  const [, policy] = /<h2 id="guarda">(.*?)<\/section>/s.exec(read('site/privacidade/index.html'))!
+  const assessment = read('docs/privacidade/avaliacao-de-impacto.md')
   /** Só a célula que diz o que a tabela guarda. */
-  const naTabela = (tabela: string) =>
-    avaliacao
+  const inTable = (table: string) =>
+    assessment
       .split('\n')
-      .find((linha) => linha.startsWith(`| \`${tabela}\` |`))
+      .find((line) => line.startsWith(`| \`${table}\` |`))
       ?.split('|')[2]
 
-  it('o mapa tem todas as colunas do banco, e nenhuma que saiu', async () => {
-    const conexao = testConnection()
-    await migrate(conexao)
-    const linhas = await conexao.getAllAsync<{ columnName: string }>(
+  it('the map has every column of the database, and none that left', async () => {
+    const connection = testConnection()
+    await migrate(connection)
+    const rows = await connection.getAllAsync<{ columnName: string }>(
       `SELECT t.name || '.' || c.name AS columnName
        FROM pragma_table_list t JOIN pragma_table_info(t.name) c
        WHERE t.schema = 'main' AND t.type = 'table' AND t.name NOT LIKE 'sqlite_%'`,
       [],
     )
-    expect(Object.keys(COLUNAS).sort()).toEqual(
-      linhas.map(({ columnName: coluna }) => coluna).sort(),
-    )
+    expect(Object.keys(COLUMNS).sort()).toEqual(rows.map(({ columnName: column }) => column).sort())
   })
 
-  it.each(Object.entries(COLUNAS))('%s está nos dois textos', (coluna, textos) => {
-    const [naPolitica, naAvaliacao] = textos
-    expect(politica).toContain(naPolitica)
-    expect(textos === SORTEADO ? avaliacao : naTabela(coluna.split('.')[0]!)).toContain(naAvaliacao)
+  it.each(Object.entries(COLUMNS))('%s is in both texts', (column, texts) => {
+    const [inPolicy, inAssessment] = texts
+    expect(policy).toContain(inPolicy)
+    expect(texts === RANDOM ? assessment : inTable(column.split('.')[0]!)).toContain(inAssessment)
   })
 })

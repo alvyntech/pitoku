@@ -1,16 +1,16 @@
-import { peca } from './host-component'
+import { hostComponent } from './host-component'
 
-export type Abertura = {
+export type OpenCall = {
   value: Date
   minimumDate?: Date
   maximumDate: Date
-  onValueChange: (evento: unknown, data: Date) => void
+  onValueChange: (event: unknown, date: Date) => void
 }
 
 /** O que o app pediu ao diálogo do Android, do mais antigo ao mais recente. */
-export const aberturas: Abertura[] = []
+export const openCalls: OpenCall[] = []
 
 export const DateTimePickerAndroid = {
-  open: (abertura: Abertura) => void aberturas.push(abertura),
+  open: (openCall: OpenCall) => void openCalls.push(openCall),
 }
-export default peca('DateTimePicker')
+export default hostComponent('DateTimePicker')

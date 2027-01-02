@@ -8,21 +8,21 @@ import { prepareEntry, ENTRY_TYPES, type NewEntry } from '@/domain/entry'
 import { buildSummary, summaryText, type SummaryData } from '@/domain/summary'
 import { LANGUAGES } from '@/locales'
 import { REGIONS } from '@/regions'
-import { larguraNaFonte } from './helpers/measure'
+import { widthInFont } from './helpers/measure'
 
-const INICIO = '2026-11-24'
-const FIM = '2026-12-21'
-const PERGUNTA = 'Como vamos saber que esta meta foi alcançada?'
+const START = '2026-11-24'
+const END = '2026-12-21'
+const QUESTION = 'Como vamos saber que esta meta foi alcançada?'
 
-const registro = (novo: NewEntry, i: number) => ({
+const entry = (next: NewEntry, i: number) => ({
   id: `r${i}`,
   profileId: 'p1',
   createdAt: '2026-12-21T12:00:00.000Z',
-  ...prepareEntry(novo),
+  ...prepareEntry(next),
 })
 
 // O diário fictício do protótipo.
-const exemplo: Omit<SummaryData, 'grade'> = {
+const example: Omit<SummaryData, 'grade'> = {
   nickname: 'Léo',
   entries: (
     [
@@ -52,33 +52,33 @@ const exemplo: Omit<SummaryData, 'grade'> = {
       { type: 'stay_home', date: '2026-12-09', role: 'principal', note: 'Sala em manutenção.' },
       { type: 'full_day', date: '2026-12-08' },
     ] satisfies NewEntry[]
-  ).map(registro),
+  ).map(entry),
   goals: [
     { id: 'm0', text: 'Começar as atividades', criterion: 'Em 3 de 5 vezes.', archived: false },
     { id: 'm1', text: 'Participar das conversas em grupo', criterion: null, archived: false },
-  ].map((meta) => ({ profileId: 'p1', ...meta })),
+  ].map((goal) => ({ profileId: 'p1', ...goal })),
   supports: [
     { id: 'a0', text: 'Roteiro visual das atividades', archived: false },
     { id: 'a1', text: 'Tempo extra para as tarefas', archived: false },
-  ].map((apoio) => ({ profileId: 'p1', ...apoio })),
+  ].map((support) => ({ profileId: 'p1', ...support })),
   reviews: [
     { supportId: 'a0', week: '2026-12-14', answer: 'yes' },
     { supportId: 'a0', week: '2026-12-07', answer: 'partly' },
   ],
 }
 
-const vazio = { ...exemplo, entries: [], goals: [], supports: [], reviews: [] }
+const empty = { ...example, entries: [], goals: [], supports: [], reviews: [] }
 
-const excesso = (nota: string): typeof exemplo => ({
-  ...exemplo,
+const overflow = (note: string): typeof example => ({
+  ...example,
   entries: [
-    ...exemplo.entries,
+    ...example.entries,
     ...Array.from({ length: 380 }, (_, i) =>
-      registro(
+      entry(
         {
           type: ENTRY_TYPES[i % ENTRY_TYPES.length]!,
-          date: addDays(FIM, -(i % 28)),
-          note: `${i} ${nota}`,
+          date: addDays(END, -(i % 28)),
+          note: `${i} ${note}`,
         },
         100 + i,
       ),
@@ -86,90 +86,89 @@ const excesso = (nota: string): typeof exemplo => ({
   ],
 })
 
-const casos = Object.entries(LANGUAGES).flatMap(([idioma, criar]) =>
-  REGIONS.map((localidade) => ({ idioma, criar, localidade, lugar: localidade.place })),
+const cases = Object.entries(LANGUAGES).flatMap(([language, create]) =>
+  REGIONS.map((region) => ({ language, create, region, place: region.place })),
 )
 
 /** Cada linha da página, com o espaço que ela tem. */
-function linhasDaPagina(pagina: SummaryPage) {
-  const util = PAGE.width - 2 * PAGE.margin
-  const { fontSize: letra, indent: recuo } = PAGE
-  const linha = (texto: string, tamanho: number, fonte = 'Inter 400', largura = util) => ({
-    texto,
-    ocupa: larguraNaFonte(fonte, texto) * tamanho,
-    largura,
+function pageLines(page: SummaryPage) {
+  const usable = PAGE.width - 2 * PAGE.margin
+  const { fontSize, indent } = PAGE
+  const line = (text: string, size: number, font = 'Inter 400', width = usable) => ({
+    text,
+    textWidth: widthInFont(font, text) * size,
+    width,
   })
   return [
-    linha(pagina.title, letra.title, 'Inter 700'),
-    ...pagina.subtitle.map((texto) => linha(texto, letra.subtitle)),
-    ...pagina.sections.flatMap((secao) => [
-      linha(secao.title, letra.section, 'Inter 700'),
+    line(page.title, fontSize.title, 'Inter 700'),
+    ...page.subtitle.map((text) => line(text, fontSize.subtitle)),
+    ...page.sections.flatMap((section) => [
+      line(section.title, fontSize.section, 'Inter 700'),
       ...[
-        ...secao.empty,
-        ...secao.items.flatMap(({ lines: linhas, question: pergunta }) => [...linhas, ...pergunta]),
-        ...(secao.more ? [secao.more] : []),
-      ].map((texto) => linha(texto, letra.body, 'Inter 400', util - recuo)),
+        ...section.empty,
+        ...section.items.flatMap(({ lines, question }) => [...lines, ...question]),
+        ...(section.more ? [section.more] : []),
+      ].map((text) => line(text, fontSize.body, 'Inter 400', usable - indent)),
     ]),
-    ...(pagina.notice ? [linha(pagina.notice, letra.footer)] : []),
-    linha(pagina.signature, letra.footer),
+    ...(page.notice ? [line(page.notice, fontSize.footer)] : []),
+    line(page.signature, fontSize.footer),
   ]
 }
 
-describe.each(casos)('resumo em $idioma com os termos de $lugar', ({ criar, localidade }) => {
-  const textos = criar(localidade.terms)
-  const montar = (dados: Omit<SummaryData, 'grade'>) =>
-    buildSummary({ ...dados, grade: localidade.grades[8]! }, { start: INICIO, end: FIM }, textos)
-  const paginar = (dados: Omit<SummaryData, 'grade'>) =>
-    paginateSummary(montar(dados), textos.summary)
+describe.each(cases)('summary in $language with the terms of $place', ({ create, region }) => {
+  const texts = create(region.terms)
+  const build = (data: Omit<SummaryData, 'grade'>) =>
+    buildSummary({ ...data, grade: region.grades[8]! }, { start: START, end: END }, texts)
+  const paginate = (data: Omit<SummaryData, 'grade'>) => paginateSummary(build(data), texts.summary)
 
-  it('abre por “O que funcionou”, cabe inteiro e leva a pergunta', () => {
-    const pagina = paginar(exemplo)
-    expect(pagina.sections[0]!.title).toBe('O que funcionou')
-    expect(pagina.notice).toBeNull()
-    expect(pagina.title).toContain(localidade.terms.planLabel)
-    expect(summaryText(montar(exemplo)).split(PERGUNTA)).toHaveLength(2)
-    expect(summaryText(montar(exemplo))).toContain('Aguardando resposta · 17/12 · WhatsApp')
+  it('opens with “O que funcionou”, fits whole and carries the question', () => {
+    const page = paginate(example)
+    expect(page.sections[0]!.title).toBe('O que funcionou')
+    expect(page.notice).toBeNull()
+    expect(page.title).toContain(region.terms.planLabel)
+    expect(summaryText(build(example)).split(QUESTION)).toHaveLength(2)
+    expect(summaryText(build(example))).toContain('Aguardando resposta · 17/12 · WhatsApp')
   })
 
-  it('sem registros, abre por “O que funcionou” e diz que ainda não há exemplos', () => {
-    const [primeira] = paginar(vazio).sections
-    expect(primeira).toMatchObject({ title: 'O que funcionou', items: [] })
-    expect(primeira!.empty[0]).toContain('Ainda não')
+  it('without entries, opens with “O que funcionou” and says there are no examples yet', () => {
+    const [first] = paginate(empty).sections
+    expect(first).toMatchObject({ title: 'O que funcionou', items: [] })
+    expect(first!.empty[0]).toContain('Ainda não')
   })
 
   it.each([
-    ['comum', 'Texto de exemplo. '.repeat(49)],
-    ['com letras largas', 'MWM@ WM% — '.repeat(60)],
-    ['com letras estreitas', 'il. í; '.repeat(200)],
-    ['com acentos', 'ação útil não é só ÀÉÎÕÜ '.repeat(40)],
-  ])('com 387 registros de texto %s, cabe em uma folha e avisa', (_caso, nota) => {
-    const dados = excesso(nota)
-    const pagina = paginar(dados)
-    expect(pageHeight(pagina)).toBeLessThanOrEqual(PAGE.height)
-    expect(pagina.omitted).toBeGreaterThan(300)
-    expect(pagina.notice).toContain(`${pagina.omitted} itens ficaram fora`)
-    for (const { texto, ocupa, largura } of linhasDaPagina(pagina))
-      expect(ocupa, texto).toBeLessThanOrEqual(largura)
+    ['ordinary', 'Texto de exemplo. '.repeat(49)],
+    ['wide-letter', 'MWM@ WM% — '.repeat(60)],
+    ['narrow-letter', 'il. í; '.repeat(200)],
+    ['accented', 'ação útil não é só ÀÉÎÕÜ '.repeat(40)],
+  ])('with 387 entries of %s text, fits on one page and gives a notice', (_testCase, note) => {
+    const data = overflow(note)
+    const page = paginate(data)
+    expect(pageHeight(page)).toBeLessThanOrEqual(PAGE.height)
+    expect(page.omitted).toBeGreaterThan(300)
+    expect(page.notice).toContain(`${page.omitted} itens ficaram fora`)
+    for (const { text, textWidth, width } of pageLines(page))
+      expect(textWidth, text).toBeLessThanOrEqual(width)
 
-    const completo = summaryText(montar(dados))
-    for (const { note: escrita } of dados.entries) if (escrita) expect(completo).toContain(escrita)
+    const fullDay = summaryText(build(data))
+    for (const { note: written } of data.entries) if (written) expect(fullDay).toContain(written)
   })
 
-  it('o que o app escreve não tem nota, conclusão nem acusação', () => {
-    const doApp = [exemplo, vazio, excesso('Fato.')]
-      .flatMap((dados) => {
-        const { notice: aviso, sections: secoes } = paginar(dados)
-        return [summaryText(montar(dados)), aviso, ...secoes.map(({ more: mais }) => mais)]
+  it('what the app writes has no score, conclusion or accusation', () => {
+    const fromApp = [example, empty, overflow('Fato.')]
+      .flatMap((data) => {
+        const { notice, sections } = paginate(data)
+        return [summaryText(build(data)), notice, ...sections.map(({ more }) => more)]
       })
       .join('\n')
-    expect(doApp).not.toMatch(
+    expect(fromApp).not.toMatch(
       /%|\d\s*\/\s*\d+ (apoios|dias)|\bnota\b|pontua|média|índice|descumpr|irregular|ilegal|viol|culpa|atrasad|ignorad|não respondeu|denúncia|melhor|pior|deveria/i,
     )
   })
 })
 
-describe('aviso', () => {
-  const { notice: aviso } = LANGUAGES['pt-BR'](REGIONS[0]!.terms).summary
+describe('notice', () => {
+  const { notice } = LANGUAGES['pt-BR'](REGIONS[0]!.terms).summary
 
   it.each([
     [1, 0, '1 item ficou fora desta página. O texto completo traz tudo.'],
@@ -180,7 +179,7 @@ describe('aviso', () => {
       3,
       '12 itens ficaram fora desta página e 3 aparecem só em parte. O texto completo traz tudo.',
     ],
-  ])('com %i fora e %i em parte', (fora, emParte, esperado) => {
-    expect(aviso(fora, emParte)).toBe(esperado)
+  ])('with %i left out and %i truncated', (omitted, truncated, expected) => {
+    expect(notice(omitted, truncated)).toBe(expected)
   })
 })

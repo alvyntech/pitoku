@@ -3,14 +3,14 @@
 // Não mede layout: para uma estimativa há o medir.ts, e a palavra final é do aparelho.
 import { createElement, Fragment, useSyncExternalStore, type ReactNode } from 'react'
 
-import { peca, type Props } from './host-component'
+import { hostComponent, type Props } from './host-component'
 
-export const View = peca('View')
-export const Text = peca('Text')
-export const TextInput = peca('TextInput')
-export const Pressable = peca('Pressable')
-export const Image = peca('Image')
-export const KeyboardAvoidingView = peca('KeyboardAvoidingView')
+export const View = hostComponent('View')
+export const Text = hostComponent('Text')
+export const TextInput = hostComponent('TextInput')
+export const Pressable = hostComponent('Pressable')
+export const Image = hostComponent('Image')
+export const KeyboardAvoidingView = hostComponent('KeyboardAvoidingView')
 export const ScrollView = ({ contentContainerStyle, children, ...props }: Props) =>
   createElement(
     'ScrollView',
@@ -20,11 +20,11 @@ export const ScrollView = ({ contentContainerStyle, children, ...props }: Props)
 export const Modal = ({ visible, ...props }: Props) =>
   visible ? createElement('Modal', props) : null
 
-type PropsDaLista = Props & {
+type ListProps = Props & {
   sections: { data: unknown[] }[]
   keyExtractor: (item: unknown) => string
   renderItem: (item: { item: unknown }) => ReactNode
-  renderSectionHeader: (secao: { section: unknown }) => ReactNode
+  renderSectionHeader: (section: { section: unknown }) => ReactNode
   ListHeaderComponent: ReactNode
 }
 /** Monta todos os itens. A de verdade só monta os que estão perto da tela. */
@@ -36,7 +36,7 @@ export const SectionList = ({
   ListHeaderComponent,
   contentContainerStyle,
   ...props
-}: PropsDaLista) =>
+}: ListProps) =>
   createElement(
     'SectionList',
     props,
@@ -58,87 +58,90 @@ export const SectionList = ({
   )
 
 export const StyleSheet = {
-  create: <T,>(estilos: T) => estilos,
+  create: <T,>(styles: T) => styles,
   absoluteFill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
 }
 
-type BotaoDoAlerta = { text: string; style?: string; onPress?: () => void }
-type Alerta = { title: string; mensagem?: string; botoes: BotaoDoAlerta[] }
+type AlertButton = { text: string; style?: string; onPress?: () => void }
+type AlertCall = { title: string; message?: string; buttons: AlertButton[] }
 
-export const sistema = {
-  modo: 'light' as 'light' | 'dark',
+export const fakeSystem = {
+  scheme: 'light' as 'light' | 'dark',
   /** O modo que o app fixou por cima do que o aparelho usa. */
-  modoFixado: 'auto' as 'auto' | 'light' | 'dark',
+  forcedScheme: 'auto' as 'auto' | 'light' | 'dark',
   fontScale: 1,
-  reduzirMovimento: false,
-  anuncios: [] as string[],
+  reduceMotion: false,
+  announcements: [] as string[],
   /** O rótulo de cada campo que recebeu foco pelo código. */
-  focos: [] as string[],
+  focuses: [] as string[],
   /** A altura de cada rolagem pedida pelo código. */
-  rolagens: [] as number[],
-  largura: 360,
-  alertas: [] as Alerta[],
-  linksAbertos: [] as string[],
+  scrolls: [] as number[],
+  width: 360,
+  alerts: [] as AlertCall[],
+  openedLinks: [] as string[],
   /** Como em um aparelho sem navegador. */
-  semNavegador: false,
+  noBrowser: false,
 }
 
 export const Platform = { OS: 'ios' as 'ios' | 'android' }
-const escutasDoModo = new Set<() => void>()
+const schemeListeners = new Set<() => void>()
 export const Appearance = {
-  setColorScheme: (modo: typeof sistema.modoFixado) => {
-    sistema.modoFixado = modo
-    escutasDoModo.forEach((escuta) => escuta())
+  setColorScheme: (scheme: typeof fakeSystem.forcedScheme) => {
+    fakeSystem.forcedScheme = scheme
+    schemeListeners.forEach((listener) => listener())
   },
 }
 /** Como quando o aparelho muda de modo com o app aberto. */
-export const mudarModoDoAparelho = (modo: typeof sistema.modo) => {
-  sistema.modo = modo
-  escutasDoModo.forEach((escuta) => escuta())
+export const changeDeviceScheme = (scheme: typeof fakeSystem.scheme) => {
+  fakeSystem.scheme = scheme
+  schemeListeners.forEach((listener) => listener())
 }
 export const useColorScheme = () =>
   useSyncExternalStore(
-    (escuta) => {
-      escutasDoModo.add(escuta)
-      return () => escutasDoModo.delete(escuta)
+    (listener) => {
+      schemeListeners.add(listener)
+      return () => schemeListeners.delete(listener)
     },
-    () => (sistema.modoFixado === 'auto' ? sistema.modo : sistema.modoFixado),
+    () => (fakeSystem.forcedScheme === 'auto' ? fakeSystem.scheme : fakeSystem.forcedScheme),
   )
-export const useWindowDimensions = () => ({ width: sistema.largura, fontScale: sistema.fontScale })
+export const useWindowDimensions = () => ({
+  width: fakeSystem.width,
+  fontScale: fakeSystem.fontScale,
+})
 export const Alert = {
-  alert: (titulo: string, mensagem?: string, botoes: BotaoDoAlerta[] = []) =>
-    void sistema.alertas.push({ title: titulo, mensagem, botoes }),
+  alert: (title: string, message?: string, buttons: AlertButton[] = []) =>
+    void fakeSystem.alerts.push({ title, message, buttons }),
 }
 export const Linking = {
   openURL: async (url: string) => {
-    if (sistema.semNavegador) throw new Error('Nenhum app abre este endereço')
-    sistema.linksAbertos.push(url)
+    if (fakeSystem.noBrowser) throw new Error('No app opens this address')
+    fakeSystem.openedLinks.push(url)
   },
 }
-type EscutaDoApp = (estado: string) => void
-const escutasDoApp = new Set<EscutaDoApp>()
+type AppListener = (state: string) => void
+const appListeners = new Set<AppListener>()
 export const AppState = {
-  addEventListener: (_: 'change', escuta: EscutaDoApp) => {
-    escutasDoApp.add(escuta)
-    return { remove: () => void escutasDoApp.delete(escuta) }
+  addEventListener: (_: 'change', listener: AppListener) => {
+    appListeners.add(listener)
+    return { remove: () => void appListeners.delete(listener) }
   },
 }
 /** Como quando a pessoa sai do app, ou volta para ele. */
-export const mudarEstadoDoApp = (estado: 'active' | 'background') =>
-  escutasDoApp.forEach((escuta) => escuta(estado))
+export const changeAppState = (state: 'active' | 'background') =>
+  appListeners.forEach((listener) => listener(state))
 export const Keyboard = { dismiss: () => {} }
-type EscutaDoMovimento = (reduzir: boolean) => void
-const escutasDoMovimento = new Set<EscutaDoMovimento>()
+type MotionListener = (reduce: boolean) => void
+const motionListeners = new Set<MotionListener>()
 /** Como quando a pessoa liga “reduzir movimento” no aparelho com o app aberto. */
-export const mudarMovimentoDoAparelho = (reduzir: boolean) => {
-  sistema.reduzirMovimento = reduzir
-  escutasDoMovimento.forEach((escuta) => escuta(reduzir))
+export const changeDeviceMotion = (reduce: boolean) => {
+  fakeSystem.reduceMotion = reduce
+  motionListeners.forEach((listener) => listener(reduce))
 }
 export const AccessibilityInfo = {
-  isReduceMotionEnabled: async () => sistema.reduzirMovimento,
-  addEventListener: (_: 'reduceMotionChanged', escuta: EscutaDoMovimento) => {
-    escutasDoMovimento.add(escuta)
-    return { remove: () => void escutasDoMovimento.delete(escuta) }
+  isReduceMotionEnabled: async () => fakeSystem.reduceMotion,
+  addEventListener: (_: 'reduceMotionChanged', listener: MotionListener) => {
+    motionListeners.add(listener)
+    return { remove: () => void motionListeners.delete(listener) }
   },
-  announceForAccessibilityWithOptions: (texto: string) => sistema.anuncios.push(texto),
+  announceForAccessibilityWithOptions: (text: string) => fakeSystem.announcements.push(text),
 }

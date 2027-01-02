@@ -7,183 +7,185 @@ import type { Connection } from '@/data/database/connection'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
 import { useProfile } from '@/features/profile/ProfileGate'
-import { sistema } from './helpers/react-native'
-import { achar, opcoesDe, renderizar, textoDe, tocar, todos } from './helpers/render'
+import { fakeSystem } from './helpers/react-native'
+import { find, optionsOf, render, textOf, press, findAll } from './helpers/render'
 
 // O app inteiro sobre um SQLite de verdade. Só a abertura cifrada e a navegação são de mentira.
-const aparelho = vi.hoisted(() => ({
-  banco: undefined as unknown,
-  Telas: (): React.ReactNode => null,
+const device = vi.hoisted(() => ({
+  database: undefined as unknown,
+  Screens: (): React.ReactNode => null,
 }))
-let ultimoId = 0
-vi.mock('expo-crypto', () => ({ randomUUID: () => `id-${++ultimoId}` }))
+let lastId = 0
+vi.mock('expo-crypto', () => ({ randomUUID: () => `id-${++lastId}` }))
 vi.mock('@/data/database/database', () => ({
-  openDatabase: async () => ({ type: 'open', database: aparelho.banco }),
+  openDatabase: async () => ({ type: 'open', database: device.database }),
 }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
 vi.mock('expo-router', () => ({
   DefaultTheme: { colors: {} },
-  Stack: Object.assign(() => createElement(aparelho.Telas), { Screen: () => null }),
+  Stack: Object.assign(() => createElement(device.Screens), { Screen: () => null }),
   ThemeProvider: Fragment,
 }))
 
-let conexao: Connection
+let connection: Connection
 
-function Hoje() {
-  const { nickname: apelido, grade: anoEscolar } = useProfile()
-  return createElement('Hoje', { apelido, anoEscolar })
+function Today() {
+  const { nickname, grade } = useProfile()
+  return createElement('Today', { nickname, grade })
 }
 
 beforeEach(async () => {
-  conexao = testConnection()
-  await migrate(conexao)
-  aparelho.banco = conexao
-  aparelho.Telas = Hoje
-  sistema.focos = []
-  sistema.rolagens = []
+  connection = testConnection()
+  await migrate(connection)
+  device.database = connection
+  device.Screens = Today
+  fakeSystem.focuses = []
+  fakeSystem.scrolls = []
 })
 
 // O banco de teste responde em outra volta do laço de eventos.
-const esperar = () => act(async () => new Promise<void>((seguir) => setTimeout(seguir, 20)))
+const wait = () => act(async () => new Promise<void>((resolve) => setTimeout(resolve, 20)))
 
-async function abrirApp() {
-  const app = await renderizar(<Layout />)
-  await esperar()
+async function openApp() {
+  const app = await render(<Layout />)
+  await wait()
   return app
 }
 
-const escrever = (app: TestInstance, texto: string) =>
+const write = (app: TestInstance, text: string) =>
   act(async () =>
-    (achar(app, 'TextInput', 'Apelido').props.onChangeText as (valor: string) => void)(texto),
+    (find(app, 'TextInput', 'Apelido').props.onChangeText as (value: string) => void)(text),
   )
 
-const escolherAno = async (app: TestInstance, ano: string) => {
-  await tocar(app, 'Pressable', 'Escolher o ano escolar')
-  await tocar(todos(app, 'Modal')[0]!, 'Pressable', ano)
+const selectGrade = async (app: TestInstance, grade: string) => {
+  await press(app, 'Pressable', 'Escolher o ano escolar')
+  await press(findAll(app, 'Modal')[0]!, 'Pressable', grade)
 }
 
-const abrirDiario = async (app: TestInstance) => {
-  await tocar(app, 'Pressable', 'Abrir diário')
-  await esperar()
+const openDiary = async (app: TestInstance) => {
+  await press(app, 'Pressable', 'Abrir diário')
+  await wait()
 }
 
-const perfis = () =>
-  conexao.getAllAsync('SELECT nickname, grade, region FROM profile ORDER BY rowid', [])
+const profiles = () =>
+  connection.getAllAsync('SELECT nickname, grade, region FROM profile ORDER BY rowid', [])
 
-it('sem perfil, abre nas boas-vindas; com apelido e ano, guarda e vai para o app', async () => {
-  const app = await abrirApp()
-  expect(todos(app, 'Hoje')).toEqual([])
+it('without a profile, opens on onboarding; with a nickname and a grade, saves and goes to the app', async () => {
+  const app = await openApp()
+  expect(findAll(app, 'Today')).toEqual([])
 
-  await escrever(app, ' Léo ')
-  await escolherAno(app, '3º ano')
-  expect(todos(app, 'Modal')).toEqual([])
-  achar(app, 'Pressable', 'Ano escolar: 3º ano')
-  await abrirDiario(app)
+  await write(app, ' Léo ')
+  await selectGrade(app, '3º ano')
+  expect(findAll(app, 'Modal')).toEqual([])
+  find(app, 'Pressable', 'Ano escolar: 3º ano')
+  await openDiary(app)
 
-  expect(todos(app, 'Hoje')[0]?.props).toMatchObject({ apelido: 'Léo', anoEscolar: 3 })
-  expect(todos(app, 'TextInput')).toEqual([])
-  expect(await perfis()).toEqual([{ nickname: 'Léo', grade: 3, region: 'br' }])
+  expect(findAll(app, 'Today')[0]?.props).toMatchObject({ nickname: 'Léo', grade: 3 })
+  expect(findAll(app, 'TextInput')).toEqual([])
+  expect(await profiles()).toEqual([{ nickname: 'Léo', grade: 3, region: 'br' }])
 })
 
-it('com perfil guardado, as boas-vindas não voltam ao reabrir', async () => {
-  const primeira = await abrirApp()
-  await escrever(primeira, 'Léo')
-  await escolherAno(primeira, '8º ano')
-  await abrirDiario(primeira)
+it('with a saved profile, onboarding does not come back after reopening', async () => {
+  const first = await openApp()
+  await write(first, 'Léo')
+  await selectGrade(first, '8º ano')
+  await openDiary(first)
 
-  const segunda = await abrirApp()
+  const second = await openApp()
 
-  expect(todos(segunda, 'Hoje')[0]?.props).toMatchObject({ apelido: 'Léo', anoEscolar: 8 })
-  expect(todos(segunda, 'TextInput')).toEqual([])
+  expect(findAll(second, 'Today')[0]?.props).toMatchObject({ nickname: 'Léo', grade: 8 })
+  expect(findAll(second, 'TextInput')).toEqual([])
 })
 
-it('pede só o apelido e o ano escolar', async () => {
-  const app = await abrirApp()
-  expect(todos(app, 'TextInput').map(({ props }) => props.accessibilityLabel)).toEqual(['Apelido'])
-  expect(todos(app, 'Pressable').map(textoDe)).toEqual([
+it('asks only for the nickname and the grade', async () => {
+  const app = await openApp()
+  expect(findAll(app, 'TextInput').map(({ props }) => props.accessibilityLabel)).toEqual([
+    'Apelido',
+  ])
+  expect(findAll(app, 'Pressable').map(textOf)).toEqual([
     'Escolher o ano escolar',
     'Abrir diário',
     'Já tenho uma cópia',
   ])
 })
 
-it('explica onde ficam os registros, o que o app não substitui e que o plano pode esperar', async () => {
-  const texto = textoDe(await abrirApp())
-  expect(texto).toContain('ficam só neste aparelho')
-  expect(texto).toContain('Não substitui a escola, a equipe clínica nem orientação jurídica')
-  expect(texto).toContain('do PEI podem ficar para depois')
+it('explains where the entries are kept, what the app does not replace and that the plan can wait', async () => {
+  const text = textOf(await openApp())
+  expect(text).toContain('ficam só neste aparelho')
+  expect(text).toContain('Não substitui a escola, a equipe clínica nem orientação jurídica')
+  expect(text).toContain('do PEI podem ficar para depois')
 })
 
-it('sem apelido, diz o que falta e não guarda', async () => {
-  const app = await abrirApp()
-  await escrever(app, '   ')
-  await abrirDiario(app)
-  expect(textoDe(app)).toContain('Escreva um apelido para começar.')
-  expect(await perfis()).toEqual([])
+it('without a nickname, says what is missing and does not save', async () => {
+  const app = await openApp()
+  await write(app, '   ')
+  await openDiary(app)
+  expect(textOf(app)).toContain('Escreva um apelido para começar.')
+  expect(await profiles()).toEqual([])
 
-  await escrever(app, 'Léo')
-  expect(textoDe(app)).not.toContain('Escreva um apelido para começar.')
+  await write(app, 'Léo')
+  expect(textOf(app)).not.toContain('Escreva um apelido para começar.')
 })
 
-it('sem apelido, leva o foco e a rolagem até o campo', async () => {
-  const app = await abrirApp()
-  const medido = todos(app, 'View').filter((no) => no.props.onLayout)
-  expect(medido).toHaveLength(1)
-  achar(medido[0]!, 'TextInput', 'Apelido')
-  await act(async () => medido[0]!.props.onLayout({ nativeEvent: { layout: { y: 340 } } }))
-  expect(sistema.focos).toEqual([])
+it('without a nickname, moves the focus and the scroll to the field', async () => {
+  const app = await openApp()
+  const measured = findAll(app, 'View').filter((node) => node.props.onLayout)
+  expect(measured).toHaveLength(1)
+  find(measured[0]!, 'TextInput', 'Apelido')
+  await act(async () => measured[0]!.props.onLayout({ nativeEvent: { layout: { y: 340 } } }))
+  expect(fakeSystem.focuses).toEqual([])
 
-  await abrirDiario(app)
-  expect(sistema.focos).toEqual(['Apelido'])
-  expect(sistema.rolagens).toEqual([340])
+  await openDiary(app)
+  expect(fakeSystem.focuses).toEqual(['Apelido'])
+  expect(fakeSystem.scrolls).toEqual([340])
 })
 
-it('sem o ano, abre a lista de anos e não guarda', async () => {
-  const app = await abrirApp()
-  await escrever(app, 'Léo')
-  await abrirDiario(app)
-  const [folha] = todos(app, 'Modal')
-  expect(opcoesDe(folha!)).toHaveLength(14)
-  expect(await perfis()).toEqual([])
+it('without the grade, opens the list of grades and does not save', async () => {
+  const app = await openApp()
+  await write(app, 'Léo')
+  await openDiary(app)
+  const [sheet] = findAll(app, 'Modal')
+  expect(optionsOf(sheet!)).toHaveLength(14)
+  expect(await profiles()).toEqual([])
 })
 
-it('se não conseguir guardar, avisa, mantém o que foi escrito e deixa tentar de novo', async () => {
-  const app = await abrirApp()
-  await escrever(app, 'Léo')
-  await escolherAno(app, '3º ano')
-  await conexao.execAsync(
+it('if it cannot save, says so, keeps what was written and lets the family try again', async () => {
+  const app = await openApp()
+  await write(app, 'Léo')
+  await selectGrade(app, '3º ano')
+  await connection.execAsync(
     "CREATE TRIGGER failure BEFORE INSERT ON profile BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
   )
-  await abrirDiario(app)
-  expect(textoDe(app)).toContain('Não foi possível guardar agora.')
-  expect(achar(app, 'TextInput', 'Apelido').props.value).toBe('Léo')
+  await openDiary(app)
+  expect(textOf(app)).toContain('Não foi possível guardar agora.')
+  expect(find(app, 'TextInput', 'Apelido').props.value).toBe('Léo')
 
-  await conexao.execAsync('DROP TRIGGER failure')
-  await abrirDiario(app)
-  expect(todos(app, 'Hoje')).toHaveLength(1)
-  expect(await perfis()).toHaveLength(1)
+  await connection.execAsync('DROP TRIGGER failure')
+  await openDiary(app)
+  expect(findAll(app, 'Today')).toHaveLength(1)
+  expect(await profiles()).toHaveLength(1)
 })
 
-it('se não conseguir ler o perfil, não oferece criar outro diário e deixa tentar de novo', async () => {
-  await conexao.runAsync(
+it('if it cannot load the profile, does not offer to create another diary and lets the family try again', async () => {
+  await connection.runAsync(
     "INSERT INTO profile (id, nickname, grade, region, created_at) VALUES ('p1', 'Léo', 8, 'br', '2026-03-10T15:00:00.000Z')",
     [],
   )
-  let falhar = true
-  aparelho.banco = {
-    ...conexao,
-    getFirstAsync: async (...consulta: Parameters<Connection['getFirstAsync']>) => {
-      if (falhar) throw new Error('leitura falhou')
-      return conexao.getFirstAsync(...consulta)
+  let fail = true
+  device.database = {
+    ...connection,
+    getFirstAsync: async (...query: Parameters<Connection['getFirstAsync']>) => {
+      if (fail) throw new Error('read failed')
+      return connection.getFirstAsync(...query)
     },
   }
-  const app = await abrirApp()
-  expect(textoDe(app)).toContain('Não foi possível abrir o diário')
-  expect(todos(app, 'TextInput')).toEqual([])
+  const app = await openApp()
+  expect(textOf(app)).toContain('Não foi possível abrir o diário')
+  expect(findAll(app, 'TextInput')).toEqual([])
 
-  falhar = false
-  await tocar(app, 'Pressable', 'Tentar de novo')
-  await esperar()
-  expect(todos(app, 'Hoje')[0]?.props.apelido).toBe('Léo')
+  fail = false
+  await press(app, 'Pressable', 'Tentar de novo')
+  await wait()
+  expect(findAll(app, 'Today')[0]?.props.nickname).toBe('Léo')
 })

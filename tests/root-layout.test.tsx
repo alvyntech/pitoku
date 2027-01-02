@@ -2,19 +2,19 @@ import { createElement, Fragment } from 'react'
 import { expect, it, vi } from 'vitest'
 
 import Layout from '../app/_layout'
-import { sistema } from './helpers/react-native'
-import { renderizar, todos } from './helpers/render'
+import { fakeSystem } from './helpers/react-native'
+import { render, findAll } from './helpers/render'
 
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id-1' }))
 // Já com perfil: sem ele, o app abre nas boas-vindas.
-const banco = {
+const database = {
   getFirstAsync: async () => ({ id: 'p1', nickname: 'Léo', grade: 8, region: 'br' }),
 }
 vi.mock('@/data/database/database', () => ({
-  openDatabase: async () => ({ type: 'open', database: banco }),
+  openDatabase: async () => ({ type: 'open', database }),
 }))
-const apagarPdfs = vi.hoisted(() => vi.fn())
-vi.mock('@/features/meeting/pdf', () => ({ erasePdfs: apagarPdfs }))
+const erasePdfs = vi.hoisted(() => vi.fn())
+vi.mock('@/features/meeting/pdf', () => ({ erasePdfs }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
 vi.mock('expo-router', () => ({
@@ -28,14 +28,14 @@ vi.mock('expo-router', () => ({
 it.each([
   [true, 'none'],
   [false, undefined],
-])('com “reduzir movimento” em %s, a animação entre telas é %s', async (reduzir, animation) => {
-  sistema.reduzirMovimento = reduzir
-  const app = await renderizar(<Layout />)
-  expect(todos(app, 'Stack')[0]?.props.screenOptions).toMatchObject({ animation })
+])('with “reduce motion” at %s, the animation between screens is %s', async (reduce, animation) => {
+  fakeSystem.reduceMotion = reduce
+  const app = await render(<Layout />)
+  expect(findAll(app, 'Stack')[0]?.props.screenOptions).toMatchObject({ animation })
 })
 
-it('ao abrir, tira o PDF que sobrou se o app fechou logo depois de compartilhar', async () => {
-  apagarPdfs.mockClear()
-  await renderizar(<Layout />)
-  expect(apagarPdfs).toHaveBeenCalledOnce()
+it('on opening, clears the PDF left behind if the app closed right after sharing', async () => {
+  erasePdfs.mockClear()
+  await render(<Layout />)
+  expect(erasePdfs).toHaveBeenCalledOnce()
 })

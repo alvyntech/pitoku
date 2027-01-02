@@ -2,11 +2,11 @@ import { act, useEffect } from 'react'
 import type { TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { contraste } from '../../../tests/helpers/contrast'
-import { aberturas } from '../../../tests/helpers/datetimepicker'
-import { ancestrais, ehVeu, fundoDe } from '../../../tests/helpers/background'
-import { mudarEstadoDoApp, Platform, sistema } from '../../../tests/helpers/react-native'
-import { achar, estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/helpers/render'
+import { contrast } from '../../../tests/helpers/contrast'
+import { openCalls } from '../../../tests/helpers/datetimepicker'
+import { ancestors, isVeil, backgroundOf } from '../../../tests/helpers/background'
+import { changeAppState, Platform, fakeSystem } from '../../../tests/helpers/react-native'
+import { find, styleOf, render, textOf, press, findAll } from '../../../tests/helpers/render'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
 import { createRepositories, type Repositories } from '@/data/repositories'
@@ -56,8 +56,8 @@ beforeEach(async () => {
   })
   app.profile = { id, nickname: 'Léo' }
   app.repositories = repositories
-  aberturas.length = 0
-  Object.assign(sistema, { modo: 'light', fontScale: 1, largura: 390, anuncios: [] })
+  openCalls.length = 0
+  Object.assign(fakeSystem, { scheme: 'light', fontScale: 1, width: 390, announcements: [] })
   Platform.OS = 'ios'
 })
 afterEach(() => vi.useRealTimers())
@@ -66,7 +66,7 @@ afterEach(() => vi.useRealTimers())
 const wait = () => act(async () => new Promise<void>((resolve) => setTimeout(resolve, 20)))
 
 async function open(ScreenComponent: () => React.ReactNode) {
-  const screen = await renderizar(
+  const screen = await render(
     <RegionProvider>
       <ScreenComponent />
     </RegionProvider>,
@@ -80,7 +80,7 @@ const openEntry = (id: string) => {
   return open(EntryScreen)
 }
 const pressOn = async (screen: TestInstance, name: string) => {
-  await tocar(screen, 'Pressable', name)
+  await press(screen, 'Pressable', name)
   await wait()
 }
 const create = (next: NewEntry) => repositories.entries.create(app.profile.id, next)
@@ -97,18 +97,18 @@ const createExamples = async () => ({
 })
 
 const has = (screen: TestInstance, text: string) =>
-  todos(screen, 'Text').some((node) => textoDe(node) === text)
+  findAll(screen, 'Text').some((node) => textOf(node) === text)
 const hasButton = (screen: TestInstance, name: string) =>
-  todos(screen, 'Pressable').some((node) => textoDe(node) === name)
+  findAll(screen, 'Pressable').some((node) => textOf(node) === name)
 const NOTES = ['O roteiro ajudou.', 'Pedi a ata.', 'O sinal tocou.', 'Combinado.']
 /** As notas na tela, na ordem da lista. */
 const notes = (screen: TestInstance) =>
-  todos(screen, 'Text')
-    .map(textoDe)
+  findAll(screen, 'Text')
+    .map(textOf)
     .filter((text) => NOTES.includes(text))
 const selectType = async (screen: TestInstance, current: string, next: string) => {
   await pressOn(screen, `${current}. Tipo de registro`)
-  await tocar(todos(screen, 'Modal')[0]!, 'Pressable', next)
+  await press(findAll(screen, 'Modal')[0]!, 'Pressable', next)
   await wait()
 }
 
@@ -117,8 +117,10 @@ describe('the list', () => {
     await createExamples()
     const screen = await openDiary()
     expect(notes(screen)).toEqual(NOTES)
-    const titles = todos(screen, 'Text').filter((node) => node.props.accessibilityRole === 'header')
-    expect(titles.map(textoDe)).toEqual([
+    const titles = findAll(screen, 'Text').filter(
+      (node) => node.props.accessibilityRole === 'header',
+    )
+    expect(titles.map(textOf)).toEqual([
       'Diário',
       'Quinta-feira, 24 de dezembro',
       'Quinta-feira, 10 de dezembro',
@@ -128,8 +130,8 @@ describe('the list', () => {
 
   it('is virtualized, with no other scroll around it that would force it to mount everything', async () => {
     await createExamples()
-    const [list] = todos(await openDiary(), 'SectionList')
-    expect(ancestrais(list!).map(({ type }) => type)).not.toContain('ScrollView')
+    const [list] = findAll(await openDiary(), 'SectionList')
+    expect(ancestors(list!).map(({ type }) => type)).not.toContain('ScrollView')
   })
 
   it('opens the details of the pressed entry', async () => {
@@ -172,7 +174,7 @@ describe('the filters', () => {
 
     await pressOn(screen, 'Aguardando resposta')
     expect(notes(screen)).toEqual(['Pedi a ata.'])
-    expect(sistema.anuncios).toEqual([
+    expect(fakeSystem.announcements).toEqual([
       'Conversa com a escola: 2 registros',
       'Conversa com a escola, aguardando resposta: 1 registro',
     ])
@@ -185,7 +187,7 @@ describe('the filters', () => {
     await pressOn(screen, 'Limpar filtros')
     expect(notes(screen)).toEqual(NOTES)
     expect(hasButton(screen, 'Limpar filtros')).toBe(false)
-    achar(screen, 'Pressable', 'Todos os tipos. Tipo de registro')
+    find(screen, 'Pressable', 'Todos os tipos. Tipo de registro')
   })
 
   it('each filter with no results has its own text', async () => {
@@ -205,7 +207,7 @@ describe('the filters', () => {
     await pressOn(screen, 'Aguardando resposta')
     await selectType(screen, 'Todos os tipos', 'Conversa com a escola')
     expect(has(screen, 'Nenhuma conversa aguardando resposta')).toBe(true)
-    expect(textoDe(screen)).not.toContain('Escolha outro tipo')
+    expect(textOf(screen)).not.toContain('Escolha outro tipo')
   })
 
   it('changing the type is announced even when the count does not change', async () => {
@@ -215,7 +217,7 @@ describe('the filters', () => {
     await selectType(screen, 'Incidente', 'Algo que funcionou')
     await selectType(screen, 'Algo que funcionou', 'Dia completo')
     await selectType(screen, 'Dia completo', 'Dia encurtado')
-    expect(sistema.anuncios).toEqual([
+    expect(fakeSystem.announcements).toEqual([
       'Incidente: 1 registro',
       'Algo que funcionou: 1 registro',
       'Dia completo: nenhum registro',
@@ -265,7 +267,7 @@ describe('the details', () => {
       role: 'principal',
     })
     const screen = await openEntry(short.id)
-    const text = textoDe(screen)
+    const text = textOf(screen)
     expect(text).toContain('Dia encurtado')
     expect(text).toContain('DataQuinta-feira, 10 de dezembro')
     expect(text).toContain('Horas fora da escola1,5')
@@ -286,7 +288,7 @@ describe('the details', () => {
       note,
     })
     const screen = await openEntry(id)
-    expect(textoDe(screen)).toContain('Qual apoio ajudou?Roteiro visual')
+    expect(textOf(screen)).toContain('Qual apoio ajudou?Roteiro visual')
     expect(has(screen, note)).toBe(true)
   })
 
@@ -315,9 +317,9 @@ describe('mark as replied', () => {
       waiting: false,
       repliedOn: '2026-12-25',
     })
-    expect(textoDe(screen)).toContain('Respondida emSexta-feira, 25 de dezembro')
+    expect(textOf(screen)).toContain('Respondida emSexta-feira, 25 de dezembro')
     expect(has(screen, 'Aguardando resposta')).toBe(false)
-    expect(sistema.anuncios).toEqual(['Conversa respondida. Ela continua no diário.'])
+    expect(fakeSystem.announcements).toEqual(['Conversa respondida. Ela continua no diário.'])
 
     await pressOn(screen, 'Desfazer')
     expect(await repositories.entries.byId(pending.id)).toEqual(pending)
@@ -330,7 +332,7 @@ describe('mark as replied', () => {
     const { pending } = await createExamples()
     const screen = await openEntry(pending.id)
     await pressOn(screen, 'Sexta-feira, 25 de dezembro')
-    const { minimumDate, maximumDate, onValueChange } = aberturas[0]!
+    const { minimumDate, maximumDate, onValueChange } = openCalls[0]!
     expect(minimumDate!.toDateString()).toBe(new Date(2026, 11, 10).toDateString())
     expect(maximumDate.toDateString()).toBe(new Date(2026, 11, 25).toDateString())
     await act(async () => onValueChange(null, new Date(2026, 11, 14)))
@@ -344,14 +346,14 @@ describe('mark as replied', () => {
     const { pending } = await createExamples()
     const screen = await openEntry(pending.id)
     vi.setSystemTime(new Date(2026, 11, 26, 8))
-    await act(async () => mudarEstadoDoApp('active'))
-    achar(screen, 'Pressable', 'Sábado, 26 de dezembro')
+    await act(async () => changeAppState('active'))
+    find(screen, 'Pressable', 'Sábado, 26 de dezembro')
   })
 
   it('two quick presses create only one version', async () => {
     const { pending } = await createExamples()
     const screen = await openEntry(pending.id)
-    const mark = achar(screen, 'Pressable', 'Marcar como respondida').props.onPress as () => void
+    const mark = find(screen, 'Pressable', 'Marcar como respondida').props.onPress as () => void
     await act(async () => {
       mark()
       mark()
@@ -365,10 +367,10 @@ describe('mark as replied', () => {
     const screen = await openEntry(pending.id)
     vi.spyOn(repositories.entries, 'edit').mockRejectedValueOnce(new Error('full'))
     await pressOn(screen, 'Marcar como respondida')
-    expect(textoDe(screen)).toContain('Não foi possível marcar agora.')
+    expect(textOf(screen)).toContain('Não foi possível marcar agora.')
     expect(has(screen, 'Aguardando resposta')).toBe(true)
     await pressOn(screen, 'Marcar como respondida')
-    expect(textoDe(screen)).not.toContain('Não foi possível marcar agora.')
+    expect(textOf(screen)).not.toContain('Não foi possível marcar agora.')
     expect(await repositories.entries.byId(pending.id)).toMatchObject({
       repliedOn: '2026-12-25',
     })
@@ -377,22 +379,24 @@ describe('mark as replied', () => {
 
 describe.each(['light', 'dark'] as const)('%s mode', (scheme) => {
   it.each([false, true])('AA contrast and touch targets, pressed: %s', async (pressed) => {
-    sistema.modo = scheme
+    fakeSystem.scheme = scheme
     const { pending } = await createExamples()
     const diary = await openDiary()
     await pressOn(diary, 'Aguardando resposta')
     const details = await openEntry(pending.id)
     for (const screen of [diary, details]) {
-      for (const text of todos(screen, 'Text')) {
-        const color = estiloDe(text).color as string
-        expect(contraste(color, fundoDe(text, pressed)), textoDe(text)).toBeGreaterThanOrEqual(4.5)
+      for (const text of findAll(screen, 'Text')) {
+        const color = styleOf(text).color as string
+        expect(contrast(color, backgroundOf(text, pressed)), textOf(text)).toBeGreaterThanOrEqual(
+          4.5,
+        )
       }
-      for (const icon of todos(screen, 'Svg')) {
+      for (const icon of findAll(screen, 'Svg')) {
         const color = icon.props.stroke as string
-        expect(contraste(color, fundoDe(icon, pressed)), 'ícone').toBeGreaterThanOrEqual(3)
+        expect(contrast(color, backgroundOf(icon, pressed)), 'ícone').toBeGreaterThanOrEqual(3)
       }
-      for (const target of todos(screen, 'Pressable').filter((node) => !ehVeu(node))) {
-        expect(estiloDe(target).minHeight, textoDe(target)).toBeGreaterThanOrEqual(48)
+      for (const target of findAll(screen, 'Pressable').filter((node) => !isVeil(node))) {
+        expect(styleOf(target).minHeight, textOf(target)).toBeGreaterThanOrEqual(48)
       }
     }
   })

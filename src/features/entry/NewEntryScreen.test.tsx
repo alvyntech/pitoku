@@ -5,19 +5,19 @@ import { act, useEffect, useState } from 'react'
 import type { TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { contraste } from '../../../tests/helpers/contrast'
-import { aberturas } from '../../../tests/helpers/datetimepicker'
-import { fundoDe } from '../../../tests/helpers/background'
-import { Platform, sistema } from '../../../tests/helpers/react-native'
+import { contrast } from '../../../tests/helpers/contrast'
+import { openCalls } from '../../../tests/helpers/datetimepicker'
+import { backgroundOf } from '../../../tests/helpers/background'
+import { Platform, fakeSystem } from '../../../tests/helpers/react-native'
 import {
-  achar,
-  estiloDe,
-  nomeDe,
-  opcoesDe,
-  renderizar,
-  textoDe,
-  tocar,
-  todos,
+  find,
+  styleOf,
+  nameOf,
+  optionsOf,
+  render,
+  textOf,
+  press,
+  findAll,
 } from '../../../tests/helpers/render'
 import type { Connection } from '@/data/database/connection'
 import { testConnection } from '@/data/database/test-connection'
@@ -92,8 +92,8 @@ beforeEach(async () => {
   await relaunchApp()
   await repositories.profiles.create({ nickname: 'Léo', grade: 8, region: 'br' })
   app.request = {}
-  aberturas.length = 0
-  Object.assign(sistema, { modo: 'light', alertas: [], focos: [], anuncios: [] })
+  openCalls.length = 0
+  Object.assign(fakeSystem, { scheme: 'light', alerts: [], focuses: [], announcements: [] })
   Platform.OS = 'ios'
 })
 afterEach(() => {
@@ -116,7 +116,7 @@ function Stack() {
 
 async function open(type?: string, date?: string) {
   app.request = { type, date }
-  const screen = await renderizar(
+  const screen = await render(
     <RegionProvider>
       <Stack />
     </RegionProvider>,
@@ -125,30 +125,30 @@ async function open(type?: string, date?: string) {
   return screen
 }
 const pressOn = async (screen: TestInstance, name: string) => {
-  await tocar(screen, 'Pressable', name)
+  await press(screen, 'Pressable', name)
   await wait()
 }
 const write = async (screen: TestInstance, field: string, text: string) => {
   await act(async () =>
-    (achar(screen, 'TextInput', field).props.onChangeText as (value: string) => void)(text),
+    (find(screen, 'TextInput', field).props.onChangeText as (value: string) => void)(text),
   )
   await wait()
 }
 const select = async (screen: TestInstance, field: string, option: string, before?: string) => {
   await pressOn(screen, `${before ?? 'Não informado'}. ${field}`)
-  await pressOn(todos(screen, 'Modal')[0]!, option)
-  expect(todos(screen, 'Modal')).toEqual([])
+  await pressOn(findAll(screen, 'Modal')[0]!, option)
+  expect(findAll(screen, 'Modal')).toEqual([])
 }
 const save = (screen: TestInstance) => pressOn(screen, 'Guardar no diário')
 const answer = (label: string) =>
   act(async () => {
-    const button = sistema.alertas.at(-1)!.botoes.find(({ text }) => text === label)
+    const button = fakeSystem.alerts.at(-1)!.buttons.find(({ text }) => text === label)
     if (!button) throw new Error(`Sem a resposta “${label}”`)
     button.onPress?.()
   })
 const saved = () => repositories.entries.list('id-1')
 const draft = () => repositories.drafts.load('id-1')
-const fields = (screen: TestInstance) => todos(screen, 'TextInput').map(nomeDe)
+const fields = (screen: TestInstance) => findAll(screen, 'TextInput').map(nameOf)
 const empty = {
   note: null,
   role: null,
@@ -173,20 +173,20 @@ describe.each(ENTRY_TYPES)('%s', (type) => {
       params: { saved: list[0]!.id },
     })
     expect(app.prevented).toBe(false)
-    expect(sistema.alertas).toEqual([])
+    expect(fakeSystem.alerts).toEqual([])
   })
 
   it('shows the reminder not to mention other children', async () => {
     const screen = await open(type)
-    const note = todos(screen, 'TextInput').at(-1)!
+    const note = findAll(screen, 'TextInput').at(-1)!
     expect(note.props.accessibilityHint).toBe(REMINDER)
-    achar(screen, 'Text', REMINDER)
+    find(screen, 'Text', REMINDER)
   })
 })
 
 it('coming from Today, opens with the pressed type and date', async () => {
   const screen = await open('stay_home', '2026-12-23')
-  achar(screen, 'Text', 'Pedido para ficar em casa')
+  find(screen, 'Text', 'Pedido para ficar em casa')
   await save(screen)
   expect(await saved()).toMatchObject([{ type: 'stay_home', date: '2026-12-23' }])
 })
@@ -228,14 +228,14 @@ describe('the fields of each type', () => {
   it('hours that are not a number show an error, move the focus to the field and do not save', async () => {
     const screen = await open('short_day')
     await write(screen, 'Horas fora da escola', '30')
-    achar(screen, 'Text', 'Escreva um número de 0 a 24, como 1,5.')
+    find(screen, 'Text', 'Escreva um número de 0 a 24, como 1,5.')
     await save(screen)
-    achar(screen, 'Text', 'Confira as horas fora da escola para guardar.')
-    expect(sistema.focos).toEqual(['Horas fora da escola'])
+    find(screen, 'Text', 'Confira as horas fora da escola para guardar.')
+    expect(fakeSystem.focuses).toEqual(['Horas fora da escola'])
     expect(await saved()).toEqual([])
 
     await write(screen, 'Horas fora da escola', '3')
-    expect(textoDe(screen)).not.toContain('Confira as horas')
+    expect(textOf(screen)).not.toContain('Confira as horas')
     await save(screen)
     expect(await saved()).toMatchObject([{ hoursOut: 3 }])
   })
@@ -256,8 +256,8 @@ describe('the fields of each type', () => {
   it('who took part is a list of roles, with the names used in the region, and can be left blank again', async () => {
     const screen = await open('incident')
     await pressOn(screen, 'Não informado. Quem participou?')
-    const options = opcoesDe(screen)
-    expect(options.map(textoDe)).toEqual([
+    const options = optionsOf(screen)
+    expect(options.map(textOf)).toEqual([
       'Não informado',
       'Professor(a)',
       'Professor(a) do AEE',
@@ -268,7 +268,7 @@ describe('the fields of each type', () => {
       'Colega A',
       'Outro',
     ])
-    await pressOn(todos(screen, 'Modal')[0]!, 'Colega A')
+    await pressOn(findAll(screen, 'Modal')[0]!, 'Colega A')
     await select(screen, 'Quem participou?', 'Não informado', 'Colega A')
     await save(screen)
     expect(await saved()).toMatchObject([{ role: null }])
@@ -276,14 +276,14 @@ describe('the fields of each type', () => {
 
   it('worked: offers the supports of the plan, without the archived ones', async () => {
     const { supports } = repositories
-    expect(textoDe(await open('worked'))).not.toContain('Qual apoio ajudou?')
+    expect(textOf(await open('worked'))).not.toContain('Qual apoio ajudou?')
 
     const visualSchedule = await supports.create('id-1', { text: 'Roteiro visual' })
     await supports.archive((await supports.create('id-1', { text: 'Tempo extra' })).id)
     const screen = await open('worked')
     await pressOn(screen, 'Não informado. Qual apoio ajudou?')
-    expect(textoDe(todos(screen, 'Modal')[0]!)).not.toContain('Tempo extra')
-    await pressOn(todos(screen, 'Modal')[0]!, 'Roteiro visual')
+    expect(textOf(findAll(screen, 'Modal')[0]!)).not.toContain('Tempo extra')
+    await pressOn(findAll(screen, 'Modal')[0]!, 'Roteiro visual')
     await save(screen)
     expect(await saved()).toMatchObject([{ type: 'worked', supportId: visualSchedule.id }])
   })
@@ -292,8 +292,8 @@ describe('the fields of each type', () => {
     Platform.OS = 'android'
     const screen = await open('incident')
     await pressOn(screen, 'Sexta-feira, 25 de dezembro')
-    expect(aberturas[0]!.maximumDate.toDateString()).toBe(new Date(2026, 11, 25).toDateString())
-    await act(async () => aberturas[0]!.onValueChange(null, new Date(2026, 11, 22)))
+    expect(openCalls[0]!.maximumDate.toDateString()).toBe(new Date(2026, 11, 25).toDateString())
+    await act(async () => openCalls[0]!.onValueChange(null, new Date(2026, 11, 22)))
     await save(screen)
     expect(await saved()).toMatchObject([{ date: '2026-12-22' }])
   })
@@ -304,7 +304,7 @@ describe('the fields of each type', () => {
     await write(screen, 'O que vocês conversaram?', 'A turma fez uma pausa.')
     await pressOn(screen, 'Trocar o tipo')
     await pressOn(screen, 'Incidente')
-    expect(achar(screen, 'TextInput', NOTE).props.value).toBe('A turma fez uma pausa.')
+    expect(find(screen, 'TextInput', NOTE).props.value).toBe('A turma fez uma pausa.')
     await save(screen)
     expect((await saved()).map(withoutIds)).toEqual([
       { ...empty, type: 'incident', date: TODAY, note: 'A turma fez uma pausa.' },
@@ -315,7 +315,7 @@ describe('the fields of each type', () => {
 describe('save', () => {
   it('two quick presses save only one entry', async () => {
     const screen = await open('incident')
-    const button = achar(screen, 'Pressable', 'Guardar no diário')
+    const button = find(screen, 'Pressable', 'Guardar no diário')
     await act(async () => {
       ;(button.props.onPress as () => void)()
       ;(button.props.onPress as () => void)()
@@ -329,7 +329,7 @@ describe('save', () => {
     await repositories.entries.create('id-1', { type: 'full_day', date: TODAY })
     const screen = await open('full_day')
     await save(screen)
-    achar(screen, 'Text', 'Este dia já está no diário como dia completo.')
+    find(screen, 'Text', 'Este dia já está no diário como dia completo.')
     expect(await saved()).toHaveLength(1)
     expect(app.dismissTo).not.toHaveBeenCalled()
   })
@@ -341,8 +341,8 @@ describe('save', () => {
       "CREATE TRIGGER failure BEFORE INSERT ON entry BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
     )
     await save(screen)
-    expect(textoDe(screen)).toContain('Não foi possível guardar agora.')
-    expect(achar(screen, 'TextInput', NOTE).props.value).toBe('O sinal tocou.')
+    expect(textOf(screen)).toContain('Não foi possível guardar agora.')
+    expect(find(screen, 'TextInput', NOTE).props.value).toBe('O sinal tocou.')
     expect(await draft()).toMatchObject({ note: 'O sinal tocou.' })
     expect(app.prevented).toBe(true)
 
@@ -365,7 +365,7 @@ describe('when the app is forced to close', () => {
     expect(before).toHaveLength(1)
     expect(await saved()).toEqual(before)
     // O que já está no diário não volta como rascunho.
-    expect(textoDe(await open('chat'))).not.toContain('Você já tinha começado')
+    expect(textOf(await open('chat'))).not.toContain('Você já tinha começado')
   })
 
   it('the draft comes back as it was, even after pressing another type, and can be saved', async () => {
@@ -377,12 +377,12 @@ describe('when the app is forced to close', () => {
     await relaunchApp()
 
     const other = await open('incident')
-    expect(textoDe(other)).toContain('Você já tinha começado este registro.')
-    achar(other, 'Text', 'Dia encurtado')
-    achar(other, 'Pressable', 'Quarta-feira, 23 de dezembro')
-    achar(other, 'Pressable', 'Direção. Quem participou?')
-    expect(achar(other, 'TextInput', 'Horas fora da escola').props.value).toBe('1,')
-    expect(achar(other, 'TextInput', 'Observação').props.value).toBe('A escola ligou e ')
+    expect(textOf(other)).toContain('Você já tinha começado este registro.')
+    find(other, 'Text', 'Dia encurtado')
+    find(other, 'Pressable', 'Quarta-feira, 23 de dezembro')
+    find(other, 'Pressable', 'Direção. Quem participou?')
+    expect(find(other, 'TextInput', 'Horas fora da escola').props.value).toBe('1,')
+    expect(find(other, 'TextInput', 'Observação').props.value).toBe('A escola ligou e ')
     expect(app.prevented).toBe(true)
 
     await save(other)
@@ -404,8 +404,8 @@ describe('when the app is forced to close', () => {
     await pressOn(screen, 'Começar outro')
     await answer('Começar outro')
     await wait()
-    expect(achar(screen, 'TextInput', NOTE).props.value).toBe('')
-    expect(textoDe(screen)).not.toContain('Você já tinha começado')
+    expect(find(screen, 'TextInput', NOTE).props.value).toBe('')
+    expect(textOf(screen)).not.toContain('Você já tinha começado')
     expect(await draft()).toBeNull()
   })
 
@@ -413,7 +413,7 @@ describe('when the app is forced to close', () => {
     const screen = await open('incident')
     for (const text of ['O', 'O s', 'O sinal', 'O sinal tocou']) {
       await act(async () =>
-        (achar(screen, 'TextInput', NOTE).props.onChangeText as (value: string) => void)(text),
+        (find(screen, 'TextInput', NOTE).props.onChangeText as (value: string) => void)(text),
       )
     }
     await wait()
@@ -429,15 +429,15 @@ describe('when the app is forced to close', () => {
     const screen = await open('incident')
     for (const attempt of [1, 2]) {
       expect(load).toHaveBeenCalledTimes(attempt)
-      achar(screen, 'Text', 'Não foi possível abrir o novo registro agora. Nada foi apagado.')
+      find(screen, 'Text', 'Não foi possível abrir o novo registro agora. Nada foi apagado.')
       expect(fields(screen)).toEqual([])
-      expect(textoDe(screen)).not.toContain('Guardar no diário')
+      expect(textOf(screen)).not.toContain('Guardar no diário')
       await pressOn(screen, 'Tentar de novo')
     }
 
-    expect(textoDe(screen)).not.toContain('Não foi possível')
-    expect(textoDe(screen)).toContain('Você já tinha começado este registro.')
-    expect(achar(screen, 'TextInput', 'O que vocês conversaram?').props.value).toBe(
+    expect(textOf(screen)).not.toContain('Não foi possível')
+    expect(textOf(screen)).toContain('Você já tinha começado este registro.')
+    expect(find(screen, 'TextInput', 'O que vocês conversaram?').props.value).toBe(
       'Texto longo antigo',
     )
     expect(await draft()).toMatchObject({ type: 'chat', note: 'Texto longo antigo' })
@@ -455,7 +455,7 @@ describe('when the app is forced to close', () => {
     const other = await open()
     await pressOn(other, 'Trocar o tipo')
     await pressOn(other, 'Dia encurtado')
-    expect(achar(other, 'TextInput', 'Horas fora da escola').props.value).toBe('1,5')
+    expect(find(other, 'TextInput', 'Horas fora da escola').props.value).toBe('1,5')
   })
 })
 
@@ -467,7 +467,7 @@ describe('leave', () => {
       await write(screen, NOTE, text)
       await pressOn(screen, 'Fechar')
       expect(app.leave).toHaveBeenCalledOnce()
-      expect(sistema.alertas).toEqual([])
+      expect(fakeSystem.alerts).toEqual([])
       expect(await draft()).toBeNull()
     },
   )
@@ -490,7 +490,7 @@ describe('leave', () => {
       await wait()
 
       expect(app.leave).toHaveBeenCalledOnce()
-      expect(sistema.alertas).toEqual([])
+      expect(fakeSystem.alerts).toEqual([])
       expect(await draft()).toBeNull()
     },
   )
@@ -506,13 +506,13 @@ describe('leave', () => {
     const screen = await open('incident')
     await write(screen, NOTE, 'Exemplo inventado')
     await pressOn(screen, 'Fechar')
-    expect(sistema.alertas).toMatchObject([{ title: 'Sair sem guardar?' }])
+    expect(fakeSystem.alerts).toMatchObject([{ title: 'Sair sem guardar?' }])
 
     await answer('Continuar escrevendo')
 
     expect(app.leave).not.toHaveBeenCalled()
     expect(app.prevented).toBe(true)
-    expect(achar(screen, 'TextInput', NOTE).props.value).toBe('Exemplo inventado')
+    expect(find(screen, 'TextInput', NOTE).props.value).toBe('Exemplo inventado')
     expect(await draft()).toMatchObject({ note: 'Exemplo inventado' })
   })
 
@@ -537,19 +537,19 @@ describe('leave', () => {
     expect(app.turnOff.mock.invocationCallOrder[0]).toBeLessThan(
       app.dismissTo.mock.invocationCallOrder[0]!,
     )
-    expect(sistema.alertas).toEqual([])
+    expect(fakeSystem.alerts).toEqual([])
   })
 })
 
 it.each(['light', 'dark'] as const)('AA contrast in %s mode', async (scheme) => {
-  sistema.modo = scheme
+  fakeSystem.scheme = scheme
   await write(await open('short_day'), 'Horas fora da escola', '99')
   const screen = await open()
   await save(screen)
   for (const pressed of [false, true]) {
-    for (const text of todos(screen, 'Text')) {
-      const color = estiloDe(text).color as string
-      expect(contraste(color, fundoDe(text, pressed)), textoDe(text)).toBeGreaterThanOrEqual(4.5)
+    for (const text of findAll(screen, 'Text')) {
+      const color = styleOf(text).color as string
+      expect(contrast(color, backgroundOf(text, pressed)), textOf(text)).toBeGreaterThanOrEqual(4.5)
     }
   }
 })

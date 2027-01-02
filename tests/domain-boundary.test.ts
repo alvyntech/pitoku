@@ -2,21 +2,21 @@ import { fileURLToPath } from 'node:url'
 import { ESLint } from 'eslint'
 import { describe, expect, it } from 'vitest'
 
-const raiz = fileURLToPath(new URL('..', import.meta.url))
-const eslint = new ESLint({ cwd: raiz })
+const root = fileURLToPath(new URL('..', import.meta.url))
+const eslint = new ESLint({ cwd: root })
 
-const REGRAS_DA_FRONTEIRA = [
+const BOUNDARY_RULES = [
   'no-restricted-imports',
   'import/no-restricted-paths',
   'no-restricted-syntax',
 ]
 
-async function violacoes(codigo: string, arquivo: string) {
-  const [resultado] = await eslint.lintText(codigo, { filePath: `${raiz}${arquivo}` })
-  if (!resultado) throw new Error(`O ESLint ignorou ${arquivo}`)
-  const fatal = resultado.messages.find((mensagem) => mensagem.fatal)
+async function violations(code: string, file: string) {
+  const [result] = await eslint.lintText(code, { filePath: `${root}${file}` })
+  if (!result) throw new Error(`ESLint ignored ${file}`)
+  const fatal = result.messages.find((message) => message.fatal)
   if (fatal) throw new Error(fatal.message)
-  return resultado.messages.filter(({ ruleId }) => REGRAS_DA_FRONTEIRA.includes(ruleId ?? ''))
+  return result.messages.filter(({ ruleId }) => BOUNDARY_RULES.includes(ruleId ?? ''))
 }
 
 describe('src/domain/', { timeout: 60_000 }, () => {
@@ -24,56 +24,64 @@ describe('src/domain/', { timeout: 60_000 }, () => {
     ['React', "import { useState } from 'react'\nuseState()"],
     ['React Native', "import { Platform } from 'react-native'\nPlatform.OS"],
     ['Expo', "import * as SQLite from 'expo-sqlite'\nSQLite.openDatabaseSync('x')"],
-    ['subcaminho de pacote', "import { drizzle } from 'drizzle-orm/expo-sqlite'\ndrizzle()"],
-    ['só o tipo', "import type { ReactNode } from 'react'\nexport type X = ReactNode"],
-    ['reexportação', "export { useState } from 'react'"],
-    ['import dinâmico', "export const x = () => import('react')"],
+    ['package subpath', "import { drizzle } from 'drizzle-orm/expo-sqlite'\ndrizzle()"],
+    ['type only', "import type { ReactNode } from 'react'\nexport type X = ReactNode"],
+    ['re-export', "export { useState } from 'react'"],
+    ['dynamic import', "export const x = () => import('react')"],
     ['require', "export const x = require('react')"],
-    ['tipo por import()', "export type X = import('react').ReactNode"],
-    ['telas pelo atalho', "import { TelaHoje } from '@/features/hoje/TelaHoje'\nTelaHoje"],
-    ['dados pelo atalho', "import { banco } from '@/data/banco'\nbanco"],
+    ['type through import()', "export type X = import('react').ReactNode"],
     [
-      'caminho relativo',
-      "import { TodayScreen } from '../features/today/TodayScreen'\nTodayScreen",
+      'screens through the alias',
+      "import { TodayScreen } from '@/features/today/TodayScreen'\nTodayScreen",
     ],
-  ])('recusa %s', async (_caso, codigo) => {
-    expect(await violacoes(codigo, 'src/domain/exemplo.ts')).not.toEqual([])
+    [
+      'data through the alias',
+      "import { openDatabase } from '@/data/database/database'\nopenDatabase",
+    ],
+    ['relative path', "import { TodayScreen } from '../features/today/TodayScreen'\nTodayScreen"],
+  ])('rejects %s', async (_testCase, code) => {
+    expect(await violations(code, 'src/domain/example.ts')).not.toEqual([])
   })
 
-  it('recusa JSX', async () => {
-    expect(await violacoes('export const x = <a />', 'src/domain/exemplo.tsx')).not.toEqual([])
+  it('rejects JSX', async () => {
+    expect(await violations('export const x = <a />', 'src/domain/example.tsx')).not.toEqual([])
   })
 
-  it('aceita o próprio domínio', async () => {
-    const codigo =
-      "import { a } from './a'\nimport { b } from '@/domain/b'\nexport const x = [a, b]"
-    expect(await violacoes(codigo, 'src/domain/pasta/exemplo.ts')).toEqual([])
+  it('accepts the domain itself', async () => {
+    const code = "import { a } from './a'\nimport { b } from '@/domain/b'\nexport const x = [a, b]"
+    expect(await violations(code, 'src/domain/folder/example.ts')).toEqual([])
   })
 
-  it('aceita o Vitest só nos testes', async () => {
-    const codigo = "import { it } from 'vitest'\nit('x', () => {})"
-    expect(await violacoes(codigo, 'src/domain/exemplo.test.ts')).toEqual([])
-    expect(await violacoes(codigo, 'src/domain/exemplo.ts')).not.toEqual([])
+  it('accepts Vitest only in tests', async () => {
+    const code = "import { it } from 'vitest'\nit('x', () => {})"
+    expect(await violations(code, 'src/domain/example.test.ts')).toEqual([])
+    expect(await violations(code, 'src/domain/example.ts')).not.toEqual([])
   })
 
-  it('recusa o React também nos testes', async () => {
-    const codigo = "import { useState } from 'react'\nuseState()"
-    expect(await violacoes(codigo, 'src/domain/exemplo.test.ts')).not.toEqual([])
+  it('rejects React in tests too', async () => {
+    const code = "import { useState } from 'react'\nuseState()"
+    expect(await violations(code, 'src/domain/example.test.ts')).not.toEqual([])
   })
 
   it.each([
-    ['telas pelo atalho', "import { TelaHoje } from '@/features/hoje/TelaHoje'\nTelaHoje"],
     [
-      'telas pelo caminho relativo',
+      'screens through the alias',
+      "import { TodayScreen } from '@/features/today/TodayScreen'\nTodayScreen",
+    ],
+    [
+      'screens through the relative path',
       "import { TodayScreen } from '../features/today/TodayScreen'\nTodayScreen",
     ],
-    ['dados pelo atalho', "import { banco } from '@/data/banco'\nbanco"],
-  ])('recusa %s também nos testes', async (_caso, codigo) => {
-    expect(await violacoes(codigo, 'src/domain/exemplo.test.ts')).not.toEqual([])
+    [
+      'data through the alias',
+      "import { openDatabase } from '@/data/database/database'\nopenDatabase",
+    ],
+  ])('rejects %s in tests too', async (_testCase, code) => {
+    expect(await violations(code, 'src/domain/example.test.ts')).not.toEqual([])
   })
 })
 
-it('não atinge o resto do código', { timeout: 60_000 }, async () => {
-  const codigo = "import { useState } from 'react'\nuseState()"
-  expect(await violacoes(codigo, 'src/features/hoje/exemplo.ts')).toEqual([])
+it('does not affect the rest of the code', { timeout: 60_000 }, async () => {
+  const code = "import { useState } from 'react'\nuseState()"
+  expect(await violations(code, 'src/features/today/example.ts')).toEqual([])
 })

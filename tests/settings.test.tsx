@@ -10,29 +10,29 @@ import { COLORS } from '@/design-system/tokens'
 import { SettingsScreen } from '@/features/settings/SettingsScreen'
 import { ComponentsScreen } from '@/features/components/ComponentsScreen'
 import { useProfile } from '@/features/profile/ProfileGate'
-import { contraste } from './helpers/contrast'
-import { fundoDe } from './helpers/background'
-import { mudarModoDoAparelho, mudarMovimentoDoAparelho, sistema } from './helpers/react-native'
+import { contrast } from './helpers/contrast'
+import { backgroundOf } from './helpers/background'
+import { changeDeviceScheme, changeDeviceMotion, fakeSystem } from './helpers/react-native'
 import {
-  achar,
-  desmontarTudo,
-  estaMarcada,
-  estiloDe,
-  renderizar,
-  textoDe,
-  tocar,
-  todos,
+  find,
+  unmountAll,
+  isChecked,
+  styleOf,
+  render,
+  textOf,
+  press,
+  findAll,
 } from './helpers/render'
 
 // O app inteiro sobre um SQLite de verdade. A abertura cifrada, a navegação e o disco são de mentira.
-const aparelho = vi.hoisted(() => ({
-  banco: undefined as unknown,
-  Telas: (): React.ReactNode => null,
-  disco: new Map<string, string>(),
-  discoCheio: false,
-  montagens: 0,
+const device = vi.hoisted(() => ({
+  database: undefined as unknown,
+  Screens: (): React.ReactNode => null,
+  disk: new Map<string, string>(),
+  diskFull: false,
+  mounts: 0,
 }))
-const ARQUIVO = '/app/SQLite/pitoku.appearance.json'
+const FILE = '/app/SQLite/pitoku.appearance.json'
 
 vi.mock('expo-sqlite', () => ({ defaultDatabaseDirectory: '/app/SQLite' }))
 vi.mock('expo-file-system', () => ({
@@ -40,31 +40,31 @@ vi.mock('expo-file-system', () => ({
     constructor(readonly uri: string) {}
   },
   File: class {
-    readonly caminho: string
-    constructor(pasta: { uri: string }, nome: string) {
-      this.caminho = `${pasta.uri.replace('file://', '')}/${nome}`
+    readonly path: string
+    constructor(folder: { uri: string }, name: string) {
+      this.path = `${folder.uri.replace('file://', '')}/${name}`
     }
     get exists() {
-      return aparelho.disco.has(this.caminho)
+      return device.disk.has(this.path)
     }
     create() {
-      if (aparelho.discoCheio) throw new Error('disco cheio')
-      aparelho.disco.set(this.caminho, '')
+      if (device.diskFull) throw new Error('disk full')
+      device.disk.set(this.path, '')
     }
     textSync() {
-      const conteudo = aparelho.disco.get(this.caminho)
-      if (conteudo === undefined) throw new Error('não existe')
-      return conteudo
+      const content = device.disk.get(this.path)
+      if (content === undefined) throw new Error('does not exist')
+      return content
     }
-    writeSync(conteudo: string) {
-      if (aparelho.discoCheio) throw new Error('disco cheio')
-      aparelho.disco.set(this.caminho, conteudo)
+    writeSync(content: string) {
+      if (device.diskFull) throw new Error('disk full')
+      device.disk.set(this.path, content)
     }
   },
 }))
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' }))
 vi.mock('@/data/database/database', () => ({
-  openDatabase: async () => ({ type: 'open', database: aparelho.banco }),
+  openDatabase: async () => ({ type: 'open', database: device.database }),
 }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
@@ -72,7 +72,7 @@ vi.mock('expo-router', () => ({
   DefaultTheme: { colors: {} },
   Stack: Object.assign(
     ({ screenOptions }: { screenOptions: object }) =>
-      createElement('Stack', screenOptions, createElement(aparelho.Telas)),
+      createElement('Stack', screenOptions, createElement(device.Screens)),
     { Screen: () => null },
   ),
   ThemeProvider: ({ children }: { children: React.ReactNode }) =>
@@ -80,25 +80,25 @@ vi.mock('expo-router', () => ({
   useRouter: () => ({ canGoBack: () => true, back: () => {}, navigate: () => {} }),
 }))
 
-let conexao: Connection
+let connection: Connection
 
 /** Uma tela que ficou aberta por baixo de Ajustes. */
-function OutraTela() {
-  const { nickname: apelido, grade: anoEscolar } = useProfile()
-  return createElement('OutraTela', { apelido, anoEscolar, ref: contarMontagem })
+function OtherScreen() {
+  const { nickname, grade } = useProfile()
+  return createElement('OtherScreen', { nickname, grade, ref: countMount })
 }
-const contarMontagem = (no: unknown) => void (no && aparelho.montagens++)
+const countMount = (node: unknown) => void (node && device.mounts++)
 
-function Telas() {
+function Screens() {
   return (
     <>
-      <OutraTela />
+      <OtherScreen />
       <SettingsScreen />
     </>
   )
 }
 
-function AjustesEComponentes() {
+function SettingsAndComponents() {
   return (
     <>
       <SettingsScreen />
@@ -108,249 +108,249 @@ function AjustesEComponentes() {
 }
 
 beforeEach(async () => {
-  conexao = testConnection()
-  await migrate(conexao)
-  await conexao.runAsync(
+  connection = testConnection()
+  await migrate(connection)
+  await connection.runAsync(
     "INSERT INTO profile (id, nickname, grade, region, created_at) VALUES ('p1', 'Léo', 8, 'br', '2026-03-10T15:00:00.000Z')",
     [],
   )
-  aparelho.banco = conexao
-  aparelho.disco.clear()
-  Object.assign(aparelho, { discoCheio: false, montagens: 0 })
-  aparelho.Telas = Telas
-  Object.assign(sistema, {
-    modo: 'light',
-    modoFixado: 'auto',
-    reduzirMovimento: false,
-    alertas: [],
-    focos: [],
+  device.database = connection
+  device.disk.clear()
+  Object.assign(device, { diskFull: false, mounts: 0 })
+  device.Screens = Screens
+  Object.assign(fakeSystem, {
+    scheme: 'light',
+    forcedScheme: 'auto',
+    reduceMotion: false,
+    alerts: [],
+    focuses: [],
   })
 })
 
-afterEach(desmontarTudo)
+afterEach(unmountAll)
 
 // O banco de teste responde em outra volta do laço de eventos.
-const esperar = () => act(async () => new Promise<void>((seguir) => setTimeout(seguir, 20)))
+const wait = () => act(async () => new Promise<void>((resolve) => setTimeout(resolve, 20)))
 
-async function abrirApp() {
-  const app = await renderizar(<Layout />)
-  await esperar()
+async function openApp() {
+  const app = await render(<Layout />)
+  await wait()
   return app
 }
 
-const corDoTitulo = (app: TestInstance) => estiloDe(achar(app, 'Text', 'Ajustes')).color
-const animacao = (app: TestInstance) => todos(app, 'Stack')[0]!.props.animation
-const marcadas = (app: TestInstance) =>
-  todos(app, 'Pressable')
-    .filter(estaMarcada)
-    .map((no) => textoDe(todos(no, 'Text')[0]!))
-const perfilGuardado = () =>
-  conexao.getFirstAsync('SELECT nickname, grade, region FROM profile', [])
-const escrever = (app: TestInstance, texto: string) =>
+const titleColor = (app: TestInstance) => styleOf(find(app, 'Text', 'Ajustes')).color
+const animation = (app: TestInstance) => findAll(app, 'Stack')[0]!.props.animation
+const checked = (app: TestInstance) =>
+  findAll(app, 'Pressable')
+    .filter(isChecked)
+    .map((node) => textOf(findAll(node, 'Text')[0]!))
+const savedProfile = () =>
+  connection.getFirstAsync('SELECT nickname, grade, region FROM profile', [])
+const write = (app: TestInstance, text: string) =>
   act(async () =>
-    (achar(app, 'TextInput', 'Apelido').props.onChangeText as (valor: string) => void)(texto),
+    (find(app, 'TextInput', 'Apelido').props.onChangeText as (value: string) => void)(text),
   )
 
-describe('modo claro ou escuro', () => {
-  it('sem escolha, segue o aparelho, mesmo quando ele muda com o app aberto', async () => {
-    const app = await abrirApp()
-    expect(marcadas(app)).toEqual(['Como no aparelho', 'Como no aparelho'])
-    expect(corDoTitulo(app)).toBe(COLORS.light.text)
-    await act(async () => mudarModoDoAparelho('dark'))
-    expect(corDoTitulo(app)).toBe(COLORS.dark.text)
+describe('light or dark mode', () => {
+  it('with no choice, follows the device, even when it changes with the app open', async () => {
+    const app = await openApp()
+    expect(checked(app)).toEqual(['Como no aparelho', 'Como no aparelho'])
+    expect(titleColor(app)).toBe(COLORS.light.text)
+    await act(async () => changeDeviceScheme('dark'))
+    expect(titleColor(app)).toBe(COLORS.dark.text)
   })
 
-  it('fixado, vale na hora, não muda com o aparelho e continua ao reabrir', async () => {
-    const app = await abrirApp()
-    await tocar(app, 'Pressable', 'Sempre escuro')
-    expect(corDoTitulo(app)).toBe(COLORS.dark.text)
-    expect(aparelho.montagens).toBe(1)
+  it('when fixed, applies at once, does not change with the device and stays after reopening', async () => {
+    const app = await openApp()
+    await press(app, 'Pressable', 'Sempre escuro')
+    expect(titleColor(app)).toBe(COLORS.dark.text)
+    expect(device.mounts).toBe(1)
 
-    await act(async () => mudarModoDoAparelho('dark'))
-    await act(async () => mudarModoDoAparelho('light'))
-    expect(corDoTitulo(app)).toBe(COLORS.dark.text)
+    await act(async () => changeDeviceScheme('dark'))
+    await act(async () => changeDeviceScheme('light'))
+    expect(titleColor(app)).toBe(COLORS.dark.text)
 
-    sistema.modoFixado = 'auto' // O sistema esquece quando o app fecha.
-    const reaberto = await abrirApp()
-    expect(corDoTitulo(reaberto)).toBe(COLORS.dark.text)
-    expect(marcadas(reaberto)).toEqual(['Sempre escuro', 'Como no aparelho'])
+    fakeSystem.forcedScheme = 'auto' // O sistema esquece quando o app fecha.
+    const reopened = await openApp()
+    expect(titleColor(reopened)).toBe(COLORS.dark.text)
+    expect(checked(reopened)).toEqual(['Sempre escuro', 'Como no aparelho'])
   })
 
-  it('pode voltar a seguir o aparelho', async () => {
-    const app = await abrirApp()
-    await tocar(app, 'Pressable', 'Sempre escuro')
-    await tocar(
-      todos(app, 'View').find((no) => no.props.accessibilityRole === 'radiogroup')!,
+  it('can go back to following the device', async () => {
+    const app = await openApp()
+    await press(app, 'Pressable', 'Sempre escuro')
+    await press(
+      findAll(app, 'View').find((node) => node.props.accessibilityRole === 'radiogroup')!,
       'Pressable',
       'Como no aparelho',
     )
-    expect(corDoTitulo(app)).toBe(COLORS.light.text)
+    expect(titleColor(app)).toBe(COLORS.light.text)
   })
 
-  it('a tela interna de componentes mostra e muda o mesmo modo', async () => {
-    aparelho.Telas = AjustesEComponentes
-    const app = await abrirApp()
-    await tocar(app, 'Pressable', 'Sempre escuro')
-    expect(marcadas(app)).toEqual(expect.arrayContaining(['Sempre escuro', 'Escuro']))
+  it('the internal components screen shows and changes the same mode', async () => {
+    device.Screens = SettingsAndComponents
+    const app = await openApp()
+    await press(app, 'Pressable', 'Sempre escuro')
+    expect(checked(app)).toEqual(expect.arrayContaining(['Sempre escuro', 'Escuro']))
 
-    await tocar(app, 'Pressable', 'Claro')
-    expect(marcadas(app)).toEqual(expect.arrayContaining(['Sempre claro', 'Claro']))
-    expect(corDoTitulo(app)).toBe(COLORS.light.text)
+    await press(app, 'Pressable', 'Claro')
+    expect(checked(app)).toEqual(expect.arrayContaining(['Sempre claro', 'Claro']))
+    expect(titleColor(app)).toBe(COLORS.light.text)
   })
 })
 
-describe('movimento', () => {
-  it('acompanha o aparelho, mesmo quando ele muda com o app aberto', async () => {
-    const app = await abrirApp()
-    expect(animacao(app)).toBeUndefined()
-    await act(async () => mudarMovimentoDoAparelho(true))
-    expect(animacao(app)).toBe('none')
+describe('motion', () => {
+  it('follows the device, even when it changes with the app open', async () => {
+    const app = await openApp()
+    expect(animation(app)).toBeUndefined()
+    await act(async () => changeDeviceMotion(true))
+    expect(animation(app)).toBe('none')
   })
 
-  it('reduzido só no Pitoku, para telas e folhas na hora e continua ao reabrir', async () => {
-    const app = await abrirApp()
-    await tocar(app, 'Pressable', 'ReduzidoAs telas trocam sem animação.')
-    expect(animacao(app)).toBe('none')
-    await tocar(app, 'Pressable', 'Mudar o ano escolar')
-    expect(todos(app, 'Modal')[0]!.props.animationType).toBe('none')
-    expect(animacao(await abrirApp())).toBe('none')
+  it('reduced only in Pitoku, for screens and sheets, at once, and stays after reopening', async () => {
+    const app = await openApp()
+    await press(app, 'Pressable', 'ReduzidoAs telas trocam sem animação.')
+    expect(animation(app)).toBe('none')
+    await press(app, 'Pressable', 'Mudar o ano escolar')
+    expect(findAll(app, 'Modal')[0]!.props.animationType).toBe('none')
+    expect(animation(await openApp())).toBe('none')
   })
 
-  it('não oferece ligar a animação contra o aparelho', async () => {
-    sistema.reduzirMovimento = true
-    const app = await abrirApp()
-    const [, grupo] = todos(app, 'View').filter((no) => no.props.accessibilityRole === 'radiogroup')
-    for (const opcao of todos(grupo!, 'Pressable')) {
-      await act(async () => (opcao.props.onPress as () => void)())
-      expect(animacao(app)).toBe('none')
+  it('does not offer to turn animation on against the device', async () => {
+    fakeSystem.reduceMotion = true
+    const app = await openApp()
+    const [, group] = findAll(app, 'View').filter(
+      (node) => node.props.accessibilityRole === 'radiogroup',
+    )
+    for (const option of findAll(group!, 'Pressable')) {
+      await act(async () => (option.props.onPress as () => void)())
+      expect(animation(app)).toBe('none')
     }
   })
 })
 
-describe('onde a aparência fica', () => {
-  it('fora do banco, sem nada do perfil', async () => {
-    const app = await abrirApp()
-    await tocar(app, 'Pressable', 'Sempre claro')
-    expect([...aparelho.disco]).toEqual([
-      [ARQUIVO, JSON.stringify({ theme: 'light', motion: 'system' })],
-    ])
+describe('where the appearance is stored', () => {
+  it('outside the database, with nothing from the profile', async () => {
+    const app = await openApp()
+    await press(app, 'Pressable', 'Sempre claro')
+    expect([...device.disk]).toEqual([[FILE, JSON.stringify({ theme: 'light', motion: 'system' })]])
   })
 
-  it('se não der para guardar, vale agora e a tela avisa', async () => {
-    aparelho.discoCheio = true
-    const app = await abrirApp()
-    await tocar(app, 'Pressable', 'Sempre escuro')
-    expect(corDoTitulo(app)).toBe(COLORS.dark.text)
-    expect(textoDe(app)).toContain('não foi possível guardar')
+  it('if it cannot be saved, it applies now and the screen says so', async () => {
+    device.diskFull = true
+    const app = await openApp()
+    await press(app, 'Pressable', 'Sempre escuro')
+    expect(titleColor(app)).toBe(COLORS.dark.text)
+    expect(textOf(app)).toContain('não foi possível guardar')
 
-    aparelho.discoCheio = false
-    await tocar(app, 'Pressable', 'Sempre claro')
-    expect(textoDe(app)).not.toContain('não foi possível guardar')
+    device.diskFull = false
+    await press(app, 'Pressable', 'Sempre claro')
+    expect(textOf(app)).not.toContain('não foi possível guardar')
   })
 
-  it('um arquivo estragado não impede de abrir', async () => {
-    aparelho.disco.set(ARQUIVO, '{"theme":')
-    expect(marcadas(await abrirApp())).toEqual(['Como no aparelho', 'Como no aparelho'])
+  it('a damaged file does not stop the app from opening', async () => {
+    device.disk.set(FILE, '{"theme":')
+    expect(checked(await openApp())).toEqual(['Como no aparelho', 'Como no aparelho'])
   })
 })
 
-describe('perfil', () => {
-  it('o apelido novo aparece na hora em todas as telas, sem refazê-las', async () => {
-    const app = await abrirApp()
-    await tocar(app, 'Pressable', 'Mudar o apelido')
-    await escrever(app, ' Leo ')
-    await tocar(app, 'Pressable', 'Guardar apelido')
-    await esperar()
-    expect(todos(app, 'Modal')).toEqual([])
-    expect(textoDe(app)).toContain('Apelido: Leo')
-    expect(todos(app, 'OutraTela')[0]!.props.apelido).toBe('Leo')
-    expect(aparelho.montagens).toBe(1)
-    expect(await perfilGuardado()).toEqual({ nickname: 'Leo', grade: 8, region: 'br' })
+describe('profile', () => {
+  it('the new nickname shows at once on every screen, without rebuilding them', async () => {
+    const app = await openApp()
+    await press(app, 'Pressable', 'Mudar o apelido')
+    await write(app, ' Leo ')
+    await press(app, 'Pressable', 'Guardar apelido')
+    await wait()
+    expect(findAll(app, 'Modal')).toEqual([])
+    expect(textOf(app)).toContain('Apelido: Leo')
+    expect(findAll(app, 'OtherScreen')[0]!.props.nickname).toBe('Leo')
+    expect(device.mounts).toBe(1)
+    expect(await savedProfile()).toEqual({ nickname: 'Leo', grade: 8, region: 'br' })
   })
 
-  it('sem apelido, diz o que falta e não guarda', async () => {
-    const app = await abrirApp()
-    await tocar(app, 'Pressable', 'Mudar o apelido')
-    await escrever(app, '  ')
-    await tocar(app, 'Pressable', 'Guardar apelido')
-    expect(textoDe(app)).toContain('Escreva um apelido para guardar.')
-    expect(sistema.focos).toEqual(['Apelido'])
-    expect(await perfilGuardado()).toMatchObject({ nickname: 'Léo' })
+  it('without a nickname, says what is missing and does not save', async () => {
+    const app = await openApp()
+    await press(app, 'Pressable', 'Mudar o apelido')
+    await write(app, '  ')
+    await press(app, 'Pressable', 'Guardar apelido')
+    expect(textOf(app)).toContain('Escreva um apelido para guardar.')
+    expect(fakeSystem.focuses).toEqual(['Apelido'])
+    expect(await savedProfile()).toMatchObject({ nickname: 'Léo' })
   })
 
-  it('fechar com o apelido mudado pergunta antes; sem mudança, não', async () => {
-    const app = await abrirApp()
-    await tocar(app, 'Pressable', 'Mudar o apelido')
-    await tocar(app, 'Pressable', 'Fechar')
-    expect(todos(app, 'Modal')).toEqual([])
-    expect(sistema.alertas).toEqual([])
+  it('closing with a changed nickname asks first; without a change, it does not', async () => {
+    const app = await openApp()
+    await press(app, 'Pressable', 'Mudar o apelido')
+    await press(app, 'Pressable', 'Fechar')
+    expect(findAll(app, 'Modal')).toEqual([])
+    expect(fakeSystem.alerts).toEqual([])
 
-    await tocar(app, 'Pressable', 'Mudar o apelido')
-    await escrever(app, 'Bia')
-    await tocar(app, 'Pressable', 'Fechar')
-    expect(sistema.alertas[0]?.title).toBe('Sair sem guardar?')
-    expect(todos(app, 'Modal')).toHaveLength(1)
-    await act(async () => sistema.alertas[0]!.botoes[1]!.onPress!())
-    expect(todos(app, 'Modal')).toEqual([])
-    expect(await perfilGuardado()).toMatchObject({ nickname: 'Léo' })
+    await press(app, 'Pressable', 'Mudar o apelido')
+    await write(app, 'Bia')
+    await press(app, 'Pressable', 'Fechar')
+    expect(fakeSystem.alerts[0]?.title).toBe('Sair sem guardar?')
+    expect(findAll(app, 'Modal')).toHaveLength(1)
+    await act(async () => fakeSystem.alerts[0]!.buttons[1]!.onPress!())
+    expect(findAll(app, 'Modal')).toEqual([])
+    expect(await savedProfile()).toMatchObject({ nickname: 'Léo' })
   })
 
-  it('o ano é guardado no toque', async () => {
-    const app = await abrirApp()
-    await tocar(app, 'Pressable', 'Mudar o ano escolar')
-    await tocar(app, 'Pressable', '9º ano')
-    await esperar()
-    expect(textoDe(app)).toContain('Ano escolar: 9º ano')
-    expect(todos(app, 'OutraTela')[0]!.props.anoEscolar).toBe(9)
-    expect(await perfilGuardado()).toEqual({ nickname: 'Léo', grade: 9, region: 'br' })
+  it('the grade is saved on press', async () => {
+    const app = await openApp()
+    await press(app, 'Pressable', 'Mudar o ano escolar')
+    await press(app, 'Pressable', '9º ano')
+    await wait()
+    expect(textOf(app)).toContain('Ano escolar: 9º ano')
+    expect(findAll(app, 'OtherScreen')[0]!.props.grade).toBe(9)
+    expect(await savedProfile()).toEqual({ nickname: 'Léo', grade: 9, region: 'br' })
   })
 
-  it('se não der para guardar, mantém o de antes e avisa', async () => {
-    await conexao.execAsync(
+  it('if it cannot be saved, keeps the previous one and says so', async () => {
+    await connection.execAsync(
       "CREATE TRIGGER failure BEFORE UPDATE ON profile BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
     )
-    const app = await abrirApp()
-    await tocar(app, 'Pressable', 'Mudar o ano escolar')
-    await tocar(app, 'Pressable', '9º ano')
-    await esperar()
-    expect(textoDe(app)).toContain('Não foi possível guardar o ano agora.')
-    expect(textoDe(app)).toContain('Ano escolar: 8º ano')
+    const app = await openApp()
+    await press(app, 'Pressable', 'Mudar o ano escolar')
+    await press(app, 'Pressable', '9º ano')
+    await wait()
+    expect(textOf(app)).toContain('Não foi possível guardar o ano agora.')
+    expect(textOf(app)).toContain('Ano escolar: 8º ano')
 
-    await tocar(app, 'Pressable', 'Mudar o apelido')
-    await escrever(app, 'Bia')
-    await tocar(app, 'Pressable', 'Guardar apelido')
-    await esperar()
-    expect(textoDe(app)).toContain('O que você escreveu continua aqui.')
-    expect(achar(app, 'TextInput', 'Apelido').props.value).toBe('Bia')
+    await press(app, 'Pressable', 'Mudar o apelido')
+    await write(app, 'Bia')
+    await press(app, 'Pressable', 'Guardar apelido')
+    await wait()
+    expect(textOf(app)).toContain('O que você escreveu continua aqui.')
+    expect(find(app, 'TextInput', 'Apelido').props.value).toBe('Bia')
   })
 
-  it('mostra a localidade sem oferecer uma escolha que não existe', async () => {
-    const app = await abrirApp()
-    expect(textoDe(app)).toContain('Lugar da escola: Brasil · PEI / PAEE')
+  it('shows the region without offering a choice that does not exist', async () => {
+    const app = await openApp()
+    expect(textOf(app)).toContain('Lugar da escola: Brasil · PEI / PAEE')
     expect(
-      todos(app, 'Pressable')
-        .map(textoDe)
-        .filter((texto) => /lugar|localidade|brasil/i.test(texto)),
+      findAll(app, 'Pressable')
+        .map(textOf)
+        .filter((text) => /lugar|localidade|brasil/i.test(text)),
     ).toEqual([])
   })
 })
 
-it('reúne cópia, restauração e apagar tudo, e diz que não há som nem notificação', async () => {
-  const app = await abrirApp()
-  for (const botao of ['Guardar uma cópia', 'Trazer uma cópia', 'Ver como apagar tudo']) {
-    achar(app, 'Pressable', botao)
+it('brings together backup, restore and erase all, and says there are no sounds or notifications', async () => {
+  const app = await openApp()
+  for (const button of ['Guardar uma cópia', 'Trazer uma cópia', 'Ver como apagar tudo']) {
+    find(app, 'Pressable', button)
   }
-  expect(textoDe(app)).toContain('não toca som e não envia notificações')
-  expect(textoDe(app)).not.toContain('Em construção')
+  expect(textOf(app)).toContain('não toca som e não envia notificações')
+  expect(textOf(app)).not.toContain('Em construção')
 })
 
-it.each(['light', 'dark'] as const)('tem contraste AA no modo %s', async (modo) => {
-  sistema.modo = modo
-  const app = await abrirApp()
+it.each(['light', 'dark'] as const)('has AA contrast in %s mode', async (scheme) => {
+  fakeSystem.scheme = scheme
+  const app = await openApp()
   for (const pressed of [false, true]) {
-    for (const texto of todos(app, 'Text')) {
-      const cor = estiloDe(texto).color as string
-      expect(contraste(cor, fundoDe(texto, pressed)), textoDe(texto)).toBeGreaterThanOrEqual(4.5)
+    for (const text of findAll(app, 'Text')) {
+      const color = styleOf(text).color as string
+      expect(contrast(color, backgroundOf(text, pressed)), textOf(text)).toBeGreaterThanOrEqual(4.5)
     }
   }
 })

@@ -10,8 +10,8 @@ import { DiaryScreen } from '@/features/diary/DiaryScreen'
 import { TodayScreen } from '@/features/today/TodayScreen'
 import { PlanScreen } from '@/features/plan/PlanScreen'
 import { MeetingScreen } from '@/features/meeting/MeetingScreen'
-import { renderizar, textoDe, tocar, todos } from './helpers/render'
-import NaoEncontrada from '../app/+not-found'
+import { render, textOf, press, findAll } from './helpers/render'
+import NotFound from '../app/+not-found'
 
 const router = vi.hoisted(() => ({
   canGoBack: vi.fn(),
@@ -23,41 +23,41 @@ vi.mock('expo-router', () => ({
   Redirect: ({ href }: { href: string }) => createElement('Redirect', { href }),
   useRouter: () => router,
   useLocalSearchParams: () => ({}),
-  useFocusEffect: (efeito: () => void) => useEffect(efeito, [efeito]),
+  useFocusEffect: (effect: () => void) => useEffect(effect, [effect]),
 }))
 
 // As abas leem o banco. Cada uma tem o próprio teste.
-const repositorios = vi.hoisted(() => ({
+const repositories = vi.hoisted(() => ({
   entries: { list: async () => [] },
   goals: { list: async () => [] },
   supports: { list: async () => [] },
   reviews: { list: async () => [] },
 }))
-vi.mock('@/features/database/useRepositories', () => ({ useRepositories: () => repositorios }))
+vi.mock('@/features/database/useRepositories', () => ({ useRepositories: () => repositories }))
 vi.mock('@/features/profile/ProfileGate', () => ({
   useProfile: () => ({ id: 'p1', nickname: 'Léo', grade: 8 }),
 }))
 
 beforeEach(() => vi.clearAllMocks())
 
-const raiz = fileURLToPath(new URL('..', import.meta.url))
-const abrir = (Tela: () => React.ReactNode) =>
-  renderizar(
+const root = fileURLToPath(new URL('..', import.meta.url))
+const open = (TestedScreen: () => React.ReactNode) =>
+  render(
     <RegionProvider>
-      <Tela />
+      <TestedScreen />
     </RegionProvider>,
   )
 
 // Cada arquivo em app/ vira um endereço que um link abre. Voz do jovem, Perfis da família e Preparar
 // um e-mail são da fase 2: uma tela nova só entra nesta lista se for da v1.
-it('o app só tem as rotas da v1', () => {
-  const rotas = readdirSync(`${raiz}app`, { recursive: true, encoding: 'utf8' })
-    .filter((arquivo) => arquivo.endsWith('.tsx'))
-    .map((arquivo) => arquivo.replaceAll('\\', '/').replace('.tsx', ''))
-  expect(rotas.sort()).toEqual(
+it('the app only has the v1 routes', () => {
+  const routes = readdirSync(`${root}app`, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.tsx'))
+    .map((file) => file.replaceAll('\\', '/').replace('.tsx', ''))
+  expect(routes.sort()).toEqual(
     [
       ...['_layout', '+not-found', '(tabs)/_layout'],
-      ...TABS.map(({ route: rota }) => `(tabs)/${rota}`),
+      ...TABS.map(({ route }) => `(tabs)/${route}`),
       ...['help', 'settings', 'erase-all', 'weekly-review', 'save-backup'],
       ...['licenses', 'new-entry', 'about', 'restore-backup'],
       ...['entry/[id]', 'entry/[id]/edit'],
@@ -66,16 +66,16 @@ it('o app só tem as rotas da v1', () => {
   )
 })
 
-it('o Expo Router não cria a lista de telas em inglês', () => {
-  const { expo } = JSON.parse(readFileSync(`${raiz}app.json`, 'utf8')) as {
+it('Expo Router does not create the list of screens in English', () => {
+  const { expo } = JSON.parse(readFileSync(`${root}app.json`, 'utf8')) as {
     expo: { plugins: unknown[] }
   }
   expect(expo.plugins).toContainEqual(['expo-router', { sitemap: false }])
 })
 
-it('um endereço que não existe volta ao início', async () => {
-  const tela = await renderizar(<NaoEncontrada />)
-  expect(todos(tela, 'Redirect')[0]?.props.href).toBe('/')
+it('an address that does not exist goes back to the start', async () => {
+  const screen = await render(<NotFound />)
+  expect(findAll(screen, 'Redirect')[0]?.props.href).toBe('/')
 })
 
 it.each([
@@ -83,30 +83,38 @@ it.each([
   ['Diário', DiaryScreen],
   ['Plano escolar', PlanScreen],
   ['Reunião', MeetingScreen],
-])('%s tem o nome como título e abre Ajuda e Ajustes pelo menu', async (titulo, Tela) => {
-  const tela = await abrir(Tela)
-  const titulos = todos(tela, 'Text').filter((no) => no.props.accessibilityRole === 'header')
-  // Depois do nome da tela podem vir os títulos das seções.
-  expect(textoDe(titulos[0]!)).toBe(titulo)
+])(
+  '%s has its name as the title and opens Help and Settings from the menu',
+  async (title, TestedScreen) => {
+    const screen = await open(TestedScreen)
+    const titles = findAll(screen, 'Text').filter(
+      (node) => node.props.accessibilityRole === 'header',
+    )
+    // Depois do nome da tela podem vir os títulos das seções.
+    expect(textOf(titles[0]!)).toBe(title)
 
-  for (const [nome, rota] of [
-    ['Ajuda', '/help'],
-    ['Ajustes', '/settings'],
-  ] as const) {
-    await tocar(tela, 'Pressable', 'Abrir menu')
-    const [menu] = todos(tela, 'Modal')
-    expect(todos(menu!, 'Pressable').map(textoDe).filter(Boolean)).toEqual(['Ajuda', 'Ajustes'])
-    await tocar(menu!, 'Pressable', nome)
-    expect(router.navigate).toHaveBeenLastCalledWith(rota)
-    expect(todos(tela, 'Modal')).toEqual([])
-  }
-})
+    for (const [name, route] of [
+      ['Ajuda', '/help'],
+      ['Ajustes', '/settings'],
+    ] as const) {
+      await press(screen, 'Pressable', 'Abrir menu')
+      const [menu] = findAll(screen, 'Modal')
+      expect(findAll(menu!, 'Pressable').map(textOf).filter(Boolean)).toEqual(['Ajuda', 'Ajustes'])
+      await press(menu!, 'Pressable', name)
+      expect(router.navigate).toHaveBeenLastCalledWith(route)
+      expect(findAll(screen, 'Modal')).toEqual([])
+    }
+  },
+)
 
 it.each([
   [true, 'back'],
   [false, 'replace'],
-] as const)('o botão de voltar sempre tem para onde ir (há histórico: %s)', async (ha, acao) => {
-  router.canGoBack.mockReturnValue(ha)
-  await tocar(await abrir(HelpScreen), 'Pressable', 'Voltar')
-  expect(router[acao]).toHaveBeenCalledOnce()
-})
+] as const)(
+  'the back button always has somewhere to go (has history: %s)',
+  async (hasHistory, action) => {
+    router.canGoBack.mockReturnValue(hasHistory)
+    await press(await open(HelpScreen), 'Pressable', 'Voltar')
+    expect(router[action]).toHaveBeenCalledOnce()
+  },
+)
