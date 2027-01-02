@@ -138,6 +138,7 @@ As credenciais ficam no EAS, nunca no repositório.
 ### App Store
 
 - [ ] Confirmar a resposta de [criptografia](05-fichas-das-lojas.md#criptografia), que já vai no app
+- [ ] [Conferir o arquivo final](../privacidade/bibliotecas.md#o-arquivo-final-do-iphone)
 - [ ] Enviar com `npx eas-cli@latest submit --platform ios`
 - [ ] Conferir que o envio não trouxe pergunta de criptografia nem e-mail da Apple sobre privacidade
 - [ ] Testar primeiro com a equipe, como teste interno
