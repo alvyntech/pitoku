@@ -1,6 +1,8 @@
 import Check from 'lucide-react-native/icons/check'
 import Clock3 from 'lucide-react-native/icons/clock-3'
 import Plus from 'lucide-react-native/icons/plus'
+import Sun from 'lucide-react-native/icons/sun'
+import Trash2 from 'lucide-react-native/icons/trash-2'
 import { useState } from 'react'
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -9,6 +11,8 @@ import { UndoNotice } from '@/design-system/UndoNotice'
 import { Button } from '@/design-system/Button'
 import { TextField } from '@/design-system/TextField'
 import { Card } from '@/design-system/Card'
+import { Group } from '@/design-system/Group'
+import { Row } from '@/design-system/Row'
 import { Tag } from '@/design-system/Tag'
 import { Sheet } from '@/design-system/Sheet'
 import { OptionList } from '@/design-system/OptionList'
@@ -31,6 +35,7 @@ export function ComponentsScreen() {
   const [note, setNote] = useState('')
   const [role, setRole] = useState('Direção')
   const [date, setDate] = useState('2026-12-25')
+  const [waiting, setWaiting] = useState(true)
   const [openSheet, setOpenSheet] = useState(false)
   const [noticeOpen, setNoticeOpen] = useState(true)
 
@@ -133,6 +138,32 @@ export function ComponentsScreen() {
             onSelect={setSupports}
           />
         </Card>
+
+        <AppText variant="section" header>
+          Linhas
+        </AppText>
+        <Group>
+          <Row
+            icon={Sun}
+            name="Aparência"
+            value="Como no aparelho"
+            hint="Abre as opções"
+            onPress={noAction}
+          />
+          <Row icon={Clock3} name="Aguardando resposta" checked={waiting} onChange={setWaiting} />
+          <Row
+            name="Já respondida"
+            checked={!waiting}
+            onChange={(answered) => setWaiting(!answered)}
+          />
+          <Row name="Meio da conversa" value="Agenda ou caderno" />
+          <Row icon={Check} name="Só para ler" />
+          <Row name="Apoio">
+            <Button variant="text" label="Escolher" onPress={noAction} />
+          </Row>
+          <Row icon={Plus} name="Adicionar apoio" onPress={noAction} />
+          <Row danger icon={Trash2} name="Apagar tudo" onPress={noAction} />
+        </Group>
 
         <Card>
           <AppText variant="section" header>

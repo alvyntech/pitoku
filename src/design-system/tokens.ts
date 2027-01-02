@@ -19,6 +19,8 @@ const light = {
   actionDanger: '#b22a3c',
   actionDangerPressed: '#96202f',
   textOnAction: '#ffffff',
+  /** The track of a switch that is on. In dark mode, `action` does not reach 3:1 against the card. */
+  toggle: '#6237e9',
   accent: '#5c32da',
   accentSubtle: '#f0ebff',
   positive: '#067258',
@@ -50,6 +52,7 @@ const dark: Colors = {
   textSecondary: '#b5b4cf',
   separator: '#34334c',
   outline: '#8988a8',
+  toggle: '#8b6cff',
   accent: '#bfabff',
   accentSubtle: '#342958',
   positive: '#80ead2',

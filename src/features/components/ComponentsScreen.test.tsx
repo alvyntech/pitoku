@@ -35,6 +35,7 @@ it('the screen shows all the components', async () => {
   const screen = await openAll()
   expect(findAll(screen, 'TextInput')).toHaveLength(4)
   expect(findAll(screen, 'Modal')).toHaveLength(1)
+  expect(findAll(screen, 'Switch').map(({ props }) => props.value)).toEqual([true, false])
   expect(findAll(screen, 'Pressable').length).toBeGreaterThan(15)
   const states = findAll(screen, 'Pressable').map(({ props }) => props.accessibilityState)
   expect(states).toContainEqual({ disabled: true, busy: false })
@@ -65,6 +66,15 @@ describe.each(['light', 'dark'] as const)('%s mode', (scheme) => {
     for (const icon of findAll(screen, 'Svg')) {
       const color = icon.props.stroke as string
       expect(contrast(color, backgroundOf(icon, pressed)), 'icon').toBeGreaterThanOrEqual(3)
+    }
+    for (const toggle of findAll(screen, 'Switch')) {
+      const { value, trackColor } = toggle.props as {
+        value: boolean
+        trackColor: Record<string, string>
+      }
+      const track = trackColor[String(value)]!
+      expect(contrast(track, backgroundOf(toggle, pressed)), 'track').toBeGreaterThanOrEqual(3)
+      expect(contrast('#ffffff', track), 'thumb').toBeGreaterThanOrEqual(3)
     }
     for (const field of findAll(screen, 'TextInput')) {
       const { color, backgroundColor, borderColor } = styleOf(field) as Record<string, string>

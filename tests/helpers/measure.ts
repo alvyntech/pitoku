@@ -225,6 +225,8 @@ export function measure(
       apply(node, { width: instance.props.width, height: instance.props.height })
       return node
     }
+    // The system draws it. This is the largest size, on iOS 26.
+    if (instance.type === 'Switch') apply(node, { width: 63, height: 28 })
     const style = styleOf(instance)
     if (instance.type === 'Text') {
       apply(node, style)

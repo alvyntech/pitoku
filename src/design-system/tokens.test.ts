@@ -15,7 +15,7 @@ const TEXTS: [Color, Color[]][] = [
   ['textOnAction', ['action', 'actionPressed', 'actionDanger', 'actionDangerPressed']],
   ['positive', ['positiveSubtle', 'card']],
   ['waiting', ['waitingSubtle', 'card']],
-  ['danger', ['background', 'card', 'subtle']],
+  ['danger', ['background', 'card', 'subtle', 'accentSubtle']],
   ['textOnNotice', ['notice', 'noticePressed']],
   ['accentOnNotice', ['notice', 'noticePressed']],
 ]
@@ -24,6 +24,9 @@ const TEXTS: [Color, Color[]][] = [
 const CONTROLS: [Color, Color[]][] = [
   ['outline', ['background', 'card', 'subtle', 'accentSubtle']],
   ['iconOnNotice', ['notice']],
+  // The switch: the track against the row, and the white thumb against the track.
+  ['toggle', ['card', 'accentSubtle']],
+  ['textOnAction', ['toggle', 'outline']],
 ]
 
 const pairs = (list: [Color, Color[]][], min: number) =>
