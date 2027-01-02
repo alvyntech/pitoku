@@ -26,3 +26,14 @@ for(const name of ['index','onboarding'])writeFileSync(name+'.html',page)
 const extra=(name,t)=>preamble(t,read('src/estilo.css')).replace("default-src 'none';","default-src 'none'; frame-src 'self' file:;").replace('img-src data: blob:','img-src data: blob: file: \'self\'')+read('src/'+name+'.html').replace('@@ALVYN@@',assets.alvyn)
 writeFileSync('mobile.html',extra('mobile','Pitoku · Prévia no celular'))
 
+
+// Redesenho no padrão do iOS. Usa a fonte do sistema e os desenhos da landing.
+const drawing=name=>data('../../site/desenhos/'+name+'.svg','image/svg+xml')
+const drawings={full_day:'dia-completo',short_day:'dia-encurtado',stay_home:'ficar-em-casa',incident:'incidente',chat:'conversa',worked:'funcionou',bird:'passarinho'}
+const ios={}
+for(const [id,name] of Object.entries(drawings))ios[id]=drawing(name)
+writeFileSync('ios.html',preamble('Pitoku · Redesenho para iOS',read('src/ios/style.css')).replace(/<!-- .*? -->/,'<!-- Protótipo descartável. Como fica o Pitoku com a navegação do iOS? -->')+read('src/ios/index.html')+`<script>'use strict';(()=>{
+const assets=${JSON.stringify(ios)};
+${read('src/ios/data.js')}
+${read('src/ios/app.js')}
+})();</script></body></html>`)
