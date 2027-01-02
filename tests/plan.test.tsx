@@ -1,4 +1,4 @@
-import { act } from 'react'
+import { act, useEffect } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { TestInstance } from 'test-renderer'
 
@@ -20,10 +20,20 @@ vi.mock('@/data/database/database', () => ({
   openDatabase: async () => ({ type: 'open', database: device.database }),
 }))
 const navigate = vi.hoisted(() => vi.fn())
+const tab = vi.hoisted(() => ({ focused: true, effects: new Set<() => void>() }))
 vi.mock('expo-router', async () => ({
   Stack: (await import('./helpers/expo-router-stack')).stackParts,
   useRouter: () => ({ navigate }),
   usePreventRemove: () => {},
+  useFocusEffect: (effect: () => () => void) =>
+    useEffect(() => {
+      tab.effects.add(effect)
+      const cleanUp = tab.focused ? effect() : undefined
+      return () => {
+        tab.effects.delete(effect)
+        cleanUp?.()
+      }
+    }, [effect]),
 }))
 
 const QUESTION = 'Como vamos saber que esta meta foi alcançada?'
@@ -40,6 +50,8 @@ beforeEach(async () => {
     [],
   )
   device.database = connection
+  tab.focused = true
+  tab.effects.clear()
   fakeSystem.alerts = []
   fakeSystem.focuses = []
   fakeSystem.announcements = []
@@ -249,7 +261,8 @@ it('saving from the sheet does not take away the Undo of another goal', async ()
   expect(await savedGoals()).toMatchObject([{ archived: 0 }, { archived: 0 }])
 })
 
-it('if it cannot load the goals, says so and lets the family try again', async () => {
+/** Every read fails until the returned function is called. */
+function failReads() {
   let fail = true
   device.database = {
     ...connection,
@@ -258,11 +271,42 @@ it('if it cannot load the goals, says so and lets the family try again', async (
       return connection.getAllAsync(...query)
     },
   }
+  return () => {
+    fail = false
+  }
+}
+
+async function focusTab() {
+  await act(async () => tab.effects.forEach((effect) => effect()))
+  await wait()
+}
+
+it('a failure to load is only read aloud when the person opens the tab', async () => {
+  failReads()
+  tab.focused = false
+  const screen = await open()
+  expect(fakeSystem.announcements).toEqual([])
+  await focusTab()
+  expect(textOf(screen)).toContain('Não foi possível mostrar as metas agora.')
+  expect(fakeSystem.announcements).toHaveLength(2)
+})
+
+it('if it cannot load again when coming back, the goals stay in view', async () => {
+  const screen = await open()
+  await addGoal(screen, 'Participar em grupo')
+  vi.spyOn(connection, 'getAllAsync').mockRejectedValue(new Error('read failed'))
+  await focusTab()
+  find(screen, 'Text', 'Participar em grupo')
+  expect(textOf(screen)).not.toContain('Não foi possível')
+})
+
+it('if it cannot load the goals, says so and lets the family try again', async () => {
+  const allowReads = failReads()
   const screen = await open()
   expect(textOf(screen)).toContain('Não foi possível mostrar as metas agora.')
   expect(() => find(screen, 'Pressable', 'Adicionar meta')).toThrow()
 
-  fail = false
+  allowReads()
   await pressButton(screen, 'Tentar de novo')
   find(screen, 'Pressable', 'Adicionar meta')
 })
