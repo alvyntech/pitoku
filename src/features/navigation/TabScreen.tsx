@@ -10,7 +10,7 @@ import { Button } from '@/design-system/Button'
 import { IconButton } from '@/design-system/IconButton'
 import { Sheet } from '@/design-system/Sheet'
 import { AppText } from '@/design-system/AppText'
-import { SPACE, TYPOGRAPHY } from '@/design-system/tokens'
+import { SPACE, typography } from '@/design-system/tokens'
 import { useColors } from '@/design-system/useColors'
 import { useTexts } from '@/features/region/RegionProvider'
 import { Footer } from './Footer'
@@ -34,6 +34,7 @@ type Props = {
 /** The frame of the four tabs: menu at the top, title and scrolling content. */
 export function TabScreen({ title, children, list, footer }: Props) {
   const colors = useColors()
+  const { fontFamily, fontWeight } = typography().brand
   const router = useRouter()
   const { navigation } = useTexts()
   const topScrolls = useWindowDimensions().fontScale >= LARGE_TEXT
@@ -47,7 +48,7 @@ export function TabScreen({ title, children, list, footer }: Props) {
   const top = (
     <View style={styles.top}>
       <IconButton label={navigation.openMenu} icon={Menu} onPress={() => setMenuOpen(true)} />
-      <AppText variant="section" style={styles.brand}>
+      <AppText variant="section" style={[styles.brand, { fontFamily, fontWeight }]}>
         {navigation.brand}
       </AppText>
     </View>
@@ -109,10 +110,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACE.s,
     paddingVertical: SPACE.xs,
   },
-  brand: {
-    flexShrink: 1,
-    fontFamily: TYPOGRAPHY.brand.fontFamily,
-    fontWeight: TYPOGRAPHY.brand.fontWeight,
-  },
+  brand: { flexShrink: 1 },
   content: { padding: SPACE.l, gap: SPACE.l },
 })

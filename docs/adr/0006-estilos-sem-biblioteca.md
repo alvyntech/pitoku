@@ -18,4 +18,4 @@ Com o gluestack-ui, o `expo-doctor` também avisou que ele não foi testado na n
 - Papéis, estados e anúncios para o leitor de tela são responsabilidade nossa. Os testes conferem o que dá para ver sem aparelho.
 - Telas do Tralalá não entram copiadas: as classes do Tailwind precisam virar estilos.
 - Os ícones vêm do Lucide, como no protótipo, e pedem `react-native-svg`.
-- As fontes vão dentro do app pelo plugin do `expo-font`, sem baixar nem esperar carregar.
+- As fontes vão dentro do app pelo plugin do `expo-font`, sem baixar nem esperar carregar. No iPhone, a interface usa a fonte do sistema.

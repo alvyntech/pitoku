@@ -282,11 +282,13 @@ describe.each(ALL)('$name', ({ screen, steps, withData }) => {
 
   // The largest iPhone text size is 3.571 in React Native. The largest on Android is 2.
   it.each([
-    [320, 568, 3.571],
-    [667, 375, 3.571],
-    [375, 667, 3.571],
-    [360, 640, 2],
-  ])('at %i × %i, with text at %f, nothing is cut', async (width, height, fontScale) => {
+    ['ios', 320, 568, 3.571],
+    ['ios', 667, 375, 3.571],
+    ['ios', 375, 667, 3.571],
+    ['android', 360, 640, 2],
+  ] as const)('on %s, at %i × %i, with text at %f, nothing is cut', async (...args) => {
+    const [os, width, height, fontScale] = args
+    Platform.OS = os
     Object.assign(fakeSystem, { width, fontScale })
     const root = await open()
     const start = findAll(root, 'Modal')[0]?.children[0] ?? root.children[0]

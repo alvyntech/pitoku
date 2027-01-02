@@ -7,13 +7,9 @@ import { useColors } from './useColors'
 export function Card({ children }: { children: ReactNode }) {
   const colors = useColors()
 
-  return (
-    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.separator }]}>
-      {children}
-    </View>
-  )
+  return <View style={[styles.card, { backgroundColor: colors.card }]}>{children}</View>
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: RADIUS.card, padding: SPACE.l, gap: SPACE.m },
+  card: { borderRadius: RADIUS.card, padding: SPACE.l, gap: SPACE.m },
 })

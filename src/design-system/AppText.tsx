@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Text, type StyleProp, type TextStyle } from 'react-native'
 
-import { TYPOGRAPHY, type Color, type TextVariant } from './tokens'
+import { typography, type Color, type TextVariant } from './tokens'
 import { useColors } from './useColors'
 
 type Props = {
@@ -29,7 +29,7 @@ export function AppText({
     <Text
       nativeID={id}
       accessibilityRole={header ? 'header' : undefined}
-      style={[TYPOGRAPHY[variant], { color: colors[color] }, style]}
+      style={[typography()[variant], { color: colors[color] }, style]}
     >
       {children}
     </Text>

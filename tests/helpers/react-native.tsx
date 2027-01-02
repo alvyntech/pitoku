@@ -10,6 +10,7 @@ export const Text = hostComponent('Text')
 export const TextInput = hostComponent('TextInput')
 export const Pressable = hostComponent('Pressable')
 export const Image = hostComponent('Image')
+export const Switch = hostComponent('Switch')
 export const KeyboardAvoidingView = hostComponent('KeyboardAvoidingView')
 export const ScrollView = ({ contentContainerStyle, children, ...props }: Props) =>
   createElement(

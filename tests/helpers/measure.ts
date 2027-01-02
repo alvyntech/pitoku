@@ -94,24 +94,27 @@ function font(name: string) {
 /** The width of this text on a single line, at size 1. The name looks like “Inter 400”. */
 export const widthInFont = (name: string, text: string) => font(name).width(text)
 
+/**
+ * San Francisco, the iPhone font, cannot be in the repository. Inter takes its place. We assume
+ * that it is a little wider, and that what fits here also fits there: only a device can confirm it.
+ */
+function fontOf(node: TestInstance) {
+  const { fontFamily = 'Inter', fontWeight } = styleOf(node)
+  return font(`${fontFamily as string} ${fontWeight as string}`)
+}
+
 /** The width of this text on a single line, with the font and the size of the element. */
 export function widthOf(text: string, node: TestInstance, fontScale = 1) {
-  const { fontFamily, fontWeight, fontSize } = styleOf(node)
-  return (
-    font(`${fontFamily as string} ${fontWeight as string}`).width(text) *
-    (fontSize as number) *
-    fontScale
-  )
+  const { fontSize } = styleOf(node)
+  return fontOf(node).width(text) * (fontSize as number) * fontScale
 }
 
 function measureText(node: TestInstance, fontScale: number) {
-  const { fontFamily, fontWeight, fontSize, lineHeight } = styleOf(node) as {
-    fontFamily: string
-    fontWeight: string
+  const { fontSize, lineHeight } = styleOf(node) as {
     fontSize: number
     lineHeight?: number
   }
-  const { line, width } = font(`${fontFamily} ${fontWeight}`)
+  const { line, width } = fontOf(node)
   const size = fontSize * fontScale
   const words = textOf(node)
     .split(' ')
@@ -222,6 +225,8 @@ export function measure(
       apply(node, { width: instance.props.width, height: instance.props.height })
       return node
     }
+    // The system draws it. This is the largest size, on iOS 26.
+    if (instance.type === 'Switch') apply(node, { width: 63, height: 28 })
     const style = styleOf(instance)
     if (instance.type === 'Text') {
       apply(node, style)

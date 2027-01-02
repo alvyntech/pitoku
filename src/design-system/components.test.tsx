@@ -1,6 +1,8 @@
+import Trash2 from 'lucide-react-native/icons/trash-2'
 import { act, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { measure } from '../../tests/helpers/measure'
 import { Platform, fakeSystem } from '../../tests/helpers/react-native'
 import {
   find,
@@ -12,18 +14,178 @@ import {
   press,
   findAll,
 } from '../../tests/helpers/render'
+import { AppText } from './AppText'
 import { UndoNotice } from './UndoNotice'
 import { Button } from './Button'
+import { Card } from './Card'
+import { Group } from './Group'
+import { Row } from './Row'
 import { TextField } from './TextField'
 import { Sheet } from './Sheet'
 import { OptionList } from './OptionList'
-import { COLORS } from './tokens'
+import { COLORS, MIN_TOUCH_SIZE } from './tokens'
 
 beforeEach(() => {
   fakeSystem.scheme = 'light'
+  fakeSystem.fontScale = 1
   fakeSystem.reduceMotion = false
   fakeSystem.announcements = []
   Platform.OS = 'ios'
+})
+
+it.each([
+  ['ios', { fontFamily: undefined, fontSize: 17 }],
+  ['android', { fontFamily: 'Inter', fontSize: 16 }],
+] as const)('on %s, the text uses the font of that system', async (platform, expected) => {
+  Platform.OS = platform
+  const screen = await render(
+    <>
+      <AppText>Foi um dia bom.</AppText>
+      <TextField label="Nota" value="" onChange={() => {}} />
+    </>,
+  )
+  for (const node of [findAll(screen, 'Text')[0]!, findAll(screen, 'TextInput')[0]!]) {
+    const { fontFamily, fontSize } = styleOf(node)
+    expect({ fontFamily, fontSize }).toEqual(expected)
+  }
+})
+
+it('the card stands out by its background, without a border', async () => {
+  const card = findAll(await render(<Card>{null}</Card>), 'View')[0]!
+  expect(styleOf(card)).toMatchObject({ backgroundColor: COLORS.light.card, borderRadius: 24 })
+  expect(styleOf(card).borderWidth).toBeUndefined()
+})
+
+describe('Row', () => {
+  it('opens something, and is read with the name and the value', async () => {
+    const onPress = vi.fn()
+    const screen = await render(
+      <Row name="Modo" value="Como no aparelho" hint="Abre as opções" onPress={onPress} />,
+    )
+    const row = find(screen, 'Pressable', 'Modo, Como no aparelho')
+    expect(row.props.accessibilityRole).toBe('button')
+    expect(row.props.accessibilityHint).toBe('Abre as opções')
+    expect(findAll(screen, 'Svg')).toHaveLength(1)
+    await press(screen, 'Pressable', 'Modo, Como no aparelho')
+    expect(onPress).toHaveBeenCalledOnce()
+  })
+
+  it('only informs, read at once and without the arrow', async () => {
+    const screen = await render(<Row name="Meio da conversa" value="Agenda" />)
+    expect(findAll(screen, 'Pressable', 'Svg')).toEqual([])
+    const row = find(screen, 'View', 'Meio da conversa, Agenda')
+    expect(row.props.accessible).toBe(true)
+  })
+
+  it.each([true, false])(
+    'changes from anywhere in the row and says if it is on: %s',
+    async (checked) => {
+      const onChange = vi.fn()
+      const screen = await render(
+        <Row name="Aguardando resposta" checked={checked} onChange={onChange} />,
+      )
+      const row = find(screen, 'Pressable', 'Aguardando resposta')
+      expect(row.props.accessibilityRole).toBe('switch')
+      expect(row.props.accessibilityState).toEqual({ checked })
+      await press(screen, 'Pressable', 'Aguardando resposta')
+      expect(onChange).toHaveBeenLastCalledWith(!checked)
+
+      // What a physical keyboard reaches on Android.
+      const toggle = findAll(screen, 'Switch')[0]!
+      expect(toggle.props.value).toBe(checked)
+      await act(async () => (toggle.props.onValueChange as (on: boolean) => void)(!checked))
+      expect(onChange).toHaveBeenCalledTimes(2)
+      expect(onChange).toHaveBeenLastCalledWith(!checked)
+    },
+  )
+
+  it.each([
+    ['ios', undefined],
+    ['android', COLORS.light.textOnAction],
+  ] as const)('on %s, the switch has the colors that were measured', async (os, thumb) => {
+    Platform.OS = os
+    const screen = await render(<Row name="Aguardando resposta" checked onChange={() => {}} />)
+    const { toggle, outline } = COLORS.light
+    expect(findAll(screen, 'Switch')[0]!.props).toMatchObject({
+      trackColor: { true: toggle, false: outline },
+      ios_backgroundColor: outline,
+      thumbColor: thumb,
+    })
+  })
+
+  it('paints in red what erases', async () => {
+    const screen = await render(<Row danger icon={Trash2} name="Apagar tudo" onPress={() => {}} />)
+    expect(styleOf(find(screen, 'Text', 'Apagar tudo')).color).toBe(COLORS.light.danger)
+    expect(findAll(screen, 'Svg')[0]!.props.stroke).toBe(COLORS.light.danger)
+  })
+
+  it('the group hides the line above the first row, which keeps the touch size', async () => {
+    const screen = await render(
+      <Group>
+        <Row name="Modo" onPress={() => {}} />
+        <Row name="Movimento" onPress={() => {}} />
+      </Group>,
+    )
+    const group = screen.children[0] as typeof screen
+    const box = measure(group, { width: 390, height: 900 })
+    const [first, second] = findAll(screen, 'Pressable').map(box)
+    const { top } = box(group)
+    expect(first!.top).toBe(top - 1)
+    expect(first!.bottom - top).toBeGreaterThanOrEqual(MIN_TOUCH_SIZE)
+    expect(second!.top).toBe(first!.bottom)
+  })
+
+  it('leaves the switch out of the touch and of the screen reader, so that it is not read twice', async () => {
+    const screen = await render(<Row name="Aguardando resposta" checked onChange={() => {}} />)
+    expect(findAll(screen, 'Switch')[0]!.parent!.props).toMatchObject({
+      pointerEvents: 'none',
+      importantForAccessibility: 'no-hide-descendants',
+    })
+  })
+
+  it('lets the screen reader reach the control on the right side', async () => {
+    const screen = await render(
+      <Row name="Apoio">
+        <Button variant="text" label="Escolher" onPress={() => {}} />
+      </Row>,
+    )
+    expect(findAll(screen, 'View').filter(({ props }) => props.accessible)).toEqual([])
+    expect(() => find(screen, 'Pressable', 'Escolher')).not.toThrow()
+  })
+
+  it('with large text, what is beside the name goes under it, and nothing is cut', async () => {
+    const boxes = async (fontScale: number) => {
+      fakeSystem.fontScale = fontScale
+      const screen = await render(
+        <Group>
+          <Row name="Modo" value="Sempre claro" onPress={() => {}} />
+          <Row name="Aguardando" checked onChange={() => {}} />
+        </Group>,
+      )
+      const box = measure(screen.children[0] as typeof screen, {
+        width: 320,
+        height: 900,
+        fontScale,
+      })
+      const [mode, chosen, waiting] = findAll(screen, 'Text').map(box)
+      const rows = findAll(screen, 'Pressable').map(box)
+      const toggle = box(findAll(screen, 'Switch')[0]!)
+      for (const { right } of [mode!, chosen!, waiting!, toggle])
+        expect(right).toBeLessThanOrEqual(320)
+      expect(chosen!.bottom).toBeLessThanOrEqual(rows[0]!.bottom)
+      expect(toggle.bottom).toBeLessThanOrEqual(rows[1]!.bottom)
+      return { mode: mode!, chosen: chosen!, waiting: waiting!, toggle }
+    }
+
+    const normal = await boxes(1)
+    expect(normal.chosen.left).toBeGreaterThanOrEqual(normal.mode.right)
+    expect(normal.toggle.left).toBeGreaterThanOrEqual(normal.waiting.right)
+    // Yoga rounds each box to a whole point.
+    const large = await boxes(3.571)
+    expect(large.chosen.top).toBeGreaterThanOrEqual(large.mode.bottom - 1)
+    expect(large.chosen.left).toBe(large.mode.left)
+    expect(large.toggle.top).toBeGreaterThanOrEqual(large.waiting.bottom - 1)
+  })
 })
 
 describe('Button', () => {

@@ -4,6 +4,9 @@ import { contrast } from '../../tests/helpers/contrast'
 import { ANDROID_SCALES, spToDp } from '../../tests/helpers/android-scale'
 import { COLORS, PAPER, TYPOGRAPHY, MIN_TOUCH_SIZE, type Color } from './tokens'
 
+// Every color that a component puts on each background, with the button released or pressed. The tests of the
+// screens measure what is really drawn; this table also covers what no example shows.
+
 // Text: 4.5:1 (WCAG 1.4.3).
 const TEXTS: [Color, Color[]][] = [
   ['text', ['background', 'card', 'subtle', 'accentSubtle']],
@@ -12,7 +15,7 @@ const TEXTS: [Color, Color[]][] = [
   ['textOnAction', ['action', 'actionPressed', 'actionDanger', 'actionDangerPressed']],
   ['positive', ['positiveSubtle', 'card']],
   ['waiting', ['waitingSubtle', 'card']],
-  ['danger', ['background', 'card', 'subtle']],
+  ['danger', ['background', 'card', 'subtle', 'accentSubtle']],
   ['textOnNotice', ['notice', 'noticePressed']],
   ['accentOnNotice', ['notice', 'noticePressed']],
 ]
@@ -21,6 +24,9 @@ const TEXTS: [Color, Color[]][] = [
 const CONTROLS: [Color, Color[]][] = [
   ['outline', ['background', 'card', 'subtle', 'accentSubtle']],
   ['iconOnNotice', ['notice']],
+  // The switch: the track against the row, and the white thumb against the track.
+  ['toggle', ['card', 'accentSubtle']],
+  ['textOnAction', ['toggle', 'outline']],
 ]
 
 const pairs = (list: [Color, Color[]][], min: number) =>
@@ -57,18 +63,35 @@ it('converts sp like Android 14', () => {
   expect(spToDp(26, 2)).toBeCloseTo(36.67, 2)
 })
 
+it('on iPhone, the text uses the system font with a 17 pt body, and only the brand keeps its own', () => {
+  const { brand, ...others } = TYPOGRAPHY.ios
+  expect(others.body.fontSize).toBe(17)
+  expect(Object.values(others).filter(({ fontFamily }) => fontFamily)).toEqual([])
+  expect(brand.fontFamily).toBe('Montserrat')
+})
+
+it('on Android, the text stays in Inter', () => {
+  const { brand: _, ...others } = TYPOGRAPHY.android
+  for (const { fontFamily } of Object.values(others)) expect(fontFamily).toBe('Inter')
+})
+
 // Natural height of Inter: ascent 1984 and descent 494, in 2048 units. Without lineHeight, it is the one used.
+// San Francisco is lower, so this also covers the iPhone.
 const INTER_LINE_HEIGHT = (1984 + 494) / 2048
 
-it.each(Object.entries(TYPOGRAPHY))(
-  'the line of the %s text fits the letters at every scale',
-  (_name, text) => {
-    if (!('lineHeight' in text)) return
-    const { fontSize, lineHeight } = text
-    expect(lineHeight / fontSize).toBeGreaterThanOrEqual(INTER_LINE_HEIGHT)
-    for (const scale of ANDROID_SCALES) {
-      const ratio = spToDp(lineHeight, scale) / spToDp(fontSize, scale)
-      expect(ratio, `font scale ${scale}`).toBeGreaterThanOrEqual(INTER_LINE_HEIGHT)
-    }
-  },
-)
+describe.each(['ios', 'android'] as const)('on %s', (os) => {
+  it.each(Object.entries(TYPOGRAPHY[os]))(
+    'the line of the %s text fits the letters',
+    (_name, text) => {
+      const { fontSize, lineHeight } = text
+      if (lineHeight === undefined) return
+      expect(lineHeight / fontSize).toBeGreaterThanOrEqual(INTER_LINE_HEIGHT)
+      // The iPhone scales both by the same amount.
+      if (os === 'ios') return
+      for (const scale of ANDROID_SCALES) {
+        const ratio = spToDp(lineHeight, scale) / spToDp(fontSize, scale)
+        expect(ratio, `font scale ${scale}`).toBeGreaterThanOrEqual(INTER_LINE_HEIGHT)
+      }
+    },
+  )
+})

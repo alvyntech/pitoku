@@ -59,18 +59,24 @@ Segue a variante A do protótipo, com os seis tipos à vista. **Decided**
 
 ### Os seis tipos em 390 × 844
 
-O teste de [`TodayScreen`](../../src/features/today/TodayScreen.test.tsx) monta a tela com a barra de abas e calcula o layout com o Yoga e as larguras da fonte Inter. Com as margens de um iPhone, 47 em cima e 34 embaixo:
+O teste de [`TodayScreen`](../../src/features/today/TodayScreen.test.tsx) monta a tela com a barra de abas e calcula o layout com o Yoga. A letra é maior no iPhone, então cada sistema tem a sua conta. O iPhone tem margens de 47 em cima e 34 embaixo. O Android, com três botões, tem 24 e 48. O apelido é o mais longo que o campo aceita.
 
-| Trecho | Vai até |
-|---|---|
-| Margem do sistema e barra com o menu | 103 |
-| Título, data e pergunta com o desenho | 334 |
-| Primeira linha de botões | 440 |
-| Segunda linha de botões | 537 |
-| Fim da área que rola, com o aviso de Desfazer | 641 |
-| Fim da área que rola, sem o aviso | 729 |
+| Trecho | Vai até, no iPhone | Vai até, no Android |
+|---|---|---|
+| Margem do sistema e barra com o menu | 103 | 80 |
+| Título, data e pergunta com o desenho | 333 | 311 |
+| Primeira linha de botões | 441 | 417 |
+| Segunda linha de botões | 541 | 514 |
+| Fim da área que rola, com o aviso de Desfazer | 640 | 627 |
+| Fim da área que rola, sem o aviso | 724 | 715 |
 
-O teste repete a conta com as margens de um Android com três botões e com o apelido mais longo que o campo aceita. Com outra data, a tela ganha “Voltar para hoje”, e os botões descem: vão até 601, e a área que rola, com o aviso, até 617. Com 59 em cima, a folga cai para 4. Com letra grande, os botões passam para duas colunas ou uma, e a tela rola.
+Com a data de hoje, os seis tipos cabem nos dois, com ou sem o aviso, e também em um iPhone com 59 em cima. Com outra data, a tela ganha “Voltar para hoje”, e os botões descem:
+
+- **No Android**, continuam cabendo. Vão até 578, e a área que rola vai até 603.
+- **No iPhone**, com uma data do mesmo ano, vão até 605, e a área que rola, até 614. Com 59 em cima, vão até 617, e faltam 3 depois de Desfazer.
+- **No iPhone, com uma data de outro ano**, a data ocupa duas linhas, e os botões vão até 627, ou 639 com 59 em cima. O fim da segunda linha fica fora da vista até a pessoa rolar a tela ou fechar o aviso. Aceitamos isso porque dura só enquanto o aviso está aberto. Os desenhos dos seis tipos continuam à vista, e o aviso não cobre nenhum botão. A semana no alto de Hoje ([#87](https://github.com/alvyntech/pitoku/issues/87)) vai trocar essa parte da tela, e a conta será refeita.
+
+A conta do iPhone usa as larguras da Inter, porque a San Francisco não pode ficar no repositório. Falta conferir em aparelho. Com letra grande, os botões passam para duas colunas ou uma, e a tela rola.
 
 ## Novo registro
 
@@ -282,7 +288,7 @@ Sai de Ajustes. Conta onde os dados ficam, o que acontece ao apagar o app e o qu
 - O projeto Android gerado não pede permissão de notificação.
 - As boas-vindas aparecem só sem perfil, e uma falha de leitura não oferece criar outro diário.
 - Dia completo é guardado com um toque, uma vez por dia, e pode ser desfeito.
-- Os seis tipos aparecem sem rolar em 390 × 844, e Hoje não mostra sequência de dias nem cobrança.
+- Com a data de hoje, os seis tipos aparecem sem rolar em 390 × 844, e Hoje não mostra sequência de dias nem cobrança.
 - Cada um dos seis tipos é guardado em três passos, só com a data, e leva só os campos dele.
 - O texto livre é guardado como foi escrito, e nenhum outro campo é preenchido a partir dele.
 - Um registro guardado e um rascunho continuam no banco depois de o app fechar sem aviso.
