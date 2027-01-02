@@ -10,31 +10,31 @@ import { Texto } from '@/design-system/Texto'
 import { ESPACO, TEXTO } from '@/design-system/tokens'
 import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
 import { useCores } from '@/design-system/useCores'
-import type { ResumoAjustado } from '@/domain/ajustes-do-resumo'
-import { FOLHA, type PaginaDoResumo } from '@/domain/pagina-do-resumo'
-import type { Periodo } from '@/domain/periodo'
+import type { AdjustedSummary } from '@/domain/summary-adjustments'
+import { PAGE, type SummaryPage } from '@/domain/summary-page'
+import type { Period } from '@/domain/period'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { Compartilhar } from './Compartilhar'
 import { FolhaDaPrevia } from './FolhaDaPrevia'
 import { TextoCompleto } from './TextoCompleto'
 
-type Props = { montado: ResumoAjustado & { pagina: PaginaDoResumo }; periodo: Periodo }
+type Props = { montado: AdjustedSummary & { pagina: SummaryPage }; periodo: Period }
 
 /** A folha que a escola vai receber e o que ficou fora dela. */
 export function Previa({ montado, periodo }: Props) {
-  const { reuniao, resumo: textosDoResumo } = useTextos()
+  const { reuniao, summary: textosDoResumo } = useTextos()
   const cores = useCores()
   const margens = useSafeAreaInsets()
   const { width, fontScale } = useWindowDimensions()
   const [ampliada, setAmpliada] = useState(false)
   const [verTexto, setVerTexto] = useState(false)
-  const { pagina, resumo, escondidos, antigas } = montado
+  const { pagina, summary: resumo, hiddenCount: escondidos, staleCount: antigas } = montado
   const textos = reuniao.previa
 
   // Ao abrir, a tela já é lida. O aviso é só para quando algo muda.
   const situacao = [
-    `${textosDoResumo.periodo(periodo.inicio, periodo.fim)}.`,
-    pagina.aviso ?? textos.cabeTudo,
+    `${textosDoResumo.period(periodo.start, periodo.end)}.`,
+    pagina.notice ?? textos.cabeTudo,
     escondidos > 0 && textos.escondidos(escondidos),
     antigas > 0 && textos.antigas(antigas),
   ].filter((frase) => frase !== false)
@@ -45,9 +45,9 @@ export function Previa({ montado, periodo }: Props) {
   useAnuncioNoIOS(mudou ? paraAnunciar : undefined)
 
   const disponivel = width - margens.left - margens.right - 2 * ESPACO.g - 2 * BORDA
-  const inteira = Math.min(disponivel / FOLHA.largura, 1)
+  const inteira = Math.min(disponivel / PAGE.width, 1)
   // Ampliada, a letra do papel fica do tamanho da letra do app, com o ajuste do sistema.
-  const legivel = (TEXTO.corpo.fontSize * fontScale) / FOLHA.letra.corpo
+  const legivel = (TEXTO.corpo.fontSize * fontScale) / PAGE.fontSize.body
   const folha = <FolhaDaPrevia pagina={pagina} escala={ampliada ? legivel : inteira} />
 
   return (

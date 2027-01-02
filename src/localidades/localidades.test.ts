@@ -9,12 +9,12 @@ function textosDe(valor: unknown): string[] {
 }
 
 it('a v1 oferece só o Brasil', () => {
-  expect(LOCALIDADES.map(({ codigo }) => codigo)).toEqual(['br'])
+  expect(LOCALIDADES.map(({ code: codigo }) => codigo)).toEqual(['br'])
   expect(LOCALIDADES).toContain(LOCALIDADE_PADRAO)
 })
 
 it('não repete código', () => {
-  const codigos = LOCALIDADES.map(({ codigo }) => codigo)
+  const codigos = LOCALIDADES.map(({ code: codigo }) => codigo)
   expect(new Set(codigos).size).toBe(codigos.length)
 })
 
@@ -24,22 +24,22 @@ describe.each(LOCALIDADES)('$lugar', (localidade) => {
   })
 
   it('tem os mesmos anos escolares que a localidade padrão, para o ano guardado continuar valendo', () => {
-    expect(localidade.anosEscolares).toHaveLength(LOCALIDADE_PADRAO.anosEscolares.length)
+    expect(localidade.grades).toHaveLength(LOCALIDADE_PADRAO.grades.length)
   })
 
-  const { termos, canais, fontes } = localidade.ajuda
+  const { terms: termos, services: canais, sources: fontes } = localidade.help
 
   it('explica cada sigla que identifica o plano', () => {
-    const { sigla, nome } = localidade.termos.plano
-    expect(termos).toContainEqual(expect.objectContaining({ sigla, nome }))
-    const explicadas = termos.map((termo) => termo.sigla)
-    for (const parte of localidade.termos.rotuloDoPlano.split(' / ')) {
+    const { acronym: sigla, name: nome } = localidade.terms.plan
+    expect(termos).toContainEqual(expect.objectContaining({ acronym: sigla, name: nome }))
+    const explicadas = termos.map((termo) => termo.acronym)
+    for (const parte of localidade.terms.planLabel.split(' / ')) {
       expect(explicadas).toContain(parte)
     }
   })
 
   it('lista toda fonte citada, sem sobrar nenhuma', () => {
-    const citadas = [...termos, ...canais].map(({ fonte }) => fonte)
+    const citadas = [...termos, ...canais].map(({ source: fonte }) => fonte)
     expect(new Set(fontes)).toEqual(new Set(citadas))
     expect(fontes).toHaveLength(new Set(citadas).size)
   })
@@ -50,7 +50,7 @@ describe.each(LOCALIDADES)('$lugar', (localidade) => {
 
   // Os textos explicam. Quem conclui se algo está certo ou errado não é o app (ADR 0003).
   it('nenhum texto da ajuda acusa a escola', () => {
-    const { ajuda } = IDIOMAS['pt-BR'](localidade.termos)
+    const { ajuda } = IDIOMAS['pt-BR'](localidade.terms)
     const textos = [...textosDe(termos), ...textosDe(canais), ...textosDe(ajuda)]
     const acusa = /descumpr|ilega|irregular|infra[çt]|infring|(escola|direção) (não|deixou|violou)/i
     expect(textos.filter((texto) => acusa.test(texto))).toEqual([])
@@ -59,7 +59,7 @@ describe.each(LOCALIDADES)('$lugar', (localidade) => {
 
   it('cita a fonte com endereço seguro e data', () => {
     expect(fontes).not.toEqual([])
-    for (const { url, consultadaEm } of fontes) {
+    for (const { url, readOn: consultadaEm } of fontes) {
       expect(new URL(url).protocol).toBe('https:')
       expect(new Date(consultadaEm).toISOString().slice(0, 10)).toBe(consultadaEm)
     }

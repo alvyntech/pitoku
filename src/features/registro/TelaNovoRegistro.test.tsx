@@ -23,7 +23,7 @@ import type { Conexao } from '@/data/banco/conexao'
 import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
 import { migrar } from '@/data/banco/migrar'
 import { criarRepositorios, type Repositorios } from '@/data/repositorios'
-import { TIPOS_DE_REGISTRO, type Registro, type TipoDeRegistro } from '@/domain/registro'
+import { ENTRY_TYPES, type Entry, type EntryType } from '@/domain/entry'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { TelaNovoRegistro } from './TelaNovoRegistro'
 
@@ -57,13 +57,13 @@ vi.mock('@/features/banco/useRepositorios', () => ({ useRepositorios: () => app.
 vi.mock('@/features/perfil/PortaDoPerfil', () => ({ usePerfil: () => ({ id: 'id-1' }) }))
 
 const HOJE = '2026-12-25'
-const NOMES: Record<TipoDeRegistro, string> = {
-  dia_completo: 'Dia completo',
-  dia_encurtado: 'Dia encurtado',
-  ficar_em_casa: 'Ficar em casa',
-  incidente: 'Incidente',
-  conversa: 'Conversa',
-  funcionou: 'Funcionou',
+const NOMES: Record<EntryType, string> = {
+  full_day: 'Dia completo',
+  short_day: 'Dia encurtado',
+  stay_home: 'Ficar em casa',
+  incident: 'Incidente',
+  chat: 'Conversa',
+  worked: 'Funcionou',
 }
 const NOTA = 'O que aconteceu?'
 const LEMBRETE = 'Use funções, como “direção” ou “colega A”. Evite nomes de outras crianças.'
@@ -90,7 +90,7 @@ beforeEach(async () => {
   pasta = mkdtempSync(join(tmpdir(), 'pitoku-'))
   ultimoId = 0
   await religarApp()
-  await repositorios.perfis.criar({ apelido: 'Léo', anoEscolar: 8, localidade: 'br' })
+  await repositorios.perfis.criar({ nickname: 'Léo', grade: 8, region: 'br' })
   app.pedido = {}
   aberturas.length = 0
   Object.assign(sistema, { modo: 'light', alertas: [], focos: [], anuncios: [] })
@@ -150,24 +150,24 @@ const guardados = () => repositorios.registros.listar('id-1')
 const rascunho = () => repositorios.rascunhos.ler('id-1')
 const campos = (tela: TestInstance) => todos(tela, 'TextInput').map(nomeDe)
 const vazio = {
-  nota: null,
-  papel: null,
-  meio: null,
-  horasFora: null,
-  aguardandoResposta: false,
-  respondidaEm: null,
-  apoioId: null,
+  note: null,
+  role: null,
+  channel: null,
+  hoursOut: null,
+  waiting: false,
+  repliedOn: null,
+  supportId: null,
 }
-const semIds = ({ id: _, perfilId: __, criadoEm: ___, ...dados }: Registro) => dados
+const semIds = ({ id: _, profileId: __, createdAt: ___, ...dados }: Entry) => dados
 
-describe.each(TIPOS_DE_REGISTRO)('%s', (tipo) => {
+describe.each(ENTRY_TYPES)('%s', (tipo) => {
   it('é guardado em três passos, sem preencher nada', async () => {
     const tela = await abrir() // Passo 1: Registrar, na barra.
     await tocarEm(tela, NOMES[tipo]) // Passo 2.
     await guardar(tela) // Passo 3.
 
     const lista = await guardados()
-    expect(lista.map(semIds)).toEqual([{ tipo, data: HOJE, ...vazio }])
+    expect(lista.map(semIds)).toEqual([{ type: tipo, date: HOJE, ...vazio }])
     expect(app.dismissTo).toHaveBeenCalledExactlyOnceWith({
       pathname: '/',
       params: { guardado: lista[0]!.id },
@@ -185,26 +185,26 @@ describe.each(TIPOS_DE_REGISTRO)('%s', (tipo) => {
 })
 
 it('vindo de Hoje, abre no tipo e na data tocados', async () => {
-  const tela = await abrir('ficar_em_casa', '2026-12-23')
+  const tela = await abrir('stay_home', '2026-12-23')
   achar(tela, 'Text', 'Pedido para ficar em casa')
   await guardar(tela)
-  expect(await guardados()).toMatchObject([{ tipo: 'ficar_em_casa', data: '2026-12-23' }])
+  expect(await guardados()).toMatchObject([{ type: 'stay_home', date: '2026-12-23' }])
 })
 
 it.each([
   ['suspensao', HOJE],
-  ['incidente', '2027-01-01'],
-  ['incidente', '2026-02-30'],
+  ['incident', '2027-01-01'],
+  ['incident', '2026-02-30'],
 ])('um endereço com tipo %s e data %s não quebra nem guarda no futuro', async (tipo, data) => {
   const tela = await abrir(tipo, data)
   if (tipo === 'suspensao') await tocarEm(tela, 'Incidente')
   await guardar(tela)
-  expect(await guardados()).toMatchObject([{ tipo: 'incidente', data: HOJE }])
+  expect(await guardados()).toMatchObject([{ type: 'incident', date: HOJE }])
 })
 
 describe('os campos de cada tipo', () => {
   it('dia encurtado: horas, com vírgula, papel e observação', async () => {
-    const tela = await abrir('dia_encurtado')
+    const tela = await abrir('short_day')
     expect(campos(tela)).toEqual(['Horas fora da escola', 'Observação'])
     await escrever(tela, 'Horas fora da escola', '1,5')
     await escolher(tela, 'Quem participou?', 'Coordenação')
@@ -213,17 +213,17 @@ describe('os campos de cada tipo', () => {
     expect((await guardados()).map(semIds)).toEqual([
       {
         ...vazio,
-        tipo: 'dia_encurtado',
-        data: HOJE,
-        horasFora: 1.5,
-        papel: 'coordenacao',
-        nota: 'Saiu depois do almoço.',
+        type: 'short_day',
+        date: HOJE,
+        hoursOut: 1.5,
+        role: 'coordinator',
+        note: 'Saiu depois do almoço.',
       },
     ])
   })
 
   it('horas que não são um número avisam, levam ao campo e não guardam', async () => {
-    const tela = await abrir('dia_encurtado')
+    const tela = await abrir('short_day')
     await escrever(tela, 'Horas fora da escola', '30')
     achar(tela, 'Text', 'Escreva um número de 0 a 24, como 1,5.')
     await guardar(tela)
@@ -234,18 +234,18 @@ describe('os campos de cada tipo', () => {
     await escrever(tela, 'Horas fora da escola', '3')
     expect(textoDe(tela)).not.toContain('Confira as horas')
     await guardar(tela)
-    expect(await guardados()).toMatchObject([{ horasFora: 3 }])
+    expect(await guardados()).toMatchObject([{ hoursOut: 3 }])
   })
 
   it('conversa: meio, papel e aguardando resposta', async () => {
-    const tela = await abrir('conversa')
+    const tela = await abrir('chat')
     expect(campos(tela)).toEqual(['O que vocês conversaram?'])
     await escolher(tela, 'Meio da conversa', 'WhatsApp')
     await escolher(tela, 'Quem participou?', 'Professor(a)')
     await tocarEm(tela, 'Aguardando resposta')
     await guardar(tela)
     expect(await guardados()).toMatchObject([
-      { tipo: 'conversa', meio: 'whatsapp', papel: 'professor', aguardandoResposta: true },
+      { type: 'chat', channel: 'whatsapp', role: 'teacher', waiting: true },
     ])
     expect(await repositorios.registros.listar('id-1', { aguardandoResposta: true })).toHaveLength(
       1,
@@ -253,7 +253,7 @@ describe('os campos de cada tipo', () => {
   })
 
   it('quem participou é uma lista de papéis, com os nomes do lugar, e pode voltar a ficar em branco', async () => {
-    const tela = await abrir('incidente')
+    const tela = await abrir('incident')
     await tocarEm(tela, 'Não informado. Quem participou?')
     const opcoes = opcoesDe(tela)
     expect(opcoes.map(textoDe)).toEqual([
@@ -270,35 +270,35 @@ describe('os campos de cada tipo', () => {
     await tocarEm(todos(tela, 'Modal')[0]!, 'Colega A')
     await escolher(tela, 'Quem participou?', 'Não informado', 'Colega A')
     await guardar(tela)
-    expect(await guardados()).toMatchObject([{ papel: null }])
+    expect(await guardados()).toMatchObject([{ role: null }])
   })
 
   it('funcionou: oferece os apoios do plano, sem os arquivados', async () => {
     const { apoios } = repositorios
-    expect(textoDe(await abrir('funcionou'))).not.toContain('Qual apoio ajudou?')
+    expect(textoDe(await abrir('worked'))).not.toContain('Qual apoio ajudou?')
 
-    const roteiro = await apoios.criar('id-1', { texto: 'Roteiro visual' })
-    await apoios.arquivar((await apoios.criar('id-1', { texto: 'Tempo extra' })).id)
-    const tela = await abrir('funcionou')
+    const roteiro = await apoios.criar('id-1', { text: 'Roteiro visual' })
+    await apoios.arquivar((await apoios.criar('id-1', { text: 'Tempo extra' })).id)
+    const tela = await abrir('worked')
     await tocarEm(tela, 'Não informado. Qual apoio ajudou?')
     expect(textoDe(todos(tela, 'Modal')[0]!)).not.toContain('Tempo extra')
     await tocarEm(todos(tela, 'Modal')[0]!, 'Roteiro visual')
     await guardar(tela)
-    expect(await guardados()).toMatchObject([{ tipo: 'funcionou', apoioId: roteiro.id }])
+    expect(await guardados()).toMatchObject([{ type: 'worked', supportId: roteiro.id }])
   })
 
   it('a data pode mudar, até hoje', async () => {
     Platform.OS = 'android'
-    const tela = await abrir('incidente')
+    const tela = await abrir('incident')
     await tocarEm(tela, 'Sexta-feira, 25 de dezembro')
     expect(aberturas[0]!.maximumDate.toDateString()).toBe(new Date(2026, 11, 25).toDateString())
     await act(async () => aberturas[0]!.onValueChange(null, new Date(2026, 11, 22)))
     await guardar(tela)
-    expect(await guardados()).toMatchObject([{ data: '2026-12-22' }])
+    expect(await guardados()).toMatchObject([{ date: '2026-12-22' }])
   })
 
   it('trocar o tipo mantém o que foi escrito e leva só os campos do novo tipo', async () => {
-    const tela = await abrir('conversa')
+    const tela = await abrir('chat')
     await escolher(tela, 'Meio da conversa', 'E-mail')
     await escrever(tela, 'O que vocês conversaram?', 'A turma fez uma pausa.')
     await tocarEm(tela, 'Trocar o tipo')
@@ -306,14 +306,14 @@ describe('os campos de cada tipo', () => {
     expect(achar(tela, 'TextInput', NOTA).props.value).toBe('A turma fez uma pausa.')
     await guardar(tela)
     expect((await guardados()).map(semIds)).toEqual([
-      { ...vazio, tipo: 'incidente', data: HOJE, nota: 'A turma fez uma pausa.' },
+      { ...vazio, type: 'incident', date: HOJE, note: 'A turma fez uma pausa.' },
     ])
   })
 })
 
 describe('guardar', () => {
   it('dois toques seguidos guardam um registro só', async () => {
-    const tela = await abrir('incidente')
+    const tela = await abrir('incident')
     const botao = achar(tela, 'Pressable', 'Guardar no diário')
     await act(async () => {
       ;(botao.props.onPress as () => void)()
@@ -325,8 +325,8 @@ describe('guardar', () => {
   })
 
   it('o mesmo dia completo não é guardado duas vezes', async () => {
-    await repositorios.registros.criar('id-1', { tipo: 'dia_completo', data: HOJE })
-    const tela = await abrir('dia_completo')
+    await repositorios.registros.criar('id-1', { type: 'full_day', date: HOJE })
+    const tela = await abrir('full_day')
     await guardar(tela)
     achar(tela, 'Text', 'Este dia já está no diário como dia completo.')
     expect(await guardados()).toHaveLength(1)
@@ -334,7 +334,7 @@ describe('guardar', () => {
   })
 
   it('se falhar, avisa, mantém o texto e o rascunho, e a nova tentativa guarda uma vez', async () => {
-    const tela = await abrir('incidente')
+    const tela = await abrir('incident')
     await escrever(tela, NOTA, 'O sinal tocou.')
     await conexao.execAsync(
       "CREATE TRIGGER falha BEFORE INSERT ON registro BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
@@ -342,7 +342,7 @@ describe('guardar', () => {
     await guardar(tela)
     expect(textoDe(tela)).toContain('Não foi possível guardar agora.')
     expect(achar(tela, 'TextInput', NOTA).props.value).toBe('O sinal tocou.')
-    expect(await rascunho()).toMatchObject({ nota: 'O sinal tocou.' })
+    expect(await rascunho()).toMatchObject({ note: 'O sinal tocou.' })
     expect(app.protegida).toBe(true)
 
     await conexao.execAsync('DROP TRIGGER falha')
@@ -354,7 +354,7 @@ describe('guardar', () => {
 
 describe('fechar o app à força', () => {
   it('o registro guardado continua lá', async () => {
-    const tela = await abrir('conversa')
+    const tela = await abrir('chat')
     await escrever(tela, 'O que vocês conversaram?', 'Perguntei da prova.')
     await guardar(tela)
     const antes = await guardados()
@@ -364,18 +364,18 @@ describe('fechar o app à força', () => {
     expect(antes).toHaveLength(1)
     expect(await guardados()).toEqual(antes)
     // O que já está no diário não volta como rascunho.
-    expect(textoDe(await abrir('conversa'))).not.toContain('Você já tinha começado')
+    expect(textoDe(await abrir('chat'))).not.toContain('Você já tinha começado')
   })
 
   it('o rascunho volta como estava, mesmo tocando em outro tipo, e pode ser guardado', async () => {
-    const tela = await abrir('dia_encurtado', '2026-12-23')
+    const tela = await abrir('short_day', '2026-12-23')
     await escrever(tela, 'Horas fora da escola', '1,')
     await escolher(tela, 'Quem participou?', 'Direção')
     await escrever(tela, 'Observação', 'A escola ligou e ')
 
     await religarApp()
 
-    const outra = await abrir('incidente')
+    const outra = await abrir('incident')
     expect(textoDe(outra)).toContain('Você já tinha começado este registro.')
     achar(outra, 'Text', 'Dia encurtado')
     achar(outra, 'Pressable', 'Quarta-feira, 23 de dezembro')
@@ -386,19 +386,19 @@ describe('fechar o app à força', () => {
 
     await guardar(outra)
     expect(await guardados()).toMatchObject([
-      { tipo: 'dia_encurtado', data: '2026-12-23', horasFora: 1, nota: 'A escola ligou e' },
+      { type: 'short_day', date: '2026-12-23', hoursOut: 1, note: 'A escola ligou e' },
     ])
     expect(await rascunho()).toBeNull()
   })
 
   it('Começar outro pergunta antes e abre o tipo tocado', async () => {
-    await escrever(await abrir('conversa'), 'O que vocês conversaram?', 'Perguntei')
+    await escrever(await abrir('chat'), 'O que vocês conversaram?', 'Perguntei')
     await religarApp()
-    const tela = await abrir('incidente')
+    const tela = await abrir('incident')
 
     await tocarEm(tela, 'Começar outro')
     await responder('Continuar este')
-    expect(await rascunho()).toMatchObject({ nota: 'Perguntei' })
+    expect(await rascunho()).toMatchObject({ note: 'Perguntei' })
 
     await tocarEm(tela, 'Começar outro')
     await responder('Começar outro')
@@ -409,23 +409,23 @@ describe('fechar o app à força', () => {
   })
 
   it('digitar depressa guarda o texto mais novo', async () => {
-    const tela = await abrir('incidente')
+    const tela = await abrir('incident')
     for (const texto of ['O', 'O s', 'O sinal', 'O sinal tocou']) {
       await act(async () =>
         (achar(tela, 'TextInput', NOTA).props.onChangeText as (valor: string) => void)(texto),
       )
     }
     await esperar()
-    expect(await rascunho()).toMatchObject({ nota: 'O sinal tocou' })
+    expect(await rascunho()).toMatchObject({ note: 'O sinal tocou' })
   })
 
   it('se o rascunho não puder ser lido, avisa, não grava por cima e deixa tentar de novo', async () => {
-    await escrever(await abrir('conversa'), 'O que vocês conversaram?', 'Texto longo antigo')
+    await escrever(await abrir('chat'), 'O que vocês conversaram?', 'Texto longo antigo')
     await religarApp()
     const ler = vi.spyOn(repositorios.rascunhos, 'ler')
     ler.mockRejectedValueOnce(new Error('ilegível')).mockRejectedValueOnce(new Error('ilegível'))
 
-    const tela = await abrir('incidente')
+    const tela = await abrir('incident')
     for (const tentativa of [1, 2]) {
       expect(ler).toHaveBeenCalledTimes(tentativa)
       achar(tela, 'Text', 'Não foi possível abrir o novo registro agora. Nada foi apagado.')
@@ -439,11 +439,11 @@ describe('fechar o app à força', () => {
     expect(achar(tela, 'TextInput', 'O que vocês conversaram?').props.value).toBe(
       'Texto longo antigo',
     )
-    expect(await rascunho()).toMatchObject({ tipo: 'conversa', nota: 'Texto longo antigo' })
+    expect(await rascunho()).toMatchObject({ type: 'chat', note: 'Texto longo antigo' })
   })
 
   it('trocar para um tipo que esconde os campos não os tira do rascunho', async () => {
-    const tela = await abrir('dia_encurtado')
+    const tela = await abrir('short_day')
     await escrever(tela, 'Horas fora da escola', '1,5')
     await tocarEm(tela, 'Trocar o tipo')
     await tocarEm(tela, 'Dia completo')
@@ -460,7 +460,7 @@ describe('fechar o app à força', () => {
 
 describe('sair', () => {
   it.each(['', '   '])('sem nada escrito (%j), sai sem perguntar e sem rascunho', async (texto) => {
-    const tela = await abrir('incidente')
+    const tela = await abrir('incident')
     await escrever(tela, NOTA, texto)
     await tocarEm(tela, 'Fechar')
     expect(app.sair).toHaveBeenCalledOnce()
@@ -471,11 +471,11 @@ describe('sair', () => {
   it.each(['na hora', 'depois de reabrir o app'])(
     'só com campos que o tipo não mostra, sai sem perguntar e sem rascunho: %s',
     async (quando) => {
-      let tela = await abrir('dia_encurtado')
+      let tela = await abrir('short_day')
       await escrever(tela, 'Horas fora da escola', '1,5')
       await tocarEm(tela, 'Trocar o tipo')
       await tocarEm(tela, 'Dia completo')
-      expect(await rascunho()).toMatchObject({ tipo: 'dia_completo', horasFora: '1,5' })
+      expect(await rascunho()).toMatchObject({ type: 'full_day', hoursOut: '1,5' })
       if (quando !== 'na hora') {
         await religarApp()
         tela = await abrir()
@@ -492,14 +492,14 @@ describe('sair', () => {
   )
 
   it('se a tela fechar sem a pergunta, o que está à vista continua no rascunho', async () => {
-    await escrever(await abrir('incidente'), NOTA, 'Exemplo inventado')
+    await escrever(await abrir('incident'), NOTA, 'Exemplo inventado')
     await act(async () => fecharTela())
     await esperar()
-    expect(await rascunho()).toMatchObject({ nota: 'Exemplo inventado' })
+    expect(await rascunho()).toMatchObject({ note: 'Exemplo inventado' })
   })
 
   it('com texto, pergunta antes de sair e fica se a pessoa quiser continuar', async () => {
-    const tela = await abrir('incidente')
+    const tela = await abrir('incident')
     await escrever(tela, NOTA, 'Exemplo inventado')
     await tocarEm(tela, 'Fechar')
     expect(sistema.alertas).toMatchObject([{ titulo: 'Sair sem guardar?' }])
@@ -509,11 +509,11 @@ describe('sair', () => {
     expect(app.sair).not.toHaveBeenCalled()
     expect(app.protegida).toBe(true)
     expect(achar(tela, 'TextInput', NOTA).props.value).toBe('Exemplo inventado')
-    expect(await rascunho()).toMatchObject({ nota: 'Exemplo inventado' })
+    expect(await rascunho()).toMatchObject({ note: 'Exemplo inventado' })
   })
 
   it('com texto, sai quando a pessoa confirma, e o rascunho é apagado', async () => {
-    const tela = await abrir('incidente')
+    const tela = await abrir('incident')
     await escrever(tela, NOTA, 'Exemplo inventado')
     await tentarSair()
     await responder('Sair sem guardar')
@@ -524,7 +524,7 @@ describe('sair', () => {
   })
 
   it('depois de guardar, libera a saída sem perguntar', async () => {
-    const tela = await abrir('incidente')
+    const tela = await abrir('incident')
     await escrever(tela, NOTA, 'Exemplo inventado')
     expect(app.protegida).toBe(true)
     await guardar(tela)
@@ -539,7 +539,7 @@ describe('sair', () => {
 
 it.each(['light', 'dark'] as const)('contraste AA no modo %s', async (modo) => {
   sistema.modo = modo
-  await escrever(await abrir('dia_encurtado'), 'Horas fora da escola', '99')
+  await escrever(await abrir('short_day'), 'Horas fora da escola', '99')
   const tela = await abrir()
   await guardar(tela)
   for (const pressed of [false, true]) {

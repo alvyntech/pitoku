@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { apoiosDaRevisao } from '@/domain/plano'
-import { novoRascunho } from '@/domain/rascunho'
-import type { NovoRegistro } from '@/domain/registro'
+import { supportsToReview } from '@/domain/plan'
+import { newDraft } from '@/domain/draft'
+import type { NewEntry } from '@/domain/entry'
 import { criarRepositorios, type Repositorios } from '.'
 import type { Conexao } from '../banco/conexao'
 import { conexaoDeTeste } from '../banco/conexao-de-teste'
@@ -13,7 +13,7 @@ let repositorios: Repositorios
 let perfilId: string
 let hora: Date
 
-const leo = { apelido: 'Léo', anoEscolar: 8, localidade: 'br' }
+const leo = { nickname: 'Léo', grade: 8, region: 'br' }
 
 beforeEach(async () => {
   conexao = conexaoDeTeste()
@@ -37,22 +37,22 @@ describe('perfis', () => {
   })
 
   it('edita o perfil atual', async () => {
-    await repositorios.perfis.editar(perfilId, { ...leo, apelido: 'Leo', anoEscolar: 9 })
+    await repositorios.perfis.editar(perfilId, { ...leo, nickname: 'Leo', grade: 9 })
     expect(await repositorios.perfis.atual()).toEqual({
       id: perfilId,
-      apelido: 'Leo',
-      anoEscolar: 9,
-      localidade: 'br',
+      nickname: 'Leo',
+      grade: 9,
+      region: 'br',
     })
   })
 
   it('o banco aceita mais de um perfil, cada um com os seus dados', async () => {
     const { perfis, metas, apoios, registros, revisoes } = repositorios
-    const outro = (await perfis.criar({ ...leo, apelido: 'Bia' })).id
-    await metas.criar(outro, { texto: 'Pedir uma pausa' })
-    const apoio = await apoios.criar(outro, { texto: 'Pausa' })
-    await revisoes.responder(apoio.id, '2026-03-10', 'sim')
-    await registros.criar(outro, { tipo: 'dia_completo', data: '2026-03-10' })
+    const outro = (await perfis.criar({ ...leo, nickname: 'Bia' })).id
+    await metas.criar(outro, { text: 'Pedir uma pausa' })
+    const apoio = await apoios.criar(outro, { text: 'Pausa' })
+    await revisoes.responder(apoio.id, '2026-03-10', 'yes')
+    await registros.criar(outro, { type: 'full_day', date: '2026-03-10' })
 
     expect((await perfis.atual())?.id).toBe(perfilId)
     expect(await metas.listar(perfilId)).toEqual([])
@@ -66,31 +66,31 @@ describe('perfis', () => {
 describe('metas e apoios', () => {
   it('cria, edita, arquiva e devolve uma meta', async () => {
     const { metas } = repositorios
-    const meta = await metas.criar(perfilId, { texto: 'Participar em grupo' })
+    const meta = await metas.criar(perfilId, { text: 'Participar em grupo' })
     expect(await metas.listar(perfilId)).toEqual([meta])
-    expect(meta).toMatchObject({ criterio: null, arquivada: false })
+    expect(meta).toMatchObject({ criterion: null, archived: false })
 
-    await metas.editar(meta.id, { texto: 'Participar em grupo', criterio: '3 de 5 vezes' })
+    await metas.editar(meta.id, { text: 'Participar em grupo', criterion: '3 de 5 vezes' })
     await metas.arquivar(meta.id)
     expect(await metas.listar(perfilId)).toEqual([
-      { ...meta, criterio: '3 de 5 vezes', arquivada: true },
+      { ...meta, criterion: '3 de 5 vezes', archived: true },
     ])
 
     await metas.arquivar(meta.id, false)
-    expect(await metas.listar(perfilId)).toMatchObject([{ arquivada: false }])
+    expect(await metas.listar(perfilId)).toMatchObject([{ archived: false }])
   })
 
   it('arquivar uma meta não apaga registros nem revisões', async () => {
     const { metas, apoios, registros, revisoes } = repositorios
-    const meta = await metas.criar(perfilId, { texto: 'Participar em grupo' })
-    const apoio = await apoios.criar(perfilId, { texto: 'Roteiro visual' })
-    await revisoes.responder(apoio.id, '2026-03-04', 'sim')
-    const registro = await registros.criar(perfilId, { tipo: 'incidente', data: '2026-03-04' })
+    const meta = await metas.criar(perfilId, { text: 'Participar em grupo' })
+    const apoio = await apoios.criar(perfilId, { text: 'Roteiro visual' })
+    await revisoes.responder(apoio.id, '2026-03-04', 'yes')
+    const registro = await registros.criar(perfilId, { type: 'incident', date: '2026-03-04' })
     const revisoesAntes = await revisoes.listar(perfilId, '2026-03-04', '2026-03-04')
 
     await metas.arquivar(meta.id)
 
-    expect(await metas.listar(perfilId)).toEqual([{ ...meta, arquivada: true }])
+    expect(await metas.listar(perfilId)).toEqual([{ ...meta, archived: true }])
     expect(await registros.listar(perfilId)).toEqual([registro])
     expect(revisoesAntes).toHaveLength(1)
     expect(await revisoes.listar(perfilId, '2026-03-04', '2026-03-04')).toEqual(revisoesAntes)
@@ -99,27 +99,27 @@ describe('metas e apoios', () => {
   it('lista na ordem de criação, mesmo criados no mesmo instante', async () => {
     const { apoios } = repositorios
     for (const texto of ['Roteiro visual', 'Tempo extra', 'Pausa']) {
-      await apoios.criar(perfilId, { texto })
+      await apoios.criar(perfilId, { text: texto })
     }
-    const textos = (await apoios.listar(perfilId)).map(({ texto }) => texto)
+    const textos = (await apoios.listar(perfilId)).map(({ text: texto }) => texto)
     expect(textos).toEqual(['Roteiro visual', 'Tempo extra', 'Pausa'])
   })
 
   it('arquivar um apoio não muda as revisões nem os registros dele', async () => {
     const { apoios, registros, revisoes } = repositorios
-    const apoio = await apoios.criar(perfilId, { texto: 'Roteiro' })
-    await apoios.editar(apoio.id, { texto: 'Roteiro visual' })
-    await revisoes.responder(apoio.id, '2026-03-04', 'sim')
+    const apoio = await apoios.criar(perfilId, { text: 'Roteiro' })
+    await apoios.editar(apoio.id, { text: 'Roteiro visual' })
+    await revisoes.responder(apoio.id, '2026-03-04', 'yes')
     const registro = await registros.criar(perfilId, {
-      tipo: 'funcionou',
-      data: '2026-03-04',
-      apoioId: apoio.id,
+      type: 'worked',
+      date: '2026-03-04',
+      supportId: apoio.id,
     })
 
     await apoios.arquivar(apoio.id)
 
     expect(await apoios.listar(perfilId)).toEqual([
-      { ...apoio, texto: 'Roteiro visual', arquivado: true },
+      { ...apoio, text: 'Roteiro visual', archived: true },
     ])
     expect(await revisoes.listar(perfilId, '2026-03-04', '2026-03-04')).toHaveLength(1)
     expect(await registros.porId(registro.id)).toEqual(registro)
@@ -129,12 +129,12 @@ describe('metas e apoios', () => {
 describe('revisões', () => {
   it('guarda uma resposta por semana, troca e limpa', async () => {
     const { apoios, revisoes } = repositorios
-    const { id } = await apoios.criar(perfilId, { texto: 'Tempo extra' })
+    const { id } = await apoios.criar(perfilId, { text: 'Tempo extra' })
     const daSemana = () => revisoes.listar(perfilId, '2026-03-05', '2026-03-05')
 
-    await revisoes.responder(id, '2026-03-04', 'nao_sei')
-    await revisoes.responder(id, '2026-03-08', 'parte')
-    expect(await daSemana()).toEqual([{ apoioId: id, semana: '2026-03-02', resposta: 'parte' }])
+    await revisoes.responder(id, '2026-03-04', 'not_sure')
+    await revisoes.responder(id, '2026-03-08', 'partly')
+    expect(await daSemana()).toEqual([{ supportId: id, week: '2026-03-02', answer: 'partly' }])
 
     await revisoes.limpar(id, '2026-03-06')
     expect(await daSemana()).toEqual([])
@@ -142,13 +142,13 @@ describe('revisões', () => {
 
   it('um apoio arquivado sai da próxima revisão e continua nas anteriores', async () => {
     const { apoios, revisoes } = repositorios
-    const pausa = await apoios.criar(perfilId, { texto: 'Pausa' })
-    const tempo = await apoios.criar(perfilId, { texto: 'Tempo extra' })
-    await revisoes.responder(pausa.id, '2026-03-04', 'parte')
+    const pausa = await apoios.criar(perfilId, { text: 'Pausa' })
+    const tempo = await apoios.criar(perfilId, { text: 'Tempo extra' })
+    await revisoes.responder(pausa.id, '2026-03-04', 'partly')
     await apoios.arquivar(pausa.id)
 
     const daSemana = async (dia: string) =>
-      apoiosDaRevisao(
+      supportsToReview(
         await apoios.listar(perfilId),
         await revisoes.listar(perfilId, '2026-02-01', '2026-04-01'),
         dia,
@@ -162,66 +162,66 @@ describe('revisões', () => {
 
   it('lista as semanas que tocam o período, da mais recente para a mais antiga', async () => {
     const { apoios, revisoes } = repositorios
-    const { id } = await apoios.criar(perfilId, { texto: 'Tempo extra' })
+    const { id } = await apoios.criar(perfilId, { text: 'Tempo extra' })
     for (const semana of ['2026-02-23', '2026-03-02', '2026-03-09', '2026-03-16']) {
-      await revisoes.responder(id, semana, 'sim')
+      await revisoes.responder(id, semana, 'yes')
     }
     const semanas = (await revisoes.listar(perfilId, '2026-03-08', '2026-03-15')).map(
-      ({ semana }) => semana,
+      ({ week: semana }) => semana,
     )
     expect(semanas).toEqual(['2026-03-09', '2026-03-02'])
   })
 })
 
 describe('registros', () => {
-  const conversa: NovoRegistro = {
-    tipo: 'conversa',
-    data: '2026-03-06',
-    nota: 'Perguntei da prova.',
-    papel: 'professor',
-    meio: 'whatsapp',
-    aguardandoResposta: true,
+  const conversa: NewEntry = {
+    type: 'chat',
+    date: '2026-03-06',
+    note: 'Perguntei da prova.',
+    role: 'teacher',
+    channel: 'whatsapp',
+    waiting: true,
   }
 
   it('guarda com só a data e lê igual', async () => {
     const { registros } = repositorios
-    const registro = await registros.criar(perfilId, { tipo: 'dia_encurtado', data: '2026-03-02' })
+    const registro = await registros.criar(perfilId, { type: 'short_day', date: '2026-03-02' })
     expect(await registros.porId(registro.id)).toEqual(registro)
-    expect(registro).toMatchObject({ nota: null, horasFora: null, criadoEm: hora.toISOString() })
+    expect(registro).toMatchObject({ note: null, hoursOut: null, createdAt: hora.toISOString() })
   })
 
   it('guarda todos os campos e lê igual', async () => {
     const { registros } = repositorios
     const comHoras = await registros.criar(perfilId, {
-      tipo: 'dia_encurtado',
-      data: '2026-03-02',
-      horasFora: 1.25,
-      papel: 'direcao',
-      nota: "Saiu cedo'; DROP TABLE registro; --",
+      type: 'short_day',
+      date: '2026-03-02',
+      hoursOut: 1.25,
+      role: 'principal',
+      note: "Saiu cedo'; DROP TABLE registro; --",
     })
     const respondida = await registros.criar(perfilId, {
       ...conversa,
-      aguardandoResposta: false,
-      respondidaEm: '2026-03-07',
+      waiting: false,
+      repliedOn: '2026-03-07',
     })
     expect(await registros.porId(comHoras.id)).toEqual(comHoras)
     expect(await registros.porId(respondida.id)).toEqual(respondida)
-    expect(respondida.respondidaEm).toBe('2026-03-07')
+    expect(respondida.repliedOn).toBe('2026-03-07')
   })
 
   it('lista do mais recente para o mais antigo e filtra', async () => {
     const { registros } = repositorios
-    const criar = async (novo: NovoRegistro) => (await registros.criar(perfilId, novo)).id
-    const antigo = await criar({ tipo: 'incidente', data: '2026-03-01' })
+    const criar = async (novo: NewEntry) => (await registros.criar(perfilId, novo)).id
+    const antigo = await criar({ type: 'incident', date: '2026-03-01' })
     const pendente = await criar(conversa)
-    const respondida = await criar({ ...conversa, aguardandoResposta: false })
-    const recente = await criar({ tipo: 'dia_completo', data: '2026-03-09' })
+    const respondida = await criar({ ...conversa, waiting: false })
+    const recente = await criar({ type: 'full_day', date: '2026-03-09' })
     const ids = async (filtro?: Parameters<typeof registros.listar>[1]) =>
       (await registros.listar(perfilId, filtro)).map(({ id }) => id)
 
     expect(await ids()).toEqual([recente, respondida, pendente, antigo])
     expect(await ids({ limite: 2 })).toEqual([recente, respondida])
-    expect(await ids({ tipo: 'conversa' })).toEqual([respondida, pendente])
+    expect(await ids({ tipo: 'chat' })).toEqual([respondida, pendente])
     expect(await ids({ aguardandoResposta: true })).toEqual([pendente])
     expect(await ids({ aguardandoResposta: false })).toEqual([recente, respondida, antigo])
     expect(await ids({ de: '2026-03-01', ate: '2026-03-06' })).toEqual([
@@ -229,23 +229,23 @@ describe('registros', () => {
       pendente,
       antigo,
     ])
-    expect(await ids({ tipo: 'conversa', aguardandoResposta: true, ate: '2026-03-05' })).toEqual([])
+    expect(await ids({ tipo: 'chat', aguardandoResposta: true, ate: '2026-03-05' })).toEqual([])
   })
 
   it('informar só o dia da resposta tira a conversa das pendentes', async () => {
     const { registros } = repositorios
     const { id } = await registros.criar(perfilId, conversa)
 
-    await expect(registros.editar(id, { respondidaEm: 'ontem' })).rejects.toThrow(
-      'Dados inválidos: respondidaEm',
+    await expect(registros.editar(id, { repliedOn: 'ontem' })).rejects.toThrow(
+      'Dados inválidos: repliedOn',
     )
     expect(await registros.versoes(id)).toEqual([])
 
-    const respondida = await registros.editar(id, { respondidaEm: '2026-03-07' })
-    expect(respondida).toMatchObject({ aguardandoResposta: false, respondidaEm: '2026-03-07' })
+    const respondida = await registros.editar(id, { repliedOn: '2026-03-07' })
+    expect(respondida).toMatchObject({ waiting: false, repliedOn: '2026-03-07' })
     expect(await registros.porId(id)).toEqual(respondida)
     expect(await registros.versoes(id)).toMatchObject([
-      { dados: { aguardandoResposta: true, respondidaEm: null } },
+      { data: { waiting: true, repliedOn: null } },
     ])
   })
 
@@ -254,35 +254,35 @@ describe('registros', () => {
     const original = await registros.criar(perfilId, conversa)
 
     hora = new Date('2026-03-11T09:00:00.000Z')
-    await registros.editar(original.id, { nota: 'Perguntei da prova de história.' })
+    await registros.editar(original.id, { note: 'Perguntei da prova de história.' })
     hora = new Date('2026-03-12T09:00:00.000Z')
     const respondida = await registros.editar(original.id, {
-      aguardandoResposta: false,
-      respondidaEm: '2026-03-12',
+      waiting: false,
+      repliedOn: '2026-03-12',
     })
 
-    const { id, perfilId: _, criadoEm, ...dados } = original
+    const { id, profileId: _, createdAt: criadoEm, ...dados } = original
     expect(respondida).toEqual({
       ...original,
-      nota: 'Perguntei da prova de história.',
-      aguardandoResposta: false,
-      respondidaEm: '2026-03-12',
+      note: 'Perguntei da prova de história.',
+      waiting: false,
+      repliedOn: '2026-03-12',
     })
-    expect(respondida.criadoEm).toBe(criadoEm)
+    expect(respondida.createdAt).toBe(criadoEm)
     expect(await registros.porId(id)).toEqual(respondida)
     expect(await registros.versoes(id)).toMatchObject([
       {
-        alteradoEm: '2026-03-12T09:00:00.000Z',
-        dados: { ...dados, nota: 'Perguntei da prova de história.' },
+        changedAt: '2026-03-12T09:00:00.000Z',
+        data: { ...dados, note: 'Perguntei da prova de história.' },
       },
-      { alteradoEm: '2026-03-11T09:00:00.000Z', dados },
+      { changedAt: '2026-03-11T09:00:00.000Z', data: dados },
     ])
   })
 
   it('salvar sem mudar nada não cria versão', async () => {
     const { registros } = repositorios
     const registro = await registros.criar(perfilId, conversa)
-    expect(await registros.editar(registro.id, { nota: ' Perguntei da prova. ' })).toEqual(registro)
+    expect(await registros.editar(registro.id, { note: ' Perguntei da prova. ' })).toEqual(registro)
     expect(await registros.versoes(registro.id)).toEqual([])
   })
 
@@ -290,11 +290,11 @@ describe('registros', () => {
     const { registros } = repositorios
     const { id } = await registros.criar(perfilId, conversa)
     await Promise.all([
-      registros.editar(id, { nota: 'Primeira' }),
-      registros.editar(id, { nota: 'Segunda' }),
+      registros.editar(id, { note: 'Primeira' }),
+      registros.editar(id, { note: 'Segunda' }),
     ])
-    expect((await registros.porId(id))?.nota).toBe('Segunda')
-    const notas = (await registros.versoes(id)).map(({ dados }) => dados.nota)
+    expect((await registros.porId(id))?.note).toBe('Segunda')
+    const notas = (await registros.versoes(id)).map(({ data: dados }) => dados.note)
     expect(notas).toEqual(['Primeira', 'Perguntei da prova.'])
   })
 
@@ -306,7 +306,7 @@ describe('registros', () => {
       await conexao.execAsync(
         `CREATE TRIGGER falha AFTER ${momento} BEGIN SELECT RAISE(ABORT, 'disco cheio'); END`,
       )
-      await expect(registros.editar(registro.id, { nota: 'Outra' })).rejects.toThrow('disco cheio')
+      await expect(registros.editar(registro.id, { note: 'Outra' })).rejects.toThrow('disco cheio')
       expect(await registros.porId(registro.id)).toEqual(registro)
       expect(await registros.versoes(registro.id)).toEqual([])
     },
@@ -315,7 +315,7 @@ describe('registros', () => {
   it('uma edição inválida não muda nada', async () => {
     const { registros } = repositorios
     const registro = await registros.criar(perfilId, conversa)
-    await expect(registros.editar(registro.id, { data: '2026-02-30' })).rejects.toThrow('data')
+    await expect(registros.editar(registro.id, { date: '2026-02-30' })).rejects.toThrow('date')
     expect(await registros.porId(registro.id)).toEqual(registro)
     expect(await registros.versoes(registro.id)).toEqual([])
   })
@@ -323,7 +323,7 @@ describe('registros', () => {
   it('apagar leva as versões junto', async () => {
     const { registros } = repositorios
     const { id } = await registros.criar(perfilId, conversa)
-    await registros.editar(id, { nota: 'Outra' })
+    await registros.editar(id, { note: 'Outra' })
     await registros.apagar(id)
     expect(await registros.porId(id)).toBeNull()
     expect(await contar('registro_versao')).toBe(0)
@@ -336,12 +336,12 @@ describe('registros', () => {
 
   it('devolver traz de volta tudo igual, coluna por coluna, com as versões na ordem', async () => {
     const { apoios, registros } = repositorios
-    const apoio = await apoios.criar(perfilId, { texto: 'Roteiro visual' })
-    await registros.criar(perfilId, { tipo: 'dia_completo', data: '2026-03-09' })
+    const apoio = await apoios.criar(perfilId, { text: 'Roteiro visual' })
+    await registros.criar(perfilId, { type: 'full_day', date: '2026-03-09' })
     const { id } = await registros.criar(perfilId, conversa)
     // As duas no mesmo instante: só a ordem no banco diz qual veio antes.
-    await registros.editar(id, { respondidaEm: '2026-03-07' })
-    await registros.editar(id, { tipo: 'funcionou', apoioId: apoio.id, nota: "a'); --" })
+    await registros.editar(id, { repliedOn: '2026-03-07' })
+    await registros.editar(id, { type: 'worked', supportId: apoio.id, note: "a'); --" })
     const antes = await retrato()
     const [registro, versoes] = [await registros.porId(id), await registros.versoes(id)]
     expect(versoes).toHaveLength(2)
@@ -359,7 +359,7 @@ describe('registros', () => {
   it('se devolver falhar no meio, não volta um registro sem histórico, e dá para repetir', async () => {
     const { registros } = repositorios
     const { id } = await registros.criar(perfilId, conversa)
-    await registros.editar(id, { nota: 'Outra' })
+    await registros.editar(id, { note: 'Outra' })
     const antes = await retrato()
     const apagado = await registros.apagar(id)
     await conexao.execAsync(
@@ -375,24 +375,24 @@ describe('registros', () => {
 
   it('o dia completo que está sendo editado não repete a si mesmo', async () => {
     const { registros } = repositorios
-    const { id } = await registros.criar(perfilId, { tipo: 'dia_completo', data: '2026-03-09' })
+    const { id } = await registros.criar(perfilId, { type: 'full_day', date: '2026-03-09' })
     expect(await registros.temDiaCompleto(perfilId, '2026-03-09')).toBe(true)
     expect(await registros.temDiaCompleto(perfilId, '2026-03-09', id)).toBe(false)
   })
 })
 
 describe('rascunho', () => {
-  const rascunho = { ...novoRascunho('conversa', '2026-03-06'), nota: 'Perguntei da ' }
-  const novo: NovoRegistro = { tipo: 'conversa', data: '2026-03-06', nota: 'Perguntei da prova.' }
+  const rascunho = { ...newDraft('chat', '2026-03-06'), note: 'Perguntei da ' }
+  const novo: NewEntry = { type: 'chat', date: '2026-03-06', note: 'Perguntei da prova.' }
 
   it('há um por perfil, e o novo fica no lugar do anterior', async () => {
     const { perfis, rascunhos } = repositorios
-    const outro = (await perfis.criar({ ...leo, apelido: 'Bia' })).id
+    const outro = (await perfis.criar({ ...leo, nickname: 'Bia' })).id
     expect(await rascunhos.ler(perfilId)).toBeNull()
 
     await rascunhos.guardar(perfilId, rascunho)
-    await rascunhos.guardar(perfilId, { ...rascunho, nota: 'Perguntei da prova' })
-    expect(await rascunhos.ler(perfilId)).toEqual({ ...rascunho, nota: 'Perguntei da prova' })
+    await rascunhos.guardar(perfilId, { ...rascunho, note: 'Perguntei da prova' })
+    expect(await rascunhos.ler(perfilId)).toEqual({ ...rascunho, note: 'Perguntei da prova' })
     expect(await contar('rascunho')).toBe(1)
     expect(await rascunhos.ler(outro)).toBeNull()
 
@@ -409,7 +409,7 @@ describe('rascunho', () => {
   it('sai do banco junto com a chegada do registro, e só quando ele vem do formulário', async () => {
     const { rascunhos, registros } = repositorios
     await rascunhos.guardar(perfilId, rascunho)
-    await registros.criar(perfilId, { tipo: 'dia_completo', data: '2026-03-06' })
+    await registros.criar(perfilId, { type: 'full_day', date: '2026-03-06' })
     expect(await rascunhos.ler(perfilId)).toEqual(rascunho)
 
     await registros.criar(perfilId, novo, { doRascunho: true })
@@ -441,11 +441,11 @@ describe('rascunho', () => {
 
 it('avisa quando o item não existe, em vez de fingir que guardou', async () => {
   const { perfis, metas, apoios, registros, revisoes } = repositorios
-  const nota = { nota: 'Uma frase' }
+  const nota = { note: 'Uma frase' }
   await expect(perfis.editar('nenhum', leo)).rejects.toThrow('não existe mais')
-  await expect(metas.arquivar('nenhuma')).rejects.toThrow('não existe mais')
+  await expect(metas.arquivar('none')).rejects.toThrow('não existe mais')
   await expect(apoios.arquivar('nenhum')).rejects.toThrow('não existe mais')
   await expect(registros.editar('nenhum', nota)).rejects.toThrow('não existe mais')
   await expect(registros.apagar('nenhum')).rejects.toThrow('não existe mais')
-  await expect(revisoes.responder('nenhum', '2026-03-10', 'sim')).rejects.toThrow('FOREIGN KEY')
+  await expect(revisoes.responder('nenhum', '2026-03-10', 'yes')).rejects.toThrow('FOREIGN KEY')
 })

@@ -140,18 +140,18 @@ describe('Campo', () => {
 
 describe('ListaDeOpcoes', () => {
   const opcoes = [
-    { valor: 'sim', rotulo: 'Sim' },
-    { valor: 'nao', rotulo: 'Não' },
+    { valor: 'yes', rotulo: 'Sim' },
+    { valor: 'no', rotulo: 'Não' },
   ] as const
 
   it('com uma escolha, troca a opção', async () => {
     const aoEscolher = vi.fn()
     const tela = await renderizar(
-      <ListaDeOpcoes rotulo="Aconteceu?" opcoes={opcoes} escolhida="sim" aoEscolher={aoEscolher} />,
+      <ListaDeOpcoes rotulo="Aconteceu?" opcoes={opcoes} escolhida="yes" aoEscolher={aoEscolher} />,
     )
     expect(todos(tela, 'Pressable').map(estaMarcada)).toEqual([true, false])
     await tocar(tela, 'Pressable', 'Não')
-    expect(aoEscolher).toHaveBeenCalledWith('nao')
+    expect(aoEscolher).toHaveBeenCalledWith('no')
   })
 
   it('com várias, marca e desmarca', async () => {
@@ -161,13 +161,13 @@ describe('ListaDeOpcoes', () => {
         varias
         rotulo="Quais?"
         opcoes={opcoes}
-        escolhidas={['sim']}
+        escolhidas={['yes']}
         aoEscolher={aoEscolher}
       />,
     )
     expect(todos(tela, 'Pressable').map(estaMarcada)).toEqual([true, false])
     await tocar(tela, 'Pressable', 'Não')
-    expect(aoEscolher).toHaveBeenLastCalledWith(['sim', 'nao'])
+    expect(aoEscolher).toHaveBeenLastCalledWith(['yes', 'no'])
     await tocar(tela, 'Pressable', 'Sim')
     expect(aoEscolher).toHaveBeenLastCalledWith([])
   })
@@ -186,14 +186,14 @@ it.each([
     Platform.OS = sistemaAtual
     const lista = {
       rotulo: 'Quais?',
-      opcoes: [{ valor: 'sim', rotulo: 'Sim' }],
+      opcoes: [{ valor: 'yes', rotulo: 'Sim' }],
       aoEscolher: () => {},
     }
     const tela = await renderizar(
       varias ? (
-        <ListaDeOpcoes {...lista} varias escolhidas={['sim']} />
+        <ListaDeOpcoes {...lista} varias escolhidas={['yes']} />
       ) : (
-        <ListaDeOpcoes {...lista} escolhida="sim" />
+        <ListaDeOpcoes {...lista} escolhida="yes" />
       ),
     )
     const { accessibilityRole, accessibilityState } = achar(tela, 'Pressable', 'Sim').props

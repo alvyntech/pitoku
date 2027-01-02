@@ -18,9 +18,9 @@ import type { Conexao } from '@/data/banco/conexao'
 import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
 import { migrar } from '@/data/banco/migrar'
 import { criarRepositorios, type Repositorios } from '@/data/repositorios'
-import { instanteDe } from '@/domain/data'
-import { FOLHA } from '@/domain/pagina-do-resumo'
-import type { NovoRegistro } from '@/domain/registro'
+import { instantOf } from '@/domain/date'
+import { PAGE } from '@/domain/summary-page'
+import type { NewEntry } from '@/domain/entry'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { htmlDaFolha } from './htmlDaFolha'
 import { TelaReuniao } from './TelaReuniao'
@@ -30,7 +30,7 @@ const app = vi.hoisted(() => ({
   navigate: () => {},
   foco: undefined as undefined | (() => void),
   repositorios: undefined as unknown,
-  perfil: { id: '', apelido: 'Léo', anoEscolar: 8 },
+  perfil: { id: '', nickname: 'Léo', grade: 8 },
 }))
 vi.mock('expo-router', () => ({
   useRouter: () => app,
@@ -60,11 +60,11 @@ beforeEach(async () => {
     agora: () => new Date(),
   })
   const { id } = await repositorios.perfis.criar({
-    apelido: 'Léo',
-    anoEscolar: 8,
-    localidade: 'br',
+    nickname: 'Léo',
+    grade: 8,
+    region: 'br',
   })
-  app.perfil = { id, apelido: 'Léo', anoEscolar: 8 }
+  app.perfil = { id, nickname: 'Léo', grade: 8 }
   app.repositorios = repositorios
   aberturas.length = 0
   compartilharPdf.mockReset().mockResolvedValue(undefined)
@@ -86,14 +86,14 @@ async function abrir() {
   return tela
 }
 
-const criar = (novo: NovoRegistro) => repositorios.registros.criar(app.perfil.id, novo)
+const criar = (novo: NewEntry) => repositorios.registros.criar(app.perfil.id, novo)
 const criarExemplos = async () => {
-  await criar({ tipo: 'funcionou', data: '2026-12-18', nota: 'O roteiro ajudou.' })
-  await criar({ tipo: 'incidente', data: '2026-12-10', nota: 'O sinal tocou.' })
-  await criar({ tipo: 'incidente', data: '2026-10-05', nota: 'Sala trocada.' })
-  await criar({ tipo: 'incidente', data: '2025-11-03', nota: 'Do ano passado.' })
-  await criar({ tipo: 'dia_completo', data: '2026-12-16' })
-  await repositorios.metas.criar(app.perfil.id, { texto: 'Participar em grupo', criterio: null })
+  await criar({ type: 'worked', date: '2026-12-18', note: 'O roteiro ajudou.' })
+  await criar({ type: 'incident', date: '2026-12-10', note: 'O sinal tocou.' })
+  await criar({ type: 'incident', date: '2026-10-05', note: 'Sala trocada.' })
+  await criar({ type: 'incident', date: '2025-11-03', note: 'Do ano passado.' })
+  await criar({ type: 'full_day', date: '2026-12-16' })
+  await repositorios.metas.criar(app.perfil.id, { text: 'Participar em grupo', criterion: null })
 }
 
 const tocarEm = (tela: TestInstance, nome: string) => tocar(tela, 'Pressable', nome)
@@ -177,12 +177,12 @@ describe('a prévia', () => {
     expect(folha(tela)).toContain('24/11/2026 a 21/12/2026')
 
     await tocarEm(tela, 'De terça-feira, 24 de novembro')
-    expect(aberturas[0]!.maximumDate).toEqual(instanteDe('2026-12-21'))
-    await act(async () => aberturas[0]!.onValueChange(null, instanteDe('2025-11-01')))
+    expect(aberturas[0]!.maximumDate).toEqual(instantOf('2026-12-21'))
+    await act(async () => aberturas[0]!.onValueChange(null, instantOf('2025-11-01')))
     await tocarEm(tela, 'Até segunda-feira, 21 de dezembro')
-    expect(aberturas[1]!.minimumDate).toEqual(instanteDe('2025-11-01'))
-    expect(aberturas[1]!.maximumDate).toEqual(instanteDe('2026-12-21'))
-    await act(async () => aberturas[1]!.onValueChange(null, instanteDe('2025-11-30')))
+    expect(aberturas[1]!.minimumDate).toEqual(instantOf('2025-11-01'))
+    expect(aberturas[1]!.maximumDate).toEqual(instantOf('2026-12-21'))
+    await act(async () => aberturas[1]!.onValueChange(null, instantOf('2025-11-30')))
 
     expect(folha(tela)).toContain('01/11/2025 a 30/11/2025')
     expect(folha(tela)).toContain('03/11 · Do ano passado.')
@@ -215,7 +215,7 @@ describe('a prévia', () => {
 
   it('acompanha o diário quando a pessoa volta para a aba ou para o app', async () => {
     const tela = await abrir()
-    await criar({ tipo: 'funcionou', data: '2026-12-20', nota: 'A pausa ajudou.' })
+    await criar({ type: 'worked', date: '2026-12-20', note: 'A pausa ajudou.' })
     await act(async () => app.foco!())
     await esperar()
     expect(folha(tela)).toContain('20/12 · A pausa ajudou.')
@@ -243,7 +243,7 @@ describe('a folha', () => {
   const NOTA = 'Texto de exemplo com ação e pausa. '.repeat(12)
   const encher = async (quantos = 60) => {
     for (let i = 0; i < quantos; i++)
-      await criar({ tipo: 'incidente', data: '2026-12-10', nota: `Fato ${i}. ${NOTA}` })
+      await criar({ type: 'incident', date: '2026-12-10', note: `Fato ${i}. ${NOTA}` })
   }
 
   it.each([
@@ -265,9 +265,9 @@ describe('a folha', () => {
         altura: estiloDe(a4).height as number,
       })
       const { direita, base } = caixaDe(a4)
-      expect(base / direita).toBeCloseTo(FOLHA.altura / FOLHA.largura, 2)
+      expect(base / direita).toBeCloseTo(PAGE.height / PAGE.width, 2)
       if (!ampliar) expect(direita).toBeLessThanOrEqual(largura)
-      const margem = (FOLHA.margem * direita) / FOLHA.largura
+      const margem = (PAGE.margin * direita) / PAGE.width
 
       const caixas = linhas(tela).map((no) => ({ no, ...caixaDe(no) }))
       expect(caixas.length).toBeGreaterThan(30)
@@ -350,7 +350,7 @@ describe('compartilhar em PDF', () => {
 
   it('com registros demais, o PDF continua igual à prévia, com o aviso', async () => {
     for (let i = 0; i < 60; i++)
-      await criar({ tipo: 'incidente', data: '2026-12-10', nota: `Fato ${i}. `.repeat(30) })
+      await criar({ type: 'incident', date: '2026-12-10', note: `Fato ${i}. `.repeat(30) })
     const tela = await abrir()
     await tocarEm(tela, 'Compartilhar em PDF')
     expect(doPdf()).toEqual(daPrevia(tela))
@@ -376,7 +376,7 @@ describe('compartilhar em PDF', () => {
 describe('copiar o texto completo', () => {
   it('copia todos os itens, também os que não couberam, e confirma', async () => {
     for (let i = 0; i < 60; i++)
-      await criar({ tipo: 'incidente', data: '2026-12-10', nota: `Fato ${i}.` })
+      await criar({ type: 'incident', date: '2026-12-10', note: `Fato ${i}.` })
     const tela = await abrir()
     await tocarEm(tela, 'Ver o texto completo')
     expect(setStringAsync).not.toHaveBeenCalled()
@@ -450,8 +450,8 @@ describe('os ajustes de um item', () => {
     await tocarEm(tela, 'Ver os itens: Incidentes')
     await editar(tela, SINAL, 'Outro texto')
 
-    const [registro] = await repositorios.registros.listar(app.perfil.id, { tipo: 'incidente' })
-    await repositorios.registros.editar(registro!.id, { nota: 'O alarme tocou.' })
+    const [registro] = await repositorios.registros.listar(app.perfil.id, { tipo: 'incident' })
+    await repositorios.registros.editar(registro!.id, { note: 'O alarme tocou.' })
     await act(async () => app.foco!())
     await esperar()
     expect(folha(tela)).toContain('10/12 · O alarme tocou.')
@@ -461,8 +461,8 @@ describe('os ajustes de um item', () => {
   })
 
   it('se o dia virar com a edição aberta, a contagem velha não vai para a folha', async () => {
-    await criar({ tipo: 'dia_completo', data: '2026-11-24' })
-    await criar({ tipo: 'dia_completo', data: '2026-12-16' })
+    await criar({ type: 'full_day', date: '2026-11-24' })
+    await criar({ type: 'full_day', date: '2026-12-16' })
     const tela = await abrir()
     await tocarEm(tela, 'Ver os itens: Dias na escola')
     await tocarEm(tela, 'Editar: 2 dias completos')
@@ -478,8 +478,8 @@ describe('os ajustes de um item', () => {
   })
 
   it('a contagem editada sai em outro período, mesmo com o mesmo número, e volta com ele', async () => {
-    await criar({ tipo: 'dia_completo', data: '2026-12-10' })
-    await criar({ tipo: 'dia_completo', data: '2026-12-16' })
+    await criar({ type: 'full_day', date: '2026-12-10' })
+    await criar({ type: 'full_day', date: '2026-12-16' })
     const tela = await abrir()
     await tocarEm(tela, 'Ver os itens: Dias na escola')
     await editar(tela, '2 dias completos', 'Só 2 dias completos em 4 semanas')
@@ -503,7 +503,7 @@ describe('os ajustes de um item', () => {
     await editar(tela, SINAL, 'Outro texto')
     await escolherPeriodo(tela, 'Últimas 4 semanas', 'Escolher as datas')
     await tocarEm(tela, 'De terça-feira, 24 de novembro')
-    await act(async () => aberturas[0]!.onValueChange(null, instanteDe('2025-11-01')))
+    await act(async () => aberturas[0]!.onValueChange(null, instantOf('2025-11-01')))
     expect(folha(tela)).toContain('03/11/2025 · Do ano passado.')
     expect(folha(tela)).toContain('Outro texto')
   })
@@ -525,7 +525,7 @@ describe('os ajustes de um item', () => {
 
   it('mostra dez itens por vez e marca os que ficaram fora da folha', async () => {
     for (let i = 0; i < 60; i++)
-      await criar({ tipo: 'incidente', data: '2026-12-10', nota: `Fato ${i}.` })
+      await criar({ type: 'incident', date: '2026-12-10', note: `Fato ${i}.` })
     const tela = await abrir()
     const quantos = () => todos(tela, 'Pressable').filter((no) => textoDe(no) === 'Esconder').length
     await tocarEm(tela, 'Ver os itens: Incidentes')

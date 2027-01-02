@@ -2,17 +2,17 @@ import { useFocusEffect } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 
-import { dataDe, inicioDaSemana, somarDias, type Data } from '@/domain/data'
-import type { Apoio, Resposta, RevisaoSemanal } from '@/domain/plano'
-import { comResposta, historicoDasSemanas, revisaoDaSemana } from '@/domain/revisao'
+import { dateOf, startOfWeek, addDays, type IsoDate } from '@/domain/date'
+import type { Support, Answer, WeeklyReview } from '@/domain/plan'
+import { withAnswer, weekHistory, weekReview } from '@/domain/review'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
 
 /** Antes de qualquer resposta possível: a tela lê o histórico inteiro. */
-const DESDE_SEMPRE: Data = '1970-01-01'
+const DESDE_SEMPRE: IsoDate = '1970-01-01'
 
-const diaDeAgora = () => dataDe(new Date())
-const chaveDaFalha = (semana: Data, apoioId: string) => `${semana} ${apoioId}`
+const diaDeAgora = () => dateOf(new Date())
+const chaveDaFalha = (semana: IsoDate, apoioId: string) => `${semana} ${apoioId}`
 
 /** A semana à vista, as respostas dela e as semanas anteriores. */
 export function useSemana() {
@@ -20,14 +20,14 @@ export function useSemana() {
   const { apoios: repositorioDeApoios, revisoes: repositorioDeRevisoes } = useRepositorios()
   const [hoje, setHoje] = useState(diaDeAgora)
   /** Nula acompanha a semana atual, mesmo quando ela vira com a tela aberta. */
-  const [escolhida, setEscolhida] = useState<Data | null>(null)
-  const [dados, setDados] = useState<{ apoios: Apoio[]; revisoes: RevisaoSemanal[] } | null>(null)
+  const [escolhida, setEscolhida] = useState<IsoDate | null>(null)
+  const [dados, setDados] = useState<{ apoios: Support[]; revisoes: WeeklyReview[] } | null>(null)
   const [naoLeu, setNaoLeu] = useState(false)
   /** As respostas que não deu para guardar, por semana e apoio. */
   const [falhas, setFalhas] = useState<readonly string[]>([])
   const ultimaLeitura = useRef(0)
 
-  const semanaAtual = inicioDaSemana(hoje)
+  const semanaAtual = startOfWeek(hoje)
   const semana = escolhida ?? semanaAtual
 
   const ler = useCallback(async () => {
@@ -77,7 +77,7 @@ export function useSemana() {
   }, [atualizar])
 
   /** Os toques entram na fila do banco e nenhum se perde. Nulo deixa o apoio sem resposta. */
-  async function responder(apoioId: string, resposta: Resposta | null) {
+  async function responder(apoioId: string, resposta: Answer | null) {
     const chave = chaveDaFalha(semana, apoioId)
     const tirarFalha = () => setFalhas((atuais) => atuais.filter((outra) => outra !== chave))
     tirarFalha()
@@ -89,26 +89,26 @@ export function useSemana() {
       ultimaLeitura.current++
       setDados(
         (atual) =>
-          atual && { ...atual, revisoes: comResposta(atual.revisoes, apoioId, semana, resposta) },
+          atual && { ...atual, revisoes: withAnswer(atual.revisoes, apoioId, semana, resposta) },
       )
     } catch {
       setFalhas((atuais) => [...atuais, chave])
     }
   }
 
-  const irPara = (outra: Data) => setEscolhida(outra < semanaAtual ? outra : null)
+  const irPara = (outra: IsoDate) => setEscolhida(outra < semanaAtual ? outra : null)
 
   return {
     hoje,
     semana,
     ehAtual: semana === semanaAtual,
     irPara,
-    irParaAnterior: () => irPara(somarDias(semana, -7)),
-    irParaSeguinte: () => irPara(somarDias(semana, 7)),
+    irParaAnterior: () => irPara(addDays(semana, -7)),
+    irParaSeguinte: () => irPara(addDays(semana, 7)),
     voltarParaEsta: () => irPara(semanaAtual),
     /** Nulos enquanto lê. */
-    itens: dados && revisaoDaSemana(dados.apoios, dados.revisoes, semana),
-    historico: dados && historicoDasSemanas(dados.apoios, dados.revisoes, hoje),
+    itens: dados && weekReview(dados.apoios, dados.revisoes, semana),
+    historico: dados && weekHistory(dados.apoios, dados.revisoes, hoje),
     responder,
     /** Se a última resposta deste apoio, na semana à vista, não foi guardada. */
     naoGuardou: (apoioId: string) => falhas.includes(chaveDaFalha(semana, apoioId)),

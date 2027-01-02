@@ -1,6 +1,6 @@
-import type { Termos } from '@/domain/localidade'
+import type { Terms } from '@/domain/region'
 
-export const ajuda = ({ plano }: Termos) => ({
+export const ajuda = ({ plan: plano }: Terms) => ({
   titulo: 'Ajuda',
   aviso: {
     titulo: 'Não é orientação jurídica',
@@ -9,7 +9,7 @@ export const ajuda = ({ plano }: Termos) => ({
   },
   termos: {
     titulo: 'O que cada nome quer dizer',
-    descricao: `As palavras que aparecem no ${plano.sigla} e nas reuniões.`,
+    descricao: `As palavras que aparecem no ${plano.acronym} e nas reuniões.`,
   },
   canais: {
     titulo: 'Canais oficiais',

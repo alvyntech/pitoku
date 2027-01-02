@@ -11,7 +11,7 @@ import { Cartao } from '@/design-system/Cartao'
 import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
 import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
-import { conferirSenhaNova, nomeDaCopia, type ProblemaDaSenha } from '@/domain/copia'
+import { checkNewPassword, backupFileName, type PasswordProblem } from '@/domain/backup'
 import { useBanco } from '@/features/banco/PortaDoBanco'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
@@ -30,7 +30,7 @@ export function TelaGuardarCopia() {
   const [senha, setSenha] = useState('')
   const [repetida, setRepetida] = useState('')
   const [visivel, setVisivel] = useState(false)
-  const [problema, setProblema] = useState<ProblemaDaSenha | null>(null)
+  const [problema, setProblema] = useState<PasswordProblem | null>(null)
   const [situacao, setSituacao] = useState<Situacao>('parada')
   const [copia, setCopia] = useState<Copia | null>(null)
   // Compartilhar ou desistir depois não desfaz o que já está na pasta.
@@ -40,13 +40,13 @@ export function TelaGuardarCopia() {
   useAnuncioNoIOS(mensagem)
 
   async function criar() {
-    const encontrado = conferirSenhaNova(senha, repetida)
+    const encontrado = checkNewPassword(senha, repetida)
     setProblema(encontrado)
     if (encontrado) return
     setSituacao('criando')
     try {
       const agora = new Date()
-      setCopia({ bytes: await criarCopia(banco, senha, agora), nome: nomeDaCopia(agora) })
+      setCopia({ bytes: await criarCopia(banco, senha, agora), nome: backupFileName(agora) })
       setSenha('')
       setRepetida('')
       setSituacao('parada')
@@ -121,7 +121,7 @@ export function TelaGuardarCopia() {
         }}
         visivel={visivel}
         ajuda={guardar.ajudaDaSenha}
-        erro={problema === 'curta' ? guardar.senhaCurta : undefined}
+        erro={problema === 'short' ? guardar.senhaCurta : undefined}
       />
       <CampoDeSenha
         rotulo={guardar.repetir}
@@ -131,7 +131,7 @@ export function TelaGuardarCopia() {
           setProblema(null)
         }}
         visivel={visivel}
-        erro={problema === 'diferente' ? guardar.senhaDiferente : undefined}
+        erro={problema === 'mismatch' ? guardar.senhaDiferente : undefined}
       />
       <Botao
         tipo="texto"

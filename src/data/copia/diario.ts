@@ -1,9 +1,9 @@
-import { conferirInstante, CopiaInvalida, type ResumoDoDiario } from '@/domain/copia'
-import { DadosInvalidos } from '@/domain/dados-invalidos'
-import { inicioDaSemana } from '@/domain/data'
-import { prepararPerfil, type Perfil } from '@/domain/perfil'
-import { prepararApoio, prepararMeta } from '@/domain/plano'
-import { prepararRegistro, type DadosDoRegistro } from '@/domain/registro'
+import { checkInstant, InvalidBackupError, type DiarySummary } from '@/domain/backup'
+import { InvalidDataError } from '@/domain/invalid-data'
+import { startOfWeek } from '@/domain/date'
+import { prepareProfile, type Profile } from '@/domain/profile'
+import { prepareSupport, prepareGoal } from '@/domain/plan'
+import { prepareEntry, type EntryData } from '@/domain/entry'
 import { emTransacao, type Conexao, type Valor } from '../banco/conexao'
 import { migrar } from '../banco/migrar'
 import { MIGRACOES } from '../banco/migracoes'
@@ -24,7 +24,7 @@ type Conteudo = {
 export type AbrirMemoria = () => Promise<Conexao & { closeAsync(): Promise<void> }>
 
 /** Uma cópia que já passou por todas as conferências, na versão atual do banco. */
-export type DiarioConferido = { criadaEm: string; resumo: ResumoDoDiario; tabelas: Tabelas }
+export type DiarioConferido = { criadaEm: string; resumo: DiarySummary; tabelas: Tabelas }
 
 // Os nomes vêm sempre do banco, e nunca do arquivo: eles entram direto no SQL.
 async function nomesDasTabelas(conexao: Conexao): Promise<string[]> {
@@ -88,12 +88,12 @@ export async function lerDiario(conexao: Conexao, agora: Date): Promise<string> 
 }
 
 /** O diário que está no banco. Nulo se ainda não há perfil. */
-export async function resumirDiario(conexao: Conexao): Promise<ResumoDoDiario | null> {
-  return conexao.getFirstAsync<ResumoDoDiario>(
-    `SELECT apelido,
-       (SELECT count(*) FROM registro) AS registros,
-       (SELECT count(*) FROM meta) AS metas,
-       (SELECT count(*) FROM apoio) AS apoios
+export async function resumirDiario(conexao: Conexao): Promise<DiarySummary | null> {
+  return conexao.getFirstAsync<DiarySummary>(
+    `SELECT apelido AS nickname,
+       (SELECT count(*) FROM registro) AS entries,
+       (SELECT count(*) FROM meta) AS goals,
+       (SELECT count(*) FROM apoio) AS supports
      FROM perfil ORDER BY criado_em, rowid LIMIT 1`,
     [],
   )
@@ -105,35 +105,35 @@ async function conferirRegras(conexao: Conexao): Promise<void> {
     novoId: () => '',
     agora: () => new Date(0),
   })
-  const perfis = await conexao.getAllAsync<Perfil>(
-    'SELECT id, apelido, ano_escolar AS anoEscolar, localidade FROM perfil',
+  const perfis = await conexao.getAllAsync<Profile>(
+    'SELECT id, apelido AS nickname, ano_escolar AS grade, localidade AS region FROM perfil',
     [],
   )
   for (const perfil of perfis) {
-    prepararPerfil(perfil)
-    for (const meta of await metas.listar(perfil.id)) prepararMeta(meta)
-    for (const apoio of await apoios.listar(perfil.id)) prepararApoio(apoio)
-    for (const registro of await registros.listar(perfil.id)) prepararRegistro(registro)
+    prepareProfile(perfil)
+    for (const meta of await metas.listar(perfil.id)) prepareGoal(meta)
+    for (const apoio of await apoios.listar(perfil.id)) prepareSupport(apoio)
+    for (const registro of await registros.listar(perfil.id)) prepareEntry(registro)
   }
   const versoes = await conexao.getAllAsync<{ conteudo: string }>(
     'SELECT conteudo FROM registro_versao',
     [],
   )
-  for (const { conteudo } of versoes) prepararRegistro(JSON.parse(conteudo) as DadosDoRegistro)
+  for (const { conteudo } of versoes) prepareEntry(JSON.parse(conteudo) as EntryData)
   const semanas = await conexao.getAllAsync<{ semana: string }>(
     'SELECT DISTINCT semana FROM revisao_semanal',
     [],
   )
   for (const { semana } of semanas) {
-    if (inicioDaSemana(semana) !== semana) throw new DadosInvalidos('semana')
+    if (startOfWeek(semana) !== semana) throw new InvalidDataError('semana')
   }
 }
 
 function lerConteudo(texto: string, versaoAtual: number): Conteudo {
   const { versao, criadaEm, tabelas } = JSON.parse(texto) as Conteudo
-  if (!Number.isInteger(versao) || versao < 1) throw new DadosInvalidos('versao')
-  if (versao > versaoAtual) throw new CopiaInvalida('mais-nova')
-  return { versao, criadaEm: conferirInstante(criadaEm, 'criadaEm'), tabelas }
+  if (!Number.isInteger(versao) || versao < 1) throw new InvalidDataError('versao')
+  if (versao > versaoAtual) throw new InvalidBackupError('newer')
+  return { versao, criadaEm: checkInstant(criadaEm, 'criadaEm'), tabelas }
 }
 
 /**
@@ -153,11 +153,11 @@ export async function conferirDiario(
     await migrar(memoria, migracoes)
     await conferirRegras(memoria)
     const resumo = await resumirDiario(memoria)
-    if (!resumo) throw new DadosInvalidos('perfil')
+    if (!resumo) throw new InvalidDataError('perfil')
     return { criadaEm, resumo, tabelas: await lerTabelas(memoria) }
   } catch (erro) {
     // O erro original não segue adiante: ele pode trazer um trecho do diário.
-    throw erro instanceof CopiaInvalida ? erro : new CopiaInvalida('danificada')
+    throw erro instanceof InvalidBackupError ? erro : new InvalidBackupError('damaged')
   } finally {
     await memoria.closeAsync().catch(() => undefined)
   }

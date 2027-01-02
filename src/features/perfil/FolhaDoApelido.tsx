@@ -12,7 +12,7 @@ import { useEditarPerfil, usePerfil } from './PortaDoPerfil'
 export function FolhaDoApelido({ aoFechar }: { aoFechar: () => void }) {
   const { ajustes, navegacao } = useTextos()
   const rotulos = ajustes.perfil
-  const atual = usePerfil().apelido
+  const atual = usePerfil().nickname
   const editarPerfil = useEditarPerfil()
   const perguntarAntesDeSair = usePerguntaAntesDeSair()
   const [apelido, setApelido] = useState(atual)
@@ -35,7 +35,7 @@ export function FolhaDoApelido({ aoFechar }: { aoFechar: () => void }) {
     }
     setSituacao('guardando')
     try {
-      await editarPerfil({ apelido })
+      await editarPerfil({ nickname: apelido })
     } catch {
       setSituacao('falhou')
       return

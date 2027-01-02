@@ -1,6 +1,6 @@
 # Localidades
 
-Um arquivo por lugar, com os termos, os anos escolares e o conteúdo da Ajuda: palavras da escola, canais oficiais e fontes. O tipo fica em [`src/domain/localidade.ts`](../domain/localidade.ts). Os textos das telas ficam em [`src/locales/`](../locales/README.md).
+Um arquivo por lugar, com os termos, os anos escolares e o conteúdo da Ajuda: palavras da escola, canais oficiais e fontes. O tipo fica em [`src/domain/region.ts`](../domain/region.ts). Os textos das telas ficam em [`src/locales/`](../locales/README.md).
 
 A v1 tem só o Brasil. O motivo está no [plano técnico](../../docs/drafts/01-plano-tecnico-v1.md#localidades-na-v1).
 
@@ -18,9 +18,9 @@ Cada palavra e cada canal da Ajuda mostra de onde veio e o dia em que alguém le
 
 **Quem:** a pessoa que prepara a versão para as lojas. **Quando:** antes de cada envio às lojas e, sem envio, em janeiro e em julho, antes de cada semestre letivo.
 
-1. Abra cada `url` de `fontes` e cada `site` de `canais` no navegador. Um teste automático não basta: alguns sites oficiais barram robôs.
+1. Abra cada `url` de `sources` e cada `site` de `services` no navegador. Um teste automático não basta: alguns sites oficiais barram robôs.
 2. Leia os trechos citados. Veja se a norma foi alterada ou revogada e se os telefones continuam iguais.
 3. Corrija o texto que mudou. Se não der para confirmar, tire do app.
-4. Só então mude `consultadaEm` para o dia da leitura.
+4. Só então mude `readOn` para o dia da leitura.
 
 Use só páginas oficiais, de preferência o texto da norma já com as alterações. Os textos explicam: não dizem se a escola está certa ou errada, nem o que a família deve fazer ([ADR 0003](../../docs/adr/0003-registrar-sem-interpretar.md)).

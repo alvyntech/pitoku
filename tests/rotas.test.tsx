@@ -35,7 +35,7 @@ const repositorios = vi.hoisted(() => ({
 }))
 vi.mock('@/features/banco/useRepositorios', () => ({ useRepositorios: () => repositorios }))
 vi.mock('@/features/perfil/PortaDoPerfil', () => ({
-  usePerfil: () => ({ id: 'p1', apelido: 'Léo', anoEscolar: 8 }),
+  usePerfil: () => ({ id: 'p1', nickname: 'Léo', grade: 8 }),
 }))
 
 beforeEach(() => vi.clearAllMocks())

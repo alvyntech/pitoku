@@ -1,13 +1,13 @@
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useMemo, useRef, useState } from 'react'
 
-import { dataDe, type Data } from '@/domain/data'
-import { agruparPorDia } from '@/domain/diario'
-import type { Registro, TipoDeRegistro } from '@/domain/registro'
+import { dateOf, type IsoDate } from '@/domain/date'
+import { groupByDay } from '@/domain/diary'
+import type { Entry, EntryType } from '@/domain/entry'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
 
-export type Filtro = { tipo: TipoDeRegistro | null; aguardando: boolean }
+export type Filtro = { tipo: EntryType | null; aguardando: boolean }
 
 const SEM_FILTRO: Filtro = { tipo: null, aguardando: false }
 
@@ -16,7 +16,7 @@ export function useDiario() {
   const { id: perfilId } = usePerfil()
   const { registros } = useRepositorios()
   const [filtro, setFiltro] = useState(SEM_FILTRO)
-  const [lido, setLido] = useState<{ registros: Registro[]; hoje: Data; filtro: Filtro } | null>(
+  const [lido, setLido] = useState<{ registros: Entry[]; hoje: IsoDate; filtro: Filtro } | null>(
     null,
   )
   const [naoLeu, setNaoLeu] = useState(false)
@@ -32,7 +32,7 @@ export function useDiario() {
         aguardandoResposta: filtro.aguardando || undefined,
       })
       if (!valeAinda()) return
-      setLido({ registros: lista, hoje: dataDe(new Date()), filtro })
+      setLido({ registros: lista, hoje: dateOf(new Date()), filtro })
       setNaoLeu(false)
     } catch {
       if (!valeAinda()) return
@@ -49,10 +49,10 @@ export function useDiario() {
 
   const dias = useMemo(
     () =>
-      agruparPorDia(lido?.registros ?? []).map((dia) => ({
+      groupByDay(lido?.registros ?? []).map((dia) => ({
         ...dia,
-        data: dia.registros,
-        dia: dia.data,
+        data: dia.entries,
+        dia: dia.date,
       })),
     [lido],
   )

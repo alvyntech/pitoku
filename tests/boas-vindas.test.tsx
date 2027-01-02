@@ -31,7 +31,7 @@ vi.mock('expo-router', () => ({
 let conexao: Conexao
 
 function Hoje() {
-  const { apelido, anoEscolar } = usePerfil()
+  const { nickname: apelido, grade: anoEscolar } = usePerfil()
   return createElement('Hoje', { apelido, anoEscolar })
 }
 

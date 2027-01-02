@@ -13,7 +13,7 @@ export type Tentar = (acao: () => Promise<void>, aviso?: Aviso) => Promise<void>
 
 /** O rodapé do plano, um só para todas as seções: elas agem por `tentar`. */
 export function useAvisosDoPlano() {
-  const { plano, navegacao } = useTextos()
+  const { plan: plano, navegacao } = useTextos()
   const [atual, setAtual] = useState<{ vez: number; aviso: Aviso | 'falhou' | null }>({
     vez: 0,
     aviso: null,

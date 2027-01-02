@@ -10,14 +10,14 @@ import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
 import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
-import { textoDoResumo, type Resumo } from '@/domain/resumo'
+import { summaryText, type Summary } from '@/domain/summary'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** Tudo o que o resumo tem, com a letra do sistema e sem os cortes da folha. */
-export function TextoCompleto({ resumo, aoFechar }: { resumo: Resumo; aoFechar: () => void }) {
+export function TextoCompleto({ resumo, aoFechar }: { resumo: Summary; aoFechar: () => void }) {
   const { reuniao, navegacao } = useTextos()
   const { copiar } = reuniao
-  const texto = textoDoResumo(resumo)
+  const texto = summaryText(resumo)
   // Se o diário mudar com a folha aberta, o que está copiado já não é este texto.
   const [copiado, setCopiado] = useState<string | null>(null)
   const [falhou, setFalhou] = useState(false)

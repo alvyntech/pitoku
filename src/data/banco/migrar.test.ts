@@ -14,16 +14,16 @@ INSERT INTO meta VALUES
   ('m1', 'p1', 'Começar as atividades', 'Em 3 de 5', 0, '2026-03-01T12:01:00.000Z'),
   ('m2', 'p1', 'Participar em grupo', NULL, 1, '2026-03-01T12:02:00.000Z');
 INSERT INTO apoio VALUES ('a1', 'p1', 'Roteiro visual', 0, '2026-03-01T12:03:00.000Z');
-INSERT INTO revisao_semanal VALUES ('a1', '2026-03-02', 'parte');
+INSERT INTO revisao_semanal VALUES ('a1', '2026-03-02', 'partly');
 INSERT INTO registro VALUES
-  ('r1', 'p1', 'dia_completo', '2026-03-02', NULL, NULL, NULL, NULL, 0, NULL, NULL, '2026-03-02T20:00:00.000Z'),
-  ('r2', 'p1', 'dia_encurtado', '2026-03-03', 'Saiu após o almoço.', 'coordenacao', NULL, 1.5, 0, NULL, NULL, '2026-03-03T20:00:00.000Z'),
-  ('r3', 'p1', 'ficar_em_casa', '2026-03-04', NULL, 'direcao', NULL, NULL, 0, NULL, NULL, '2026-03-04T20:00:00.000Z'),
-  ('r4', 'p1', 'incidente', '2026-03-05', 'O sinal tocou na leitura.', NULL, NULL, NULL, 0, NULL, NULL, '2026-03-05T20:00:00.000Z'),
-  ('r5', 'p1', 'conversa', '2026-03-06', 'Perguntei da prova.', 'professor', 'whatsapp', NULL, 1, NULL, NULL, '2026-03-06T20:00:00.000Z'),
-  ('r6', 'p1', 'funcionou', '2026-03-07', 'Com o roteiro, começou logo.', NULL, NULL, NULL, 0, NULL, 'a1', '2026-03-07T20:00:00.000Z');
+  ('r1', 'p1', 'full_day', '2026-03-02', NULL, NULL, NULL, NULL, 0, NULL, NULL, '2026-03-02T20:00:00.000Z'),
+  ('r2', 'p1', 'short_day', '2026-03-03', 'Saiu após o almoço.', 'coordinator', NULL, 1.5, 0, NULL, NULL, '2026-03-03T20:00:00.000Z'),
+  ('r3', 'p1', 'stay_home', '2026-03-04', NULL, 'principal', NULL, NULL, 0, NULL, NULL, '2026-03-04T20:00:00.000Z'),
+  ('r4', 'p1', 'incident', '2026-03-05', 'O sinal tocou na leitura.', NULL, NULL, NULL, 0, NULL, NULL, '2026-03-05T20:00:00.000Z'),
+  ('r5', 'p1', 'chat', '2026-03-06', 'Perguntei da prova.', 'teacher', 'whatsapp', NULL, 1, NULL, NULL, '2026-03-06T20:00:00.000Z'),
+  ('r6', 'p1', 'worked', '2026-03-07', 'Com o roteiro, começou logo.', NULL, NULL, NULL, 0, NULL, 'a1', '2026-03-07T20:00:00.000Z');
 INSERT INTO registro_versao VALUES ('v1', 'r5',
-  '{"tipo":"conversa","data":"2026-03-06","nota":"Perguntei.","papel":null,"meio":null,"horasFora":null,"aguardandoResposta":true,"respondidaEm":null,"apoioId":null}',
+  '{"type":"chat","date":"2026-03-06","note":"Perguntei.","role":null,"channel":null,"hoursOut":null,"waiting":true,"repliedOn":null,"supportId":null}',
   '2026-03-06T21:00:00.000Z');
 `
 
@@ -85,27 +85,27 @@ it('o diário da versão 1 chega inteiro à versão atual', async () => {
     novoId: () => 'novo',
     agora: () => new Date(0),
   })
-  expect(await perfis.atual()).toMatchObject({ apelido: 'Léo', anoEscolar: 8, localidade: 'br' })
+  expect(await perfis.atual()).toMatchObject({ nickname: 'Léo', grade: 8, region: 'br' })
   expect(await metas.listar('p1')).toMatchObject([
-    { id: 'm1', texto: 'Começar as atividades', criterio: 'Em 3 de 5', arquivada: false },
-    { id: 'm2', texto: 'Participar em grupo', criterio: null, arquivada: true },
+    { id: 'm1', text: 'Começar as atividades', criterion: 'Em 3 de 5', archived: false },
+    { id: 'm2', text: 'Participar em grupo', criterion: null, archived: true },
   ])
   expect(await apoios.listar('p1')).toMatchObject([
-    { id: 'a1', texto: 'Roteiro visual', arquivado: false },
+    { id: 'a1', text: 'Roteiro visual', archived: false },
   ])
   expect(await revisoes.listar('p1', '2026-03-01', '2026-03-31')).toMatchObject([
-    { apoioId: 'a1', semana: '2026-03-02', resposta: 'parte' },
+    { supportId: 'a1', week: '2026-03-02', answer: 'partly' },
   ])
   expect(await registros.listar('p1')).toMatchObject([
-    { id: 'r6', tipo: 'funcionou', nota: 'Com o roteiro, começou logo.', apoioId: 'a1' },
-    { id: 'r5', tipo: 'conversa', papel: 'professor', meio: 'whatsapp', aguardandoResposta: true },
-    { id: 'r4', tipo: 'incidente', nota: 'O sinal tocou na leitura.' },
-    { id: 'r3', tipo: 'ficar_em_casa', papel: 'direcao' },
-    { id: 'r2', tipo: 'dia_encurtado', horasFora: 1.5, papel: 'coordenacao' },
-    { id: 'r1', tipo: 'dia_completo', data: '2026-03-02', nota: null },
+    { id: 'r6', type: 'worked', note: 'Com o roteiro, começou logo.', supportId: 'a1' },
+    { id: 'r5', type: 'chat', role: 'teacher', channel: 'whatsapp', waiting: true },
+    { id: 'r4', type: 'incident', note: 'O sinal tocou na leitura.' },
+    { id: 'r3', type: 'stay_home', role: 'principal' },
+    { id: 'r2', type: 'short_day', hoursOut: 1.5, role: 'coordinator' },
+    { id: 'r1', type: 'full_day', date: '2026-03-02', note: null },
   ])
   expect(await registros.versoes('r5')).toMatchObject([
-    { alteradoEm: '2026-03-06T21:00:00.000Z', dados: { nota: 'Perguntei.', papel: null } },
+    { changedAt: '2026-03-06T21:00:00.000Z', data: { note: 'Perguntei.', role: null } },
   ])
 })
 

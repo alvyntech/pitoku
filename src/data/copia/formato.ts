@@ -1,4 +1,4 @@
-import { CopiaInvalida } from '@/domain/copia'
+import { InvalidBackupError } from '@/domain/backup'
 
 // O arquivo .pitoku, byte a byte. Está descrito em docs/adr/0008-formato-da-copia-cifrada.md.
 // Uma cópia guardada hoje precisa abrir daqui a anos: não mude o que já foi publicado. Para mudar,
@@ -52,21 +52,21 @@ export function escreverCabecalho({ custo, sal, vetor, tamanho }: Cabecalho): Ui
 /** Confere tudo o que dá para saber sem a senha. */
 export function lerCabecalho(arquivo: Uint8Array): Cabecalho {
   if (String.fromCharCode(...arquivo.subarray(0, 6)) !== MARCA) {
-    throw new CopiaInvalida('nao-e-copia')
+    throw new InvalidBackupError('not-a-backup')
   }
   const formato = arquivo[6]
   // Antes do resto: em um formato novo, os outros bytes podem querer dizer outra coisa.
-  if (formato !== undefined && formato > FORMATO) throw new CopiaInvalida('mais-nova')
-  if (arquivo.length < TAMANHO_DO_CABECALHO) throw new CopiaInvalida('incompleta')
+  if (formato !== undefined && formato > FORMATO) throw new InvalidBackupError('newer')
+  if (arquivo.length < TAMANHO_DO_CABECALHO) throw new InvalidBackupError('incomplete')
 
   const vista = new DataView(arquivo.buffer, arquivo.byteOffset, arquivo.byteLength)
   const tamanho = vista.getUint32(38)
   const esperado = TAMANHO_DO_CABECALHO + tamanho + TAMANHO_DO_SELO
-  if (arquivo.length < esperado) throw new CopiaInvalida('incompleta')
+  if (arquivo.length < esperado) throw new InvalidBackupError('incomplete')
 
   const custo = { log2N: vista.getUint8(7), r: vista.getUint8(8), p: vista.getUint8(9) }
   if (formato !== FORMATO || arquivo.length !== esperado || !custoAceito(custo)) {
-    throw new CopiaInvalida('danificada')
+    throw new InvalidBackupError('damaged')
   }
   return { custo, sal: arquivo.slice(10, 26), vetor: arquivo.slice(26, 38), tamanho }
 }

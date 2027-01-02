@@ -5,14 +5,14 @@ import { SecaoDoPlano, type AvisosDaSecao } from './SecaoDoPlano'
 import { useMetas } from './useMetas'
 
 export function SecaoMetas(avisos: AvisosDaSecao) {
-  const { plano } = useTextos()
+  const { plan: plano } = useTextos()
 
   return (
     <SecaoDoPlano
       {...avisos}
-      textos={plano.metas}
+      textos={plano.goals}
       lista={useMetas()}
-      estaArquivado={({ arquivada }) => arquivada}
+      estaArquivado={({ archived: arquivada }) => arquivada}
       detalhe={(meta) => <DetalheDaMeta meta={meta} />}
       folha={({ item, ...folha }) => <FolhaDaMeta meta={item} {...folha} />}
     />

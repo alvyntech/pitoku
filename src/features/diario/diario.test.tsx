@@ -10,7 +10,7 @@ import { achar, estiloDe, renderizar, textoDe, tocar, todos } from '../../../tes
 import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
 import { migrar } from '@/data/banco/migrar'
 import { criarRepositorios, type Repositorios } from '@/data/repositorios'
-import type { NovoRegistro } from '@/domain/registro'
+import type { NewEntry } from '@/domain/entry'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { TelaDiario } from './TelaDiario'
 import { TelaRegistro } from './TelaRegistro'
@@ -24,7 +24,7 @@ const app = vi.hoisted(() => ({
   id: '',
   foco: undefined as undefined | (() => void),
   repositorios: undefined as unknown,
-  perfil: { id: '', apelido: 'Léo' },
+  perfil: { id: '', nickname: 'Léo' },
 }))
 vi.mock('expo-router', () => ({
   useRouter: () => app,
@@ -50,11 +50,11 @@ beforeEach(async () => {
     agora: () => new Date(),
   })
   const { id } = await repositorios.perfis.criar({
-    apelido: 'Léo',
-    anoEscolar: 8,
-    localidade: 'br',
+    nickname: 'Léo',
+    grade: 8,
+    region: 'br',
   })
-  app.perfil = { id, apelido: 'Léo' }
+  app.perfil = { id, nickname: 'Léo' }
   app.repositorios = repositorios
   aberturas.length = 0
   Object.assign(sistema, { modo: 'light', fontScale: 1, largura: 390, anuncios: [] })
@@ -83,17 +83,17 @@ const tocarEm = async (tela: TestInstance, nome: string) => {
   await tocar(tela, 'Pressable', nome)
   await esperar()
 }
-const criar = (novo: NovoRegistro) => repositorios.registros.criar(app.perfil.id, novo)
+const criar = (novo: NewEntry) => repositorios.registros.criar(app.perfil.id, novo)
 const criarExemplos = async () => ({
-  antiga: await criar({ tipo: 'conversa', data: '2025-11-02', nota: 'Combinado.' }),
-  incidente: await criar({ tipo: 'incidente', data: '2026-12-10', nota: 'O sinal tocou.' }),
+  antiga: await criar({ type: 'chat', date: '2025-11-02', note: 'Combinado.' }),
+  incidente: await criar({ type: 'incident', date: '2026-12-10', note: 'O sinal tocou.' }),
   pendente: await criar({
-    tipo: 'conversa',
-    data: '2026-12-10',
-    nota: 'Pedi a ata.',
-    aguardandoResposta: true,
+    type: 'chat',
+    date: '2026-12-10',
+    note: 'Pedi a ata.',
+    waiting: true,
   }),
-  funcionou: await criar({ tipo: 'funcionou', data: '2026-12-24', nota: 'O roteiro ajudou.' }),
+  funcionou: await criar({ type: 'worked', date: '2026-12-24', note: 'O roteiro ajudou.' }),
 })
 
 const tem = (tela: TestInstance, texto: string) =>
@@ -189,7 +189,7 @@ describe('os filtros', () => {
   })
 
   it('cada filtro sem resultado tem o próprio texto', async () => {
-    await criar({ tipo: 'funcionou', data: '2026-12-24' })
+    await criar({ type: 'worked', date: '2026-12-24' })
     const tela = await abrirDiario()
     await tocarEm(tela, 'Aguardando resposta')
     expect(tem(tela, 'Nenhuma conversa aguardando resposta')).toBe(true)
@@ -200,7 +200,7 @@ describe('os filtros', () => {
   })
 
   it('sem conversa pendente, não manda trocar de tipo quem já escolheu Conversa', async () => {
-    await criar({ tipo: 'conversa', data: '2026-12-24' })
+    await criar({ type: 'chat', date: '2026-12-24' })
     const tela = await abrirDiario()
     await tocarEm(tela, 'Aguardando resposta')
     await escolherTipo(tela, 'Todos os tipos', 'Conversa com a escola')
@@ -259,10 +259,10 @@ it('uma conversa respondida sai das pendências e continua no diário', async ()
 describe('o detalhe', () => {
   it('mostra tudo o que foi informado, e só isso', async () => {
     const encurtado = await criar({
-      tipo: 'dia_encurtado',
-      data: '2026-12-10',
-      horasFora: 1.5,
-      papel: 'direcao',
+      type: 'short_day',
+      date: '2026-12-10',
+      hoursOut: 1.5,
+      role: 'principal',
     })
     const tela = await abrirRegistro(encurtado.id)
     const texto = textoDe(tela)
@@ -276,10 +276,15 @@ describe('o detalhe', () => {
   })
 
   it('mostra a nota inteira e o apoio, mesmo arquivado', async () => {
-    const apoio = await repositorios.apoios.criar(app.perfil.id, { texto: 'Roteiro visual' })
+    const apoio = await repositorios.apoios.criar(app.perfil.id, { text: 'Roteiro visual' })
     await repositorios.apoios.arquivar(apoio.id)
     const nota = 'Leu a rotina com calma. '.repeat(20).trim()
-    const { id } = await criar({ tipo: 'funcionou', data: '2026-12-10', apoioId: apoio.id, nota })
+    const { id } = await criar({
+      type: 'worked',
+      date: '2026-12-10',
+      supportId: apoio.id,
+      note: nota,
+    })
     const tela = await abrirRegistro(id)
     expect(textoDe(tela)).toContain('Qual apoio ajudou?Roteiro visual')
     expect(tem(tela, nota)).toBe(true)
@@ -307,8 +312,8 @@ describe('marcar como respondida', () => {
     await tocarEm(tela, 'Marcar como respondida')
     expect(await repositorios.registros.porId(pendente.id)).toEqual({
       ...pendente,
-      aguardandoResposta: false,
-      respondidaEm: '2026-12-25',
+      waiting: false,
+      repliedOn: '2026-12-25',
     })
     expect(textoDe(tela)).toContain('Respondida emSexta-feira, 25 de dezembro')
     expect(tem(tela, 'Aguardando resposta')).toBe(false)
@@ -331,7 +336,7 @@ describe('marcar como respondida', () => {
     await act(async () => onValueChange(null, new Date(2026, 11, 14)))
     await tocarEm(tela, 'Marcar como respondida')
     expect(await repositorios.registros.porId(pendente.id)).toMatchObject({
-      respondidaEm: '2026-12-14',
+      repliedOn: '2026-12-14',
     })
   })
 
@@ -358,14 +363,14 @@ describe('marcar como respondida', () => {
   it('se não der para guardar, avisa e a conversa continua aguardando', async () => {
     const { pendente } = await criarExemplos()
     const tela = await abrirRegistro(pendente.id)
-    vi.spyOn(repositorios.registros, 'editar').mockRejectedValueOnce(new Error('cheio'))
+    vi.spyOn(repositorios.registros, 'editar').mockRejectedValueOnce(new Error('full'))
     await tocarEm(tela, 'Marcar como respondida')
     expect(textoDe(tela)).toContain('Não foi possível marcar agora.')
     expect(tem(tela, 'Aguardando resposta')).toBe(true)
     await tocarEm(tela, 'Marcar como respondida')
     expect(textoDe(tela)).not.toContain('Não foi possível marcar agora.')
     expect(await repositorios.registros.porId(pendente.id)).toMatchObject({
-      respondidaEm: '2026-12-25',
+      repliedOn: '2026-12-25',
     })
   })
 })

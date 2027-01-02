@@ -8,7 +8,7 @@ import { renderizar, todos } from './apoio/renderizar'
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id-1' }))
 // Já com perfil: sem ele, o app abre nas boas-vindas.
 const banco = {
-  getFirstAsync: async () => ({ id: 'p1', apelido: 'Léo', anoEscolar: 8, localidade: 'br' }),
+  getFirstAsync: async () => ({ id: 'p1', nickname: 'Léo', grade: 8, region: 'br' }),
 }
 vi.mock('@/data/banco/banco', () => ({ abrirBanco: async () => ({ tipo: 'aberto', banco }) }))
 const apagarPdfs = vi.hoisted(() => vi.fn())

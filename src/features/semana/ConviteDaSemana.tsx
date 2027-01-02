@@ -9,7 +9,7 @@ import { useTextos } from '@/features/localidade/LocalidadeProvider'
 /** A entrada da revisão, na aba do plano. Não diz se falta responder, para não cobrar. */
 export function ConviteDaSemana() {
   const router = useRouter()
-  const { semana } = useTextos()
+  const { weeklyReview: semana } = useTextos()
 
   return (
     <Cartao>

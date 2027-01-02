@@ -1,19 +1,19 @@
-import { lerRascunho, type Rascunho } from '@/domain/rascunho'
+import { parseDraft, type Draft } from '@/domain/draft'
 import { emTransacao, type Conexao } from '../banco/conexao'
 
 /** O registro que ainda está sendo escrito. Para guardá-lo no diário, use `registros.criar`. */
 export function repositorioDeRascunhos(conexao: Conexao) {
   return {
-    async ler(perfilId: string): Promise<Rascunho | null> {
+    async ler(perfilId: string): Promise<Draft | null> {
       const linha = await conexao.getFirstAsync<{ conteudo: string }>(
         'SELECT conteudo FROM rascunho WHERE perfil_id = ?',
         [perfilId],
       )
-      return linha && lerRascunho(linha.conteudo)
+      return linha && parseDraft(linha.conteudo)
     },
 
     /** Fica no lugar do anterior. */
-    guardar: (perfilId: string, rascunho: Rascunho): Promise<void> =>
+    guardar: (perfilId: string, rascunho: Draft): Promise<void> =>
       emTransacao(conexao, async () => {
         await conexao.runAsync(
           `INSERT INTO rascunho (perfil_id, conteudo) VALUES (?, ?)

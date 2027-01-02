@@ -3,28 +3,28 @@ import { Appearance } from 'react-native'
 
 import { guardarAparencia, lerAparencia } from '@/data/aparencia/arquivo'
 import { SemMovimento } from '@/design-system/useReduzirMovimento'
-import type { Aparencia } from '@/domain/aparencia'
+import type { AppearancePreference } from '@/domain/appearance'
 
 type Valor = {
-  aparencia: Aparencia
+  aparencia: AppearancePreference
   /** Vale na hora. Devolve `false` se não deu para guardar para a próxima abertura. */
-  mudarAparencia: (mudanca: Partial<Aparencia>) => boolean
+  mudarAparencia: (mudanca: Partial<AppearancePreference>) => boolean
   /** Lê de novo o que está no aparelho. Depois de apagar tudo, volta ao padrão. */
   relerAparencia: () => void
 }
 
 const Contexto = createContext<Valor | null>(null)
 
-const MODO = { sistema: 'auto', claro: 'light', escuro: 'dark' } as const
+const MODO = { system: 'auto', light: 'light', dark: 'dark' } as const
 
 export function AparenciaProvider({ children }: { children: ReactNode }) {
   const [aparencia, setAparencia] = useState(lerAparencia)
-  const { tema, movimento } = aparencia
+  const { theme: tema, motion: movimento } = aparencia
 
   // Muda o modo do app inteiro: as nossas cores, o teclado, o calendário e as perguntas do sistema.
   useLayoutEffect(() => Appearance.setColorScheme(MODO[tema]), [tema])
 
-  function mudarAparencia(mudanca: Partial<Aparencia>) {
+  function mudarAparencia(mudanca: Partial<AppearancePreference>) {
     const nova = { ...aparencia, ...mudanca }
     setAparencia(nova)
     return guardarAparencia(nova)
@@ -34,7 +34,7 @@ export function AparenciaProvider({ children }: { children: ReactNode }) {
     <Contexto
       value={{ aparencia, mudarAparencia, relerAparencia: () => setAparencia(lerAparencia()) }}
     >
-      <SemMovimento value={movimento === 'reduzido'}>{children}</SemMovimento>
+      <SemMovimento value={movimento === 'reduced'}>{children}</SemMovimento>
     </Contexto>
   )
 }

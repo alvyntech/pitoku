@@ -25,7 +25,7 @@ export function CampoDeEscolha<Valor extends string>({
   escolhida,
   aoEscolher,
 }: Props<Valor>) {
-  const { registro, navegacao } = useTextos()
+  const { entry: registro, navegacao } = useTextos()
   const [aberta, setAberta] = useState(false)
   const valor = opcoes.find((opcao) => opcao.valor === escolhida)?.rotulo ?? registro.naoInformado
 

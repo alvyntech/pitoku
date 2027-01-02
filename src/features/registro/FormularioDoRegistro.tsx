@@ -8,9 +8,9 @@ import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { SeletorDeData } from '@/design-system/SeletorDeData'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
-import type { Data } from '@/domain/data'
-import { horasValidas, pede, type Rascunho } from '@/domain/rascunho'
-import { MEIOS, PAPEIS } from '@/domain/registro'
+import type { IsoDate } from '@/domain/date'
+import { isValidHours, usesField, type Draft } from '@/domain/draft'
+import { CHANNELS, ROLES } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { CampoDeEscolha } from './CampoDeEscolha'
 import { CampoDoApoio } from './CampoDoApoio'
@@ -18,8 +18,8 @@ import { DesenhoDoTipo } from './DesenhoDoTipo'
 import type { Problema } from './useRascunho'
 
 type Props = {
-  rascunho: Rascunho
-  hoje: Data
+  rascunho: Draft
+  hoje: IsoDate
   /** `respostaAntes` só acontece ao editar: um registro novo não tem o dia da resposta. */
   problema: Problema | 'respostaAntes' | null
   guardando: boolean
@@ -27,12 +27,12 @@ type Props = {
   textoGuardar?: string
   /** Entra no lugar de “Aguardando resposta”, quando dá para dizer mais que isso. */
   resposta?: ReactNode
-  aoMudar: (mudancas: Partial<Rascunho>) => void
+  aoMudar: (mudancas: Partial<Draft>) => void
   aoTrocarTipo: () => void
   aoGuardar: () => void
 }
 
-/** Os campos que o tipo pede, e só eles. Quem decide é `CAMPOS_DO_TIPO`, no domínio. */
+/** Os campos que o tipo pede, e só eles. Quem decide é `FIELDS_BY_TYPE`, no domínio. */
 export function FormularioDoRegistro({
   rascunho,
   hoje,
@@ -44,10 +44,10 @@ export function FormularioDoRegistro({
   aoTrocarTipo,
   aoGuardar,
 }: Props) {
-  const { registro: textos, hoje: textosDaData, datas, navegacao } = useTextos()
+  const { entry: textos, hoje: textosDaData, datas, navegacao } = useTextos()
   const campoDasHoras = useRef<ComponentRef<typeof TextInput>>(null)
-  const { tipo, data } = rascunho
-  const erroDasHoras = !horasValidas(rascunho.horasFora)
+  const { type: tipo, date: data } = rascunho
+  const erroDasHoras = !isValidHours(rascunho.hoursOut)
 
   const mensagens = {
     horas: textos.confiraAsHoras,
@@ -62,10 +62,10 @@ export function FormularioDoRegistro({
         <DesenhoDoTipo tipo={tipo} tamanho={40} />
         <View style={estilos.nomeDoTipo}>
           <Texto variante="secao" cabecalho>
-            {textos.tipos[tipo].titulo}
+            {textos.types[tipo].title}
           </Texto>
           <Texto variante="apoio" cor="textoSecundario">
-            {textos.tipos[tipo].quando}
+            {textos.types[tipo].quando}
           </Texto>
         </View>
       </View>
@@ -76,7 +76,7 @@ export function FormularioDoRegistro({
         <SeletorDeData
           data={data}
           ate={hoje}
-          aoMudar={(nova) => aoMudar({ data: nova < hoje ? nova : hoje })}
+          aoMudar={(nova) => aoMudar({ date: nova < hoje ? nova : hoje })}
           rotulo={textosDaData.dataEscolhida(datas.porExtenso(data, hoje))}
           dica={textosDaData.dicaDaData}
           titulo={textosDaData.tituloDaData}
@@ -89,52 +89,55 @@ export function FormularioDoRegistro({
         </Texto>
       </View>
 
-      {pede(rascunho, 'horasFora') && (
+      {usesField(rascunho, 'hoursOut') && (
         <Campo
           ref={campoDasHoras}
           rotulo={textos.horasFora}
-          valor={rascunho.horasFora}
-          aoMudar={(horasFora) => aoMudar({ horasFora })}
+          valor={rascunho.hoursOut}
+          aoMudar={(horasFora) => aoMudar({ hoursOut: horasFora })}
           exemplo={textos.exemploDeHoras}
           erro={erroDasHoras ? textos.horasInvalidas : undefined}
           teclado={{ inputMode: 'decimal' }}
         />
       )}
-      {pede(rascunho, 'meio') && (
+      {usesField(rascunho, 'channel') && (
         <CampoDeEscolha
           rotulo={textos.meio}
-          opcoes={MEIOS.map((valor) => ({ valor, rotulo: textos.meios[valor] }))}
-          escolhida={rascunho.meio}
-          aoEscolher={(meio) => aoMudar({ meio })}
+          opcoes={CHANNELS.map((valor) => ({ valor, rotulo: textos.channels[valor] }))}
+          escolhida={rascunho.channel}
+          aoEscolher={(meio) => aoMudar({ channel: meio })}
         />
       )}
-      {pede(rascunho, 'apoioId') && (
-        <CampoDoApoio escolhido={rascunho.apoioId} aoEscolher={(apoioId) => aoMudar({ apoioId })} />
+      {usesField(rascunho, 'supportId') && (
+        <CampoDoApoio
+          escolhido={rascunho.supportId}
+          aoEscolher={(apoioId) => aoMudar({ supportId: apoioId })}
+        />
       )}
-      {pede(rascunho, 'papel') && (
+      {usesField(rascunho, 'role') && (
         <CampoDeEscolha
-          rotulo={tipo === 'ficar_em_casa' ? textos.quemPediu : textos.quemParticipou}
-          opcoes={PAPEIS.map((valor) => ({ valor, rotulo: textos.papeis[valor] }))}
-          escolhida={rascunho.papel}
-          aoEscolher={(papel) => aoMudar({ papel })}
+          rotulo={tipo === 'stay_home' ? textos.quemPediu : textos.quemParticipou}
+          opcoes={ROLES.map((valor) => ({ valor, rotulo: textos.roles[valor] }))}
+          escolhida={rascunho.role}
+          aoEscolher={(papel) => aoMudar({ role: papel })}
         />
       )}
       <Campo
         rotulo={textos.perguntas[tipo]}
-        valor={rascunho.nota}
-        aoMudar={(nota) => aoMudar({ nota })}
+        valor={rascunho.note}
+        aoMudar={(nota) => aoMudar({ note: nota })}
         exemplo={textos.exemplo}
         ajuda={textos.lembreteDeNomes}
         variasLinhas
       />
-      {pede(rascunho, 'aguardandoResposta') &&
+      {usesField(rascunho, 'waiting') &&
         (resposta ?? (
           <ListaDeOpcoes
             varias
             rotulo={textos.resposta}
-            opcoes={[{ valor: 'aguardando', rotulo: textos.aguardando }]}
-            escolhidas={rascunho.aguardandoResposta ? ['aguardando'] : []}
-            aoEscolher={(marcadas) => aoMudar({ aguardandoResposta: marcadas.length > 0 })}
+            opcoes={[{ valor: 'aguardando', rotulo: textos.waiting }]}
+            escolhidas={rascunho.waiting ? ['aguardando'] : []}
+            aoEscolher={(marcadas) => aoMudar({ waiting: marcadas.length > 0 })}
           />
         ))}
 
@@ -143,7 +146,7 @@ export function FormularioDoRegistro({
         rotulo={guardando ? textos.guardando : (textoGuardar ?? textos.guardar)}
         ocupado={guardando}
         aoTocar={() => {
-          if (pede(rascunho, 'horasFora') && erroDasHoras) campoDasHoras.current?.focus()
+          if (usesField(rascunho, 'hoursOut') && erroDasHoras) campoDasHoras.current?.focus()
           aoGuardar()
         }}
       />

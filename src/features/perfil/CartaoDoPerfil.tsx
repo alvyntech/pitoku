@@ -15,7 +15,7 @@ import { useEditarPerfil, usePerfil } from './PortaDoPerfil'
 export function CartaoDoPerfil() {
   const { localidade, textos } = useLocalidade()
   const { perfil: rotulos } = textos.ajustes
-  const { apelido, anoEscolar } = usePerfil()
+  const { nickname: apelido, grade: anoEscolar } = usePerfil()
   const editarPerfil = useEditarPerfil()
   const [aberta, setAberta] = useState<'apelido' | 'ano' | null>(null)
   const [anoFalhou, setAnoFalhou] = useState(false)
@@ -26,7 +26,7 @@ export function CartaoDoPerfil() {
     fechar()
     setAnoFalhou(false)
     try {
-      await editarPerfil({ anoEscolar: novo })
+      await editarPerfil({ grade: novo })
     } catch {
       setAnoFalhou(true)
     }
@@ -44,7 +44,7 @@ export function CartaoDoPerfil() {
         rotulo={rotulos.mudarApelido}
         aoTocar={() => setAberta('apelido')}
       />
-      <Texto>{rotulos.ano(localidade.anosEscolares[anoEscolar] ?? '')}</Texto>
+      <Texto>{rotulos.ano(localidade.grades[anoEscolar] ?? '')}</Texto>
       {anoFalhou && <MensagemDeErro texto={rotulos.naoGuardouAno} />}
       <Botao
         tipo="secundario"
@@ -52,9 +52,9 @@ export function CartaoDoPerfil() {
         rotulo={rotulos.mudarAno}
         aoTocar={() => setAberta('ano')}
       />
-      <Texto>{rotulos.localidade(localidade.lugar)}</Texto>
+      <Texto>{rotulos.localidade(localidade.place)}</Texto>
       <Texto variante="apoio" cor="textoSecundario">
-        {rotulos.explicaLocalidade(localidade.lugar)}
+        {rotulos.explicaLocalidade(localidade.place)}
       </Texto>
 
       {aberta === 'apelido' && <FolhaDoApelido aoFechar={fechar} />}

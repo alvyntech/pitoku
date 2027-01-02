@@ -1,5 +1,5 @@
-import type { PeriodoPronto } from '@/domain/periodo'
-import type { SecaoOpcional } from '@/domain/resumo'
+import type { PeriodPreset } from '@/domain/period'
+import type { OptionalSection } from '@/domain/summary'
 
 const itens = (n: number) => (n === 1 ? '1 item' : `${n} itens`)
 
@@ -12,10 +12,10 @@ export const reuniao = () => ({
   periodo: {
     rotulo: 'Período',
     prontos: {
-      quatro_semanas: 'Últimas 4 semanas',
-      doze_semanas: 'Últimas 12 semanas',
-      este_ano: 'Este ano, desde janeiro',
-    } satisfies Record<PeriodoPronto, string>,
+      four_weeks: 'Últimas 4 semanas',
+      twelve_weeks: 'Últimas 12 semanas',
+      this_year: 'Este ano, desde janeiro',
+    } satisfies Record<PeriodPreset, string>,
     datas: 'Escolher as datas',
     de: (data: string) => `De ${data}`,
     ate: (data: string) => `Até ${data}`,
@@ -30,12 +30,12 @@ export const reuniao = () => ({
       n === total ? 'Todas as seções' : `${n} de ${total} seções`,
     sempre: '“O que funcionou” abre sempre o resumo e não pode ser desligado.',
     nomes: {
-      dias: 'Dias na escola',
-      incidentes: 'Incidentes',
-      conversas: 'Conversas com a escola',
-      apoios: 'Apoios',
-      metas: 'Metas e perguntas',
-    } satisfies Record<SecaoOpcional, string>,
+      days: 'Dias na escola',
+      incidents: 'Incidentes',
+      chats: 'Conversas com a escola',
+      supports: 'Apoios',
+      goals: 'Metas e perguntas',
+    } satisfies Record<OptionalSection, string>,
   },
   previa: {
     titulo: 'Prévia · 1 página',

@@ -1,43 +1,43 @@
 import { expect, it } from 'vitest'
 
-import { FOLHA, paginarResumo, type PaginaDoResumo } from '@/domain/pagina-do-resumo'
-import type { ItemDoResumo, Resumo } from '@/domain/resumo'
+import { PAGE, paginateSummary, type SummaryPage } from '@/domain/summary-page'
+import type { SummaryItem, Summary } from '@/domain/summary'
 import { htmlDaFolha } from './htmlDaFolha'
 
-const item = (id: string, texto: string, pergunta: string | null = null): ItemDoResumo => ({
+const item = (id: string, texto: string, pergunta: string | null = null): SummaryItem => ({
   id,
-  texto,
-  fatos: texto,
-  pergunta,
-  prioritario: false,
+  text: texto,
+  facts: texto,
+  question: pergunta,
+  priority: false,
 })
-const resumo = (itens: ItemDoResumo[], outros: Partial<Resumo> = {}): Resumo => ({
-  titulo: 'Reunião escolar · PEI',
-  subtitulo: 'Léo · 8º ano',
-  secoes: [
-    { id: 'funcionou', titulo: 'O que funcionou', itens, vazio: 'Ainda não há exemplos.' },
-    { id: 'incidentes', titulo: 'Incidentes', itens: [], vazio: 'Nenhum incidente.' },
+const resumo = (itens: SummaryItem[], outros: Partial<Summary> = {}): Summary => ({
+  title: 'Reunião escolar · PEI',
+  subtitle: 'Léo · 8º ano',
+  sections: [
+    { id: 'worked', title: 'O que funcionou', items: itens, empty: 'Ainda não há exemplos.' },
+    { id: 'incidents', title: 'Incidentes', items: [], empty: 'Nenhum incidente.' },
   ],
-  assinatura: 'Registro da família',
+  signature: 'Registro da família',
   ...outros,
 })
-const paginar = (dados: Resumo) =>
-  paginarResumo(dados, {
-    mais: (n) => `Mais ${n} no texto completo.`,
-    aviso: (fora) => `${fora} itens ficaram fora.`,
+const paginar = (dados: Summary) =>
+  paginateSummary(dados, {
+    more: (n) => `Mais ${n} no texto completo.`,
+    notice: (fora) => `${fora} itens ficaram fora.`,
   })
 
-const linhasDa = (pagina: PaginaDoResumo) => [
-  pagina.titulo,
-  ...pagina.subtitulo,
-  ...pagina.secoes.flatMap(({ titulo, vazio, itens, mais }) => [
+const linhasDa = (pagina: SummaryPage) => [
+  pagina.title,
+  ...pagina.subtitle,
+  ...pagina.sections.flatMap(({ title: titulo, empty: vazio, items: itens, more: mais }) => [
     titulo,
     ...vazio,
-    ...itens.flatMap(({ linhas, pergunta }) => ['•', ...linhas, ...pergunta]),
+    ...itens.flatMap(({ lines: linhas, question: pergunta }) => ['•', ...linhas, ...pergunta]),
     ...(mais ? [mais] : []),
   ]),
-  ...(pagina.aviso ? [pagina.aviso] : []),
-  pagina.assinatura,
+  ...(pagina.notice ? [pagina.notice] : []),
+  pagina.signature,
 ]
 const desenhadas = (html: string) =>
   [
@@ -66,9 +66,9 @@ it('com registros demais, tudo fica dentro de uma folha, sem uma linha em cima d
 
   // Mais baixo que o A4 na mesma largura: o arredondamento do sistema não cria outra página.
   const [, largura, altura] = /viewBox="0 0 (\d+) (\d+)"/.exec(html)!.map(Number)
-  expect(largura).toBe(FOLHA.largura)
-  expect(altura).toBeLessThan(FOLHA.altura)
-  for (const { y } of linhas) expect(y).toBeLessThanOrEqual(FOLHA.altura - FOLHA.margem)
+  expect(largura).toBe(PAGE.width)
+  expect(altura).toBeLessThan(PAGE.height)
+  for (const { y } of linhas) expect(y).toBeLessThanOrEqual(PAGE.height - PAGE.margin)
 
   const semMarcador = linhas.filter(({ texto }) => texto !== '•')
   for (const [i, { y, tamanho }] of semMarcador.entries())
@@ -79,12 +79,12 @@ it('o texto da família nunca vira código', () => {
   const ataque = `</text></svg><script>fetch("//x.y")</script><img src=x onerror='a()'>&lt;b&gt;`
   const pagina = paginar(
     resumo([item('a', ataque, ataque)], {
-      titulo: ataque,
-      subtitulo: ataque,
-      assinatura: ataque,
-      secoes: [
-        { id: 'funcionou', titulo: ataque, itens: [item('b', ataque, ataque)], vazio: ataque },
-        { id: 'incidentes', titulo: ataque, itens: [], vazio: ataque },
+      title: ataque,
+      subtitle: ataque,
+      signature: ataque,
+      sections: [
+        { id: 'worked', title: ataque, items: [item('b', ataque, ataque)], empty: ataque },
+        { id: 'incidents', title: ataque, items: [], empty: ataque },
       ],
     }),
   )

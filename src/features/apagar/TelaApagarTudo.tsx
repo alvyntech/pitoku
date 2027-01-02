@@ -15,7 +15,7 @@ import { usePerfil } from '@/features/perfil/PortaDoPerfil'
 
 /** Apaga só depois de dois toques: o botão desta tela e o da pergunta do sistema. */
 export function TelaApagarTudo() {
-  const { apelido } = usePerfil()
+  const { nickname: apelido } = usePerfil()
   const { apagar } = useTextos()
   const router = useRouter()
   const apagarTudo = useApagarTudo()

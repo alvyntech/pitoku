@@ -10,9 +10,9 @@ A moldura das telas vem pronta de [`navegacao/`](navegacao):
 
 | Peça | Para quê |
 |---|---|
-| `TelaDeAba` | Moldura das quatro abas, com o menu e o título. Uma lista longa entra por `lista`, e não por `children`: dentro de outra rolagem, ela montaria todos os itens de uma vez |
+| `TelaDeAba` | Moldura das quatro abas, com o menu e o título. Uma lista longa entra por `list`, e não por `children`: dentro de outra rolagem, ela montaria todos os itens de uma vez |
 | `TelaEmpilhada` | Moldura do que abre por cima das abas, com o botão de voltar. Use `modal` no que se fecha com X |
-| `Rodape` | O que as duas molduras usam em volta do `rodape`: com letra grande, o aviso rola em vez de tomar a tela |
+| `Rodape` | O que as duas molduras usam em volta do `footer`: com letra grande, o aviso rola em vez de tomar a tela |
 | `useConfirmarSaida` | Pergunta antes de sair com texto não guardado |
 
 ## Texto não guardado
@@ -47,9 +47,9 @@ Rota nova entra também na lista de [`tests/rotas.test.tsx`](../../tests/rotas.t
 
 A rota `/novo-registro` recebe `tipo` e `data` quando a pessoa vem de Hoje. Depois de guardar, ela volta para `/` com o id em `guardado`, e Hoje mostra o aviso com Desfazer.
 
-A rota `/registro/[id]/editar` usa o mesmo `FormularioDoRegistro`. Quando algo mudou, ela volta para o registro com `editado`, e ele confirma.
+A rota `/registro/[id]/editar` usa o mesmo `FormularioDoRegistro`. Quando algo mudou, ela volta para o registro com `edited`, e ele confirma.
 
-Os campos de cada tipo vêm de `CAMPOS_DO_TIPO`, em `src/domain/registro.ts`. `useRascunho` guarda no banco cifrado o que está sendo escrito.
+Os campos de cada tipo vêm de `FIELDS_BY_TYPE`, em `src/domain/entry.ts`. `useRascunho` guarda no banco cifrado o que está sendo escrito.
 
 ## O perfil
 

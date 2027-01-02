@@ -21,7 +21,7 @@ import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO, RAIO } from '@/design-system/tokens'
 import { useCores } from '@/design-system/useCores'
-import type { DadosDoPerfil } from '@/domain/perfil'
+import type { ProfileData } from '@/domain/profile'
 import { useLocalidade } from '@/features/localidade/LocalidadeProvider'
 import { CampoDoApelido } from '@/features/perfil/CampoDoApelido'
 import { FolhaDoAno } from '@/features/perfil/FolhaDoAno'
@@ -29,7 +29,7 @@ import passarinho from '../../../assets/marca/passarinho.png'
 
 type Props = {
   /** Guarda o perfil. Se rejeitar, a tela avisa e mantém o que foi escrito. */
-  aoCriar: (dados: DadosDoPerfil) => Promise<void>
+  aoCriar: (dados: ProfileData) => Promise<void>
   /** Para quem já tem um diário em outro aparelho. */
   aoTrazerCopia: () => void
 }
@@ -68,7 +68,7 @@ export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
 
     setSituacao('guardando')
     try {
-      await aoCriar({ apelido, anoEscolar, localidade: localidade.codigo })
+      await aoCriar({ nickname: apelido, grade: anoEscolar, region: localidade.code })
     } catch {
       setSituacao('falhou')
     }
@@ -117,7 +117,7 @@ export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
             rotulo={
               anoEscolar === null
                 ? boasVindas.escolherAno
-                : boasVindas.anoEscolhido(localidade.anosEscolares[anoEscolar] ?? '')
+                : boasVindas.anoEscolhido(localidade.grades[anoEscolar] ?? '')
             }
             aoTocar={escolherAno}
           />

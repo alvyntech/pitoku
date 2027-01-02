@@ -3,12 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 
 import type { RegistroApagado } from '@/data/repositorios/registros'
-import { dataDe, type Data } from '@/domain/data'
-import type { Apoio } from '@/domain/plano'
-import type { Registro, VersaoDoRegistro } from '@/domain/registro'
+import { dateOf, type IsoDate } from '@/domain/date'
+import type { Support } from '@/domain/plan'
+import type { Entry, EntryVersion } from '@/domain/entry'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 
-type Lido = { registro: Registro | null; versoes: VersaoDoRegistro[]; apoios: Apoio[] }
+type Lido = { registro: Entry | null; versoes: EntryVersion[]; apoios: Support[] }
 type Falha = 'naoLeu' | 'naoMarcou' | 'naoDesfez' | 'naoApagou' | 'naoDevolveu'
 type Aviso = 'marcada' | 'desfeito' | 'editado' | 'apagado' | 'devolvido'
 
@@ -29,7 +29,7 @@ export function useRegistro(id: string) {
   const [falha, setFalha] = useState<Falha | null>(null)
   const [aviso, setAviso] = useState<Aviso | null>(null)
   const [apagado, setApagado] = useState<RegistroApagado | null>(null)
-  const [hoje, setHoje] = useState(() => dataDe(new Date()))
+  const [hoje, setHoje] = useState(() => dateOf(new Date()))
   const escrevendo = useRef(false)
   const ultimaLeitura = useRef(0)
 
@@ -44,7 +44,7 @@ export function useRegistro(id: string) {
             registro,
             versoes: await registros.versoes(id),
             // Com os arquivados: mesmo assim, foram eles que ajudaram.
-            apoios: await apoios.listar(registro.perfilId),
+            apoios: await apoios.listar(registro.profileId),
           }
         : AUSENTE
       if (!valeAinda()) return
@@ -80,7 +80,7 @@ export function useRegistro(id: string) {
   // Quem volta ao app no dia seguinte marca a resposta com o dia certo.
   useEffect(() => {
     const escuta = AppState.addEventListener('change', (estado) => {
-      if (estado === 'active') setHoje(dataDe(new Date()))
+      if (estado === 'active') setHoje(dateOf(new Date()))
     })
     return () => escuta.remove()
   }, [])
@@ -121,10 +121,10 @@ export function useRegistro(id: string) {
     podeDevolver: apagado !== null,
     fecharAviso,
     ler,
-    marcarRespondida: (respondidaEm: Data) =>
-      escrever(() => registros.editar(id, { respondidaEm }), 'marcada', 'naoMarcou'),
+    marcarRespondida: (respondidaEm: IsoDate) =>
+      escrever(() => registros.editar(id, { repliedOn: respondidaEm }), 'marcada', 'naoMarcou'),
     desfazerResposta: () =>
-      escrever(() => registros.editar(id, { aguardandoResposta: true }), 'desfeito', 'naoDesfez'),
+      escrever(() => registros.editar(id, { waiting: true }), 'desfeito', 'naoDesfez'),
     apagar: () =>
       escrever(
         async () => setApagado(await registros.apagar(id)),

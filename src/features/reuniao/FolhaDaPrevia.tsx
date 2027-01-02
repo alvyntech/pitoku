@@ -2,17 +2,17 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { PAPEL } from '@/design-system/tokens'
 import {
-  FOLHA,
-  MARCADOR,
-  type ItemDaPagina,
-  type PaginaDoResumo,
-  type SecaoDaPagina,
-} from '@/domain/pagina-do-resumo'
+  PAGE,
+  BULLET,
+  type PageItem,
+  type SummaryPage,
+  type PageSection,
+} from '@/domain/summary-page'
 
-const UTIL = FOLHA.largura - 2 * FOLHA.margem
+const UTIL = PAGE.width - 2 * PAGE.margin
 
 type Props = {
-  pagina: PaginaDoResumo
+  pagina: SummaryPage
   /** Quantos pontos da tela valem um ponto do papel. */
   escala: number
 }
@@ -20,16 +20,18 @@ type Props = {
 const juntar = (linhas: readonly (string | null)[]) => linhas.filter(Boolean).join(' ')
 /** Uma pausa entre um item e o seguinte, sem repetir a pontuação da família. */
 const comPonto = (texto: string) => (/[.!?…]$/.test(texto) ? texto : `${texto}.`)
-const paraOuvir = ({ titulo, itens, vazio, mais }: SecaoDaPagina) =>
+const paraOuvir = ({ title: titulo, items: itens, empty: vazio, more: mais }: PageSection) =>
   juntar([
     `${titulo}.`,
     ...vazio,
-    ...itens.map(({ linhas, pergunta }) => comPonto(juntar([...linhas, ...pergunta]))),
+    ...itens.map(({ lines: linhas, question: pergunta }) =>
+      comPonto(juntar([...linhas, ...pergunta])),
+    ),
     mais,
   ])
 
 /**
- * A folha A4 de `paginarResumo`, no tamanho pedido. É um desenho do papel: as linhas já vêm prontas e
+ * A folha A4 de `paginateSummary`, no tamanho pedido. É um desenho do papel: as linhas já vêm prontas e
  * não quebram de novo. Por isso a letra não segue o tamanho do sistema aqui, ao contrário do resto do app.
  * Quem precisa de letra maior amplia a folha inteira ou lê o texto completo.
  *
@@ -46,22 +48,22 @@ export function FolhaDaPrevia({ pagina, escala }: Props) {
         lineHeight: altura * escala,
         color: PAPEL.texto,
         // Mais larga que a folha: um arredondamento do aparelho não pode quebrar a linha.
-        width: 2 * FOLHA.largura * escala,
+        width: 2 * PAGE.width * escala,
       }}
     >
       {texto}
     </Text>
   )
   const recuada = (texto: string, chave: string, marcador = '') => (
-    <View key={chave} style={[estilos.recuada, { height: FOLHA.linha * escala }]}>
-      <View style={{ width: FOLHA.recuo * escala }}>
-        {marcador !== '' && linha(marcador, FOLHA.letra.corpo, FOLHA.linha)}
+    <View key={chave} style={[estilos.recuada, { height: PAGE.line * escala }]}>
+      <View style={{ width: PAGE.indent * escala }}>
+        {marcador !== '' && linha(marcador, PAGE.fontSize.body, PAGE.line)}
       </View>
-      {linha(texto, FOLHA.letra.corpo, FOLHA.linha)}
+      {linha(texto, PAGE.fontSize.body, PAGE.line)}
     </View>
   )
-  const item = ({ id, linhas, pergunta }: ItemDaPagina) => [
-    ...linhas.map((texto, i) => recuada(texto, `${id} ${i}`, i === 0 ? MARCADOR : '')),
+  const item = ({ id, lines: linhas, question: pergunta }: PageItem) => [
+    ...linhas.map((texto, i) => recuada(texto, `${id} ${i}`, i === 0 ? BULLET : '')),
     ...pergunta.map((texto, i) => recuada(texto, `${id} pergunta ${i}`)),
   ]
 
@@ -70,49 +72,49 @@ export function FolhaDaPrevia({ pagina, escala }: Props) {
       style={[
         estilos.folha,
         {
-          width: FOLHA.largura * escala,
-          height: FOLHA.altura * escala,
-          padding: FOLHA.margem * escala,
+          width: PAGE.width * escala,
+          height: PAGE.height * escala,
+          padding: PAGE.margin * escala,
         },
       ]}
     >
       <View
         accessible
-        accessibilityLabel={juntar([`${pagina.titulo}.`, ...pagina.subtitulo])}
-        style={{ height: FOLHA.cabecalho * escala }}
+        accessibilityLabel={juntar([`${pagina.title}.`, ...pagina.subtitle])}
+        style={{ height: PAGE.header * escala }}
       >
-        {linha(pagina.titulo, FOLHA.letra.titulo, FOLHA.linhaDoTitulo, true)}
-        {pagina.subtitulo.map((texto, i) => (
-          <View key={i}>{linha(texto, FOLHA.letra.subtitulo, FOLHA.linha)}</View>
+        {linha(pagina.title, PAGE.fontSize.title, PAGE.titleLine, true)}
+        {pagina.subtitle.map((texto, i) => (
+          <View key={i}>{linha(texto, PAGE.fontSize.subtitle, PAGE.line)}</View>
         ))}
       </View>
 
-      {pagina.secoes.map((secao) => (
+      {pagina.sections.map((secao) => (
         <View
           key={secao.id}
           accessible
           accessibilityLabel={paraOuvir(secao)}
-          style={{ paddingBottom: FOLHA.entreSecoes * escala }}
+          style={{ paddingBottom: PAGE.sectionGap * escala }}
         >
-          <View style={{ height: FOLHA.tituloDaSecao * escala }}>
-            {linha(secao.titulo, FOLHA.letra.secao, FOLHA.linhaDaSecao, true)}
+          <View style={{ height: PAGE.sectionTitle * escala }}>
+            {linha(secao.title, PAGE.fontSize.section, PAGE.sectionLine, true)}
           </View>
-          {secao.vazio.map((texto, i) => recuada(texto, `vazio ${i}`))}
-          {secao.itens.map(item)}
-          {secao.mais && recuada(secao.mais, 'mais')}
+          {secao.empty.map((texto, i) => recuada(texto, `vazio ${i}`))}
+          {secao.items.map(item)}
+          {secao.more && recuada(secao.more, 'more')}
         </View>
       ))}
 
       <View style={estilos.sobra} />
       <View
         accessible
-        accessibilityLabel={juntar([pagina.aviso, pagina.assinatura])}
-        style={[estilos.rodape, { height: FOLHA.rodape * escala }]}
+        accessibilityLabel={juntar([pagina.notice, pagina.signature])}
+        style={[estilos.rodape, { height: PAGE.footer * escala }]}
       >
         <View style={{ height: 1, width: UTIL * escala, backgroundColor: PAPEL.linha }} />
         <View>
-          {pagina.aviso && linha(pagina.aviso, FOLHA.letra.rodape, FOLHA.linha)}
-          {linha(pagina.assinatura, FOLHA.letra.rodape, FOLHA.linha)}
+          {pagina.notice && linha(pagina.notice, PAGE.fontSize.footer, PAGE.line)}
+          {linha(pagina.signature, PAGE.fontSize.footer, PAGE.line)}
         </View>
       </View>
     </View>

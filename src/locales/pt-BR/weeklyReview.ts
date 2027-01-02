@@ -1,0 +1,35 @@
+import type { Answer } from '@/domain/plan'
+
+export const semana = () => ({
+  titulo: 'Apoios da semana',
+  convite: 'Quando quiser, marque quais apoios aconteceram na escola.',
+  abrir: 'Revisar apoios',
+  estaSemana: 'Esta semana',
+  semanaAnterior: 'Semana anterior',
+  semanaSeguinte: 'Semana seguinte',
+  voltarParaEsta: 'Voltar para esta semana',
+  pergunta: 'Quais apoios aconteceram na escola?',
+  ajuda: 'Marque o que souber. Cada resposta é guardada ao tocar, e dá para mudar depois.',
+  answers: {
+    yes: 'Sim',
+    partly: 'Em parte',
+    no: 'Não',
+    not_sure: 'Não sei',
+  } satisfies Record<Answer, string>,
+  naoRespondido: 'Sem resposta',
+  naoRespondida: 'Não respondida',
+  tirarResposta: 'Tirar resposta',
+  nomeDeTirarResposta: (apoio: string) => `Tirar resposta: ${apoio}`,
+  arquivado: 'Apoio arquivado',
+  semApoios: 'Nenhum apoio no plano agora. Os que você adicionar em Plano escolar aparecem aqui.',
+  naoGuardou: 'Não foi possível guardar agora. Tente de novo.',
+  naoLeu: 'Não foi possível mostrar as semanas agora. Nada foi apagado.',
+  tentarDeNovo: 'Tentar de novo',
+  historico: {
+    titulo: 'Semanas anteriores',
+    item: (apoio: string, resposta: string) => `${apoio}: ${resposta}`,
+    rever: 'Rever ou corrigir',
+    nomeDeRever: (periodo: string) => `Rever ou corrigir: ${periodo}`,
+    verMais: 'Ver semanas mais antigas',
+  },
+})

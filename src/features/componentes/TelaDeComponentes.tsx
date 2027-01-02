@@ -46,12 +46,12 @@ export function TelaDeComponentes() {
         <ListaDeOpcoes
           rotulo="Modo"
           opcoes={[
-            { valor: 'sistema', rotulo: 'Do sistema' },
-            { valor: 'claro', rotulo: 'Claro' },
-            { valor: 'escuro', rotulo: 'Escuro' },
+            { valor: 'system', rotulo: 'Do sistema' },
+            { valor: 'light', rotulo: 'Claro' },
+            { valor: 'dark', rotulo: 'Escuro' },
           ]}
-          escolhida={aparencia.tema}
-          aoEscolher={(tema) => mudarAparencia({ tema })}
+          escolhida={aparencia.theme}
+          aoEscolher={(tema) => mudarAparencia({ theme: tema })}
         />
 
         <Cartao>

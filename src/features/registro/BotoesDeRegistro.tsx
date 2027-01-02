@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO, RAIO, TOQUE_MINIMO } from '@/design-system/tokens'
 import { useCores } from '@/design-system/useCores'
-import { TIPOS_DE_REGISTRO, type TipoDeRegistro } from '@/domain/registro'
+import { ENTRY_TYPES, type EntryType } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { DesenhoDoTipo } from './DesenhoDoTipo'
 
@@ -20,14 +20,14 @@ const COLUNAS = [
 ] as const
 
 type Props = {
-  aoEscolher: (tipo: TipoDeRegistro) => void
+  aoEscolher: (tipo: EntryType) => void
   /** O que acontece ao tocar em um tipo, para o leitor de tela. */
-  dicas: Record<TipoDeRegistro, string>
+  dicas: Record<EntryType, string>
 }
 
 export function BotoesDeRegistro({ aoEscolher, dicas }: Props) {
   const cores = useCores()
-  const { registro } = useTextos()
+  const { entry: registro } = useTextos()
   const { width, fontScale } = useWindowDimensions()
   const margens = useSafeAreaInsets()
   const largura = width - margens.left - margens.right - 2 * ESPACO.g
@@ -43,7 +43,7 @@ export function BotoesDeRegistro({ aoEscolher, dicas }: Props) {
 
   return (
     <View style={estilos.botoes}>
-      {TIPOS_DE_REGISTRO.map((tipo) => (
+      {ENTRY_TYPES.map((tipo) => (
         <Pressable
           key={tipo}
           accessibilityRole="button"
@@ -60,7 +60,7 @@ export function BotoesDeRegistro({ aoEscolher, dicas }: Props) {
         >
           <DesenhoDoTipo tipo={tipo} tamanho={40} />
           <Texto variante="etiqueta" estilo={estilos.nome}>
-            {registro.tipos[tipo].nome}
+            {registro.types[tipo].nome}
           </Texto>
         </Pressable>
       ))}

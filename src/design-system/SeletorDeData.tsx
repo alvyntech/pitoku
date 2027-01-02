@@ -3,18 +3,18 @@ import CalendarDays from 'lucide-react-native/icons/calendar-days'
 import { useState } from 'react'
 import { Platform, useColorScheme } from 'react-native'
 
-import { dataDe, instanteDe, type Data } from '@/domain/data'
+import { dateOf, instantOf, type IsoDate } from '@/domain/date'
 import { Botao } from './Botao'
 import { FolhaInferior } from './FolhaInferior'
 import { useCores } from './useCores'
 
 type Props = {
-  data: Data
+  data: IsoDate
   /** O primeiro dia que dá para escolher. Sem ele, não há limite. */
-  desde?: Data
+  desde?: IsoDate
   /** O último dia que dá para escolher. */
-  ate: Data
-  aoMudar: (data: Data) => void
+  ate: IsoDate
+  aoMudar: (data: IsoDate) => void
   /** O que o botão mostra, como “Sexta-feira, 25 de dezembro”. */
   rotulo: string
   dica: string
@@ -40,20 +40,20 @@ export function SeletorDeData({
   const cores = useCores()
   const modo = useColorScheme()
   // No iPhone, a data só muda ao confirmar: trocar de mês no calendário já mudaria o valor.
-  const [rascunho, setRascunho] = useState<Data | null>(null)
+  const [rascunho, setRascunho] = useState<IsoDate | null>(null)
 
-  const minimumDate = desde === undefined ? undefined : instanteDe(desde)
+  const minimumDate = desde === undefined ? undefined : instantOf(desde)
 
   function abrir() {
     if (Platform.OS !== 'android') return setRascunho(data)
     DateTimePickerAndroid.open({
       mode: 'date',
-      value: instanteDe(data),
+      value: instantOf(data),
       minimumDate,
-      maximumDate: instanteDe(ate),
+      maximumDate: instantOf(ate),
       positiveButton: { label: textoUsar },
       negativeButton: { label: textoCancelar },
-      onValueChange: (_, escolhida) => aoMudar(dataDe(escolhida)),
+      onValueChange: (_, escolhida) => aoMudar(dateOf(escolhida)),
     })
   }
 
@@ -79,12 +79,12 @@ export function SeletorDeData({
             <DateTimePicker
               mode="date"
               display="inline"
-              value={instanteDe(rascunho)}
+              value={instantOf(rascunho)}
               minimumDate={minimumDate}
-              maximumDate={instanteDe(ate)}
+              maximumDate={instantOf(ate)}
               accentColor={cores.destaque}
               themeVariant={modo === 'dark' ? 'dark' : 'light'}
-              onValueChange={(_, escolhida) => setRascunho(dataDe(escolhida))}
+              onValueChange={(_, escolhida) => setRascunho(dateOf(escolhida))}
             />
             <Botao
               rotulo={textoUsar}

@@ -1,9 +1,9 @@
 import { scrypt } from 'react-native-quick-crypto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { FalhaDaCopia } from '@/domain/copia'
+import type { BackupFailure } from '@/domain/backup'
 import type { Conexao } from '../banco/conexao'
-import { novoRascunho } from '@/domain/rascunho'
+import { newDraft } from '@/domain/draft'
 import { conexaoDeTeste } from '../banco/conexao-de-teste'
 import { migrar } from '../banco/migrar'
 import { MIGRACOES } from '../banco/migracoes'
@@ -38,32 +38,32 @@ async function novoBanco(prefixo: string) {
 
 async function diarioDoLeo() {
   const { conexao, perfis, metas, apoios, rascunhos, registros, revisoes } = await novoBanco('leo-')
-  const { id } = await perfis.criar({ apelido: 'Léo', anoEscolar: 8, localidade: 'br' })
-  await metas.criar(id, { texto: 'Pedir uma pausa', criterio: 'Em 3 de 5 vezes' })
-  await metas.arquivar((await metas.criar(id, { texto: 'Participar em grupo' })).id)
+  const { id } = await perfis.criar({ nickname: 'Léo', grade: 8, region: 'br' })
+  await metas.criar(id, { text: 'Pedir uma pausa', criterion: 'Em 3 de 5 vezes' })
+  await metas.arquivar((await metas.criar(id, { text: 'Participar em grupo' })).id)
   // Criados no mesmo instante: só a ordem no banco diz qual veio antes.
-  const roteiro = await apoios.criar(id, { texto: 'Roteiro visual 🗺️' })
-  await apoios.criar(id, { texto: 'Tempo extra' })
-  await revisoes.responder(roteiro.id, '2026-03-04', 'parte')
-  await registros.criar(id, { tipo: 'dia_encurtado', data: '2026-03-02', horasFora: 1.25 })
-  await registros.criar(id, { tipo: 'funcionou', data: '2026-03-03', apoioId: roteiro.id })
+  const roteiro = await apoios.criar(id, { text: 'Roteiro visual 🗺️' })
+  await apoios.criar(id, { text: 'Tempo extra' })
+  await revisoes.responder(roteiro.id, '2026-03-04', 'partly')
+  await registros.criar(id, { type: 'short_day', date: '2026-03-02', hoursOut: 1.25 })
+  await registros.criar(id, { type: 'worked', date: '2026-03-03', supportId: roteiro.id })
   const conversa = await registros.criar(id, {
-    tipo: 'conversa',
-    data: '2026-03-06',
-    nota: "Perguntei da prova.\n“Sim”, disseram'; DROP TABLE registro; --",
-    papel: 'professor',
-    meio: 'whatsapp',
-    aguardandoResposta: true,
+    type: 'chat',
+    date: '2026-03-06',
+    note: "Perguntei da prova.\n“Sim”, disseram'; DROP TABLE registro; --",
+    role: 'teacher',
+    channel: 'whatsapp',
+    waiting: true,
   })
-  await registros.editar(conversa.id, { respondidaEm: '2026-03-07' })
-  await rascunhos.guardar(id, { ...novoRascunho('incidente', '2026-03-10'), nota: 'O sinal ' })
+  await registros.editar(conversa.id, { repliedOn: '2026-03-07' })
+  await rascunhos.guardar(id, { ...newDraft('incident', '2026-03-10'), note: 'O sinal ' })
   return conexao
 }
 
 async function diarioDaBia() {
   const { conexao, perfis, registros } = await novoBanco('bia-')
-  const { id } = await perfis.criar({ apelido: 'Bia', anoEscolar: 2, localidade: 'br' })
-  await registros.criar(id, { tipo: 'dia_completo', data: '2026-03-09' })
+  const { id } = await perfis.criar({ nickname: 'Bia', grade: 2, region: 'br' })
+  await registros.criar(id, { type: 'full_day', date: '2026-03-09' })
   return conexao
 }
 
@@ -79,8 +79,8 @@ const TABELAS = [
 const retrato = (conexao: Conexao) =>
   Promise.all(TABELAS.map((tabela) => conexao.getAllAsync(`SELECT rowid, * FROM ${tabela}`, [])))
 
-const falha = (motivo: FalhaDaCopia) =>
-  expect.objectContaining({ name: 'CopiaInvalida', falha: motivo })
+const falha = (motivo: BackupFailure) =>
+  expect.objectContaining({ name: 'InvalidBackupError', failure: motivo })
 
 beforeEach(async () => {
   origem = await diarioDoLeo()
@@ -94,7 +94,7 @@ it('leva o diário inteiro para outro aparelho, com versões, ligações e ordem
   const copia = await abrirCopia(arquivo, SENHA, abrirMemoria)
   expect(copia).toMatchObject({
     criadaEm: AGORA.toISOString(),
-    resumo: { apelido: 'Léo', registros: 3, metas: 2, apoios: 2 },
+    resumo: { nickname: 'Léo', entries: 3, goals: 2, supports: 2 },
   })
   // Conferir não troca nada.
   expect(await retrato(destino)).toEqual(antes)
@@ -146,7 +146,7 @@ describe('uma cópia que não serve', () => {
     arquivo = await criarCopia(origem, SENHA, AGORA)
   })
 
-  const recusar = async (copia: Uint8Array, senha: string, motivo: FalhaDaCopia) => {
+  const recusar = async (copia: Uint8Array, senha: string, motivo: BackupFailure) => {
     const antes = await retrato(destino)
     await expect(abrirCopia(copia, senha, abrirMemoria)).rejects.toEqual(falha(motivo))
     expect(await retrato(destino)).toEqual(antes)
@@ -159,12 +159,12 @@ describe('uma cópia que não serve', () => {
 
   it.each(['girafa azul no telhadO', 'girafa azul no telhado ', ''])(
     'com a senha errada “%s”',
-    (senha) => recusar(arquivo, senha, 'nao-abre'),
+    (senha) => recusar(arquivo, senha, 'wont-open'),
   )
 
   it('cortada em qualquer ponto', async () => {
     for (const tamanho of [7, 10, 41, 42, 43, 200, arquivo.length - 16, arquivo.length - 1]) {
-      await recusar(arquivo.slice(0, tamanho), SENHA, 'incompleta')
+      await recusar(arquivo.slice(0, tamanho), SENHA, 'incomplete')
     }
   })
 
@@ -177,17 +177,17 @@ describe('uma cópia que não serve', () => {
     ['o meio do conteúdo', 300],
   ])('com %s alterado', (_parte, posicao) => {
     const troca = posicao === 7 ? () => 15 : posicao === 9 ? () => 1 : (byte: number) => byte ^ 1
-    return recusar(mudar(posicao, troca), SENHA, 'nao-abre')
+    return recusar(mudar(posicao, troca), SENHA, 'wont-open')
   })
 
   it('com o selo alterado', () =>
     recusar(
       mudar(arquivo.length - 1, (byte) => byte ^ 1),
       SENHA,
-      'nao-abre',
+      'wont-open',
     ))
 
-  it('com bytes a mais no fim', () => recusar(new Uint8Array([...arquivo, 0]), SENHA, 'danificada'))
+  it('com bytes a mais no fim', () => recusar(new Uint8Array([...arquivo, 0]), SENHA, 'damaged'))
 
   it.each([
     ['memória demais', 7, 30],
@@ -202,7 +202,7 @@ describe('uma cópia que não serve', () => {
         mudar(posicao, () => valor),
         SENHA,
       ),
-    ).rejects.toEqual(falha('danificada'))
+    ).rejects.toEqual(falha('damaged'))
     expect(scrypt).not.toHaveBeenCalled()
 
     // O mesmo caminho, com o custo certo, passa pela derivação.
@@ -214,15 +214,15 @@ describe('uma cópia que não serve', () => {
     await recusar(
       mudar(6, () => 2),
       SENHA,
-      'mais-nova',
+      'newer',
     )
     // Um formato novo pode ter um cabeçalho menor que o de hoje.
-    await recusar(mudar(6, () => 2).slice(0, 20), SENHA, 'mais-nova')
+    await recusar(mudar(6, () => 2).slice(0, 20), SENHA, 'newer')
   })
 
   it('que é outro arquivo', async () => {
-    await recusar(new Uint8Array(), SENHA, 'nao-e-copia')
-    await recusar(new TextEncoder().encode('%PDF-1.7 '.repeat(20)), SENHA, 'nao-e-copia')
+    await recusar(new Uint8Array(), SENHA, 'not-a-backup')
+    await recusar(new TextEncoder().encode('%PDF-1.7 '.repeat(20)), SENHA, 'not-a-backup')
   })
 })
 
@@ -255,17 +255,15 @@ describe('o conteúdo, depois de decifrado', () => {
     ],
     ['com o apelido vazio', (c) => (c.tabelas.perfil[0].apelido = ' ')],
   ])('%s, é recusado sem dizer o que havia nele', async (_caso, mudanca) => {
-    await expect(conferirDiario(await com(mudanca), abrirMemoria)).rejects.toEqual(
-      falha('danificada'),
-    )
+    await expect(conferirDiario(await com(mudanca), abrirMemoria)).rejects.toEqual(falha('damaged'))
   })
 
   it('que não é JSON é recusado', () =>
-    expect(conferirDiario('Léo', abrirMemoria)).rejects.toEqual(falha('danificada')))
+    expect(conferirDiario('Léo', abrirMemoria)).rejects.toEqual(falha('damaged')))
 
   it('de um banco mais novo pede para atualizar o app', async () => {
     const texto = await com((c) => (c.versao = MIGRACOES.length + 1))
-    await expect(conferirDiario(texto, abrirMemoria)).rejects.toEqual(falha('mais-nova'))
+    await expect(conferirDiario(texto, abrirMemoria)).rejects.toEqual(falha('newer'))
   })
 
   it('de um banco mais antigo passa pelas migrações que faltam', async () => {
@@ -301,7 +299,7 @@ it.each(['DELETE ON registro', 'INSERT ON perfil', 'INSERT ON registro_versao'])
 
     await destino.execAsync('DROP TRIGGER falha')
     await trocarDiario(destino, copia)
-    expect((await resumirDiario(destino))?.apelido).toBe('Léo')
+    expect((await resumirDiario(destino))?.nickname).toBe('Léo')
   },
 )
 

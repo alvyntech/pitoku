@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native'
 import { Cartao } from '@/design-system/Cartao'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
-import type { Origem } from '@/domain/localidade'
+import type { Citation } from '@/domain/region'
 import { useLocalidade, useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
 import { LinkExterno } from './LinkExterno'
@@ -13,7 +13,7 @@ import { LinkExterno } from './LinkExterno'
 export function TelaAjuda() {
   const { localidade, textos } = useLocalidade()
   const { ajuda } = textos
-  const { termos, canais, fontes } = localidade.ajuda
+  const { terms: termos, services: canais, sources: fontes } = localidade.help
 
   return (
     <TelaEmpilhada titulo={ajuda.titulo}>
@@ -23,7 +23,7 @@ export function TelaAjuda() {
       </Cartao>
 
       <Secao titulo={ajuda.termos.titulo} descricao={ajuda.termos.descricao}>
-        {termos.map(({ sigla, nome, explicacao, ...origem }) => (
+        {termos.map(({ acronym: sigla, name: nome, explanation: explicacao, ...origem }) => (
           <Cartao key={nome}>
             <Texto variante="rotulo" cabecalho>
               {sigla ? `${sigla} · ${nome}` : nome}
@@ -35,23 +35,25 @@ export function TelaAjuda() {
       </Secao>
 
       <Secao titulo={ajuda.canais.titulo} descricao={ajuda.canais.descricao}>
-        {canais.map(({ nome, explicacao, contatos, site, ...origem }) => (
-          <Cartao key={nome}>
-            <Texto variante="rotulo" cabecalho>
-              {nome}
-            </Texto>
-            <Texto>{explicacao}</Texto>
-            {contatos?.map((contato) => (
-              <Texto key={contato}>{contato}</Texto>
-            ))}
-            <DeOndeVeio {...origem} />
-            {site && <LinkExterno rotulo={ajuda.canais.abrir} destino={nome} url={site} />}
-          </Cartao>
-        ))}
+        {canais.map(
+          ({ name: nome, explanation: explicacao, contacts: contatos, site, ...origem }) => (
+            <Cartao key={nome}>
+              <Texto variante="rotulo" cabecalho>
+                {nome}
+              </Texto>
+              <Texto>{explicacao}</Texto>
+              {contatos?.map((contato) => (
+                <Texto key={contato}>{contato}</Texto>
+              ))}
+              <DeOndeVeio {...origem} />
+              {site && <LinkExterno rotulo={ajuda.canais.abrir} destino={nome} url={site} />}
+            </Cartao>
+          ),
+        )}
       </Secao>
 
       <Secao titulo={ajuda.fontes.titulo} descricao={ajuda.fontes.descricao}>
-        {fontes.map(({ nome, url, consultadaEm }) => (
+        {fontes.map(({ name: nome, url, readOn: consultadaEm }) => (
           <Cartao key={url}>
             <Texto variante="rotulo" cabecalho>
               {nome}
@@ -79,12 +81,12 @@ function Secao(props: { titulo: string; descricao: string; children: ReactNode }
   )
 }
 
-function DeOndeVeio({ fonte, trecho }: Origem) {
+function DeOndeVeio({ source: fonte, excerpt: trecho }: Citation) {
   const { ajuda } = useTextos()
 
   return (
     <Texto variante="apoio" cor="textoSecundario">
-      {`${ajuda.fonte(fonte.nome, trecho)} ${ajuda.conferidaEm(fonte.consultadaEm)}`}
+      {`${ajuda.fonte(fonte.name, trecho)} ${ajuda.conferidaEm(fonte.readOn)}`}
     </Texto>
   )
 }

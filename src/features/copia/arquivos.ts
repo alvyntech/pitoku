@@ -1,7 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system'
 import { shareAsync } from 'expo-sharing'
 
-import { CopiaInvalida } from '@/domain/copia'
+import { InvalidBackupError } from '@/domain/backup'
 
 // Um arquivo sem tipo conhecido. Com outro tipo, o sistema poderia trocar a extensão.
 const TIPO = 'application/octet-stream'
@@ -14,7 +14,7 @@ export async function escolherArquivo(): Promise<Uint8Array | null> {
   // Sem filtro de tipo: o sistema não conhece o .pitoku e o deixaria apagado na lista.
   const { result: arquivo } = await File.pickFileAsync()
   if (!arquivo) return null
-  if (arquivo.size > TAMANHO_MAXIMO) throw new CopiaInvalida('nao-e-copia')
+  if (arquivo.size > TAMANHO_MAXIMO) throw new InvalidBackupError('not-a-backup')
   return arquivo.bytes()
 }
 

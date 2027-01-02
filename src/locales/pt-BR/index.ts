@@ -1,4 +1,4 @@
-import type { Termos } from '@/domain/localidade'
+import type { Terms } from '@/domain/region'
 import { ajuda } from './ajuda'
 import { ajustes } from './ajustes'
 import { apagar } from './apagar'
@@ -9,15 +9,15 @@ import { datas } from './datas'
 import { diario } from './diario'
 import { hoje } from './hoje'
 import { navegacao } from './navegacao'
-import { plano } from './plano'
-import { registro } from './registro'
-import { resumo } from './resumo'
+import { plano } from './plan'
+import { registro } from './entry'
+import { resumo } from './summary'
 import { reuniao } from './reuniao'
-import { semana } from './semana'
+import { semana } from './weeklyReview'
 import { sobre } from './sobre'
 
 // Uma linha por funcionalidade, em ordem alfabética.
-export const ptBR = (termos: Termos) => ({
+export const ptBR = (termos: Terms) => ({
   ajuda: ajuda(termos),
   ajustes: ajustes(termos),
   apagar: apagar(),
@@ -28,10 +28,10 @@ export const ptBR = (termos: Termos) => ({
   diario: diario(),
   hoje: hoje(),
   navegacao: navegacao(),
-  plano: plano(termos),
-  registro: registro(termos),
-  resumo: resumo(termos),
+  plan: plano(termos),
+  entry: registro(termos),
+  summary: resumo(termos),
   reuniao: reuniao(),
-  semana: semana(),
+  weeklyReview: semana(),
   sobre: sobre(),
 })

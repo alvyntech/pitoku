@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import type { Apoio } from '@/domain/plano'
+import type { Support } from '@/domain/plan'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
@@ -12,8 +12,8 @@ type Props = { escolhido: string | null; aoEscolher: (id: string | null) => void
 export function CampoDoApoio({ escolhido, aoEscolher }: Props) {
   const { id: perfilId } = usePerfil()
   const { apoios: repositorio } = useRepositorios()
-  const { registro } = useTextos()
-  const [apoios, setApoios] = useState<Apoio[]>([])
+  const { entry: registro } = useTextos()
+  const [apoios, setApoios] = useState<Support[]>([])
 
   useEffect(() => {
     let montado = true
@@ -27,13 +27,13 @@ export function CampoDoApoio({ escolhido, aoEscolher }: Props) {
   }, [repositorio, perfilId])
 
   // Um apoio arquivado depois de escolhido continua à vista no rascunho.
-  const opcoes = apoios.filter(({ id, arquivado }) => !arquivado || id === escolhido)
+  const opcoes = apoios.filter(({ id, archived: arquivado }) => !arquivado || id === escolhido)
   if (opcoes.length === 0) return null
 
   return (
     <CampoDeEscolha
       rotulo={registro.apoio}
-      opcoes={opcoes.map(({ id, texto }) => ({ valor: id, rotulo: texto }))}
+      opcoes={opcoes.map(({ id, text: texto }) => ({ valor: id, rotulo: texto }))}
       escolhida={escolhido}
       aoEscolher={aoEscolher}
     />

@@ -13,7 +13,7 @@ export async function criarCopia(
 }
 
 /**
- * Abre e confere a cópia inteira, sem tocar no diário guardado. Dá `CopiaInvalida` com o motivo quando
+ * Abre e confere a cópia inteira, sem tocar no diário guardado. Dá `InvalidBackupError` com o motivo quando
  * ela não serve. Para trocar o diário, passe o resultado a `trocarDiario()`.
  */
 export async function abrirCopia(

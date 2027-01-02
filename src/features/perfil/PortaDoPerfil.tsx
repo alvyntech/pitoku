@@ -1,20 +1,20 @@
 import { createContext, Fragment, use, useEffect, useState, type ReactNode } from 'react'
 import { Alert } from 'react-native'
 
-import type { DadosDoPerfil, Perfil } from '@/domain/perfil'
+import type { ProfileData, Profile } from '@/domain/profile'
 import { useRecomecar } from '@/features/banco/PortaDoBanco'
 import { TelaBancoIndisponivel } from '@/features/banco/TelaBancoIndisponivel'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { BoasVindasComCopia } from '@/features/copia/BoasVindasComCopia'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
-const ContextoDoPerfil = createContext<Perfil | null>(null)
+const ContextoDoPerfil = createContext<Profile | null>(null)
 const ContextoDeRecarregar = createContext<(() => void) | null>(null)
 
-type EditarPerfil = (mudanca: Partial<DadosDoPerfil>) => Promise<void>
+type EditarPerfil = (mudanca: Partial<ProfileData>) => Promise<void>
 const ContextoDeEditar = createContext<EditarPerfil | null>(null)
 
-type Leitura = { tipo: 'lida'; perfil: Perfil | null; tentativa: number } | { tipo: 'falha' }
+type Leitura = { tipo: 'lida'; perfil: Profile | null; tentativa: number } | { tipo: 'falha' }
 
 /** Só mostra o app quando há um perfil. Sem nenhum, mostra as boas-vindas. */
 export function PortaDoPerfil({ children }: { children: ReactNode }) {
@@ -102,7 +102,7 @@ export function PortaDoPerfil({ children }: { children: ReactNode }) {
 }
 
 /** O perfil do diário aberto. Só funciona dentro de `PortaDoPerfil`. */
-export function usePerfil(): Perfil {
+export function usePerfil(): Profile {
   const perfil = use(ContextoDoPerfil)
   if (!perfil) throw new Error('usePerfil precisa estar dentro de PortaDoPerfil')
   return perfil

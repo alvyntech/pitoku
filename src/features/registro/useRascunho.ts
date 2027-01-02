@@ -1,25 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 
-import type { Data } from '@/domain/data'
-import {
-  horasValidas,
-  novoRascunho,
-  pede,
-  registroDoRascunho,
-  type Rascunho,
-} from '@/domain/rascunho'
-import type { Registro, TipoDeRegistro } from '@/domain/registro'
+import type { IsoDate } from '@/domain/date'
+import { isValidHours, newDraft, usesField, entryFromDraft, type Draft } from '@/domain/draft'
+import type { Entry, EntryType } from '@/domain/entry'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
 import { criarGravador } from './gravador'
 
 export type Problema = 'horas' | 'jaGuardado' | 'naoGuardou'
 
-/** `rascunho` é nulo enquanto falta escolher o tipo. */
-type Estado = { rascunho: Rascunho | null; recuperado: boolean }
+/** `draft` é nulo enquanto falta escolher o tipo. */
+type Estado = { rascunho: Draft | null; recuperado: boolean }
 
 /** O registro que está sendo escrito: começa do que ficou no banco ou, sem isso, do tipo pedido. */
-export function useRascunho(tipo: TipoDeRegistro | null, data: Data, hoje: Data) {
+export function useRascunho(tipo: EntryType | null, data: IsoDate, hoje: IsoDate) {
   const { id: perfilId } = usePerfil()
   const { rascunhos, registros } = useRepositorios()
   const [gravador] = useState(() => criarGravador(rascunhos, perfilId))
@@ -38,10 +32,10 @@ export function useRascunho(tipo: TipoDeRegistro | null, data: Data, hoje: Data)
         if (!montado) return
         setNaoLeu(false)
         if (!lido) {
-          return setEstado({ rascunho: tipo && novoRascunho(tipo, data), recuperado: false })
+          return setEstado({ rascunho: tipo && newDraft(tipo, data), recuperado: false })
         }
         // O relógio do aparelho pode ter voltado, e o calendário só vai até hoje.
-        const rascunho = { ...lido, data: lido.data < hoje ? lido.data : hoje }
+        const rascunho = { ...lido, date: lido.date < hoje ? lido.date : hoje }
         gravador.recuperar(rascunho)
         setEstado({ rascunho, recuperado: true })
       },
@@ -55,7 +49,7 @@ export function useRascunho(tipo: TipoDeRegistro | null, data: Data, hoje: Data)
 
   useEffect(() => () => gravador.fechar(), [gravador])
 
-  function mudar(mudancas: Partial<Rascunho>) {
+  function mudar(mudancas: Partial<Draft>) {
     if (!rascunho || ocupado.current) return
     const novo = { ...rascunho, ...mudancas }
     setProblema(null)
@@ -64,9 +58,9 @@ export function useRascunho(tipo: TipoDeRegistro | null, data: Data, hoje: Data)
     gravador.guardar(novo)
   }
 
-  function escolherTipo(escolhido: TipoDeRegistro) {
-    if (rascunho) mudar({ tipo: escolhido })
-    else setEstado({ rascunho: novoRascunho(escolhido, data), recuperado: false })
+  function escolherTipo(escolhido: EntryType) {
+    if (rascunho) mudar({ type: escolhido })
+    else setEstado({ rascunho: newDraft(escolhido, data), recuperado: false })
   }
 
   function descartar() {
@@ -78,14 +72,14 @@ export function useRascunho(tipo: TipoDeRegistro | null, data: Data, hoje: Data)
   function comecarOutro() {
     descartar()
     setProblema(null)
-    setEstado({ rascunho: tipo && novoRascunho(tipo, data), recuperado: false })
+    setEstado({ rascunho: tipo && newDraft(tipo, data), recuperado: false })
   }
 
-  /** Devolve o registro, ou nulo quando algo impediu. O motivo fica em `problema`. */
-  async function guardar(): Promise<Registro | null> {
+  /** Devolve o registro, ou nulo quando algo impediu. O motivo fica em `problem`. */
+  async function guardar(): Promise<Entry | null> {
     // Dois toques seguidos não guardam duas vezes.
     if (!rascunho || ocupado.current) return null
-    if (pede(rascunho, 'horasFora') && !horasValidas(rascunho.horasFora)) {
+    if (usesField(rascunho, 'hoursOut') && !isValidHours(rascunho.hoursOut)) {
       setProblema('horas')
       return null
     }
@@ -95,13 +89,13 @@ export function useRascunho(tipo: TipoDeRegistro | null, data: Data, hoje: Data)
     let motivo: Problema = 'naoGuardou'
     try {
       if (
-        rascunho.tipo === 'dia_completo' &&
-        (await registros.temDiaCompleto(perfilId, rascunho.data))
+        rascunho.type === 'full_day' &&
+        (await registros.temDiaCompleto(perfilId, rascunho.date))
       ) {
         motivo = 'jaGuardado'
       } else {
         gravador.parar()
-        const novo = registroDoRascunho(rascunho)
+        const novo = entryFromDraft(rascunho)
         return await registros.criar(perfilId, novo, { doRascunho: true })
       }
     } catch {

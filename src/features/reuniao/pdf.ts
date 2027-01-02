@@ -3,7 +3,7 @@ import { printToFileAsync } from 'expo-print'
 import { shareAsync } from 'expo-sharing'
 import { Platform } from 'react-native'
 
-import { FOLHA, type PaginaDoResumo } from '@/domain/pagina-do-resumo'
+import { PAGE, type SummaryPage } from '@/domain/summary-page'
 import { htmlDaFolha } from './htmlDaFolha'
 
 /** O `expo-print` sempre escreve nesta pasta temporária, e só ele a usa. */
@@ -31,13 +31,13 @@ export function apagarPdfs(): void {
 }
 
 /** Gera a folha que está na prévia e abre a folha de compartilhamento. O PDF não fica no app. */
-export async function compartilharPdf(pagina: PaginaDoResumo, nome: string): Promise<void> {
+export async function compartilharPdf(pagina: SummaryPage, nome: string): Promise<void> {
   apagarPdfs()
   try {
     const { uri } = await printToFileAsync({
       html: htmlDaFolha(pagina),
-      width: FOLHA.largura,
-      height: FOLHA.altura,
+      width: PAGE.width,
+      height: PAGE.height,
       // Sem isto, o Android aumentaria a letra do papel junto com a do aparelho.
       textZoom: 100,
     })

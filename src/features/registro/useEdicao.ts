@@ -1,18 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 
-import {
-  dadosDaEdicao,
-  edicaoDoRegistro,
-  respostaAntesDaConversa,
-  type Edicao,
-} from '@/domain/edicao'
-import { horasValidas, pede } from '@/domain/rascunho'
-import { mesmosDados, type Registro } from '@/domain/registro'
+import { dataFromEdit, editFromEntry, isReplyBeforeChat, type EntryEdit } from '@/domain/entry-edit'
+import { isValidHours, usesField } from '@/domain/draft'
+import { sameData, type Entry } from '@/domain/entry'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import type { Problema } from './useRascunho'
 
 /** Nulo no `original` quando o registro não está mais no diário. */
-type Estado = { original: Registro; edicao: Edicao } | { original: null }
+type Estado = { original: Entry; edicao: EntryEdit } | { original: null }
 
 /**
  * O registro que está sendo corrigido. O diário só muda ao guardar: se o app fechar antes, o registro
@@ -33,7 +28,7 @@ export function useEdicao(id: string) {
       (original) => {
         if (!montado) return
         setNaoLeu(false)
-        setEstado(original ? { original, edicao: edicaoDoRegistro(original) } : { original })
+        setEstado(original ? { original, edicao: editFromEntry(original) } : { original })
       },
       () => montado && setNaoLeu(true),
     )
@@ -42,7 +37,7 @@ export function useEdicao(id: string) {
     }
   }, [registros, id, tentativa])
 
-  function mudar(mudancas: Partial<Edicao>) {
+  function mudar(mudancas: Partial<EntryEdit>) {
     if (ocupado.current) return
     setProblema(null)
     setEstado((atual) =>
@@ -50,16 +45,16 @@ export function useEdicao(id: string) {
     )
   }
 
-  /** Diz se o registro mudou, ou nulo quando algo impediu. O motivo fica em `problema`. */
+  /** Diz se o registro mudou, ou nulo quando algo impediu. O motivo fica em `problem`. */
   async function guardar(): Promise<'mudou' | 'igual' | null> {
     // Dois toques seguidos não criam duas versões.
     if (!estado?.original || ocupado.current) return null
     const { original, edicao } = estado
-    if (pede(edicao, 'horasFora') && !horasValidas(edicao.horasFora)) {
+    if (usesField(edicao, 'hoursOut') && !isValidHours(edicao.hoursOut)) {
       setProblema('horas')
       return null
     }
-    if (respostaAntesDaConversa(edicao)) {
+    if (isReplyBeforeChat(edicao)) {
       setProblema('respostaAntes')
       return null
     }
@@ -69,13 +64,13 @@ export function useEdicao(id: string) {
     let motivo: Problema = 'naoGuardou'
     try {
       if (
-        edicao.tipo === 'dia_completo' &&
-        (await registros.temDiaCompleto(original.perfilId, edicao.data, id))
+        edicao.type === 'full_day' &&
+        (await registros.temDiaCompleto(original.profileId, edicao.date, id))
       ) {
         motivo = 'jaGuardado'
       } else {
-        const depois = await registros.editar(id, dadosDaEdicao(edicao))
-        return mesmosDados(original, depois) ? 'igual' : 'mudou'
+        const depois = await registros.editar(id, dataFromEdit(edicao))
+        return sameData(original, depois) ? 'igual' : 'mudou'
       }
     } catch {
       // Nada mudou no diário, e o que a pessoa escreveu continua na tela.
