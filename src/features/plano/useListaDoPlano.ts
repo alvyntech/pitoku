@@ -8,17 +8,17 @@ import { usePerfil } from '@/features/perfil/PortaDoPerfil'
  * novo duplicaria.
  */
 export function useListaDoPlano<Item extends { id: string }>(repositorio: {
-  listar: (perfilId: string) => Promise<Item[]>
+  list: (perfilId: string) => Promise<Item[]>
 }) {
   const { id: perfilId } = usePerfil()
-  const [itens, setItens] = useState<Item[] | 'falha' | null>(null)
+  const [itens, setItens] = useState<Item[] | 'failure' | null>(null)
   const [tentativa, setTentativa] = useState(0)
 
   useEffect(() => {
     let montado = true
-    repositorio.listar(perfilId).then(
+    repositorio.list(perfilId).then(
       (lista) => montado && setItens(lista),
-      () => montado && setItens('falha'),
+      () => montado && setItens('failure'),
     )
     return () => {
       montado = false

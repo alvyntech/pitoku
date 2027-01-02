@@ -42,7 +42,12 @@ const diaDeAgora = () => dateOf(new Date())
 export function useReuniao() {
   const { id: perfilId, nickname: apelido, grade: anoEscolar } = usePerfil()
   const { localidade, textos } = useLocalidade()
-  const { registros, metas, apoios, revisoes } = useRepositorios()
+  const {
+    entries: registros,
+    goals: metas,
+    supports: apoios,
+    reviews: revisoes,
+  } = useRepositorios()
   const [hoje, setHoje] = useState(diaDeAgora)
   const [lidos, setLidos] = useState<Omit<SummaryData, 'nickname' | 'grade'> | null>(null)
   const [naoLeu, setNaoLeu] = useState(false)
@@ -58,10 +63,10 @@ export function useReuniao() {
     setHoje(agora)
     try {
       const [listaDeRegistros, listaDeMetas, listaDeApoios, listaDeRevisoes] = await Promise.all([
-        registros.listar(perfilId),
-        metas.listar(perfilId),
-        apoios.listar(perfilId),
-        revisoes.listar(perfilId, DESDE_SEMPRE, agora),
+        registros.list(perfilId),
+        metas.list(perfilId),
+        apoios.list(perfilId),
+        revisoes.list(perfilId, DESDE_SEMPRE, agora),
       ])
       if (leitura !== ultimaLeitura.current) return
       setLidos({

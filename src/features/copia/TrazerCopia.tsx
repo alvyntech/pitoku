@@ -1,6 +1,6 @@
 import { Alert } from 'react-native'
 
-import { resumirDiario, trocarDiario } from '@/data/copia/diario'
+import { summarizeDiary, replaceDiary } from '@/data/backup/diary'
 import { useBanco } from '@/features/banco/PortaDoBanco'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { PassosDaCopia } from './PassosDaCopia'
@@ -10,9 +10,9 @@ export function TrazerCopia({ aoRestaurar }: { aoRestaurar: () => void }) {
   const banco = useBanco()
   return (
     <PassosDaCopia
-      lerAtual={() => resumirDiario(banco)}
+      lerAtual={() => summarizeDiary(banco)}
       aoTrocar={async (diario) => {
-        await trocarDiario(banco, diario)
+        await replaceDiary(banco, diario)
         aoRestaurar()
       }}
     />

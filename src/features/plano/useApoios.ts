@@ -4,7 +4,7 @@ import { useListaDoPlano } from './useListaDoPlano'
 
 /** Os apoios do perfil, com os arquivados. */
 export function useApoios() {
-  const { apoios: repositorio } = useRepositorios()
+  const { supports: repositorio } = useRepositorios()
   const { perfilId, itens, lerDeNovo, acrescentar, trocar } = useListaDoPlano<Support>(repositorio)
 
   return {
@@ -12,17 +12,17 @@ export function useApoios() {
     lerDeNovo,
 
     async criar(dados: SupportData) {
-      acrescentar(await repositorio.criar(perfilId, dados))
+      acrescentar(await repositorio.create(perfilId, dados))
     },
 
     async editar(id: string, dados: SupportData) {
-      await repositorio.editar(id, dados)
+      await repositorio.edit(id, dados)
       trocar(id, prepareSupport(dados))
     },
 
     /** `false` devolve o apoio ao plano. */
     async arquivar(id: string, arquivado = true) {
-      await repositorio.arquivar(id, arquivado)
+      await repositorio.archive(id, arquivado)
       trocar(id, { archived: arquivado })
     },
   }

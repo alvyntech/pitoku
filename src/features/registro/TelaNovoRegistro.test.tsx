@@ -19,10 +19,10 @@ import {
   tocar,
   todos,
 } from '../../../tests/apoio/renderizar'
-import type { Conexao } from '@/data/banco/conexao'
-import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
-import { migrar } from '@/data/banco/migrar'
-import { criarRepositorios, type Repositorios } from '@/data/repositorios'
+import type { Connection } from '@/data/database/connection'
+import { testConnection } from '@/data/database/test-connection'
+import { migrate } from '@/data/database/migrate'
+import { createRepositories, type Repositories } from '@/data/repositories'
 import { ENTRY_TYPES, type Entry, type EntryType } from '@/domain/entry'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { TelaNovoRegistro } from './TelaNovoRegistro'
@@ -69,17 +69,17 @@ const NOTA = 'O que aconteceu?'
 const LEMBRETE = 'Use funções, como “direção” ou “colega A”. Evite nomes de outras crianças.'
 
 let pasta: string
-let conexao: Conexao
-let repositorios: Repositorios
+let conexao: Connection
+let repositorios: Repositories
 let ultimoId = 0
 
 /** Abre o arquivo de novo sem fechar a conexão anterior, como depois de o sistema matar o app. */
 async function religarApp() {
-  conexao = conexaoDeTeste(join(pasta, 'teste.db'))
-  await migrar(conexao)
-  repositorios = criarRepositorios(conexao, {
-    novoId: () => `id-${++ultimoId}`,
-    agora: () => new Date(),
+  conexao = testConnection(join(pasta, 'teste.db'))
+  await migrate(conexao)
+  repositorios = createRepositories(conexao, {
+    newId: () => `id-${++ultimoId}`,
+    now: () => new Date(),
   })
   app.repositorios = repositorios
 }
@@ -90,7 +90,7 @@ beforeEach(async () => {
   pasta = mkdtempSync(join(tmpdir(), 'pitoku-'))
   ultimoId = 0
   await religarApp()
-  await repositorios.perfis.criar({ nickname: 'Léo', grade: 8, region: 'br' })
+  await repositorios.profiles.create({ nickname: 'Léo', grade: 8, region: 'br' })
   app.pedido = {}
   aberturas.length = 0
   Object.assign(sistema, { modo: 'light', alertas: [], focos: [], anuncios: [] })
@@ -146,8 +146,8 @@ const responder = (rotulo: string) =>
     if (!botao) throw new Error(`Sem a resposta “${rotulo}”`)
     botao.onPress?.()
   })
-const guardados = () => repositorios.registros.listar('id-1')
-const rascunho = () => repositorios.rascunhos.ler('id-1')
+const guardados = () => repositorios.entries.list('id-1')
+const rascunho = () => repositorios.drafts.load('id-1')
 const campos = (tela: TestInstance) => todos(tela, 'TextInput').map(nomeDe)
 const vazio = {
   note: null,
@@ -247,9 +247,7 @@ describe('os campos de cada tipo', () => {
     expect(await guardados()).toMatchObject([
       { type: 'chat', channel: 'whatsapp', role: 'teacher', waiting: true },
     ])
-    expect(await repositorios.registros.listar('id-1', { aguardandoResposta: true })).toHaveLength(
-      1,
-    )
+    expect(await repositorios.entries.list('id-1', { waiting: true })).toHaveLength(1)
   })
 
   it('quem participou é uma lista de papéis, com os nomes do lugar, e pode voltar a ficar em branco', async () => {
@@ -274,11 +272,11 @@ describe('os campos de cada tipo', () => {
   })
 
   it('funcionou: oferece os apoios do plano, sem os arquivados', async () => {
-    const { apoios } = repositorios
+    const { supports: apoios } = repositorios
     expect(textoDe(await abrir('worked'))).not.toContain('Qual apoio ajudou?')
 
-    const roteiro = await apoios.criar('id-1', { text: 'Roteiro visual' })
-    await apoios.arquivar((await apoios.criar('id-1', { text: 'Tempo extra' })).id)
+    const roteiro = await apoios.create('id-1', { text: 'Roteiro visual' })
+    await apoios.archive((await apoios.create('id-1', { text: 'Tempo extra' })).id)
     const tela = await abrir('worked')
     await tocarEm(tela, 'Não informado. Qual apoio ajudou?')
     expect(textoDe(todos(tela, 'Modal')[0]!)).not.toContain('Tempo extra')
@@ -325,7 +323,7 @@ describe('guardar', () => {
   })
 
   it('o mesmo dia completo não é guardado duas vezes', async () => {
-    await repositorios.registros.criar('id-1', { type: 'full_day', date: HOJE })
+    await repositorios.entries.create('id-1', { type: 'full_day', date: HOJE })
     const tela = await abrir('full_day')
     await guardar(tela)
     achar(tela, 'Text', 'Este dia já está no diário como dia completo.')
@@ -337,7 +335,7 @@ describe('guardar', () => {
     const tela = await abrir('incident')
     await escrever(tela, NOTA, 'O sinal tocou.')
     await conexao.execAsync(
-      "CREATE TRIGGER falha BEFORE INSERT ON registro BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
+      "CREATE TRIGGER failure BEFORE INSERT ON entry BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
     )
     await guardar(tela)
     expect(textoDe(tela)).toContain('Não foi possível guardar agora.')
@@ -345,7 +343,7 @@ describe('guardar', () => {
     expect(await rascunho()).toMatchObject({ note: 'O sinal tocou.' })
     expect(app.protegida).toBe(true)
 
-    await conexao.execAsync('DROP TRIGGER falha')
+    await conexao.execAsync('DROP TRIGGER failure')
     await guardar(tela)
     expect(await guardados()).toHaveLength(1)
     expect(await rascunho()).toBeNull()
@@ -422,7 +420,7 @@ describe('fechar o app à força', () => {
   it('se o rascunho não puder ser lido, avisa, não grava por cima e deixa tentar de novo', async () => {
     await escrever(await abrir('chat'), 'O que vocês conversaram?', 'Texto longo antigo')
     await religarApp()
-    const ler = vi.spyOn(repositorios.rascunhos, 'ler')
+    const ler = vi.spyOn(repositorios.drafts, 'load')
     ler.mockRejectedValueOnce(new Error('ilegível')).mockRejectedValueOnce(new Error('ilegível'))
 
     const tela = await abrir('incident')

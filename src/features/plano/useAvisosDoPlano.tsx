@@ -11,7 +11,7 @@ type Aviso = { mensagem: string; desfazer: () => Promise<void> }
 /** Faz a ação e mostra o aviso, ou diz que não deu para guardar. */
 export type Tentar = (acao: () => Promise<void>, aviso?: Aviso) => Promise<void>
 
-/** O rodapé do plano, um só para todas as seções: elas agem por `tentar`. */
+/** O rodapé do plano, um só para todas as seções: elas agem por `attempt`. */
 export function useAvisosDoPlano() {
   const { plan: plano, navegacao } = useTextos()
   const [atual, setAtual] = useState<{ vez: number; aviso: Aviso | 'falhou' | null }>({

@@ -28,10 +28,10 @@ vi.mock('expo-router', () => ({
 
 // As abas leem o banco. Cada uma tem o próprio teste.
 const repositorios = vi.hoisted(() => ({
-  registros: { listar: async () => [] },
-  metas: { listar: async () => [] },
-  apoios: { listar: async () => [] },
-  revisoes: { listar: async () => [] },
+  entries: { list: async () => [] },
+  goals: { list: async () => [] },
+  supports: { list: async () => [] },
+  reviews: { list: async () => [] },
 }))
 vi.mock('@/features/banco/useRepositorios', () => ({ useRepositorios: () => repositorios }))
 vi.mock('@/features/perfil/PortaDoPerfil', () => ({

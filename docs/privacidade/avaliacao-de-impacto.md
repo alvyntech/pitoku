@@ -35,13 +35,13 @@ Tudo fica em `pitoku.db`, cifrado com SQLCipher ([ADR 0002](../adr/0002-banco-ci
 
 | Tabela | O que guarda | Para quê | Até quando |
 |---|---|---|---|
-| `perfil` | Apelido, ano escolar, país e quando o diário foi criado | Reconhecer o diário e usar as palavras certas | Apagar tudo ou trocar por uma cópia |
-| `meta` | A meta e o critério, copiados do plano, se foi arquivada e quando foi guardada | Lembrar o que foi combinado | Apagar tudo ou trocar por uma cópia. Sair do plano só arquiva |
-| `apoio` | O apoio combinado com a escola, se foi arquivado e quando foi guardado | O mesmo | Apagar tudo ou trocar por uma cópia. Sair do plano só arquiva |
-| `revisao_semanal` | Sim, Em parte, Não ou Não sei, por apoio e semana | Ver o que aconteceu com cada apoio | A família tirar a resposta, Apagar tudo ou trocar por uma cópia |
-| `registro` | Tipo, data, horas fora, papel, meio da conversa, resposta pendente, dia da resposta, apoio que ajudou, texto livre e quando foi guardado | O diário | A família apagar o registro ou desfazer logo depois de guardar, Apagar tudo ou trocar por uma cópia |
-| `registro_versao` | Como o registro era antes de cada edição e quando foi mudado | Não perder o que já foi escrito | O registro ser apagado, Apagar tudo ou trocar por uma cópia |
-| `rascunho` | O registro que está sendo escrito | Não perder o texto se o app fechar | Guardar, sair sem guardar, Apagar tudo ou trocar por uma cópia |
+| `profile` | Apelido, ano escolar, país e quando o diário foi criado | Reconhecer o diário e usar as palavras certas | Apagar tudo ou trocar por uma cópia |
+| `goal` | A meta e o critério, copiados do plano, se foi arquivada e quando foi guardada | Lembrar o que foi combinado | Apagar tudo ou trocar por uma cópia. Sair do plano só arquiva |
+| `support` | O apoio combinado com a escola, se foi arquivado e quando foi guardado | O mesmo | Apagar tudo ou trocar por uma cópia. Sair do plano só arquiva |
+| `weekly_review` | Sim, Em parte, Não ou Não sei, por apoio e semana | Ver o que aconteceu com cada apoio | A família tirar a resposta, Apagar tudo ou trocar por uma cópia |
+| `entry` | Tipo, data, horas fora, papel, meio da conversa, resposta pendente, dia da resposta, apoio que ajudou, texto livre e quando foi guardado | O diário | A família apagar o registro ou desfazer logo depois de guardar, Apagar tudo ou trocar por uma cópia |
+| `entry_version` | Como o registro era antes de cada edição e quando foi mudado | Não perder o que já foi escrito | O registro ser apagado, Apagar tudo ou trocar por uma cópia |
+| `draft` | O registro que está sendo escrito | Não perder o texto se o app fechar | Guardar, sair sem guardar, Apagar tudo ou trocar por uma cópia |
 
 As linhas têm também códigos sorteados, que ligam uma tabela à outra. Eles não saem do aparelho, a não ser dentro da cópia cifrada.
 
@@ -59,7 +59,7 @@ As linhas têm também códigos sorteados, que ligam uma tabela à outra. Eles n
 | PDF da reunião | Pasta temporária do app | Sem cifra própria. Só a do aparelho | Fechar a folha de compartilhamento. No Android, um minuto depois de voltar ao app. Se o app fechar antes, a próxima vez que abrir |
 | Texto do resumo, se a família copiar | Área de transferência do sistema | Não. O teclado e o app em uso podem ler | Copiar outra coisa, ou quando o sistema limpar |
 | Marca de que é preciso apagar tudo | Ao lado do banco | Não tem dado da família | O fim do apagar tudo |
-| Modo claro ou escuro e movimento, escolhidos em Ajustes | `pitoku.aparencia.json`, ao lado do banco e fora do backup | Sem cifra. Não tem dado do diário | Apagar tudo |
+| Modo claro ou escuro e movimento, escolhidos em Ajustes | `pitoku.appearance.json`, ao lado do banco e fora do backup | Sem cifra. Não tem dado do diário | Apagar tudo |
 | No Android, a permissão para usar o arquivo escolhido em **Trazer uma cópia** ou a pasta de **Salvar em uma pasta** | Sistema | Não tem texto do diário. Liga o app a um arquivo ou a uma pasta | Limpar os dados do app nas configurações do Android. **Continua depois de Apagar tudo** ([ADR 0009](../adr/0009-apagar-tudo-com-marca.md)) |
 | Cor de fundo | Preferências do app | Não tem dado da família | Desinstalar |
 | Imagem da última tela | Área do sistema | **Não sabemos.** Pode mostrar o diário | O sistema decide |

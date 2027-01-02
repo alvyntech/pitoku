@@ -14,7 +14,7 @@ const SEM_FILTRO: Filtro = { tipo: null, aguardando: false }
 /** Os registros que passam pelos filtros. Lê de novo a cada volta para a tela. */
 export function useDiario() {
   const { id: perfilId } = usePerfil()
-  const { registros } = useRepositorios()
+  const { entries: registros } = useRepositorios()
   const [filtro, setFiltro] = useState(SEM_FILTRO)
   const [lido, setLido] = useState<{ registros: Entry[]; hoje: IsoDate; filtro: Filtro } | null>(
     null,
@@ -27,9 +27,9 @@ export function useDiario() {
     // Uma leitura mais antiga que termine depois não pode mostrar o filtro anterior.
     const valeAinda = () => leitura === ultimaLeitura.current
     try {
-      const lista = await registros.listar(perfilId, {
-        tipo: filtro.tipo ?? undefined,
-        aguardandoResposta: filtro.aguardando || undefined,
+      const lista = await registros.list(perfilId, {
+        type: filtro.tipo ?? undefined,
+        waiting: filtro.aguardando || undefined,
       })
       if (!valeAinda()) return
       setLido({ registros: lista, hoje: dateOf(new Date()), filtro })

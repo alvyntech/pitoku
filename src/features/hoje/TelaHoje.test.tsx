@@ -10,10 +10,10 @@ import { larguraDe, medir } from '../../../tests/apoio/medir'
 import { mudarEstadoDoApp, Platform, sistema } from '../../../tests/apoio/react-native'
 import { margens } from '../../../tests/apoio/react-native-safe-area-context'
 import { achar, estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
-import type { Conexao } from '@/data/banco/conexao'
-import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
-import { migrar } from '@/data/banco/migrar'
-import { criarRepositorios, type Repositorios } from '@/data/repositorios'
+import type { Connection } from '@/data/database/connection'
+import { testConnection } from '@/data/database/test-connection'
+import { migrate } from '@/data/database/migrate'
+import { createRepositories, type Repositories } from '@/data/repositories'
 import type { NewEntry } from '@/domain/entry'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { ABAS } from '@/features/navegacao/abas'
@@ -40,8 +40,8 @@ vi.mock('expo-router', () => ({
 vi.mock('@/features/banco/useRepositorios', () => ({ useRepositorios: () => app.repositorios }))
 vi.mock('@/features/perfil/PortaDoPerfil', () => ({ usePerfil: () => app.perfil }))
 
-let conexao: Conexao
-let repositorios: Repositorios
+let conexao: Connection
+let repositorios: Repositories
 const NOMES = [
   'Dia completo',
   'Dia encurtado',
@@ -54,14 +54,14 @@ const NOMES = [
 beforeEach(async () => {
   vi.clearAllMocks()
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 25, 15) })
-  conexao = conexaoDeTeste()
-  await migrar(conexao)
+  conexao = testConnection()
+  await migrate(conexao)
   let ultimoId = 0
-  repositorios = criarRepositorios(conexao, {
-    novoId: () => `id-${++ultimoId}`,
-    agora: () => new Date(),
+  repositorios = createRepositories(conexao, {
+    newId: () => `id-${++ultimoId}`,
+    now: () => new Date(),
   })
-  const { id } = await repositorios.perfis.criar({
+  const { id } = await repositorios.profiles.create({
     nickname: 'Léo',
     grade: 8,
     region: 'br',
@@ -95,14 +95,11 @@ const tocarEm = async (tela: TestInstance, nome: string) => {
 const criar = (...novos: NewEntry[]) =>
   novos.reduce(
     (antes, novo) =>
-      antes.then(() => repositorios.registros.criar(app.perfil.id, novo)).then(() => undefined),
+      antes.then(() => repositorios.entries.create(app.perfil.id, novo)).then(() => undefined),
     Promise.resolve(),
   )
 const guardados = async () =>
-  (await repositorios.registros.listar(app.perfil.id)).map(({ type: tipo, date: data }) => [
-    tipo,
-    data,
-  ])
+  (await repositorios.entries.list(app.perfil.id)).map(({ type: tipo, date: data }) => [tipo, data])
 const tem = (tela: TestInstance, texto: string) =>
   todos(tela, 'Text').some((no) => textoDe(no) === texto)
 const cartao = (tela: TestInstance, titulo: string) =>
@@ -150,7 +147,7 @@ describe('Dia completo', () => {
 
   it('se não der para guardar, avisa e o toque seguinte tenta de novo', async () => {
     const tela = await abrir()
-    const falha = vi.spyOn(repositorios.registros, 'criar').mockRejectedValueOnce(new Error('full'))
+    const falha = vi.spyOn(repositorios.entries, 'create').mockRejectedValueOnce(new Error('full'))
     await tocarEm(tela, 'Dia completo')
     expect(tem(tela, 'Não foi possível guardar agora. Tente de novo.')).toBe(true)
     expect(tem(tela, 'Dia completo guardado.')).toBe(false)
@@ -164,7 +161,7 @@ describe('Dia completo', () => {
   it('se não der para desfazer, avisa e mantém o Desfazer', async () => {
     const tela = await abrir()
     await tocarEm(tela, 'Dia completo')
-    vi.spyOn(repositorios.registros, 'apagar').mockRejectedValueOnce(new Error('ocupado'))
+    vi.spyOn(repositorios.entries, 'remove').mockRejectedValueOnce(new Error('ocupado'))
     await tocarEm(tela, 'Desfazer')
     expect(textoDe(tela)).toContain('Não foi possível desfazer.')
     await tocarEm(tela, 'Desfazer')
@@ -176,7 +173,7 @@ describe('Dia completo', () => {
     async (caminho) => {
       const tela = await abrir()
       await tocarEm(tela, 'Dia completo')
-      vi.spyOn(repositorios.registros, 'apagar').mockRejectedValueOnce(new Error('ocupado'))
+      vi.spyOn(repositorios.entries, 'remove').mockRejectedValueOnce(new Error('ocupado'))
       await tocarEm(tela, 'Desfazer')
       expect(textoDe(tela)).toContain('Não foi possível desfazer.')
 
@@ -211,7 +208,7 @@ describe('ao voltar do formulário', () => {
     ['2026-12-25', 'Registro guardado.'],
     ['2026-12-23', 'Registro de 23 de dez guardado.'],
   ])('confirma o registro de %s e oferece Desfazer', async (data, mensagem) => {
-    const { id } = await repositorios.registros.criar(app.perfil.id, {
+    const { id } = await repositorios.entries.create(app.perfil.id, {
       type: 'incident',
       date: data,
     })
@@ -227,7 +224,7 @@ describe('ao voltar do formulário', () => {
 
   const NOTA = 'Contou o que combinamos na entrada. '.repeat(40).trim()
   async function desfazerNotaLonga() {
-    const registro = await repositorios.registros.criar(app.perfil.id, {
+    const registro = await repositorios.entries.create(app.perfil.id, {
       type: 'incident',
       date: '2026-12-25',
       note: NOTA,
@@ -235,14 +232,14 @@ describe('ao voltar do formulário', () => {
     app.guardado = registro.id
     const tela = await abrir()
     await tocarEm(tela, 'Desfazer')
-    expect(await repositorios.registros.porId(registro.id)).toBeNull()
+    expect(await repositorios.entries.byId(registro.id)).toBeNull()
     return { tela, registro }
   }
 
   it('desfazer não perde o texto: dá para trazer o registro de volta igual', async () => {
     const { tela, registro } = await desfazerNotaLonga()
     await tocarEm(tela, 'Trazer de volta')
-    expect(await repositorios.registros.porId(registro.id)).toEqual(registro)
+    expect(await repositorios.entries.byId(registro.id)).toEqual(registro)
     expect(tem(tela, 'O registro voltou ao diário.')).toBe(true)
     expect(cartao(tela, 'Últimos registros')).toContain('Incidente')
     expect(() => achar(tela, 'Pressable', 'Trazer de volta')).toThrow()
@@ -250,11 +247,11 @@ describe('ao voltar do formulário', () => {
 
   it('se não der para trazer de volta, avisa e deixa tentar de novo', async () => {
     const { tela, registro } = await desfazerNotaLonga()
-    vi.spyOn(repositorios.registros, 'devolver').mockRejectedValueOnce(new Error('full'))
+    vi.spyOn(repositorios.entries, 'restore').mockRejectedValueOnce(new Error('full'))
     await tocarEm(tela, 'Trazer de volta')
     expect(textoDe(tela)).toContain('Não foi possível trazer o registro de volta.')
     await tocarEm(tela, 'Trazer de volta')
-    expect(await repositorios.registros.porId(registro.id)).toEqual(registro)
+    expect(await repositorios.entries.byId(registro.id)).toEqual(registro)
     expect(textoDe(tela)).not.toContain('Não foi possível')
   })
 
@@ -273,7 +270,7 @@ describe('ao voltar do formulário', () => {
     expect(await guardados()).toHaveLength(1)
 
     await tocarEm(tela, 'Trazer de volta')
-    expect(await repositorios.registros.porId(registro.id)).toEqual(registro)
+    expect(await repositorios.entries.byId(registro.id)).toEqual(registro)
     expect(tem(tela, 'Este dia já está no diário como dia completo.')).toBe(false)
   })
 
@@ -283,7 +280,7 @@ describe('ao voltar do formulário', () => {
     expect(tem(tela, 'Dia completo guardado.')).toBe(true)
     achar(tela, 'Pressable', 'Desfazer')
     expect(() => achar(tela, 'Pressable', 'Trazer de volta')).toThrow()
-    expect(await repositorios.registros.porId(registro.id)).toBeNull()
+    expect(await repositorios.entries.byId(registro.id)).toBeNull()
   })
 
   it('um endereço com um id que não existe não confirma nada', async () => {
@@ -389,7 +386,7 @@ describe('os registros na tela', () => {
   })
 
   it('tocar em um registro abre o detalhe dele', async () => {
-    const { id } = await repositorios.registros.criar(app.perfil.id, {
+    const { id } = await repositorios.entries.create(app.perfil.id, {
       type: 'incident',
       date: '2026-12-24',
     })
@@ -422,7 +419,7 @@ describe('os registros na tela', () => {
 
   it('se não der para ler, avisa em vez de parecer vazio, e deixa tentar de novo', async () => {
     await criar({ type: 'incident', date: '2026-12-25' })
-    vi.spyOn(repositorios.registros, 'listar').mockRejectedValueOnce(new Error('ilegível'))
+    vi.spyOn(repositorios.entries, 'list').mockRejectedValueOnce(new Error('ilegível'))
     const tela = await abrir()
     expect(textoDe(tela)).toContain('Não foi possível abrir os registros agora.')
     expect(tem(tela, 'O diário está pronto')).toBe(false)

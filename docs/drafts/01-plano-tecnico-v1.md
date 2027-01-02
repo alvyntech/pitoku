@@ -220,7 +220,7 @@ Reúne o perfil, a aparência, a cópia e o apagar tudo em uma tela só. Toda mu
 - O movimento é **Como no aparelho** ou **Reduzido**. Não há opção de animar quando o aparelho pede para não animar.
 - Reduzido tira a animação entre telas e a das folhas. O calendário e as perguntas do sistema seguem só o aparelho, e o teclado também: a folha sobe junto com ele.
 - O tamanho da letra só vem do aparelho. Um segundo ajuste no app somaria com o do sistema.
-- A aparência fica em `pitoku.aparencia.json`, na pasta do banco e fora dele, com o modo e o movimento e nada mais. O app precisa dela antes de abrir o diário. Nessa pasta, o apagar tudo a alcança ([ADR 0009](../adr/0009-apagar-tudo-com-marca.md)) e o backup do sistema não a leva. A cópia cifrada também não: a escolha é de quem usa o aparelho, e não do diário.
+- A aparência fica em `pitoku.appearance.json`, na pasta do banco e fora dele, com o modo e o movimento e nada mais. O app precisa dela antes de abrir o diário. Nessa pasta, o apagar tudo a alcança ([ADR 0009](../adr/0009-apagar-tudo-com-marca.md)) e o backup do sistema não a leva. A cópia cifrada também não: a escolha é de quem usa o aparelho, e não do diário.
 - Se não der para guardar a escolha, ela vale até o app fechar, e a tela avisa.
 - O apelido muda em uma folha, com botão de guardar. O ano escolar é guardado no toque.
 - A localidade aparece sem botão, porque a v1 só tem o Brasil. A escolha entra junto com a segunda localidade.

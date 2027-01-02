@@ -1,13 +1,13 @@
 import { randomUUID } from 'expo-crypto'
 import { useMemo } from 'react'
 
-import { criarRepositorios, type Repositorios } from '@/data/repositorios'
+import { createRepositories, type Repositories } from '@/data/repositories'
 import { useBanco } from './PortaDoBanco'
 
-const doAparelho = { novoId: randomUUID, agora: () => new Date() }
+const doAparelho = { newId: randomUUID, now: () => new Date() }
 
 /** O jeito de uma tela ler e guardar dados. Só funciona dentro de `PortaDoBanco`. */
-export function useRepositorios(): Repositorios {
+export function useRepositorios(): Repositories {
   const banco = useBanco()
-  return useMemo(() => criarRepositorios(banco, doAparelho), [banco])
+  return useMemo(() => createRepositories(banco, doAparelho), [banco])
 }

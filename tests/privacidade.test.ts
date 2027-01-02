@@ -4,8 +4,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
-import { migrar } from '@/data/banco/migrar'
+import { testConnection } from '@/data/database/test-connection'
+import { migrate } from '@/data/database/migrate'
 
 // A política promete que o app não envia o diário nem mede o uso. Estes testes acusam a mudança que
 // tornaria isso falso sem ninguém reler docs/privacidade/ e site/privacidade/.
@@ -82,43 +82,43 @@ describe('o que cada coluna guarda', () => {
   // Como a política e a avaliação chamam cada coluna. Uma coluna nova só passa depois de entrar aqui
   // e nos dois textos.
   const COLUNAS: Record<string, readonly [naPolitica: string, naAvaliacao: string]> = {
-    'perfil.id': SORTEADO,
-    'perfil.apelido': ['um apelido', 'Apelido'],
-    'perfil.ano_escolar': ['o ano escolar', 'ano escolar'],
-    'perfil.localidade': ['o país da escola', 'país'],
-    'perfil.criado_em': ['o dia e a hora em que o diário', 'quando o diário foi criado'],
-    'meta.id': SORTEADO,
-    'meta.perfil_id': SORTEADO,
-    'meta.texto': ['as metas', 'A meta'],
-    'meta.criterio': ['o critério de cada meta', 'o critério'],
-    'meta.arquivada': ['o que já foi arquivado', 'se foi arquivada'],
-    'meta.criado_em': ['cada meta, cada apoio e cada registro foram guardados', 'foi guardada'],
-    'apoio.id': SORTEADO,
-    'apoio.perfil_id': SORTEADO,
-    'apoio.texto': ['os apoios do plano escolar', 'O apoio combinado'],
-    'apoio.arquivado': ['o que já foi arquivado', 'se foi arquivado'],
-    'apoio.criado_em': ['cada apoio e cada registro foram guardados', 'quando foi guardado'],
-    'revisao_semanal.apoio_id': ['cada apoio aconteceu', 'por apoio'],
-    'revisao_semanal.semana': ['por semana', 'semana'],
-    'revisao_semanal.resposta': ['se cada apoio aconteceu', 'Sim, Em parte, Não ou Não sei'],
-    'registro.id': SORTEADO,
-    'registro.perfil_id': SORTEADO,
-    'registro.tipo': ['o tipo', 'Tipo'],
-    'registro.data': ['a data', 'data'],
-    'registro.nota': ['a sua observação', 'texto livre'],
-    'registro.papel': ['quem participou', 'papel'],
-    'registro.meio': ['em uma conversa, também o meio', 'meio da conversa'],
-    'registro.horas_fora': ['as horas fora', 'horas fora'],
-    'registro.aguardando_resposta': ['se falta resposta', 'resposta pendente'],
-    'registro.respondida_em': ['o dia da resposta', 'dia da resposta'],
-    'registro.apoio_id': ['o apoio que ajudou', 'apoio que ajudou'],
-    'registro.criado_em': ['cada registro foram guardados', 'quando foi guardado'],
-    'registro_versao.id': SORTEADO,
-    'registro_versao.registro_id': SORTEADO,
-    'registro_versao.conteudo': ['como um registro era antes', 'Como o registro era antes'],
-    'registro_versao.alterado_em': ['quando cada registro foi mudado', 'quando foi mudado'],
-    'rascunho.perfil_id': SORTEADO,
-    'rascunho.conteudo': ['o registro que você ainda está escrevendo', 'está sendo escrito'],
+    'profile.id': SORTEADO,
+    'profile.nickname': ['um apelido', 'Apelido'],
+    'profile.grade': ['o ano escolar', 'ano escolar'],
+    'profile.region': ['o país da escola', 'país'],
+    'profile.created_at': ['o dia e a hora em que o diário', 'quando o diário foi criado'],
+    'goal.id': SORTEADO,
+    'goal.profile_id': SORTEADO,
+    'goal.text': ['as metas', 'A meta'],
+    'goal.criterion': ['o critério de cada meta', 'o critério'],
+    'goal.archived': ['o que já foi arquivado', 'se foi arquivada'],
+    'goal.created_at': ['cada meta, cada apoio e cada registro foram guardados', 'foi guardada'],
+    'support.id': SORTEADO,
+    'support.profile_id': SORTEADO,
+    'support.text': ['os apoios do plano escolar', 'O apoio combinado'],
+    'support.archived': ['o que já foi arquivado', 'se foi arquivado'],
+    'support.created_at': ['cada apoio e cada registro foram guardados', 'quando foi guardado'],
+    'weekly_review.support_id': ['cada apoio aconteceu', 'por apoio'],
+    'weekly_review.week': ['por semana', 'semana'],
+    'weekly_review.answer': ['se cada apoio aconteceu', 'Sim, Em parte, Não ou Não sei'],
+    'entry.id': SORTEADO,
+    'entry.profile_id': SORTEADO,
+    'entry.type': ['o tipo', 'Tipo'],
+    'entry.date': ['a data', 'data'],
+    'entry.note': ['a sua observação', 'texto livre'],
+    'entry.role': ['quem participou', 'papel'],
+    'entry.channel': ['em uma conversa, também o meio', 'meio da conversa'],
+    'entry.hours_out': ['as horas fora', 'horas fora'],
+    'entry.waiting': ['se falta resposta', 'resposta pendente'],
+    'entry.replied_on': ['o dia da resposta', 'dia da resposta'],
+    'entry.support_id': ['o apoio que ajudou', 'apoio que ajudou'],
+    'entry.created_at': ['cada registro foram guardados', 'quando foi guardado'],
+    'entry_version.id': SORTEADO,
+    'entry_version.entry_id': SORTEADO,
+    'entry_version.content': ['como um registro era antes', 'Como o registro era antes'],
+    'entry_version.changed_at': ['quando cada registro foi mudado', 'quando foi mudado'],
+    'draft.profile_id': SORTEADO,
+    'draft.content': ['o registro que você ainda está escrevendo', 'está sendo escrito'],
   }
 
   const [, politica] = /<h2 id="guarda">(.*?)<\/section>/s.exec(ler('site/privacidade/index.html'))!
@@ -131,15 +131,17 @@ describe('o que cada coluna guarda', () => {
       ?.split('|')[2]
 
   it('o mapa tem todas as colunas do banco, e nenhuma que saiu', async () => {
-    const conexao = conexaoDeTeste()
-    await migrar(conexao)
-    const linhas = await conexao.getAllAsync<{ coluna: string }>(
-      `SELECT t.name || '.' || c.name AS coluna
+    const conexao = testConnection()
+    await migrate(conexao)
+    const linhas = await conexao.getAllAsync<{ columnName: string }>(
+      `SELECT t.name || '.' || c.name AS columnName
        FROM pragma_table_list t JOIN pragma_table_info(t.name) c
        WHERE t.schema = 'main' AND t.type = 'table' AND t.name NOT LIKE 'sqlite_%'`,
       [],
     )
-    expect(Object.keys(COLUNAS).sort()).toEqual(linhas.map(({ coluna }) => coluna).sort())
+    expect(Object.keys(COLUNAS).sort()).toEqual(
+      linhas.map(({ columnName: coluna }) => coluna).sort(),
+    )
   })
 
   it.each(Object.entries(COLUNAS))('%s está nos dois textos', (coluna, textos) => {

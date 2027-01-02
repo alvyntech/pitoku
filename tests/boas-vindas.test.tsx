@@ -3,9 +3,9 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import type { TestInstance } from 'test-renderer'
 
 import Layout from '../app/_layout'
-import type { Conexao } from '@/data/banco/conexao'
-import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
-import { migrar } from '@/data/banco/migrar'
+import type { Connection } from '@/data/database/connection'
+import { testConnection } from '@/data/database/test-connection'
+import { migrate } from '@/data/database/migrate'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
 import { sistema } from './apoio/react-native'
 import { achar, opcoesDe, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
@@ -17,8 +17,8 @@ const aparelho = vi.hoisted(() => ({
 }))
 let ultimoId = 0
 vi.mock('expo-crypto', () => ({ randomUUID: () => `id-${++ultimoId}` }))
-vi.mock('@/data/banco/banco', () => ({
-  abrirBanco: async () => ({ tipo: 'aberto', banco: aparelho.banco }),
+vi.mock('@/data/database/database', () => ({
+  openDatabase: async () => ({ type: 'open', database: aparelho.banco }),
 }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
@@ -28,7 +28,7 @@ vi.mock('expo-router', () => ({
   ThemeProvider: Fragment,
 }))
 
-let conexao: Conexao
+let conexao: Connection
 
 function Hoje() {
   const { nickname: apelido, grade: anoEscolar } = usePerfil()
@@ -36,8 +36,8 @@ function Hoje() {
 }
 
 beforeEach(async () => {
-  conexao = conexaoDeTeste()
-  await migrar(conexao)
+  conexao = testConnection()
+  await migrate(conexao)
   aparelho.banco = conexao
   aparelho.Telas = Hoje
   sistema.focos = []
@@ -69,7 +69,7 @@ const abrirDiario = async (app: TestInstance) => {
 }
 
 const perfis = () =>
-  conexao.getAllAsync('SELECT apelido, ano_escolar, localidade FROM perfil ORDER BY rowid', [])
+  conexao.getAllAsync('SELECT nickname, grade, region FROM profile ORDER BY rowid', [])
 
 it('sem perfil, abre nas boas-vindas; com apelido e ano, guarda e vai para o app', async () => {
   const app = await abrirApp()
@@ -83,7 +83,7 @@ it('sem perfil, abre nas boas-vindas; com apelido e ano, guarda e vai para o app
 
   expect(todos(app, 'Hoje')[0]?.props).toMatchObject({ apelido: 'Léo', anoEscolar: 3 })
   expect(todos(app, 'TextInput')).toEqual([])
-  expect(await perfis()).toEqual([{ apelido: 'Léo', ano_escolar: 3, localidade: 'br' }])
+  expect(await perfis()).toEqual([{ nickname: 'Léo', grade: 3, region: 'br' }])
 })
 
 it('com perfil guardado, as boas-vindas não voltam ao reabrir', async () => {
@@ -153,13 +153,13 @@ it('se não conseguir guardar, avisa, mantém o que foi escrito e deixa tentar d
   await escrever(app, 'Léo')
   await escolherAno(app, '3º ano')
   await conexao.execAsync(
-    "CREATE TRIGGER falha BEFORE INSERT ON perfil BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
+    "CREATE TRIGGER failure BEFORE INSERT ON profile BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
   )
   await abrirDiario(app)
   expect(textoDe(app)).toContain('Não foi possível guardar agora.')
   expect(achar(app, 'TextInput', 'Apelido').props.value).toBe('Léo')
 
-  await conexao.execAsync('DROP TRIGGER falha')
+  await conexao.execAsync('DROP TRIGGER failure')
   await abrirDiario(app)
   expect(todos(app, 'Hoje')).toHaveLength(1)
   expect(await perfis()).toHaveLength(1)
@@ -167,13 +167,13 @@ it('se não conseguir guardar, avisa, mantém o que foi escrito e deixa tentar d
 
 it('se não conseguir ler o perfil, não oferece criar outro diário e deixa tentar de novo', async () => {
   await conexao.runAsync(
-    "INSERT INTO perfil (id, apelido, ano_escolar, localidade, criado_em) VALUES ('p1', 'Léo', 8, 'br', '2026-03-10T15:00:00.000Z')",
+    "INSERT INTO profile (id, nickname, grade, region, created_at) VALUES ('p1', 'Léo', 8, 'br', '2026-03-10T15:00:00.000Z')",
     [],
   )
   let falhar = true
   aparelho.banco = {
     ...conexao,
-    getFirstAsync: async (...consulta: Parameters<Conexao['getFirstAsync']>) => {
+    getFirstAsync: async (...consulta: Parameters<Connection['getFirstAsync']>) => {
       if (falhar) throw new Error('leitura falhou')
       return conexao.getFirstAsync(...consulta)
     },

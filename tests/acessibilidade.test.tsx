@@ -3,10 +3,10 @@ import { View } from 'react-native'
 import type { TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { Conexao } from '@/data/banco/conexao'
-import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
-import { migrar } from '@/data/banco/migrar'
-import { criarRepositorios } from '@/data/repositorios'
+import type { Connection } from '@/data/database/connection'
+import { testConnection } from '@/data/database/test-connection'
+import { migrate } from '@/data/database/migrate'
+import { createRepositories } from '@/data/repositories'
 import { TelaAjuda } from '@/features/ajuda/TelaAjuda'
 import { TelaAjustes } from '@/features/ajustes/TelaAjustes'
 import { TelaApagarTudo } from '@/features/apagar/TelaApagarTudo'
@@ -53,8 +53,8 @@ const aparelho = vi.hoisted(() => ({
 let ultimoId = 0
 vi.mock('expo-crypto', () => ({ randomUUID: () => `novo-${++ultimoId}` }))
 vi.mock('expo-constants', () => ({ default: { expoConfig: { version: '1.0.0' } } }))
-vi.mock('@/data/banco/banco', () => ({
-  abrirBanco: async () => ({ tipo: 'aberto', banco: aparelho.banco }),
+vi.mock('@/data/database/database', () => ({
+  openDatabase: async () => ({ type: 'open', database: aparelho.banco }),
 }))
 vi.mock('expo-router', () => ({
   useRouter: () => ({
@@ -69,45 +69,46 @@ vi.mock('expo-router', () => ({
   useFocusEffect: (efeito: () => () => void) => useEffect(efeito, [efeito]),
 }))
 
-let conexao: Conexao
+let conexao: Connection
 
 async function guardarExemplos() {
   let id = 0
-  const repositorios = criarRepositorios(conexao, {
-    novoId: () => `id-${++id}`,
-    agora: () => new Date(),
+  const repositorios = createRepositories(conexao, {
+    newId: () => `id-${++id}`,
+    now: () => new Date(),
   })
-  const { perfis, registros, metas, apoios } = repositorios
+  const { profiles: perfis, entries: registros, goals: metas, supports: apoios } = repositorios
   // O apelido mais longo que o campo aceita.
-  const perfil = (await perfis.criar({ nickname: 'Maria Clara Wandaw', grade: 8, region: 'br' })).id
-  const conversa = await registros.criar(perfil, {
+  const perfil = (await perfis.create({ nickname: 'Maria Clara Wandaw', grade: 8, region: 'br' }))
+    .id
+  const conversa = await registros.create(perfil, {
     type: 'chat',
     date: '2026-12-22',
     note: 'Perguntei sobre a prova adaptada.',
     waiting: true,
   })
-  await registros.criar(perfil, {
+  await registros.create(perfil, {
     type: 'worked',
     date: '2026-12-23',
     note: 'O roteiro visual ajudou.',
   })
-  await registros.criar(perfil, { type: 'short_day', date: '2026-12-23', hoursOut: 1.5 })
-  await registros.criar(perfil, {
+  await registros.create(perfil, { type: 'short_day', date: '2026-12-23', hoursOut: 1.5 })
+  await registros.create(perfil, {
     type: 'incident',
     date: '2026-12-24',
     note: 'O sinal tocou na leitura.',
   })
-  await metas.criar(perfil, { text: 'Participar em grupo', criterion: null })
-  await metas.criar(perfil, { text: 'Começar a tarefa', criterion: 'Em 3 de 5 atividades' })
-  await apoios.criar(perfil, { text: 'Lugar perto da professora ou do professor' })
-  await apoios.criar(perfil, { text: 'Pausa em local tranquilo' })
+  await metas.create(perfil, { text: 'Participar em grupo', criterion: null })
+  await metas.create(perfil, { text: 'Começar a tarefa', criterion: 'Em 3 de 5 atividades' })
+  await apoios.create(perfil, { text: 'Lugar perto da professora ou do professor' })
+  await apoios.create(perfil, { text: 'Pausa em local tranquilo' })
   aparelho.parametros = { id: conversa.id }
 }
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 25, 15) })
-  conexao = conexaoDeTeste()
-  await migrar(conexao)
+  conexao = testConnection()
+  await migrate(conexao)
   aparelho.banco = conexao
   aparelho.back.mockClear()
   Object.assign(sistema, { modo: 'light', modoFixado: 'auto', fontScale: 1, largura: 390 })

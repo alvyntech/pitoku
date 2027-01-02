@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { podeRecomecar, type FalhaAoAbrir } from '@/data/banco/abertura'
-import type { DiarioConferido } from '@/data/copia/diario'
+import { canStartOver, type OpenFailure } from '@/data/database/opening'
+import type { CheckedDiary } from '@/data/backup/diary'
 import { Botao } from '@/design-system/Botao'
 import { FolhaInferior } from '@/design-system/FolhaInferior'
 import { Texto } from '@/design-system/Texto'
@@ -14,7 +14,7 @@ import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { ComecarDeNovo } from './ComecarDeNovo'
 
 interface Props {
-  falha: FalhaAoAbrir
+  falha: OpenFailure
   /** O diário de antes já foi apagado, a pedido da família. O que não abriu foi o novo. */
   depoisDeApagar?: boolean
   /** Uma cópia já conferida, que entra assim que o diário novo abrir. */
@@ -25,7 +25,7 @@ interface Props {
    * Apaga o diário que não abre e começa outro, com a cópia ou vazio. Só é chamada depois das duas
    * confirmações. Se rejeitar, nada foi apagado.
    */
-  aoRecomecar: (copia: DiarioConferido | null) => Promise<void>
+  aoRecomecar: (copia: CheckedDiary | null) => Promise<void>
 }
 
 export function TelaBancoIndisponivel({
@@ -42,14 +42,14 @@ export function TelaBancoIndisponivel({
   const [recomecando, setRecomecando] = useState(false)
   const { titulo, paragrafos } = (depoisDeApagar ? banco.falhasDepoisDeApagar : banco.falhas)[falha]
   // Se tudo já foi apagado, não há o que trocar: falta só o diário novo abrir.
-  const temSaida = podeRecomecar(falha) && !depoisDeApagar
+  const temSaida = canStartOver(falha) && !depoisDeApagar
 
   // Fechada no meio, a folha levaria junto a mensagem de que não deu certo.
   const fechar = () => {
     if (!recomecando) setFolha(null)
   }
 
-  async function recomecar(copia: DiarioConferido | null) {
+  async function recomecar(copia: CheckedDiary | null) {
     setRecomecando(true)
     try {
       await aoRecomecar(copia)
