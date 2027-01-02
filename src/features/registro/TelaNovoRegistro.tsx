@@ -6,9 +6,9 @@ import { Botao } from '@/design-system/Botao'
 import { Cartao } from '@/design-system/Cartao'
 import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
-import { dataDe, dataValida } from '@/domain/date'
-import { ehTipo, temConteudo } from '@/domain/draft'
-import type { TipoDeRegistro } from '@/domain/entry'
+import { dateOf, isValidDate } from '@/domain/date'
+import { isEntryType, hasContent } from '@/domain/draft'
+import type { EntryType } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
 import { useConfirmarSaida } from '@/features/navegacao/useConfirmarSaida'
@@ -19,22 +19,19 @@ import { useRascunho } from './useRascunho'
 /** Escolher o tipo, contar o que quiser e guardar. Quem vem de Hoje já chega com o tipo e a data. */
 export function TelaNovoRegistro() {
   const router = useRouter()
-  const { registro: textos } = useTextos()
+  const { entry: textos } = useTextos()
   const pedido = useLocalSearchParams<{ tipo?: string; data?: string }>()
-  const [hoje] = useState(() => dataDe(new Date()))
+  const [hoje] = useState(() => dateOf(new Date()))
   // O endereço também pode vir de um link, com qualquer coisa escrita.
-  const tipoPedido = ehTipo(pedido.tipo) ? pedido.tipo : null
+  const tipoPedido = isEntryType(pedido.tipo) ? pedido.tipo : null
   const dataPedida =
-    pedido.data && dataValida(pedido.data) && pedido.data < hoje ? pedido.data : hoje
+    pedido.data && isValidDate(pedido.data) && pedido.data < hoje ? pedido.data : hoje
 
   const { rascunho, ...acoes } = useRascunho(tipoPedido, dataPedida, hoje)
   const [trocando, setTrocando] = useState(false)
-  const liberarSaida = useConfirmarSaida(
-    rascunho !== null && temConteudo(rascunho),
-    acoes.descartar,
-  )
+  const liberarSaida = useConfirmarSaida(rascunho !== null && hasContent(rascunho), acoes.descartar)
 
-  const escolher = (tipo: TipoDeRegistro) => {
+  const escolher = (tipo: EntryType) => {
     acoes.escolherTipo(tipo)
     setTrocando(false)
   }

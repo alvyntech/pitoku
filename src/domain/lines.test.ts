@@ -1,67 +1,67 @@
 import { describe, expect, it } from 'vitest'
-import { emUmaLinha, larguraMaxima, quebrarEmLinhas } from './lines'
+import { toSingleLine, maxTextWidth, wrapLines } from './lines'
 
-it('junta quebras e espaços repetidos', () => {
-  expect(emUmaLinha('  Saiu\n\n mais\t cedo ')).toBe('Saiu mais cedo')
+it('joins line breaks and repeated spaces', () => {
+  expect(toSingleLine('  Saiu\n\n mais\t cedo ')).toBe('Saiu mais cedo')
 })
 
-describe('largura', () => {
-  it('conta a letra com acento como a letra', () => {
-    expect(larguraMaxima('ação')).toBe(larguraMaxima('acao'))
-    expect(larguraMaxima('ação'.normalize('NFD'))).toBe(larguraMaxima('acao'))
+describe('width', () => {
+  it('counts an accented letter as the plain letter', () => {
+    expect(maxTextWidth('ação')).toBe(maxTextWidth('acao'))
+    expect(maxTextWidth('ação'.normalize('NFD'))).toBe(maxTextWidth('acao'))
   })
 
-  it('reserva mais espaço para emoji e outros alfabetos', () => {
-    expect(larguraMaxima('ユ')).toBeGreaterThan(1)
-    expect(larguraMaxima('🌱')).toBeGreaterThan(1)
+  it('reserves more space for emoji and other alphabets', () => {
+    expect(maxTextWidth('ユ')).toBeGreaterThan(1)
+    expect(maxTextWidth('🌱')).toBeGreaterThan(1)
   })
 })
 
-describe('quebra', () => {
-  const texto = 'A pausa na biblioteca ajudou na volta para a sala.'
+describe('wrapping', () => {
+  const text = 'A pausa na biblioteca ajudou na volta para a sala.'
 
-  it('separa entre palavras e não perde nenhuma', () => {
-    const { linhas, cortado } = quebrarEmLinhas(texto, 8)
-    expect(linhas.length).toBeGreaterThan(2)
-    expect(linhas.join(' ')).toBe(texto)
-    expect(linhas.every((linha) => larguraMaxima(linha) <= 8)).toBe(true)
-    expect(cortado).toBe(false)
+  it('splits between words and loses none', () => {
+    const { lines, truncated } = wrapLines(text, 8)
+    expect(lines.length).toBeGreaterThan(2)
+    expect(lines.join(' ')).toBe(text)
+    expect(lines.every((line) => maxTextWidth(line) <= 8)).toBe(true)
+    expect(truncated).toBe(false)
   })
 
-  it('termina em reticências, dentro da largura, quando passa do máximo de linhas', () => {
-    const { linhas, cortado } = quebrarEmLinhas(texto, 8, 2)
-    expect(linhas).toHaveLength(2)
-    expect(linhas[1]).toMatch(/\S…$/)
-    expect(texto.startsWith(linhas.join(' ').slice(0, -1))).toBe(true)
-    expect(linhas.every((linha) => larguraMaxima(linha) <= 8)).toBe(true)
-    expect(cortado).toBe(true)
+  it('ends in an ellipsis, within the width, when it goes over the maximum number of lines', () => {
+    const { lines, truncated } = wrapLines(text, 8, 2)
+    expect(lines).toHaveLength(2)
+    expect(lines[1]).toMatch(/\S…$/)
+    expect(text.startsWith(lines.join(' ').slice(0, -1))).toBe(true)
+    expect(lines.every((line) => maxTextWidth(line) <= 8)).toBe(true)
+    expect(truncated).toBe(true)
   })
 
-  it('não corta o texto que cabe justo no máximo', () => {
-    const { linhas } = quebrarEmLinhas(texto, 8)
-    expect(quebrarEmLinhas(texto, 8, linhas.length)).toEqual({ linhas, cortado: false })
+  it('does not cut a text that just fits the maximum', () => {
+    const { lines } = wrapLines(text, 8)
+    expect(wrapLines(text, 8, lines.length)).toEqual({ lines, truncated: false })
   })
 
-  it('parte uma palavra maior que a linha', () => {
-    const { linhas } = quebrarEmLinhas('a'.repeat(50), 6)
-    expect(linhas.join('')).toBe('a'.repeat(50))
-    expect(linhas.every((linha) => larguraMaxima(linha) <= 6)).toBe(true)
+  it('breaks a word longer than the line', () => {
+    const { lines } = wrapLines('a'.repeat(50), 6)
+    expect(lines.join('')).toBe('a'.repeat(50))
+    expect(lines.every((line) => maxTextWidth(line) <= 6)).toBe(true)
   })
 
-  it('não parte um emoji nem separa o acento da letra', () => {
-    const familia = '👩\u{200d}👧'
-    expect(quebrarEmLinhas(familia.repeat(3), 4).linhas).toEqual([familia, familia, familia])
-    const acentos = 'a\u{303}'.repeat(30)
-    const { linhas } = quebrarEmLinhas(acentos, 3)
-    expect(linhas.join('')).toBe(acentos)
-    expect(linhas.every((linha) => linha.startsWith('a'))).toBe(true)
+  it('does not break an emoji or separate the accent from the letter', () => {
+    const family = '👩\u{200d}👧'
+    expect(wrapLines(family.repeat(3), 4).lines).toEqual([family, family, family])
+    const accents = 'a\u{303}'.repeat(30)
+    const { lines } = wrapLines(accents, 3)
+    expect(lines.join('')).toBe(accents)
+    expect(lines.every((line) => line.startsWith('a'))).toBe(true)
   })
 
-  it('termina mesmo quando nem uma letra cabe', () => {
-    expect(quebrarEmLinhas('oi', 0.1).linhas).toEqual(['o', 'i'])
+  it('finishes even when not a single letter fits', () => {
+    expect(wrapLines('oi', 0.1).lines).toEqual(['o', 'i'])
   })
 
-  it('não faz linha de um texto vazio', () => {
-    expect(quebrarEmLinhas('  ', 10)).toEqual({ linhas: [], cortado: false })
+  it('makes no line from an empty text', () => {
+    expect(wrapLines('  ', 10)).toEqual({ lines: [], truncated: false })
   })
 })

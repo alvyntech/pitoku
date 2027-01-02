@@ -1,136 +1,136 @@
 import { describe, expect, it } from 'vitest'
-import { DadosInvalidos } from './invalid-data'
-import { prepararRegistro, type NovoRegistro, type Registro } from './entry'
+import { InvalidDataError } from './invalid-data'
+import { prepareEntry, type NewEntry, type Entry } from './entry'
 import {
-  montarResumo,
-  SECOES_DO_RESUMO,
-  textoDoResumo,
-  type DadosDoResumo,
-  type OpcoesDoResumo,
-  type SecaoDoResumoId,
-  type TextosDoResumo,
+  buildSummary,
+  SUMMARY_SECTIONS,
+  summaryText,
+  type SummaryData,
+  type SummaryOptions,
+  type SummarySectionId,
+  type SummaryTexts,
 } from './summary'
 
 // Só o bastante para ver a regra. Os textos de verdade são conferidos em tests/resumo.test.ts.
-const secao = (id: string) => ({ titulo: id, vazio: `${id} vazio` })
-const textos: TextosDoResumo = {
-  resumo: {
-    titulo: 'Reunião',
-    periodo: (inicio, fim) => `${inicio}/${fim}`,
-    dia: (data, comAno) => (comAno ? data : data.slice(5)),
-    secoes: {
-      funcionou: secao('funcionou'),
-      dias: secao('dias'),
-      incidentes: secao('incidentes'),
-      conversas: secao('conversas'),
-      apoios: secao('apoios'),
-      metas: secao('metas'),
+const section = (id: string) => ({ title: id, empty: `${id} vazio` })
+const texts: SummaryTexts = {
+  summary: {
+    title: 'Reunião',
+    period: (start, end) => `${start}/${end}`,
+    day: (date, withYear) => (withYear ? date : date.slice(5)),
+    sections: {
+      worked: section('worked'),
+      days: section('days'),
+      incidents: section('incidents'),
+      chats: section('chats'),
+      supports: section('supports'),
+      goals: section('goals'),
     },
-    diasCompletos: (n) => `${n} completos`,
-    diasEncurtados: (n) => `${n} encurtados`,
-    pedidosParaFicarEmCasa: (n) => `${n} pedidos`,
-    horasInformadas: (n) => `${n} h somadas`,
-    horasFora: (n) => `${n} h`,
-    respondidaEm: (dia) => `respondida ${dia}`,
-    respostaDoApoio: (resposta, n) => `${resposta} ${n}`,
-    apoioSemResposta: 'sem marcação',
-    assinatura: 'Família',
+    fullDays: (n) => `${n} completos`,
+    shortDays: (n) => `${n} encurtados`,
+    stayHomeRequests: (n) => `${n} pedidos`,
+    reportedHours: (n) => `${n} h somadas`,
+    hoursOut: (n) => `${n} h`,
+    repliedOn: (day) => `respondida ${day}`,
+    supportAnswer: (answer, n) => `${answer} ${n}`,
+    unansweredSupport: 'sem marcação',
+    signature: 'Família',
   },
-  registro: {
-    aguardando: 'Aguardando',
-    tipos: {
-      dia_completo: { titulo: 'Completo' },
-      dia_encurtado: { titulo: 'Encurtado' },
-      ficar_em_casa: { titulo: 'Casa' },
-      incidente: { titulo: 'Incidente' },
-      conversa: { titulo: 'Conversa' },
-      funcionou: { titulo: 'Funcionou' },
+  entry: {
+    waiting: 'Aguardando',
+    types: {
+      full_day: { title: 'Completo' },
+      short_day: { title: 'Encurtado' },
+      stay_home: { title: 'Casa' },
+      incident: { title: 'Incidente' },
+      chat: { title: 'Conversa' },
+      worked: { title: 'Funcionou' },
     },
-    papeis: {
-      professor: 'Professor',
-      professor_especializado: 'AEE',
-      profissional_de_apoio: 'Apoio',
-      direcao: 'Direção',
-      coordenacao: 'Coordenação',
-      secretaria: 'Secretaria',
-      colega_a: 'Colega A',
-      outro: 'Outro',
+    roles: {
+      teacher: 'Professor',
+      specialist_teacher: 'AEE',
+      support_staff: 'Apoio',
+      principal: 'Direção',
+      coordinator: 'Coordenação',
+      front_office: 'Secretaria',
+      classmate_a: 'Colega A',
+      other: 'Outro',
     },
-    meios: {
+    channels: {
       whatsapp: 'WhatsApp',
       email: 'E-mail',
-      ligacao: 'Ligação',
-      bilhete: 'Bilhete',
-      reuniao: 'Reunião',
-      pessoalmente: 'Pessoalmente',
+      phone_call: 'Ligação',
+      written_note: 'Bilhete',
+      meeting: 'Reunião',
+      in_person: 'Pessoalmente',
     },
   },
-  semana: { respostas: { sim: 'Sim', parte: 'Em parte', nao: 'Não', nao_sei: 'Não sei' } },
-  plano: { metas: { pergunta: 'Como vamos saber?' } },
+  weeklyReview: { answers: { yes: 'Sim', partly: 'Em parte', no: 'Não', not_sure: 'Não sei' } },
+  plan: { goals: { question: 'Como vamos saber?' } },
 }
 
 let n = 0
-const registro = (novo: NovoRegistro, criadoEm = '2026-12-01T12:00:00.000Z'): Registro => ({
+const entry = (next: NewEntry, createdAt = '2026-12-01T12:00:00.000Z'): Entry => ({
   id: `r${++n}`,
-  perfilId: 'p1',
-  criadoEm,
-  ...prepararRegistro(novo),
+  profileId: 'p1',
+  createdAt,
+  ...prepareEntry(next),
 })
-const apoio = (id: string, arquivado = false) => ({
+const support = (id: string, archived = false) => ({
   id,
-  perfilId: 'p1',
-  texto: `Apoio ${id}`,
-  arquivado,
+  profileId: 'p1',
+  text: `Apoio ${id}`,
+  archived,
 })
-const meta = (id: string, criterio: string | null, arquivada = false) => ({
+const goal = (id: string, criterion: string | null, archived = false) => ({
   id,
-  perfilId: 'p1',
-  texto: `Meta ${id}`,
-  criterio,
-  arquivada,
+  profileId: 'p1',
+  text: `Meta ${id}`,
+  criterion,
+  archived,
 })
 
-const DEZEMBRO: OpcoesDoResumo = { inicio: '2026-12-01', fim: '2026-12-31' }
-const montar = (dados: Partial<DadosDoResumo> = {}, opcoes = DEZEMBRO) =>
-  montarResumo(
+const DECEMBER: SummaryOptions = { start: '2026-12-01', end: '2026-12-31' }
+const build = (data: Partial<SummaryData> = {}, options = DECEMBER) =>
+  buildSummary(
     {
-      apelido: 'Léo',
-      anoEscolar: '8º ano',
-      registros: [],
-      apoios: [],
-      metas: [],
-      revisoes: [],
-      ...dados,
+      nickname: 'Léo',
+      grade: '8º ano',
+      entries: [],
+      supports: [],
+      goals: [],
+      reviews: [],
+      ...data,
     },
-    opcoes,
-    textos,
+    options,
+    texts,
   )
-const itens = (id: SecaoDoResumoId, ...args: Parameters<typeof montar>) =>
-  montar(...args).secoes.find((achada) => achada.id === id)!.itens
-const linhas = (...args: Parameters<typeof itens>) => itens(...args).map(({ texto }) => texto)
+const items = (id: SummarySectionId, ...args: Parameters<typeof build>) =>
+  build(...args).sections.find((found) => found.id === id)!.items
+const lines = (...args: Parameters<typeof items>) => items(...args).map(({ text }) => text)
 
-describe('seções', () => {
-  it('abre pelo que funcionou e segue sempre a mesma ordem', () => {
-    expect(montar().secoes.map(({ id }) => id)).toEqual([...SECOES_DO_RESUMO])
-    expect(SECOES_DO_RESUMO[0]).toBe('funcionou')
+describe('sections', () => {
+  it('opens with what worked and always follows the same order', () => {
+    expect(build().sections.map(({ id }) => id)).toEqual([...SUMMARY_SECTIONS])
+    expect(SUMMARY_SECTIONS[0]).toBe('worked')
   })
 
-  it('mostra só as ligadas, na ordem do documento, e nunca desliga a primeira', () => {
-    const ids = (secoes: OpcoesDoResumo['secoes']) =>
-      montar({}, { ...DEZEMBRO, secoes }).secoes.map(({ id }) => id)
-    expect(ids(['metas', 'dias'])).toEqual(['funcionou', 'dias', 'metas'])
-    expect(ids([])).toEqual(['funcionou'])
+  it('shows only the ones turned on, in the order of the document, and never turns off the first', () => {
+    const ids = (sections: SummaryOptions['sections']) =>
+      build({}, { ...DECEMBER, sections }).sections.map(({ id }) => id)
+    expect(ids(['goals', 'days'])).toEqual(['worked', 'days', 'goals'])
+    expect(ids([])).toEqual(['worked'])
   })
 
-  it('sem registros no período, mantém as seções e diz que estão vazias', () => {
-    const antigo = registro({ tipo: 'funcionou', data: '2026-11-30', nota: 'De novembro' })
-    const resumo = montar({ registros: [antigo] })
-    expect(resumo.secoes.every((s) => s.itens.length === 0)).toBe(true)
-    expect(textoDoResumo(resumo)).toBe(
+  it('without entries in the period, keeps the sections and says that they are empty', () => {
+    const old = entry({ type: 'worked', date: '2026-11-30', note: 'De novembro' })
+    const summary = build({ entries: [old] })
+    expect(summary.sections.every((s) => s.items.length === 0)).toBe(true)
+    expect(summaryText(summary)).toBe(
       [
         'Reunião',
         'Léo · 8º ano · 2026-12-01/2026-12-31',
-        ...SECOES_DO_RESUMO.flatMap((id) => ['', id, `${id} vazio`]),
+        ...SUMMARY_SECTIONS.flatMap((id) => ['', id, `${id} vazio`]),
         '',
         'Família',
       ].join('\n'),
@@ -138,110 +138,106 @@ describe('seções', () => {
   })
 })
 
-describe('período', () => {
-  it('inclui o primeiro e o último dia', () => {
-    const registros = ['2026-11-30', '2026-12-01', '2026-12-31', '2027-01-01'].map((data) =>
-      registro({ tipo: 'incidente', data, nota: 'x' }),
+describe('period', () => {
+  it('includes the first and the last day', () => {
+    const entries = ['2026-11-30', '2026-12-01', '2026-12-31', '2027-01-01'].map((date) =>
+      entry({ type: 'incident', date, note: 'x' }),
     )
-    expect(linhas('incidentes', { registros })).toEqual(['12-31 · x', '12-01 · x'])
+    expect(lines('incidents', { entries })).toEqual(['12-31 · x', '12-01 · x'])
   })
 
-  it('mostra o ano quando o período passa de um ano para outro', () => {
-    const registros = [registro({ tipo: 'incidente', data: '2026-12-31', nota: 'x' })]
-    const opcoes = { inicio: '2026-12-01', fim: '2027-01-31' }
-    expect(linhas('incidentes', { registros }, opcoes)).toEqual(['2026-12-31 · x'])
+  it('shows the year when the period goes from one year to another', () => {
+    const entries = [entry({ type: 'incident', date: '2026-12-31', note: 'x' })]
+    const options = { start: '2026-12-01', end: '2027-01-31' }
+    expect(lines('incidents', { entries }, options)).toEqual(['2026-12-31 · x'])
   })
 
   it.each([
-    ['ao contrário', '2026-12-31', '2026-12-01'],
-    ['com um dia que não existe', '2026-02-30', '2026-12-01'],
-  ])('recusa %s', (_caso, inicio, fim) => {
-    expect(() => montar({}, { inicio, fim })).toThrow(DadosInvalidos)
+    ['a reversed period', '2026-12-31', '2026-12-01'],
+    ['a period with a day that does not exist', '2026-02-30', '2026-12-01'],
+  ])('rejects %s', (_testCase, start, end) => {
+    expect(() => build({}, { start, end })).toThrow(InvalidDataError)
   })
 })
 
-describe('registros', () => {
-  it('vão do mais recente ao mais antigo, em qualquer ordem de chegada, sem mudar a lista', () => {
-    const registros = [
-      registro({ tipo: 'funcionou', data: '2026-12-02', nota: 'a' }),
-      registro({ tipo: 'funcionou', data: '2026-12-09', nota: 'b' }, '2026-12-09T10:00:00.000Z'),
-      registro({ tipo: 'funcionou', data: '2026-12-09', nota: 'c' }, '2026-12-09T11:00:00.000Z'),
+describe('entries', () => {
+  it('go from the most recent to the oldest, in any order of arrival, without changing the list', () => {
+    const entries = [
+      entry({ type: 'worked', date: '2026-12-02', note: 'a' }),
+      entry({ type: 'worked', date: '2026-12-09', note: 'b' }, '2026-12-09T10:00:00.000Z'),
+      entry({ type: 'worked', date: '2026-12-09', note: 'c' }, '2026-12-09T11:00:00.000Z'),
     ]
-    const antes = [...registros]
-    const esperado = ['12-09 · c', '12-09 · b', '12-02 · a']
-    expect(linhas('funcionou', { registros })).toEqual(esperado)
-    expect(registros).toEqual(antes)
-    expect(linhas('funcionou', { registros: registros.toReversed() })).toEqual(esperado)
+    const before = [...entries]
+    const expected = ['12-09 · c', '12-09 · b', '12-02 · a']
+    expect(lines('worked', { entries })).toEqual(expected)
+    expect(entries).toEqual(before)
+    expect(lines('worked', { entries: entries.toReversed() })).toEqual(expected)
   })
 
-  it('traz o apoio que ajudou, mesmo que ele já tenha sido arquivado', () => {
-    const registros = [
-      registro({ tipo: 'funcionou', data: '2026-12-02', apoioId: 'a1', nota: 'x' }),
-    ]
-    expect(linhas('funcionou', { registros, apoios: [apoio('a1', true)] })).toEqual([
+  it('includes the support that helped, even if it has already been archived', () => {
+    const entries = [entry({ type: 'worked', date: '2026-12-02', supportId: 'a1', note: 'x' })]
+    expect(lines('worked', { entries, supports: [support('a1', true)] })).toEqual([
       '12-02 · Apoio a1 · x',
     ])
   })
 
-  it('só com a data, diz o tipo', () => {
-    const registros = [registro({ tipo: 'funcionou', data: '2026-12-02' })]
-    expect(linhas('funcionou', { registros })).toEqual(['12-02 · Funcionou'])
+  it('with only the date, says the type', () => {
+    const entries = [entry({ type: 'worked', date: '2026-12-02' })]
+    expect(lines('worked', { entries })).toEqual(['12-02 · Funcionou'])
   })
 
-  it('leva o texto da família inteiro, em uma linha', () => {
-    const registros = [registro({ tipo: 'incidente', data: '2026-12-02', nota: 'Um.\n\nDois.' })]
-    expect(linhas('incidentes', { registros })).toEqual(['12-02 · Um. Dois.'])
+  it('includes the whole text of the family, on one line', () => {
+    const entries = [entry({ type: 'incident', date: '2026-12-02', note: 'Um.\n\nDois.' })]
+    expect(lines('incidents', { entries })).toEqual(['12-02 · Um. Dois.'])
   })
 
-  it('os fatos de um registro não mudam quando o período passa a mostrar o ano', () => {
-    const registros = [
-      registro({ tipo: 'incidente', data: '2026-12-02', nota: 'x' }),
-      registro({ tipo: 'dia_encurtado', data: '2026-12-03', horasFora: 1 }),
+  it('the facts of an entry do not change when the period starts to show the year', () => {
+    const entries = [
+      entry({ type: 'incident', date: '2026-12-02', note: 'x' }),
+      entry({ type: 'short_day', date: '2026-12-03', hoursOut: 1 }),
     ]
-    const longo = { inicio: '2026-12-01', fim: '2027-01-31' }
-    expect(linhas('incidentes', { registros }, longo)).not.toEqual(
-      linhas('incidentes', { registros }),
-    )
-    const fatos = (id: SecaoDoResumoId, periodo?: typeof longo) =>
-      itens(id, { registros }, periodo)
-        .filter((item) => item.id !== 'contagem')
-        .map((item) => item.fatos)
-    for (const id of ['incidentes', 'dias'] as const) {
-      expect(fatos(id)).toHaveLength(1)
-      expect(fatos(id, longo)).toEqual(fatos(id))
+    const long = { start: '2026-12-01', end: '2027-01-31' }
+    expect(lines('incidents', { entries }, long)).not.toEqual(lines('incidents', { entries }))
+    const facts = (id: SummarySectionId, period?: typeof long) =>
+      items(id, { entries }, period)
+        .filter((item) => item.id !== 'count')
+        .map((item) => item.facts)
+    for (const id of ['incidents', 'days'] as const) {
+      expect(facts(id)).toHaveLength(1)
+      expect(facts(id, long)).toEqual(facts(id))
     }
   })
 
-  it('a mesma contagem em outro período é outro fato, nos dias e nos apoios', () => {
-    const dados = {
-      registros: [registro({ tipo: 'dia_completo', data: '2026-12-10' })],
-      apoios: [apoio('a1')],
-      revisoes: [{ apoioId: 'a1', semana: '2026-12-07', resposta: 'sim' as const }],
+  it('the same count in another period is another fact, for the days and for the supports', () => {
+    const data = {
+      entries: [entry({ type: 'full_day', date: '2026-12-10' })],
+      supports: [support('a1')],
+      reviews: [{ supportId: 'a1', week: '2026-12-07', answer: 'yes' as const }],
     }
-    const longo = { inicio: '2026-10-01', fim: '2026-12-31' }
-    for (const id of ['dias', 'apoios'] as const) {
-      expect(linhas(id, dados, longo)).toEqual(linhas(id, dados))
-      expect(itens(id, dados, longo)[0]!.fatos).not.toBe(itens(id, dados)[0]!.fatos)
+    const long = { start: '2026-10-01', end: '2026-12-31' }
+    for (const id of ['days', 'supports'] as const) {
+      expect(lines(id, data, long)).toEqual(lines(id, data))
+      expect(items(id, data, long)[0]!.facts).not.toBe(items(id, data)[0]!.facts)
     }
   })
 
-  it('guarda o id de cada um, para a tela esconder um item', () => {
-    const registros = [registro({ tipo: 'incidente', data: '2026-12-02' })]
-    expect(itens('incidentes', { registros })[0]!.id).toBe(registros[0]!.id)
+  it('keeps the id of each one, so that the screen can hide an item', () => {
+    const entries = [entry({ type: 'incident', date: '2026-12-02' })]
+    expect(items('incidents', { entries })[0]!.id).toBe(entries[0]!.id)
   })
 })
 
-describe('dias', () => {
-  it('conta os dias, soma as horas e lista os encurtados, os pedidos e os completos com nota', () => {
-    const registros = [
-      registro({ tipo: 'dia_completo', data: '2026-12-01', nota: 'Ficou até o fim.' }),
-      registro({ tipo: 'dia_completo', data: '2026-11-30', nota: 'De novembro' }),
-      registro({ tipo: 'dia_completo', data: '2026-12-05' }),
-      registro({ tipo: 'dia_encurtado', data: '2026-12-02', horasFora: 1.1 }),
-      registro({ tipo: 'dia_encurtado', data: '2026-12-03', horasFora: 2.2, papel: 'direcao' }),
-      registro({ tipo: 'ficar_em_casa', data: '2026-12-04', nota: 'Manutenção na sala.' }),
+describe('days', () => {
+  it('counts the days, adds up the hours and lists the short days, the stay-home requests and the full days with a note', () => {
+    const entries = [
+      entry({ type: 'full_day', date: '2026-12-01', note: 'Ficou até o fim.' }),
+      entry({ type: 'full_day', date: '2026-11-30', note: 'De novembro' }),
+      entry({ type: 'full_day', date: '2026-12-05' }),
+      entry({ type: 'short_day', date: '2026-12-02', hoursOut: 1.1 }),
+      entry({ type: 'short_day', date: '2026-12-03', hoursOut: 2.2, role: 'principal' }),
+      entry({ type: 'stay_home', date: '2026-12-04', note: 'Manutenção na sala.' }),
     ]
-    expect(linhas('dias', { registros })).toEqual([
+    expect(lines('days', { entries })).toEqual([
       '2 completos · 2 encurtados · 3.3 h somadas · 1 pedidos',
       '12-04 · Casa · Manutenção na sala.',
       '12-03 · Encurtado · Direção · 2.2 h',
@@ -250,90 +246,90 @@ describe('dias', () => {
     ])
   })
 
-  it('conta uma vez o dia registrado duas vezes', () => {
-    const registros = [1, 2].map(() => registro({ tipo: 'dia_encurtado', data: '2026-12-02' }))
-    expect(linhas('dias', { registros })[0]).toBe('1 encurtados')
+  it('counts once the day that was added twice', () => {
+    const entries = [1, 2].map(() => entry({ type: 'short_day', date: '2026-12-02' }))
+    expect(lines('days', { entries })[0]).toBe('1 encurtados')
   })
 })
 
-describe('conversas', () => {
-  it('começam pelas que aguardam resposta', () => {
-    const registros = [
-      registro({
-        tipo: 'conversa',
-        data: '2026-12-09',
-        meio: 'email',
-        papel: 'professor',
-        nota: 'x',
-        respondidaEm: '2026-12-10',
+describe('chats', () => {
+  it('start with the ones waiting for a reply', () => {
+    const entries = [
+      entry({
+        type: 'chat',
+        date: '2026-12-09',
+        channel: 'email',
+        role: 'teacher',
+        note: 'x',
+        repliedOn: '2026-12-10',
       }),
-      registro({ tipo: 'conversa', data: '2026-12-02', aguardandoResposta: true }),
+      entry({ type: 'chat', date: '2026-12-02', waiting: true }),
     ]
-    expect(linhas('conversas', { registros })).toEqual([
+    expect(lines('chats', { entries })).toEqual([
       'Aguardando · 12-02 · Conversa',
       '12-09 · respondida 12-10 · E-mail · Professor · x',
     ])
   })
 })
 
-describe('resposta de uma conversa', () => {
-  it('mostra o ano quando chega em um ano diferente do da conversa', () => {
-    const registros = [
-      registro({ tipo: 'conversa', data: '2026-12-17', nota: 'x', respondidaEm: '2027-01-10' }),
+describe('reply to a chat', () => {
+  it('shows the year when it arrives in a different year from the chat', () => {
+    const entries = [
+      entry({ type: 'chat', date: '2026-12-17', note: 'x', repliedOn: '2027-01-10' }),
     ]
-    expect(linhas('conversas', { registros })).toEqual(['12-17 · respondida 2027-01-10 · x'])
+    expect(lines('chats', { entries })).toEqual(['12-17 · respondida 2027-01-10 · x'])
   })
 })
 
-describe('apoios', () => {
-  const revisao = (apoioId: string, semana: string, resposta: 'sim' | 'nao' | 'nao_sei') => ({
-    apoioId,
-    semana,
-    resposta,
+describe('supports', () => {
+  const review = (supportId: string, week: string, answer: 'yes' | 'no' | 'not_sure') => ({
+    supportId,
+    week,
+    answer,
   })
 
-  it('contam as semanas que tocam o período, na ordem das respostas', () => {
-    const revisoes = [
-      revisao('a1', '2026-11-23', 'sim'), // acaba em 29 de novembro
-      revisao('a1', '2026-11-30', 'nao'), // acaba em 6 de dezembro
-      revisao('a1', '2026-12-07', 'sim'),
-      revisao('a1', '2026-12-28', 'sim'),
-      revisao('a1', '2027-01-04', 'nao_sei'),
+  it('count the weeks that touch the period, in the order of the answers', () => {
+    const reviews = [
+      review('a1', '2026-11-23', 'yes'), // acaba em 29 de novembro
+      review('a1', '2026-11-30', 'no'), // acaba em 6 de dezembro
+      review('a1', '2026-12-07', 'yes'),
+      review('a1', '2026-12-28', 'yes'),
+      review('a1', '2027-01-04', 'not_sure'),
     ]
-    expect(linhas('apoios', { apoios: [apoio('a1'), apoio('a2')], revisoes })).toEqual([
+    expect(lines('supports', { supports: [support('a1'), support('a2')], reviews })).toEqual([
       'Apoio a1 · Sim 2, Não 1',
       'Apoio a2 · sem marcação',
     ])
   })
 
-  it('um arquivado aparece só se tem resposta no período', () => {
-    const apoios = [apoio('a1', true), apoio('a2', true)]
-    const revisoes = [revisao('a1', '2026-12-07', 'sim'), revisao('a2', '2026-10-05', 'sim')]
-    expect(linhas('apoios', { apoios, revisoes })).toEqual(['Apoio a1 · Sim 1'])
+  it('an archived one appears only if it has an answer in the period', () => {
+    const supports = [support('a1', true), support('a2', true)]
+    const reviews = [review('a1', '2026-12-07', 'yes'), review('a2', '2026-10-05', 'yes')]
+    expect(lines('supports', { supports, reviews })).toEqual(['Apoio a1 · Sim 1'])
   })
 })
 
-describe('metas', () => {
-  const metas = [
-    meta('m1', 'Em 3 de 5'),
-    meta('m2', null),
-    meta('m3', null, true),
-    meta('m4', 'x', true),
-    meta('m5', null),
+describe('goals', () => {
+  const goals = [
+    goal('m1', 'Em 3 de 5'),
+    goal('m2', null),
+    goal('m3', null, true),
+    goal('m4', 'x', true),
+    goal('m5', null),
   ]
 
-  it('toda meta ativa sem critério leva a pergunta, antes das outras', () => {
-    expect(
-      itens('metas', { metas }).map(({ id, texto, pergunta }) => [id, texto, pergunta]),
-    ).toEqual([
-      ['m2', 'Meta m2', 'Como vamos saber?'],
-      ['m5', 'Meta m5', 'Como vamos saber?'],
-      ['m1', 'Meta m1 · Em 3 de 5', null],
-    ])
+  it('every active goal without a criterion gets the question, before the others', () => {
+    expect(items('goals', { goals }).map(({ id, text, question }) => [id, text, question])).toEqual(
+      [
+        ['m2', 'Meta m2', 'Como vamos saber?'],
+        ['m5', 'Meta m5', 'Como vamos saber?'],
+        ['m1', 'Meta m1 · Em 3 de 5', null],
+      ],
+    )
   })
 
-  it('a pergunta vai também no texto completo', () => {
-    expect(textoDoResumo(montar({ metas }))).toContain(
+  it('the question is also in the full text', () => {
+    expect(summaryText(build({ goals }))).toContain(
       '• Meta m2\n  Como vamos saber?\n• Meta m5\n  Como vamos saber?\n• Meta m1 · Em 3 de 5',
     )
   })

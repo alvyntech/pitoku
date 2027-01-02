@@ -5,9 +5,11 @@ import { SecaoDoPlano, type AvisosDaSecao } from './SecaoDoPlano'
 import { useApoios } from './useApoios'
 
 export function SecaoApoios(avisos: AvisosDaSecao) {
-  const { plano } = useTextos()
+  const { plan: plano } = useTextos()
   const apoios = useApoios()
-  const cadastrados = Array.isArray(apoios.itens) ? apoios.itens.map(({ texto }) => texto) : []
+  const cadastrados = Array.isArray(apoios.itens)
+    ? apoios.itens.map(({ text: texto }) => texto)
+    : []
 
   return (
     <>
@@ -15,7 +17,7 @@ export function SecaoApoios(avisos: AvisosDaSecao) {
         {...avisos}
         textos={plano.apoios}
         lista={apoios}
-        estaArquivado={({ arquivado }) => arquivado}
+        estaArquivado={({ archived: arquivado }) => arquivado}
         folha={({ item, ...folha }) => (
           <FolhaDoApoio apoio={item} cadastrados={cadastrados} {...folha} />
         )}

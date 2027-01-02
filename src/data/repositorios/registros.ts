@@ -1,23 +1,23 @@
-import type { Data } from '@/domain/date'
+import type { IsoDate } from '@/domain/date'
 import {
-  mesmosDados,
-  mudarRegistro,
-  prepararRegistro,
-  type DadosDoRegistro,
-  type NovoRegistro,
-  type Registro,
-  type TipoDeRegistro,
-  type VersaoDoRegistro,
+  sameData,
+  changeEntry,
+  prepareEntry,
+  type EntryData,
+  type NewEntry,
+  type Entry,
+  type EntryType,
+  type EntryVersion,
 } from '@/domain/entry'
 import { emTransacao, type Conexao, type Valor } from '../banco/conexao'
 import { escreverUma, type Origem } from './origem'
 
 export type FiltroDeRegistros = {
-  tipo?: TipoDeRegistro
+  tipo?: EntryType
   aguardandoResposta?: boolean
   /** Os dois dias entram no período. */
-  de?: Data
-  ate?: Data
+  de?: IsoDate
+  ate?: IsoDate
   /** Só os mais recentes. */
   limite?: number
 }
@@ -31,29 +31,29 @@ export type RegistroApagado = {
   readonly versoes: readonly Record<string, Valor>[]
 }
 
-type Linha = Omit<Registro, 'aguardandoResposta'> & { aguardandoResposta: number }
+type Linha = Omit<Entry, 'waiting'> & { waiting: number }
 
-const SELECIONAR = `SELECT id, perfil_id AS perfilId, tipo, data, nota, papel, meio,
-  horas_fora AS horasFora, aguardando_resposta AS aguardandoResposta,
-  respondida_em AS respondidaEm, apoio_id AS apoioId, criado_em AS criadoEm
+const SELECIONAR = `SELECT id, perfil_id AS profileId, tipo AS type, data AS date, nota AS note, papel AS role, meio AS channel,
+  horas_fora AS hoursOut, aguardando_resposta AS waiting,
+  respondida_em AS repliedOn, apoio_id AS supportId, criado_em AS createdAt
   FROM registro`
 
-const daLinha = (linha: Linha): Registro => ({
+const daLinha = (linha: Linha): Entry => ({
   ...linha,
-  aguardandoResposta: linha.aguardandoResposta === 1,
+  waiting: linha.waiting === 1,
 })
 
-/** Na ordem das colunas em `criar` e em `editar`. */
-const valoresDe = (dados: DadosDoRegistro): Valor[] => [
-  dados.tipo,
-  dados.data,
-  dados.nota,
-  dados.papel,
-  dados.meio,
-  dados.horasFora,
-  dados.aguardandoResposta ? 1 : 0,
-  dados.respondidaEm,
-  dados.apoioId,
+/** Na ordem das colunas em `criar` e em `edit`. */
+const valoresDe = (dados: EntryData): Valor[] => [
+  dados.type,
+  dados.date,
+  dados.note,
+  dados.role,
+  dados.channel,
+  dados.hoursOut,
+  dados.waiting ? 1 : 0,
+  dados.repliedOn,
+  dados.supportId,
 ]
 
 /** Os nomes das colunas vêm do próprio banco, e nunca de fora. */
@@ -66,7 +66,7 @@ const inserir = (conexao: Conexao, tabela: string, linha: Record<string, Valor>)
 }
 
 export function repositorioDeRegistros(conexao: Conexao, { novoId, agora }: Origem) {
-  async function porId(id: string): Promise<Registro | null> {
+  async function porId(id: string): Promise<Entry | null> {
     const linha = await conexao.getFirstAsync<Linha>(`${SELECIONAR} WHERE id = ?`, [id])
     return linha && daLinha(linha)
   }
@@ -75,7 +75,7 @@ export function repositorioDeRegistros(conexao: Conexao, { novoId, agora }: Orig
     porId,
 
     /** Do mais recente para o mais antigo. */
-    async listar(perfilId: string, filtro: FiltroDeRegistros = {}): Promise<Registro[]> {
+    async listar(perfilId: string, filtro: FiltroDeRegistros = {}): Promise<Entry[]> {
       const condicoes = ['perfil_id = ?']
       const valores: Valor[] = [perfilId]
       const filtrar = (condicao: string, valor: Valor | undefined) => {
@@ -101,10 +101,10 @@ export function repositorioDeRegistros(conexao: Conexao, { novoId, agora }: Orig
     },
 
     /** `foraEste` é o registro que está sendo editado: ele não repete a si mesmo. */
-    async temDiaCompleto(perfilId: string, data: Data, foraEste = ''): Promise<boolean> {
+    async temDiaCompleto(perfilId: string, data: IsoDate, foraEste = ''): Promise<boolean> {
       const linha = await conexao.getFirstAsync(
         `SELECT 1 FROM registro
-         WHERE perfil_id = ? AND tipo = 'dia_completo' AND data = ? AND id <> ?`,
+         WHERE perfil_id = ? AND tipo = 'full_day' AND data = ? AND id <> ?`,
         [perfilId, data, foraEste],
       )
       return linha !== null
@@ -114,19 +114,20 @@ export function repositorioDeRegistros(conexao: Conexao, { novoId, agora }: Orig
      * Com `doRascunho`, o rascunho sai do banco na mesma transação. Se o app fechar no meio, fica um
      * ou outro, e nunca os dois.
      */
-    async criar(
-      perfilId: string,
-      novo: NovoRegistro,
-      { doRascunho = false } = {},
-    ): Promise<Registro> {
-      const dados = prepararRegistro(novo)
-      const registro = { id: novoId(), perfilId, ...dados, criadoEm: agora().toISOString() }
+    async criar(perfilId: string, novo: NewEntry, { doRascunho = false } = {}): Promise<Entry> {
+      const dados = prepareEntry(novo)
+      const registro = {
+        id: novoId(),
+        profileId: perfilId,
+        ...dados,
+        createdAt: agora().toISOString(),
+      }
       await escreverUma(
         conexao,
         `INSERT INTO registro (tipo, data, nota, papel, meio, horas_fora, aguardando_resposta,
            respondida_em, apoio_id, id, perfil_id, criado_em)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [...valoresDe(dados), registro.id, perfilId, registro.criadoEm],
+        [...valoresDe(dados), registro.id, perfilId, registro.createdAt],
         async () => {
           if (doRascunho)
             await conexao.runAsync('DELETE FROM rascunho WHERE perfil_id = ?', [perfilId])
@@ -139,14 +140,14 @@ export function repositorioDeRegistros(conexao: Conexao, { novoId, agora }: Orig
      * Muda os campos recebidos e guarda como o registro estava, na mesma transação. Se nada mudou,
      * não cria versão. Marcar uma conversa como respondida também é uma edição.
      */
-    editar: (id: string, mudancas: Partial<DadosDoRegistro>): Promise<Registro> =>
+    editar: (id: string, mudancas: Partial<EntryData>): Promise<Entry> =>
       emTransacao(conexao, async () => {
         const registro = await porId(id)
         if (!registro) throw new Error('Nada foi guardado: o registro não existe mais')
 
-        const { id: _, perfilId, criadoEm, ...antes } = registro
-        const depois = mudarRegistro(antes, mudancas)
-        if (mesmosDados(antes, depois)) return registro
+        const { id: _, profileId: perfilId, createdAt: criadoEm, ...antes } = registro
+        const depois = changeEntry(antes, mudancas)
+        if (sameData(antes, depois)) return registro
 
         await conexao.runAsync(
           `INSERT INTO registro_versao (id, registro_id, conteudo, alterado_em)
@@ -159,23 +160,23 @@ export function repositorioDeRegistros(conexao: Conexao, { novoId, agora }: Orig
            WHERE id = ?`,
           [...valoresDe(depois), id],
         )
-        return { id, perfilId, ...depois, criadoEm }
+        return { id, profileId: perfilId, ...depois, createdAt: criadoEm }
       }),
 
     /** As versões anteriores, da mais recente para a mais antiga. */
-    async versoes(id: string): Promise<VersaoDoRegistro[]> {
+    async versoes(id: string): Promise<EntryVersion[]> {
       const linhas = await conexao.getAllAsync<{
         id: string
         conteudo: string
-        alteradoEm: string
+        changedAt: string
       }>(
-        `SELECT id, conteudo, alterado_em AS alteradoEm
+        `SELECT id, conteudo, alterado_em AS changedAt
          FROM registro_versao WHERE registro_id = ? ORDER BY alterado_em DESC, rowid DESC`,
         [id],
       )
       return linhas.map(({ conteudo, ...versao }) => ({
         ...versao,
-        dados: JSON.parse(conteudo) as DadosDoRegistro,
+        data: JSON.parse(conteudo) as EntryData,
       }))
     },
 

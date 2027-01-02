@@ -14,7 +14,7 @@ import type { Conexao } from '@/data/banco/conexao'
 import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
 import { migrar } from '@/data/banco/migrar'
 import { criarRepositorios, type Repositorios } from '@/data/repositorios'
-import type { NovoRegistro } from '@/domain/entry'
+import type { NewEntry } from '@/domain/entry'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { ABAS } from '@/features/navegacao/abas'
 import { BarraDeAbas } from '@/features/navegacao/BarraDeAbas'
@@ -27,7 +27,7 @@ const app = vi.hoisted(() => ({
   guardado: undefined as string | undefined,
   foco: undefined as undefined | (() => () => void),
   repositorios: undefined as unknown,
-  perfil: { id: '', apelido: 'Léo' },
+  perfil: { id: '', nickname: 'Léo' },
 }))
 vi.mock('expo-router', () => ({
   useRouter: () => app,
@@ -62,11 +62,11 @@ beforeEach(async () => {
     agora: () => new Date(),
   })
   const { id } = await repositorios.perfis.criar({
-    apelido: 'Léo',
-    anoEscolar: 8,
-    localidade: 'br',
+    nickname: 'Léo',
+    grade: 8,
+    region: 'br',
   })
-  app.perfil = { id, apelido: 'Léo' }
+  app.perfil = { id, nickname: 'Léo' }
   app.repositorios = repositorios
   app.guardado = undefined
   aberturas.length = 0
@@ -92,14 +92,17 @@ const tocarEm = async (tela: TestInstance, nome: string) => {
   await tocar(tela, 'Pressable', nome)
   await esperar()
 }
-const criar = (...novos: NovoRegistro[]) =>
+const criar = (...novos: NewEntry[]) =>
   novos.reduce(
     (antes, novo) =>
       antes.then(() => repositorios.registros.criar(app.perfil.id, novo)).then(() => undefined),
     Promise.resolve(),
   )
 const guardados = async () =>
-  (await repositorios.registros.listar(app.perfil.id)).map(({ tipo, data }) => [tipo, data])
+  (await repositorios.registros.listar(app.perfil.id)).map(({ type: tipo, date: data }) => [
+    tipo,
+    data,
+  ])
 const tem = (tela: TestInstance, texto: string) =>
   todos(tela, 'Text').some((no) => textoDe(no) === texto)
 const cartao = (tela: TestInstance, titulo: string) =>
@@ -109,7 +112,7 @@ describe('Dia completo', () => {
   it('é guardado com um toque e pode ser desfeito', async () => {
     const tela = await abrir()
     await tocarEm(tela, 'Dia completo')
-    expect(await guardados()).toEqual([['dia_completo', '2026-12-25']])
+    expect(await guardados()).toEqual([['full_day', '2026-12-25']])
     expect(app.navigate).not.toHaveBeenCalled()
     expect(tem(tela, 'Dia completo guardado.')).toBe(true)
     expect(cartao(tela, 'Últimos registros')).toContain('Dia completoHoje')
@@ -137,7 +140,7 @@ describe('Dia completo', () => {
   })
 
   it('não repete o dia que já está no diário nem oferece desfazer o que não fez', async () => {
-    await criar({ tipo: 'dia_completo', data: '2026-12-25' })
+    await criar({ type: 'full_day', date: '2026-12-25' })
     const tela = await abrir()
     await tocarEm(tela, 'Dia completo')
     expect(await guardados()).toHaveLength(1)
@@ -147,9 +150,7 @@ describe('Dia completo', () => {
 
   it('se não der para guardar, avisa e o toque seguinte tenta de novo', async () => {
     const tela = await abrir()
-    const falha = vi
-      .spyOn(repositorios.registros, 'criar')
-      .mockRejectedValueOnce(new Error('cheio'))
+    const falha = vi.spyOn(repositorios.registros, 'criar').mockRejectedValueOnce(new Error('full'))
     await tocarEm(tela, 'Dia completo')
     expect(tem(tela, 'Não foi possível guardar agora. Tente de novo.')).toBe(true)
     expect(tem(tela, 'Dia completo guardado.')).toBe(false)
@@ -194,7 +195,7 @@ describe('Dia completo', () => {
 
 it('os outros cinco tipos abrem o formulário com o tipo e a data, sem guardar nada', async () => {
   const tela = await abrir()
-  const tipos = ['dia_encurtado', 'ficar_em_casa', 'incidente', 'conversa', 'funcionou']
+  const tipos = ['short_day', 'stay_home', 'incident', 'chat', 'worked']
   for (const [i, tipo] of tipos.entries()) {
     await tocarEm(tela, NOMES[i + 1]!)
     expect(app.navigate).toHaveBeenLastCalledWith({
@@ -210,7 +211,10 @@ describe('ao voltar do formulário', () => {
     ['2026-12-25', 'Registro guardado.'],
     ['2026-12-23', 'Registro de 23 de dez guardado.'],
   ])('confirma o registro de %s e oferece Desfazer', async (data, mensagem) => {
-    const { id } = await repositorios.registros.criar(app.perfil.id, { tipo: 'incidente', data })
+    const { id } = await repositorios.registros.criar(app.perfil.id, {
+      type: 'incident',
+      date: data,
+    })
     app.guardado = id
     const tela = await abrir()
     expect(tem(tela, mensagem)).toBe(true)
@@ -224,9 +228,9 @@ describe('ao voltar do formulário', () => {
   const NOTA = 'Contou o que combinamos na entrada. '.repeat(40).trim()
   async function desfazerNotaLonga() {
     const registro = await repositorios.registros.criar(app.perfil.id, {
-      tipo: 'incidente',
-      data: '2026-12-25',
-      nota: NOTA,
+      type: 'incident',
+      date: '2026-12-25',
+      note: NOTA,
     })
     app.guardado = registro.id
     const tela = await abrir()
@@ -246,7 +250,7 @@ describe('ao voltar do formulário', () => {
 
   it('se não der para trazer de volta, avisa e deixa tentar de novo', async () => {
     const { tela, registro } = await desfazerNotaLonga()
-    vi.spyOn(repositorios.registros, 'devolver').mockRejectedValueOnce(new Error('cheio'))
+    vi.spyOn(repositorios.registros, 'devolver').mockRejectedValueOnce(new Error('full'))
     await tocarEm(tela, 'Trazer de volta')
     expect(textoDe(tela)).toContain('Não foi possível trazer o registro de volta.')
     await tocarEm(tela, 'Trazer de volta')
@@ -262,7 +266,7 @@ describe('ao voltar do formulário', () => {
   })
 
   it('tocar em Dia completo num dia já guardado avisa e não tira o Trazer de volta', async () => {
-    await criar({ tipo: 'dia_completo', data: '2026-12-25' })
+    await criar({ type: 'full_day', date: '2026-12-25' })
     const { tela, registro } = await desfazerNotaLonga()
     await tocarEm(tela, 'Dia completo')
     expect(tem(tela, 'Este dia já está no diário como dia completo.')).toBe(true)
@@ -299,7 +303,7 @@ describe('outra data', () => {
     achar(tela, 'Pressable', 'Quarta-feira, 23 de dezembro')
 
     await tocarEm(tela, 'Dia completo')
-    expect(await guardados()).toEqual([['dia_completo', '2026-12-23']])
+    expect(await guardados()).toEqual([['full_day', '2026-12-23']])
     expect(tem(tela, 'Dia completo de 23 de dez guardado.')).toBe(true)
     await tocarEm(tela, 'Conversa')
     expect(app.navigate.mock.lastCall?.[0]).toMatchObject({ params: { data: '2026-12-23' } })
@@ -355,18 +359,18 @@ describe('outra data', () => {
     await act(async () => new Promise<void>((seguir) => setTimeout(seguir, 300)))
     achar(tela, 'Pressable', 'Sábado, 26 de dezembro')
     await tocarEm(tela, 'Dia completo')
-    expect(await guardados()).toEqual([['dia_completo', '2026-12-26']])
+    expect(await guardados()).toEqual([['full_day', '2026-12-26']])
   })
 })
 
 describe('os registros na tela', () => {
   it('lista o que espera resposta e os três últimos', async () => {
     await criar(
-      { tipo: 'conversa', data: '2026-11-02', nota: 'Pedi a ata.', aguardandoResposta: true },
-      { tipo: 'conversa', data: '2026-12-01', nota: 'Combinado.', respondidaEm: '2026-12-02' },
-      { tipo: 'incidente', data: '2026-12-10', nota: 'O sinal tocou na leitura.' },
-      { tipo: 'dia_completo', data: '2026-12-23' },
-      { tipo: 'funcionou', data: '2026-12-24', nota: 'O roteiro visual ajudou.' },
+      { type: 'chat', date: '2026-11-02', note: 'Pedi a ata.', waiting: true },
+      { type: 'chat', date: '2026-12-01', note: 'Combinado.', repliedOn: '2026-12-02' },
+      { type: 'incident', date: '2026-12-10', note: 'O sinal tocou na leitura.' },
+      { type: 'full_day', date: '2026-12-23' },
+      { type: 'worked', date: '2026-12-24', note: 'O roteiro visual ajudou.' },
     )
     const tela = await abrir()
 
@@ -386,8 +390,8 @@ describe('os registros na tela', () => {
 
   it('tocar em um registro abre o detalhe dele', async () => {
     const { id } = await repositorios.registros.criar(app.perfil.id, {
-      tipo: 'incidente',
-      data: '2026-12-24',
+      type: 'incident',
+      date: '2026-12-24',
     })
     const tela = await abrir()
     await tocarEm(tela, 'IncidenteOntem')
@@ -407,7 +411,7 @@ describe('os registros na tela', () => {
   it('ao voltar de outra tela, mostra o que mudou e fecha o aviso', async () => {
     const tela = await abrir()
     await tocarEm(tela, 'Dia completo')
-    await criar({ tipo: 'incidente', data: '2026-12-25' })
+    await criar({ type: 'incident', date: '2026-12-25' })
     let sair: () => void
     await act(async () => void (sair = app.foco!()))
     await act(async () => sair())
@@ -417,7 +421,7 @@ describe('os registros na tela', () => {
   })
 
   it('se não der para ler, avisa em vez de parecer vazio, e deixa tentar de novo', async () => {
-    await criar({ tipo: 'incidente', data: '2026-12-25' })
+    await criar({ type: 'incident', date: '2026-12-25' })
     vi.spyOn(repositorios.registros, 'listar').mockRejectedValueOnce(new Error('ilegível'))
     const tela = await abrir()
     expect(textoDe(tela)).toContain('Não foi possível abrir os registros agora.')
@@ -431,9 +435,9 @@ describe('os registros na tela', () => {
 // O último registro é de meses atrás: é aqui que uma cobrança apareceria.
 it('não mostra sequência de dias nem cobra os dias sem registro', async () => {
   await criar(
-    { tipo: 'dia_completo', data: '2026-08-03' },
-    { tipo: 'dia_completo', data: '2026-08-04' },
-    { tipo: 'conversa', data: '2026-08-05', aguardandoResposta: true },
+    { type: 'full_day', date: '2026-08-03' },
+    { type: 'full_day', date: '2026-08-04' },
+    { type: 'chat', date: '2026-08-05', waiting: true },
   )
   const texto = textoDe(await abrir())
   expect(texto).not.toMatch(
@@ -470,7 +474,7 @@ describe('layout calculado com o Yoga', () => {
   ])('em 390 × 844, os seis tipos aparecem sem rolar: %s', async (_nome, bordas) => {
     Object.assign(margens, bordas)
     // O apelido mais longo que o campo aceita, para a pergunta ocupar mais linhas.
-    app.perfil.apelido = 'Maria Clara Wandaw'
+    app.perfil.nickname = 'Maria Clara Wandaw'
     const { raiz, calcular } = await abrirComBarra(390, 844)
     const { rolagem, botoes, fim } = calcular()
     expect(fim).toBeLessThanOrEqual(rolagem.base)
@@ -495,7 +499,7 @@ describe('layout calculado com o Yoga', () => {
     ['Android com três botões', { top: 24, bottom: 48 }],
   ])('com outra data e o aviso, os seis tipos ainda cabem: %s', async (_nome, bordas) => {
     Object.assign(margens, bordas)
-    app.perfil.apelido = 'Maria Clara Wandaw'
+    app.perfil.nickname = 'Maria Clara Wandaw'
     Platform.OS = 'android'
     const { raiz, calcular } = await abrirComBarra(390, 844)
     await tocarEm(raiz, 'Sexta-feira, 25 de dezembro')
@@ -544,10 +548,10 @@ describe.each(['light', 'dark'] as const)('modo %s', (modo) => {
   it.each([false, true])('contraste AA, com os botões pressionados: %s', async (pressed) => {
     sistema.modo = modo
     await criar({
-      tipo: 'conversa',
-      data: '2026-12-24',
-      nota: 'Exemplo.',
-      aguardandoResposta: true,
+      type: 'chat',
+      date: '2026-12-24',
+      note: 'Exemplo.',
+      waiting: true,
     })
     const tela = await abrir()
     await tocarEm(tela, 'Dia completo')

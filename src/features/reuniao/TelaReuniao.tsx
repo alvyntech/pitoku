@@ -4,7 +4,7 @@ import { Botao } from '@/design-system/Botao'
 import { Cartao } from '@/design-system/Cartao'
 import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
-import type { ItemAjustado } from '@/domain/summary-adjustments'
+import type { AdjustedItem } from '@/domain/summary-adjustments'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaDeAba } from '@/features/navegacao/TelaDeAba'
 import { Escolhas } from './Escolhas'
@@ -17,8 +17,8 @@ import { useReuniao } from './useReuniao'
 export function TelaReuniao() {
   const { reuniao } = useTextos()
   const { montado, periodo, ...tela } = useReuniao()
-  const [emEdicao, setEmEdicao] = useState<ItemAjustado | null>(null)
-  const secoesComItens = montado?.secoes.filter(({ itens }) => itens.length > 0) ?? []
+  const [emEdicao, setEmEdicao] = useState<AdjustedItem | null>(null)
+  const secoesComItens = montado?.sections.filter(({ items: itens }) => itens.length > 0) ?? []
 
   return (
     <TelaDeAba titulo={reuniao.titulo}>
@@ -52,7 +52,7 @@ export function TelaReuniao() {
             <ItensDaSecao
               key={secao.id}
               secao={secao}
-              naPagina={montado.pagina.secoes.find(({ id }) => id === secao.id)}
+              naPagina={montado.pagina.sections.find(({ id }) => id === secao.id)}
               aoEditar={setEmEdicao}
               aoEsconder={tela.esconder}
               aoMostrar={tela.mostrar}

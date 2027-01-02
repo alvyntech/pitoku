@@ -1,31 +1,31 @@
 import { describe, expect, it } from 'vitest'
 
-import { conferirInstante, conferirSenhaNova, nomeDaCopia, prepararSenha } from './backup'
+import { checkInstant, checkNewPassword, backupFileName, preparePassword } from './backup'
 
-describe('a senha de uma cópia nova', () => {
+describe('the password of a new backup', () => {
   it.each([
-    ['com dez caracteres', 'girafa azu', 'girafa azu', null],
-    ['com nove caracteres', 'girafa az', 'girafa az', 'curta'],
-    ['com emoji, que conta como um só', '🦒🦒🦒🦒🦒', '🦒🦒🦒🦒🦒', 'curta'],
-    ['escrita diferente na segunda vez', 'girafa azul', 'girafa azul ', 'diferente'],
-  ])('%s', (_caso, senha, repetida, problema) => {
-    expect(conferirSenhaNova(senha, repetida)).toBe(problema)
+    ['with ten characters', 'girafa azu', 'girafa azu', null],
+    ['with nine characters', 'girafa az', 'girafa az', 'short'],
+    ['with emoji, which counts as one', '🦒🦒🦒🦒🦒', '🦒🦒🦒🦒🦒', 'short'],
+    ['written differently the second time', 'girafa azul', 'girafa azul ', 'mismatch'],
+  ])('%s', (_testCase, password, repeated, problem) => {
+    expect(checkNewPassword(password, repeated)).toBe(problem)
   })
 
-  it('é a mesma com o acento junto ou separado da letra', () => {
+  it('is the same with the accent joined to the letter or separate', () => {
     expect('maçã'.normalize('NFD')).not.toBe('maçã'.normalize('NFC'))
-    expect(prepararSenha('maçã'.normalize('NFD'))).toBe(prepararSenha('maçã'.normalize('NFC')))
+    expect(preparePassword('maçã'.normalize('NFD'))).toBe(preparePassword('maçã'.normalize('NFC')))
   })
 
-  it('mantém espaços e maiúsculas', () => {
-    expect(prepararSenha(' Girafa  Azul ')).toBe(' Girafa  Azul ')
+  it('keeps spaces and capital letters', () => {
+    expect(preparePassword(' Girafa  Azul ')).toBe(' Girafa  Azul ')
   })
 })
 
-it('o nome do arquivo traz só o dia, no fuso do aparelho', () => {
-  expect(nomeDaCopia(new Date(2026, 2, 5, 23, 59))).toBe('pitoku-2026-03-05.pitoku')
+it('the file name has only the day, in the time zone of the device', () => {
+  expect(backupFileName(new Date(2026, 2, 5, 23, 59))).toBe('pitoku-2026-03-05.pitoku')
 })
 
-it.each([undefined, 12, 'ontem'])('recusa %s como o instante da cópia', (instante) => {
-  expect(() => conferirInstante(instante, 'criadaEm')).toThrow('Dados inválidos: criadaEm')
+it.each([undefined, 12, 'ontem'])('rejects %s as the instant of the backup', (instant) => {
+  expect(() => checkInstant(instant, 'createdAt')).toThrow('Dados inválidos: createdAt')
 })

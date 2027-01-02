@@ -5,13 +5,13 @@ import { Botao } from '@/design-system/Botao'
 import { Cartao } from '@/design-system/Cartao'
 import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
-import type { PaginaDoResumo } from '@/domain/summary-page'
-import { nomeDoPdf } from '@/domain/summary'
+import type { SummaryPage } from '@/domain/summary-page'
+import { pdfFileName } from '@/domain/summary'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { compartilharPdf } from './pdf'
 
 /** Leva a folha da prévia, como ela está, para fora do aparelho. */
-export function Compartilhar({ pagina }: { pagina: PaginaDoResumo }) {
+export function Compartilhar({ pagina }: { pagina: SummaryPage }) {
   const textos = useTextos().reuniao.pdf
   const [situacao, setSituacao] = useState<'parada' | 'gerando' | 'falhou'>('parada')
   const gerando = situacao === 'gerando'
@@ -19,7 +19,7 @@ export function Compartilhar({ pagina }: { pagina: PaginaDoResumo }) {
   async function compartilhar() {
     setSituacao('gerando')
     try {
-      await compartilharPdf(pagina, nomeDoPdf(new Date()))
+      await compartilharPdf(pagina, pdfFileName(new Date()))
       setSituacao('parada')
     } catch {
       setSituacao('falhou')

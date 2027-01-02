@@ -1,6 +1,6 @@
-import type { Termos } from '@/domain/region'
+import type { Terms } from '@/domain/region'
 
-export const ajustes = ({ rotuloDoPlano }: Termos) => ({
+export const ajustes = ({ planLabel: rotuloDoPlano }: Terms) => ({
   titulo: 'Ajustes',
   perfil: {
     secao: 'Perfil',
@@ -21,14 +21,14 @@ export const ajustes = ({ rotuloDoPlano }: Termos) => ({
   aparencia: {
     secao: 'Aparência e movimento',
     tema: 'Modo claro ou escuro',
-    temas: { sistema: 'Como no aparelho', claro: 'Sempre claro', escuro: 'Sempre escuro' },
+    temas: { system: 'Como no aparelho', light: 'Sempre claro', dark: 'Sempre escuro' },
     movimento: 'Movimento',
     movimentos: {
-      sistema: {
+      system: {
         rotulo: 'Como no aparelho',
         ajuda: 'Se o aparelho estiver com movimento reduzido, o Pitoku também fica.',
       },
-      reduzido: { rotulo: 'Reduzido', ajuda: 'As telas trocam sem animação.' },
+      reduced: { rotulo: 'Reduzido', ajuda: 'As telas trocam sem animação.' },
     },
     letra: 'O tamanho da letra segue o que você escolheu nos ajustes do aparelho.',
     semSomNemAviso: 'O Pitoku não toca som e não envia notificações.',

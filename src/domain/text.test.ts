@@ -1,16 +1,16 @@
 import { expect, it } from 'vitest'
 
-import { trecho } from './text'
+import { excerpt } from './text'
 
-it('um texto curto fica inteiro', () => {
-  expect(trecho('Uma frase', 9)).toBe('Uma frase')
+it('a short text stays whole', () => {
+  expect(excerpt('Uma frase', 9)).toBe('Uma frase')
 })
 
-it('um texto longo termina em uma palavra inteira', () => {
-  expect(trecho('A pausa na biblioteca ajudou', 15)).toBe('A pausa na…')
-  expect(trecho('A pausa na biblioteca ajudou', 11)).toBe('A pausa na…')
+it('a long text ends in a whole word', () => {
+  expect(excerpt('A pausa na biblioteca ajudou', 15)).toBe('A pausa na…')
+  expect(excerpt('A pausa na biblioteca ajudou', 11)).toBe('A pausa na…')
 })
 
-it('uma palavra maior que o limite é cortada, sem partir um emoji', () => {
-  expect(trecho('🙂🙂🙂🙂', 2)).toBe('🙂🙂…')
+it('a word longer than the limit is cut, without breaking an emoji', () => {
+  expect(excerpt('🙂🙂🙂🙂', 2)).toBe('🙂🙂…')
 })

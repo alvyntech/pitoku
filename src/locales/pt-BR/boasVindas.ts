@@ -1,6 +1,6 @@
-import type { Termos } from '@/domain/region'
+import type { Terms } from '@/domain/region'
 
-export const boasVindas = ({ plano }: Termos) => ({
+export const boasVindas = ({ plan: plano }: Terms) => ({
   titulo: 'Cada dia conta.',
   descricao:
     'Guarde o que aconteceu na escola e o que ajudou. Para começar, basta um apelido e o ano escolar.',
@@ -16,7 +16,7 @@ export const boasVindas = ({ plano }: Termos) => ({
     aparelho: 'Os registros ficam só neste aparelho, sem conta. A escola não vê o diário.',
     limites:
       'O Pitoku ajuda a família a se organizar. Não substitui a escola, a equipe clínica nem orientação jurídica.',
-    plano: `As metas e os apoios do ${plano.sigla} podem ficar para depois, na aba Plano escolar.`,
+    plano: `As metas e os apoios do ${plano.acronym} podem ficar para depois, na aba Plano escolar.`,
   },
   abrir: 'Abrir diário',
   abrindo: 'Abrindo…',

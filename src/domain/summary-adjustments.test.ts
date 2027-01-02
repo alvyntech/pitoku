@@ -1,114 +1,114 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  ajustarResumo,
-  editarItem,
-  esconderItem,
-  mostrarItem,
-  SEM_AJUSTES,
-  tirarEdicao,
-  type AjustesDoResumo,
+  adjustSummary,
+  editItem,
+  hideItem,
+  showItem,
+  NO_ADJUSTMENTS,
+  clearEdit,
+  type SummaryAdjustments,
 } from './summary-adjustments'
-import { textoDoResumo, type ItemDoResumo, type Resumo, type SecaoDoResumoId } from './summary'
+import { summaryText, type SummaryItem, type Summary, type SummarySectionId } from './summary'
 
-const item = (id: string, texto = `Fato ${id}`, outros: Partial<ItemDoResumo> = {}) => ({
+const item = (id: string, text = `Fato ${id}`, others: Partial<SummaryItem> = {}) => ({
   id,
-  texto,
-  fatos: texto,
-  pergunta: null,
-  prioritario: false,
-  ...outros,
+  text,
+  facts: text,
+  question: null,
+  priority: false,
+  ...others,
 })
-const secao = (id: SecaoDoResumoId, itens: ItemDoResumo[]) => ({
+const section = (id: SummarySectionId, items: SummaryItem[]) => ({
   id,
-  titulo: id,
-  vazio: `${id} vazio`,
-  itens,
+  title: id,
+  empty: `${id} vazio`,
+  items,
 })
-const resumo = (contagem = '3 dias'): Resumo => ({
-  titulo: 'Reunião',
-  subtitulo: 'Léo',
-  secoes: [
-    secao('funcionou', [item('f1'), item('f2')]),
-    secao('dias', [item('contagem', contagem), item('d1')]),
-    secao('incidentes', []),
-    secao('metas', [item('m1', 'Meta', { pergunta: 'Como saber?', prioritario: true })]),
+const summary = (count = '3 dias'): Summary => ({
+  title: 'Reunião',
+  subtitle: 'Léo',
+  sections: [
+    section('worked', [item('f1'), item('f2')]),
+    section('days', [item('count', count), item('d1')]),
+    section('incidents', []),
+    section('goals', [item('m1', 'Meta', { question: 'Como saber?', priority: true })]),
   ],
-  assinatura: 'Família',
+  signature: 'Família',
 })
-const congelar = <T>(valor: T): T => {
-  if (typeof valor === 'object' && valor !== null) {
-    Object.values(valor).forEach(congelar)
-    Object.freeze(valor)
+const freeze = <T>(value: T): T => {
+  if (typeof value === 'object' && value !== null) {
+    Object.values(value).forEach(freeze)
+    Object.freeze(value)
   }
-  return valor
+  return value
 }
-const ajustar = (ajustes: AjustesDoResumo, original = resumo()) =>
-  ajustarResumo(congelar(original), congelar(ajustes), 'Nenhum exemplo')
-const editar = (id: string, original: string, novo: string, ajustes = SEM_AJUSTES) =>
-  editarItem(ajustes, { id, fatos: original }, original, novo)
+const adjust = (adjustments: SummaryAdjustments, original = summary()) =>
+  adjustSummary(freeze(original), freeze(adjustments), 'Nenhum exemplo')
+const edit = (id: string, original: string, next: string, adjustments = NO_ADJUSTMENTS) =>
+  editItem(adjustments, { id, facts: original }, original, next)
 
-it('sem ajustes, o resumo é o mesmo', () => {
-  expect(textoDoResumo(ajustar(SEM_AJUSTES).resumo)).toBe(textoDoResumo(resumo()))
+it('without adjustments, the summary is the same', () => {
+  expect(summaryText(adjust(NO_ADJUSTMENTS).summary)).toBe(summaryText(summary()))
 })
 
-describe('esconder', () => {
-  it('tira do resumo e mantém na lista da família, para voltar atrás', () => {
-    const ajustes = esconderItem(SEM_AJUSTES, 'd1')
-    const { resumo: novo, secoes, escondidos } = ajustar(ajustes)
-    expect(textoDoResumo(novo)).not.toContain('Fato d1')
-    expect(textoDoResumo(novo)).toContain('3 dias')
-    expect(secoes[1]!.itens.map(({ id, escondido }) => [id, escondido])).toEqual([
-      ['contagem', false],
+describe('hide', () => {
+  it('takes the item out of the summary and keeps it in the list for the family, to allow going back', () => {
+    const adjustments = hideItem(NO_ADJUSTMENTS, 'd1')
+    const { summary: next, sections, hiddenCount } = adjust(adjustments)
+    expect(summaryText(next)).not.toContain('Fato d1')
+    expect(summaryText(next)).toContain('3 dias')
+    expect(sections[1]!.items.map(({ id, hidden }) => [id, hidden])).toEqual([
+      ['count', false],
       ['d1', true],
     ])
-    expect(escondidos).toBe(1)
-    expect(mostrarItem(ajustes, 'd1')).toEqual(SEM_AJUSTES)
+    expect(hiddenCount).toBe(1)
+    expect(showItem(adjustments, 'd1')).toEqual(NO_ADJUSTMENTS)
   })
 
-  it('todos os itens de uma seção a tira da página, sem dizer que não há registros', () => {
-    const { resumo: novo } = ajustar(esconderItem(SEM_AJUSTES, 'm1'))
-    expect(novo.secoes.map(({ id }) => id)).toEqual(['funcionou', 'dias', 'incidentes'])
-    expect(novo.secoes[2]!.vazio).toBe('incidentes vazio')
+  it('hiding all the items of a section takes it off the page, without saying that there are no entries', () => {
+    const { summary: next } = adjust(hideItem(NO_ADJUSTMENTS, 'm1'))
+    expect(next.sections.map(({ id }) => id)).toEqual(['worked', 'days', 'incidents'])
+    expect(next.sections[2]!.empty).toBe('incidents vazio')
   })
 
-  it('“O que funcionou” continua abrindo, mesmo com todos os exemplos escondidos', () => {
-    const { resumo: novo } = ajustar(esconderItem(esconderItem(SEM_AJUSTES, 'f1'), 'f2'))
-    expect(novo.secoes[0]).toMatchObject({ id: 'funcionou', itens: [], vazio: 'Nenhum exemplo' })
+  it('“O que funcionou” still comes first, even with all the examples hidden', () => {
+    const { summary: next } = adjust(hideItem(hideItem(NO_ADJUSTMENTS, 'f1'), 'f2'))
+    expect(next.sections[0]).toMatchObject({ id: 'worked', items: [], empty: 'Nenhum exemplo' })
   })
 
-  it('um item que não está neste período não entra na conta', () => {
-    expect(ajustar(esconderItem(SEM_AJUSTES, 'de-outro-periodo')).escondidos).toBe(0)
+  it('an item that is not in this period is not counted', () => {
+    expect(adjust(hideItem(NO_ADJUSTMENTS, 'from-another-period')).hiddenCount).toBe(0)
   })
 })
 
-describe('editar', () => {
-  it('troca o texto só no resumo, em uma linha, e mantém a pergunta da meta', () => {
-    const { resumo: novo, secoes } = ajustar(editar('m1', 'Meta', ' Meta\ncom outras palavras '))
-    expect(textoDoResumo(novo)).toContain('• Meta com outras palavras\n  Como saber?')
-    expect(secoes[3]!.itens[0]!.edicao).toBe('em_uso')
+describe('edit', () => {
+  it('replaces the text only in the summary, on one line, and keeps the question of the goal', () => {
+    const { summary: next, sections } = adjust(edit('m1', 'Meta', ' Meta\ncom outras palavras '))
+    expect(summaryText(next)).toContain('• Meta com outras palavras\n  Como saber?')
+    expect(sections[3]!.items[0]!.edit).toBe('in_use')
   })
 
-  it('escrever o texto original de novo desfaz a edição', () => {
-    const editado = editar('d1', 'Fato d1', 'Outro')
-    expect(editar('d1', 'Fato d1', 'Fato d1 ', editado)).toEqual(SEM_AJUSTES)
-    expect(tirarEdicao(editado, 'd1')).toEqual(SEM_AJUSTES)
+  it('writing the original text again undoes the edit', () => {
+    const edited = edit('d1', 'Fato d1', 'Outro')
+    expect(edit('d1', 'Fato d1', 'Fato d1 ', edited)).toEqual(NO_ADJUSTMENTS)
+    expect(clearEdit(edited, 'd1')).toEqual(NO_ADJUSTMENTS)
   })
 
-  it('um texto em branco não muda nada', () => {
-    expect(editar('d1', 'Fato d1', ' \n ')).toBe(SEM_AJUSTES)
+  it('a blank text changes nothing', () => {
+    expect(edit('d1', 'Fato d1', ' \n ')).toBe(NO_ADJUSTMENTS)
   })
 
-  it('sai de uso quando os fatos mudam, avisa e volta se eles voltarem', () => {
-    const ajustes = editar('contagem', '3 dias', 'Três dias inteiros')
-    const outro = ajustar(ajustes, resumo('9 dias'))
-    expect(textoDoResumo(outro.resumo)).toContain('9 dias')
-    expect(textoDoResumo(outro.resumo)).not.toContain('Três dias inteiros')
-    expect(outro.antigas).toBe(1)
-    expect(ajustar(esconderItem(ajustes, 'contagem'), resumo('9 dias')).antigas).toBe(0)
+  it('goes out of use when the facts change, reports it and comes back if they come back', () => {
+    const adjustments = edit('count', '3 dias', 'Três dias inteiros')
+    const other = adjust(adjustments, summary('9 dias'))
+    expect(summaryText(other.summary)).toContain('9 dias')
+    expect(summaryText(other.summary)).not.toContain('Três dias inteiros')
+    expect(other.staleCount).toBe(1)
+    expect(adjust(hideItem(adjustments, 'count'), summary('9 dias')).staleCount).toBe(0)
 
-    const deVolta = ajustar(ajustes)
-    expect(textoDoResumo(deVolta.resumo)).toContain('Três dias inteiros')
-    expect(deVolta.antigas).toBe(0)
+    const reverted = adjust(adjustments)
+    expect(summaryText(reverted.summary)).toContain('Três dias inteiros')
+    expect(reverted.staleCount).toBe(0)
   })
 })

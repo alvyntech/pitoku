@@ -6,7 +6,7 @@ import { Botao } from '@/design-system/Botao'
 import { FolhaInferior } from '@/design-system/FolhaInferior'
 import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
 import { ESPACO } from '@/design-system/tokens'
-import { TIPOS_DE_REGISTRO, type TipoDeRegistro } from '@/domain/entry'
+import { ENTRY_TYPES, type EntryType } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import type { Filtro } from './useDiario'
 
@@ -20,16 +20,16 @@ type Props = {
 
 /** Os dois filtros valem juntos. O tipo abre em uma folha, para a lista não ficar longe do topo. */
 export function Filtros({ filtro, aoFiltrar, aoLimpar }: Props) {
-  const { diario, registro, navegacao } = useTextos()
+  const { diario, entry: registro, navegacao } = useTextos()
   const [aberta, setAberta] = useState(false)
-  const tipo = filtro.tipo ? registro.tipos[filtro.tipo].titulo : diario.todosOsTipos
+  const tipo = filtro.tipo ? registro.types[filtro.tipo].title : diario.todosOsTipos
 
   return (
     <View style={estilos.filtros}>
       <ListaDeOpcoes
         varias
         rotulo={diario.filtrar}
-        opcoes={[{ valor: 'aguardando', rotulo: registro.aguardando }]}
+        opcoes={[{ valor: 'aguardando', rotulo: registro.waiting }]}
         escolhidas={filtro.aguardando ? ['aguardando'] : []}
         aoEscolher={(marcadas) => aoFiltrar({ aguardando: marcadas.length > 0 })}
       />
@@ -49,11 +49,11 @@ export function Filtros({ filtro, aoFiltrar, aoLimpar }: Props) {
         textoFechar={navegacao.fechar}
         aoFechar={() => setAberta(false)}
       >
-        <ListaDeOpcoes<TipoDeRegistro | typeof TODOS>
+        <ListaDeOpcoes<EntryType | typeof TODOS>
           rotulo={diario.tipo}
           opcoes={[
             { valor: TODOS, rotulo: diario.todosOsTipos },
-            ...TIPOS_DE_REGISTRO.map((valor) => ({ valor, rotulo: registro.tipos[valor].titulo })),
+            ...ENTRY_TYPES.map((valor) => ({ valor, rotulo: registro.types[valor].title })),
           ]}
           escolhida={filtro.tipo ?? TODOS}
           aoEscolher={(novo) => {

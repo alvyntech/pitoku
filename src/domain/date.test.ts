@@ -1,23 +1,15 @@
 import { expect, it } from 'vitest'
 
-import {
-  conferirData,
-  dataDe,
-  diaAnterior,
-  diaDaSemana,
-  inicioDaSemana,
-  instanteDe,
-  somarDias,
-} from './date'
+import { checkDate, dateOf, previousDay, weekdayOf, startOfWeek, instantOf, addDays } from './date'
 
-it.each(['2026-03-02', '2024-02-29', '2026-12-31'])('aceita %s', (data) => {
-  expect(conferirData(data)).toBe(data)
+it.each(['2026-03-02', '2024-02-29', '2026-12-31'])('accepts %s', (date) => {
+  expect(checkDate(date)).toBe(date)
 })
 
 it.each(['', '02/03/2026', '2026-3-2', '2026-02-29', '2026-13-01', '2026-03-02T10:00:00Z'])(
-  'recusa %j',
-  (data) => {
-    expect(() => conferirData(data)).toThrow('Dados inválidos: data')
+  'rejects %j',
+  (date) => {
+    expect(() => checkDate(date)).toThrow('Dados inválidos: date')
   },
 )
 
@@ -27,42 +19,42 @@ it.each([
   ['2026-03-08', '2026-03-02'], // domingo
   ['2026-03-01', '2026-02-23'],
   ['2027-01-01', '2026-12-28'],
-])('a semana de %s começa em %s', (data, segunda) => {
-  expect(inicioDaSemana(data)).toBe(segunda)
+])('the week of %s starts on %s', (date, monday) => {
+  expect(startOfWeek(date)).toBe(monday)
 })
 
-it('não calcula a semana de uma data que não existe', () => {
-  expect(() => inicioDaSemana('2026-02-30')).toThrow('Dados inválidos: semana')
+it('does not calculate the week of a date that does not exist', () => {
+  expect(() => startOfWeek('2026-02-30')).toThrow('Dados inválidos: week')
 })
 
-it('o dia é o do aparelho, mesmo perto da meia-noite', () => {
-  expect(dataDe(new Date(2026, 11, 25, 0, 5))).toBe('2026-12-25')
-  expect(dataDe(new Date(2026, 11, 25, 23, 55))).toBe('2026-12-25')
-  expect(dataDe(new Date(2026, 0, 2, 12))).toBe('2026-01-02')
+it('the day is the one on the device, even close to midnight', () => {
+  expect(dateOf(new Date(2026, 11, 25, 0, 5))).toBe('2026-12-25')
+  expect(dateOf(new Date(2026, 11, 25, 23, 55))).toBe('2026-12-25')
+  expect(dateOf(new Date(2026, 0, 2, 12))).toBe('2026-01-02')
 })
 
-it('uma data vai ao calendário do aparelho e volta igual', () => {
-  expect(dataDe(instanteDe('2026-03-02'))).toBe('2026-03-02')
-  expect(instanteDe('2026-03-02').getHours()).toBe(12)
-  expect(() => instanteDe('2026-02-30')).toThrow('Dados inválidos: data')
+it('a date goes to the calendar of the device and comes back the same', () => {
+  expect(dateOf(instantOf('2026-03-02'))).toBe('2026-03-02')
+  expect(instantOf('2026-03-02').getHours()).toBe(12)
+  expect(() => instantOf('2026-02-30')).toThrow('Dados inválidos: date')
 })
 
 it.each([
   ['2026-03-01', '2026-02-28'],
   ['2027-01-01', '2026-12-31'],
-])('o dia antes de %s é %s', (data, anterior) => {
-  expect(diaAnterior(data)).toBe(anterior)
+])('the day before %s is %s', (date, previous) => {
+  expect(previousDay(date)).toBe(previous)
 })
 
 it.each([
   ['2026-12-28', 7, '2027-01-04'],
   ['2027-01-04', -7, '2026-12-28'],
   ['2026-10-26', 6, '2026-11-01'],
-])('%s com %i dias é %s', (data, dias, esperada) => {
-  expect(somarDias(data, dias)).toBe(esperada)
+])('%s with %i days is %s', (date, days, expected) => {
+  expect(addDays(date, days)).toBe(expected)
 })
 
-it('o dia da semana começa no domingo', () => {
-  expect(diaDaSemana('2026-03-01')).toBe(0)
-  expect(diaDaSemana('2026-12-25')).toBe(5)
+it('the day of the week starts on Sunday', () => {
+  expect(weekdayOf('2026-03-01')).toBe(0)
+  expect(weekdayOf('2026-12-25')).toBe(5)
 })

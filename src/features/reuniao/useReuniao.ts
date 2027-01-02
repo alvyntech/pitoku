@@ -3,53 +3,53 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 
 import {
-  ajustarResumo,
-  editarItem,
-  esconderItem,
-  mostrarItem,
-  SEM_AJUSTES,
-  tirarEdicao,
-  type ItemAjustado,
+  adjustSummary,
+  editItem,
+  hideItem,
+  showItem,
+  NO_ADJUSTMENTS,
+  clearEdit,
+  type AdjustedItem,
 } from '@/domain/summary-adjustments'
-import { dataDe, type Data } from '@/domain/date'
-import { paginarResumo } from '@/domain/summary-page'
-import { periodoPronto, type Periodo, type PeriodoPronto } from '@/domain/period'
+import { dateOf, type IsoDate } from '@/domain/date'
+import { paginateSummary } from '@/domain/summary-page'
+import { presetPeriod, type Period, type PeriodPreset } from '@/domain/period'
 import {
-  montarResumo,
-  SECOES_DO_RESUMO,
-  type DadosDoResumo,
-  type SecaoOpcional,
+  buildSummary,
+  SUMMARY_SECTIONS,
+  type SummaryData,
+  type OptionalSection,
 } from '@/domain/summary'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { useLocalidade } from '@/features/localidade/LocalidadeProvider'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
 
 /** Antes de qualquer resposta possível: a tela lê tudo, e trocar o período não espera o banco. */
-const DESDE_SEMPRE: Data = '1970-01-01'
+const DESDE_SEMPRE: IsoDate = '1970-01-01'
 
-export const SECOES_OPCIONAIS = SECOES_DO_RESUMO.filter(
-  (id): id is SecaoOpcional => id !== 'funcionou',
+export const SECOES_OPCIONAIS = SUMMARY_SECTIONS.filter(
+  (id): id is OptionalSection => id !== 'worked',
 )
 
-export type EscolhaDePeriodo = PeriodoPronto | 'datas'
+export type EscolhaDePeriodo = PeriodPreset | 'datas'
 
-const diaDeAgora = () => dataDe(new Date())
+const diaDeAgora = () => dateOf(new Date())
 
 /**
  * O resumo que a família está montando. As escolhas e os ajustes ficam só na memória: aqui o diário é
  * lido e nunca escrito.
  */
 export function useReuniao() {
-  const { id: perfilId, apelido, anoEscolar } = usePerfil()
+  const { id: perfilId, nickname: apelido, grade: anoEscolar } = usePerfil()
   const { localidade, textos } = useLocalidade()
   const { registros, metas, apoios, revisoes } = useRepositorios()
   const [hoje, setHoje] = useState(diaDeAgora)
-  const [lidos, setLidos] = useState<Omit<DadosDoResumo, 'apelido' | 'anoEscolar'> | null>(null)
+  const [lidos, setLidos] = useState<Omit<SummaryData, 'nickname' | 'grade'> | null>(null)
   const [naoLeu, setNaoLeu] = useState(false)
-  const [escolha, setEscolha] = useState<EscolhaDePeriodo>('quatro_semanas')
-  const [datas, setDatas] = useState<Periodo>(() => periodoPronto('quatro_semanas', hoje))
-  const [secoes, setSecoes] = useState<readonly SecaoOpcional[]>(SECOES_OPCIONAIS)
-  const [ajustes, setAjustes] = useState(SEM_AJUSTES)
+  const [escolha, setEscolha] = useState<EscolhaDePeriodo>('four_weeks')
+  const [datas, setDatas] = useState<Period>(() => presetPeriod('four_weeks', hoje))
+  const [secoes, setSecoes] = useState<readonly OptionalSection[]>(SECOES_OPCIONAIS)
+  const [ajustes, setAjustes] = useState(NO_ADJUSTMENTS)
   const ultimaLeitura = useRef(0)
 
   const ler = useCallback(async () => {
@@ -65,10 +65,10 @@ export function useReuniao() {
       ])
       if (leitura !== ultimaLeitura.current) return
       setLidos({
-        registros: listaDeRegistros,
-        metas: listaDeMetas,
-        apoios: listaDeApoios,
-        revisoes: listaDeRevisoes,
+        entries: listaDeRegistros,
+        goals: listaDeMetas,
+        supports: listaDeApoios,
+        reviews: listaDeRevisoes,
       })
       setNaoLeu(false)
     } catch {
@@ -93,14 +93,14 @@ export function useReuniao() {
     return () => escuta.remove()
   }, [ler])
 
-  const { inicio, fim } = escolha === 'datas' ? datas : periodoPronto(escolha, hoje)
+  const { start: inicio, end: fim } = escolha === 'datas' ? datas : presetPeriod(escolha, hoje)
 
   const original = useMemo(
     () =>
       lidos &&
-      montarResumo(
-        { ...lidos, apelido, anoEscolar: localidade.anosEscolares[anoEscolar] ?? '' },
-        { inicio, fim, secoes },
+      buildSummary(
+        { ...lidos, nickname: apelido, grade: localidade.grades[anoEscolar] ?? '' },
+        { start: inicio, end: fim, sections: secoes },
         textos,
       ),
     [lidos, apelido, anoEscolar, localidade, inicio, fim, secoes, textos],
@@ -108,35 +108,35 @@ export function useReuniao() {
 
   const montado = useMemo(() => {
     if (!original) return null
-    const ajustado = ajustarResumo(original, ajustes, textos.resumo.semExemplos)
-    return { ...ajustado, pagina: paginarResumo(ajustado.resumo, textos.resumo) }
+    const ajustado = adjustSummary(original, ajustes, textos.summary.semExemplos)
+    return { ...ajustado, pagina: paginateSummary(ajustado.summary, textos.summary) }
   }, [original, ajustes, textos])
 
   return {
     hoje,
     escolha,
-    periodo: { inicio, fim },
+    periodo: { start: inicio, end: fim },
     /** As datas próprias começam pelo período que já estava à vista. */
     escolherPeriodo(nova: EscolhaDePeriodo) {
-      if (nova === 'datas') setDatas({ inicio, fim })
+      if (nova === 'datas') setDatas({ start: inicio, end: fim })
       setEscolha(nova)
     },
-    mudarDatas: (mudanca: Partial<Periodo>) => setDatas((atuais) => ({ ...atuais, ...mudanca })),
+    mudarDatas: (mudanca: Partial<Period>) => setDatas((atuais) => ({ ...atuais, ...mudanca })),
     secoes,
     escolherSecoes: setSecoes,
     /** Nulo enquanto lê, ou se não deu para ler. */
     montado,
     naoLeu,
     ler,
-    esconder: (id: string) => setAjustes((atuais) => esconderItem(atuais, id)),
-    mostrar: (id: string) => setAjustes((atuais) => mostrarItem(atuais, id)),
-    voltarAoOriginal: (id: string) => setAjustes((atuais) => tirarEdicao(atuais, id)),
-    editar(item: ItemAjustado, texto: string) {
-      const doDiario = original?.secoes
-        .flatMap(({ itens }) => itens)
+    esconder: (id: string) => setAjustes((atuais) => hideItem(atuais, id)),
+    mostrar: (id: string) => setAjustes((atuais) => showItem(atuais, id)),
+    voltarAoOriginal: (id: string) => setAjustes((atuais) => clearEdit(atuais, id)),
+    editar(item: AdjustedItem, texto: string) {
+      const doDiario = original?.sections
+        .flatMap(({ items: itens }) => itens)
         .find(({ id }) => id === item.id)
       // Os fatos são os que a família leu ao abrir a edição: o dia pode ter virado com a folha aberta.
-      if (doDiario) setAjustes((atuais) => editarItem(atuais, item, doDiario.texto, texto))
+      if (doDiario) setAjustes((atuais) => editItem(atuais, item, doDiario.text, texto))
     },
   }
 }

@@ -1,34 +1,34 @@
-import { inicioDaSemana, somarDias, type Data } from './date'
-import { apoiosDaRevisao, type Apoio, type Resposta, type RevisaoSemanal } from './plan'
+import { startOfWeek, addDays, type IsoDate } from './date'
+import { supportsToReview, type Support, type Answer, type WeeklyReview } from './plan'
 
 /** Um apoio em uma semana. A resposta é nula enquanto a família não responde. */
-export type ItemDaRevisao = { apoio: Apoio; resposta: Resposta | null }
+export type ReviewItem = { support: Support; answer: Answer | null }
 
-export type SemanaDoHistorico = {
+export type HistoryWeek = {
   /** A segunda-feira da semana. */
-  semana: Data
+  week: IsoDate
   /** Só os apoios com resposta. Vazio quando a semana inteira ficou sem nenhuma. */
-  itens: { apoio: Apoio; resposta: Resposta }[]
+  items: { support: Support; answer: Answer }[]
 }
 
 /** O domingo que fecha a semana deste dia. */
-export const fimDaSemana = (dia: Data): Data => somarDias(inicioDaSemana(dia), 6)
+export const endOfWeek = (day: IsoDate): IsoDate => addDays(startOfWeek(day), 6)
 
 /** O que a revisão da semana de um dia mostra, na ordem dos apoios no plano. */
-export function revisaoDaSemana(
-  apoios: readonly Apoio[],
-  revisoes: readonly RevisaoSemanal[],
-  dia: Data,
-): ItemDaRevisao[] {
-  const semana = inicioDaSemana(dia)
-  const respostas = new Map(
-    revisoes
-      .filter((revisao) => revisao.semana === semana)
-      .map(({ apoioId, resposta }) => [apoioId, resposta]),
+export function weekReview(
+  supports: readonly Support[],
+  reviews: readonly WeeklyReview[],
+  day: IsoDate,
+): ReviewItem[] {
+  const week = startOfWeek(day)
+  const answers = new Map(
+    reviews
+      .filter((review) => review.week === week)
+      .map(({ supportId, answer }) => [supportId, answer]),
   )
-  return apoiosDaRevisao(apoios, revisoes, dia).map((apoio) => ({
-    apoio,
-    resposta: respostas.get(apoio.id) ?? null,
+  return supportsToReview(supports, reviews, day).map((support) => ({
+    support,
+    answer: answers.get(support.id) ?? null,
   }))
 }
 
@@ -37,35 +37,31 @@ export function revisaoDaSemana(
  * no meio também entram. Um apoio sem resposta não aparece na semana: ele pode ter sido criado depois
  * dela. Só organiza o que a família marcou: não soma nem compara (ADR 0003).
  */
-export function historicoDasSemanas(
-  apoios: readonly Apoio[],
-  revisoes: readonly RevisaoSemanal[],
-  hoje: Data,
-): SemanaDoHistorico[] {
-  const primeira = revisoes.map(({ semana }) => semana).sort()[0]
-  if (!primeira) return []
+export function weekHistory(
+  supports: readonly Support[],
+  reviews: readonly WeeklyReview[],
+  today: IsoDate,
+): HistoryWeek[] {
+  const first = reviews.map(({ week }) => week).sort()[0]
+  if (!first) return []
 
-  const historico: SemanaDoHistorico[] = []
-  for (
-    let semana = somarDias(inicioDaSemana(hoje), -7);
-    semana >= primeira;
-    semana = somarDias(semana, -7)
-  ) {
-    const itens = revisaoDaSemana(apoios, revisoes, semana).flatMap(({ apoio, resposta }) =>
-      resposta === null ? [] : [{ apoio, resposta }],
+  const history: HistoryWeek[] = []
+  for (let week = addDays(startOfWeek(today), -7); week >= first; week = addDays(week, -7)) {
+    const items = weekReview(supports, reviews, week).flatMap(({ support, answer }) =>
+      answer === null ? [] : [{ support, answer }],
     )
-    historico.push({ semana, itens })
+    history.push({ week, items })
   }
-  return historico
+  return history
 }
 
 /** As revisões depois de uma resposta. Nula, tira a que havia. */
-export function comResposta(
-  revisoes: readonly RevisaoSemanal[],
-  apoioId: string,
-  semana: Data,
-  resposta: Resposta | null,
-): RevisaoSemanal[] {
-  const outras = revisoes.filter((r) => r.apoioId !== apoioId || r.semana !== semana)
-  return resposta === null ? outras : [...outras, { apoioId, semana, resposta }]
+export function withAnswer(
+  reviews: readonly WeeklyReview[],
+  supportId: string,
+  week: IsoDate,
+  answer: Answer | null,
+): WeeklyReview[] {
+  const others = reviews.filter((r) => r.supportId !== supportId || r.week !== week)
+  return answer === null ? others : [...others, { supportId, week, answer }]
 }

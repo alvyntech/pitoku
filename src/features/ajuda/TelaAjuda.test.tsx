@@ -10,7 +10,7 @@ import { TelaAjuda } from './TelaAjuda'
 
 vi.mock('expo-router', () => ({ useRouter: () => ({}) }))
 
-const { termos, canais, fontes } = LOCALIDADE_PADRAO.ajuda
+const { terms: termos, services: canais, sources: fontes } = LOCALIDADE_PADRAO.help
 
 const abrir = () =>
   renderizar(
@@ -30,16 +30,18 @@ it('avisa que não é orientação jurídica antes de qualquer explicação', as
   const lidos = todos(await abrir(), 'Text').map(textoDe)
   const aviso = lidos.indexOf('Não é orientação jurídica')
   expect(aviso).toBeGreaterThan(-1)
-  expect(aviso).toBeLessThan(lidos.indexOf(termos[0]!.explicacao))
+  expect(aviso).toBeLessThan(lidos.indexOf(termos[0]!.explanation))
 })
 
 it.each([...termos, ...canais])('$nome mostra a fonte e a data', async (item) => {
   const lidos = todos(await abrir(), 'Text').map(textoDe)
-  const origem = lidos.slice(lidos.indexOf(item.explicacao) + 1).find((t) => t.startsWith('Fonte:'))
-  const [ano, mes, dia] = item.fonte.consultadaEm.split('-')
-  expect(lidos).toContain(item.explicacao)
-  expect(origem).toContain(item.fonte.nome)
-  expect(origem).toContain(item.trecho ?? '')
+  const origem = lidos
+    .slice(lidos.indexOf(item.explanation) + 1)
+    .find((t) => t.startsWith('Fonte:'))
+  const [ano, mes, dia] = item.source.readOn.split('-')
+  expect(lidos).toContain(item.explanation)
+  expect(origem).toContain(item.source.name)
+  expect(origem).toContain(item.excerpt ?? '')
   expect(origem).toContain(`Conferida em ${dia}/${mes}/${ano}.`)
 })
 
@@ -47,8 +49,9 @@ describe('sem internet', () => {
   it('abre com tudo escrito e sem pedir nada à rede', async () => {
     const rede = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Sem internet'))
     const lidos = todos(await abrir(), 'Text').map(textoDe)
-    for (const { explicacao } of [...termos, ...canais]) expect(lidos).toContain(explicacao)
-    for (const contato of canais.flatMap(({ contatos = [] }) => contatos)) {
+    for (const { explanation: explicacao } of [...termos, ...canais])
+      expect(lidos).toContain(explicacao)
+    for (const contato of canais.flatMap(({ contacts: contatos = [] }) => contatos)) {
       expect(lidos).toContain(contato)
     }
     expect(rede).not.toHaveBeenCalled()
@@ -80,17 +83,17 @@ it('cada link tem um nome só dele no leitor de tela, que começa pelo texto do 
   const nomes = links.map((no) => no.props.accessibilityLabel as string)
   links.forEach((link, i) => expect(nomes[i]).toMatch(new RegExp(`^${textoDe(link)}: .`)))
   expect(new Set(nomes).size).toBe(links.length)
-  for (const { nome } of fontes) expect(nomes).toContain(`Abrir a página: ${nome}`)
+  for (const { name: nome } of fontes) expect(nomes).toContain(`Abrir a página: ${nome}`)
 })
 
 it('o nome de cada palavra, canal e fonte é um cabeçalho', async () => {
   const cabecalhos = todos(await abrir(), 'Text')
     .filter((no) => no.props.accessibilityRole === 'header')
     .map(textoDe)
-  for (const { sigla, nome } of termos) {
+  for (const { acronym: sigla, name: nome } of termos) {
     expect(cabecalhos).toContain(sigla ? `${sigla} · ${nome}` : nome)
   }
-  for (const { nome } of [...canais, ...fontes]) expect(cabecalhos).toContain(nome)
+  for (const { name: nome } of [...canais, ...fontes]) expect(cabecalhos).toContain(nome)
 })
 
 it('o Disque 100 leva ao site, onde fica o atendimento em Libras', async () => {

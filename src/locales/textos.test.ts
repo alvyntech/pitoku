@@ -23,14 +23,14 @@ function semTexto(valor: object, prefixo = ''): string[] {
 }
 
 const casos = Object.entries(IDIOMAS).flatMap(([idioma, criar]) =>
-  LOCALIDADES.map((localidade) => ({ idioma, criar, localidade, lugar: localidade.lugar })),
+  LOCALIDADES.map((localidade) => ({ idioma, criar, localidade, lugar: localidade.place })),
 )
 
 describe.each(casos)('$idioma com os termos de $lugar', ({ criar, localidade }) => {
-  const textos = criar(localidade.termos)
+  const textos = criar(localidade.terms)
 
   it('tem as mesmas chaves que o português', () => {
-    const base = IDIOMAS['pt-BR'](localidade.termos)
+    const base = IDIOMAS['pt-BR'](localidade.terms)
     expect(chaves(textos).sort()).toEqual(chaves(base).sort())
   })
 
@@ -44,7 +44,7 @@ it.each(Object.entries(IDIOMAS))('%s usa todos os arquivos da pasta', (idioma, c
   const arquivos = readdirSync(pasta)
     .filter((nome) => nome !== 'index.ts')
     .map((nome) => nome.replace(/\.ts$/, ''))
-  expect(Object.keys(criar(LOCALIDADES[0]!.termos)).sort()).toEqual(arquivos.sort())
+  expect(Object.keys(criar(LOCALIDADES[0]!.terms)).sort()).toEqual(arquivos.sort())
 })
 
 it('a conferência acusa chave que falta e texto vazio', () => {

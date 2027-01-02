@@ -13,11 +13,11 @@ const { registros } = useRepositorios()
 await registros.criar(perfilId, { tipo: 'dia_completo', data: '2026-03-02' })
 ```
 
-- Os dados passam pelas regras de `src/domain/` antes de entrar. O que não pode ser guardado dá `DadosInvalidos`, com o nome do campo.
+- Os dados passam pelas regras de `src/domain/` antes de entrar. O que não pode ser guardado dá `InvalidDataError`, com o nome do campo.
 - Toda escrita passa por `emTransacao()`, em `banco/conexao.ts`. Uma escrita fora dela pode ser desfeita junto com outra.
-- O registro que ainda está sendo escrito fica em `rascunhos`, também no banco cifrado. `registros.criar(perfilId, dados, { doRascunho: true })` guarda e tira o rascunho juntos.
-- `registros.editar()` guarda sozinho a versão anterior.
-- `registros.apagar()` tira o registro e as versões do banco na hora e devolve o que saiu. Para desfazer, passe isso a `registros.devolver()`. Não guarde em outro lugar: quem apaga espera que não fique nada.
+- O registro que ainda está sendo escrito fica em `rascunhos`, também no banco cifrado. `entries.criar(profileId, data, { doRascunho: true })` guarda e tira o rascunho juntos.
+- `entries.edit()` guarda sozinho a versão anterior.
+- `entries.apagar()` tira o registro e as versões do banco na hora e devolve o que saiu. Para desfazer, passe isso a `entries.devolver()`. Não guarde em outro lugar: quem apaga espera que não fique nada.
 
 ## A cópia cifrada
 

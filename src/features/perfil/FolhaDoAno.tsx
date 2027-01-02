@@ -4,7 +4,7 @@ import { useLocalidade } from '@/features/localidade/LocalidadeProvider'
 
 type Props = {
   visivel: boolean
-  /** A posição em `anosEscolares`. */
+  /** A posição em `grades`. */
   escolhido: number | null
   aoEscolher: (anoEscolar: number) => void
   aoFechar: () => void
@@ -24,7 +24,7 @@ export function FolhaDoAno({ visivel, escolhido, aoEscolher, aoFechar }: Props) 
     >
       <ListaDeOpcoes
         rotulo={boasVindas.perguntaDoAno}
-        opcoes={localidade.anosEscolares.map((ano, posicao) => ({
+        opcoes={localidade.grades.map((ano, posicao) => ({
           valor: String(posicao),
           rotulo: ano,
         }))}

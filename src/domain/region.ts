@@ -1,60 +1,60 @@
 // Os termos que mudam conforme o lugar da escola. O idioma da interface é outra coisa e fica em
 // src/locales O conteúdo de cada lugar fica em src/localidades
 
-export type Termos = {
+export type Terms = {
   /** O nome do plano no lugar. É o que aparece nas frases do app. */
-  plano: { sigla: string; nome: string }
+  plan: { acronym: string; name: string }
   /** Como o lugar identifica o plano em títulos, como “PEI / PAEE”. */
-  rotuloDoPlano: string
+  planLabel: string
   /** Papéis da escola que mudam de nome. Nunca o nome de uma pessoa. */
-  professorEspecializado: string
-  profissionalDeApoio: string
+  specialistTeacher: string
+  supportStaff: string
 }
 
-export type Fonte = {
-  nome: string
+export type Source = {
+  name: string
   url: string
   /** O dia em que alguém leu a página, em AAAA-MM-DD. */
-  consultadaEm: string
+  readOn: string
 }
 
 /** De onde veio um texto da ajuda. Nenhum aparece sem isto. */
-export type Origem = {
-  fonte: Fonte
+export type Citation = {
+  source: Source
   /** Onde está na fonte, como “art. 12”. */
-  trecho?: string
+  excerpt?: string
 }
 
 /** Uma palavra que a família encontra nos papéis da escola. Nem toda tem sigla. */
-export type TermoDaEscola = Origem & {
-  sigla?: string
-  nome: string
-  explicacao: string
+export type SchoolTerm = Citation & {
+  acronym?: string
+  name: string
+  explanation: string
 }
 
-export type Canal = Origem & {
-  nome: string
-  explicacao: string
+export type PublicService = Citation & {
+  name: string
+  explanation: string
   /** Telefones e outros contatos, escritos para funcionar mesmo sem internet. */
-  contatos?: readonly string[]
+  contacts?: readonly string[]
   /** Quando o canal atende pela internet. Pode ser o mesmo endereço da fonte. */
   site?: string
 }
 
-export type Localidade = {
+export type Region = {
   /** O valor guardado no perfil. Não muda depois de publicado. */
-  codigo: string
-  lugar: string
-  termos: Termos
+  code: string
+  place: string
+  terms: Terms
   /**
    * O perfil guarda a posição, e não o texto. Por isso todas as localidades têm a mesma quantidade
    * de anos, na mesma ordem.
    */
-  anosEscolares: readonly string[]
-  ajuda: {
-    termos: readonly TermoDaEscola[]
-    canais: readonly Canal[]
+  grades: readonly string[]
+  help: {
+    terms: readonly SchoolTerm[]
+    services: readonly PublicService[]
     /** Todas as fontes citadas acima, na ordem em que aparecem na tela. */
-    fontes: readonly Fonte[]
+    sources: readonly Source[]
   }
 }

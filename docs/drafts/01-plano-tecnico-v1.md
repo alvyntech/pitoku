@@ -74,7 +74,7 @@ O teste repete a conta com as margens de um Android com três botões e com o ap
 
 ## Novo registro
 
-Um formulário só, em `/novo-registro`, que mostra os campos de `CAMPOS_DO_TIPO`. **Decided**
+Um formulário só, em `/novo-registro`, que mostra os campos de `FIELDS_BY_TYPE`. **Decided**
 
 - São três passos: **Registrar**, o tipo e **Guardar no diário**. De Hoje são dois, porque o botão já é o tipo. O que se escreve no meio é opcional.
 - Quem participou, o meio e o apoio são listas que abrem em uma folha e podem voltar a “Não informado”. O apoio só aparece se houver algum no plano.
@@ -87,7 +87,7 @@ Um formulário só, em `/novo-registro`, que mostra os campos de `CAMPOS_DO_TIPO
 
 O sistema pode fechar o app sem avisar, como em uma ligação longa. Por isso o rascunho vai para o banco a cada mudança, e não só ao sair. **Decided**
 
-- Fica na tabela `rascunho` do banco cifrado, um por perfil. É tão sensível quanto um registro, então não pode ir para um arquivo ou uma preferência sem cifra. Como está no banco, a cópia cifrada também o leva.
+- Fica na tabela `draft` do banco cifrado, um por perfil. É tão sensível quanto um registro, então não pode ir para um arquivo ou uma preferência sem cifra. Como está no banco, a cópia cifrada também o leva.
 - Ao abrir um novo registro, o rascunho aparece como estava, mesmo que a pessoa toque em outro tipo, e um aviso explica. **Começar outro** pergunta antes de descartar.
 - Se não der para ler o rascunho, a tela avisa e oferece **Tentar de novo**, sem abrir o formulário. Um formulário vazio gravaria por cima do que já existe.
 - Os campos que o tipo atual não mostra também ficam no rascunho. Se só restarem eles, a tela fecha sem perguntar, e o rascunho é apagado.
@@ -134,7 +134,7 @@ Ficam na aba Plano escolar, que é montada por seções: metas e apoios. **Decid
 
 - O formulário abre em uma folha sobre a aba, sem rota própria. Só a frase da meta é obrigatória.
 - As duas ou três metas do PRD são uma sugestão escrita na tela. A quarta entra sem aviso, e o texto não tem limite de letras, porque a família copia o que a escola escreveu.
-- A pergunta aparece no cartão da meta em aberto. É calculada na hora e não fica no banco, então preencher o critério ou arquivar já a retira. O resumo da reunião deve usar a mesma regra, `perguntaDaMeta`.
+- A pergunta aparece no cartão da meta em aberto. É calculada na hora e não fica no banco, então preencher o critério ou arquivar já a retira. O resumo da reunião deve usar a mesma regra, `goalQuestion`.
 - Arquivar oferece **Desfazer**. As arquivadas continuam na aba, recolhidas, e podem voltar ao plano. Não há como apagar uma meta sozinha.
 
 ## Apoios
@@ -143,7 +143,7 @@ Dividem a aba com as metas e usam a mesma seção e a mesma folha, com os textos
 
 - Só a frase é obrigatória. A seção explica o que é um apoio com a sigla do plano na localidade.
 - A folha de criar oferece quatro exemplos. Tocar em um só preenche o campo. Eles somem quando a pessoa escreve a própria frase, e os que já estão no plano não voltam a aparecer.
-- Um apoio arquivado sai das semanas sem resposta e continua nas que a família já respondeu. A revisão semanal usa esta regra, `apoiosDaRevisao`.
+- Um apoio arquivado sai das semanas sem resposta e continua nas que a família já respondeu. A revisão semanal usa esta regra, `supportsToReview`.
 
 ## Revisão semanal
 
@@ -162,13 +162,13 @@ As regras são funções puras em `src/domain/`. A tela e o PDF só mostram o re
 
 | Função | O que devolve | Quem usa |
 |---|---|---|
-| `montarResumo` | O resumo inteiro do período, em seções e itens com id | A tela, que pode esconder ou mudar um item sem tocar no diário |
-| `ajustarResumo` | O resumo com o que a família mudou ou escondeu, sem mudar o original | A tela, antes de `paginarResumo` e `textoDoResumo` |
-| `paginarResumo` | As linhas prontas de uma folha A4 e quantos itens ficaram fora | A prévia e o PDF, com as medidas de `FOLHA` |
-| `textoDoResumo` | O texto completo, com todos os itens | A tela, em **Ver o texto completo**, e o **Copiar o texto** |
+| `buildSummary` | O resumo inteiro do período, em seções e itens com id | A tela, que pode esconder ou mudar um item sem tocar no diário |
+| `adjustSummary` | O resumo com o que a família mudou ou escondeu, sem mudar o original | A tela, antes de `paginateSummary` e `summaryText` |
+| `paginateSummary` | As linhas prontas de uma folha A4 e quantos itens ficaram fora | A prévia e o PDF, com as medidas de `PAGE` |
+| `summaryText` | O texto completo, com todos os itens | A tela, em **Ver o texto completo**, e o **Copiar o texto** |
 
 - As seções vêm sempre nesta ordem: O que funcionou, Dias na escola, Incidentes, Conversas, Apoios e Metas e perguntas. Só a primeira não pode ser desligada. Uma seção vazia continua na página e diz que não há registros.
-- O período filtra os registros e as semanas que tocam nele. As metas são as ativas de hoje, com as em aberto primeiro e a pergunta de `perguntaDaMeta`.
+- O período filtra os registros e as semanas que tocam nele. As metas são as ativas de hoje, com as em aberto primeiro e a pergunta de `goalQuestion`.
 - Dias na escola conta os dias registrados e as horas informadas, sem comparar. Um tipo sem registro não aparece como zero, porque pode só não ter sido anotado. A lista traz os dias encurtados, os pedidos para ficar em casa e os dias completos em que a família escreveu algo.
 - As conversas começam pelas que aguardam resposta. Os apoios dizem em quantas semanas cada resposta foi marcada, sem porcentagem.
 
@@ -189,7 +189,7 @@ Fica na aba Reunião, com as escolhas, a prévia e os itens, nesta ordem. **Deci
 
 - O período pode ser as últimas 4 semanas, que é o padrão, as últimas 12 semanas, este ano desde janeiro ou datas próprias. Os prontos acabam hoje, com o dia de hoje, e as datas próprias não passam dele. As datas próprias começam pelo período que estava à vista.
 - A tela lê o diário inteiro ao abrir e ao voltar para ela. Trocar o período ou as seções só refaz a conta, e por isso a prévia muda na hora. Se a leitura falhar, não aparece folha nenhuma: uma prévia velha poderia levar algo que a família já corrigiu.
-- A prévia desenha as linhas de `paginarResumo`, em preto sobre branco nos dois modos. A folha inteira cabe na largura da tela. **Ampliar a folha** deixa a letra do tamanho da do app, e **Ver o texto completo** mostra tudo sem cortes.
+- A prévia desenha as linhas de `paginateSummary`, em preto sobre branco nos dois modos. A folha inteira cabe na largura da tela. **Ampliar a folha** deixa a letra do tamanho da do app, e **Ver o texto completo** mostra tudo sem cortes.
 - O aviso de quantos itens ficaram fora aparece antes da folha e também dentro dela. Na lista, cada item que não entrou tem uma etiqueta.
 - Editar ou esconder um item vale só para o resumo, e nada disso é escrito no banco. Os ajustes ficam na memória e somem quando o app fecha. A tela avisa.
 - Um ajuste continua quando o item sai do período ou da seção e depois volta.

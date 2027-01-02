@@ -1,40 +1,38 @@
-import type { Data } from './date'
-import { escreverHoras, pede, registroDoRascunho, type Rascunho } from './draft'
-import type { DadosDoRegistro } from './entry'
+import type { IsoDate } from './date'
+import { formatHours, usesField, entryFromDraft, type Draft } from './draft'
+import type { EntryData } from './entry'
 
 /** Um registro do diário enquanto a pessoa o corrige. Além do rascunho, tem o dia da resposta. */
-export type Edicao = Rascunho & { respondidaEm: Data | null }
+export type EntryEdit = Draft & { repliedOn: IsoDate | null }
 
-export const edicaoDoRegistro = (registro: DadosDoRegistro): Edicao => ({
-  tipo: registro.tipo,
-  data: registro.data,
-  nota: registro.nota ?? '',
-  papel: registro.papel,
-  meio: registro.meio,
-  horasFora: escreverHoras(registro.horasFora),
-  aguardandoResposta: registro.aguardandoResposta,
-  apoioId: registro.apoioId,
-  respondidaEm: registro.respondidaEm,
+export const editFromEntry = (entry: EntryData): EntryEdit => ({
+  type: entry.type,
+  date: entry.date,
+  note: entry.note ?? '',
+  role: entry.role,
+  channel: entry.channel,
+  hoursOut: formatHours(entry.hoursOut),
+  waiting: entry.waiting,
+  supportId: entry.supportId,
+  repliedOn: entry.repliedOn,
 })
 
 /** Vai com todos os campos, também os que ficaram em branco: limpar um campo é uma mudança. */
-export const dadosDaEdicao = (edicao: Edicao): Partial<DadosDoRegistro> => ({
-  ...registroDoRascunho(edicao),
-  respondidaEm: edicao.aguardandoResposta ? null : edicao.respondidaEm,
+export const dataFromEdit = (edit: EntryEdit): Partial<EntryData> => ({
+  ...entryFromDraft(edit),
+  repliedOn: edit.waiting ? null : edit.repliedOn,
 })
 
-export const edicaoMudou = (antes: Edicao, depois: Edicao): boolean =>
-  (Object.keys(antes) as (keyof Edicao)[]).some((campo) => antes[campo] !== depois[campo])
+export const editChanged = (before: EntryEdit, after: EntryEdit): boolean =>
+  (Object.keys(before) as (keyof EntryEdit)[]).some((field) => before[field] !== after[field])
 
-export type SituacaoDaResposta = 'nenhuma' | 'aguardando' | 'respondida'
+export type ReplyStatus = 'none' | 'waiting' | 'replied'
 
-export function situacaoDaResposta(edicao: Edicao): SituacaoDaResposta {
-  if (edicao.aguardandoResposta) return 'aguardando'
-  return edicao.respondidaEm === null ? 'nenhuma' : 'respondida'
+export function replyStatus(edit: EntryEdit): ReplyStatus {
+  if (edit.waiting) return 'waiting'
+  return edit.repliedOn === null ? 'none' : 'replied'
 }
 
 /** Mudar a data da conversa pode deixar a resposta antes dela. Quem corrige é a pessoa, e não o app. */
-export const respostaAntesDaConversa = (edicao: Edicao): boolean =>
-  pede(edicao, 'aguardandoResposta') &&
-  situacaoDaResposta(edicao) === 'respondida' &&
-  edicao.respondidaEm! < edicao.data
+export const isReplyBeforeChat = (edit: EntryEdit): boolean =>
+  usesField(edit, 'waiting') && replyStatus(edit) === 'replied' && edit.repliedOn! < edit.date

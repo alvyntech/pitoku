@@ -4,22 +4,22 @@ import { StyleSheet, View } from 'react-native'
 import { Etiqueta } from '@/design-system/Etiqueta'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
-import { perguntaDaMeta, type Meta } from '@/domain/plan'
+import { goalQuestion, type Goal } from '@/domain/plan'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** O critério da meta, ou a pergunta de quando ele falta. */
-export function DetalheDaMeta({ meta }: { meta: Meta }) {
-  const textos = useTextos().plano.metas
-  const pergunta = perguntaDaMeta(meta, textos.pergunta)
+export function DetalheDaMeta({ meta }: { meta: Goal }) {
+  const textos = useTextos().plan.goals
+  const pergunta = goalQuestion(meta, textos.question)
 
   return (
     <>
-      {meta.criterio !== null && (
+      {meta.criterion !== null && (
         <View style={estilos.grupo}>
           <Texto variante="apoio" cor="textoSecundario">
             {textos.comoAcompanhar}
           </Texto>
-          <Texto>{meta.criterio}</Texto>
+          <Texto>{meta.criterion}</Texto>
         </View>
       )}
       {pergunta !== null && (

@@ -1,18 +1,18 @@
 import { expect, it } from 'vitest'
 
-import { prepararPerfil } from './profile'
+import { prepareProfile } from './profile'
 
-const leo = { apelido: 'Léo', anoEscolar: 8, localidade: 'br' }
+const leo = { nickname: 'Léo', grade: 8, region: 'br' }
 
-it('tira os espaços em volta do apelido', () => {
-  expect(prepararPerfil({ ...leo, apelido: '  Léo ' })).toEqual(leo)
+it('removes the spaces around the nickname', () => {
+  expect(prepareProfile({ ...leo, nickname: '  Léo ' })).toEqual(leo)
 })
 
 it.each([
-  ['apelido', { apelido: '  ' }],
-  ['anoEscolar', { anoEscolar: -1 }],
-  ['anoEscolar', { anoEscolar: 1.5 }],
-  ['localidade', { localidade: '' }],
-])('recusa %s em %j', (campo, mudanca) => {
-  expect(() => prepararPerfil({ ...leo, ...mudanca })).toThrow(`Dados inválidos: ${campo}`)
+  ['nickname', { nickname: '  ' }],
+  ['grade', { grade: -1 }],
+  ['grade', { grade: 1.5 }],
+  ['region', { region: '' }],
+])('rejects %s in %j', (field, change) => {
+  expect(() => prepareProfile({ ...leo, ...change })).toThrow(`Dados inválidos: ${field}`)
 })

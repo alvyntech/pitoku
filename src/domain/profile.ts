@@ -1,23 +1,23 @@
-import { DadosInvalidos } from './invalid-data'
-import { textoObrigatorio } from './text'
+import { InvalidDataError } from './invalid-data'
+import { requiredText } from './text'
 
 /** Só o que a família precisa para reconhecer o diário. Nome completo e nascimento não entram. */
-export type DadosDoPerfil = {
-  apelido: string
-  /** A posição em `anosEscolares` da localidade, e não o texto. */
-  anoEscolar: number
-  /** O `codigo` da localidade. */
-  localidade: string
+export type ProfileData = {
+  nickname: string
+  /** A posição em `grades` da localidade, e não o texto. */
+  grade: number
+  /** O `code` da localidade. */
+  region: string
 }
 
-export type Perfil = DadosDoPerfil & { id: string }
+export type Profile = ProfileData & { id: string }
 
-export function prepararPerfil(dados: DadosDoPerfil): DadosDoPerfil {
-  const { anoEscolar } = dados
-  if (!Number.isInteger(anoEscolar) || anoEscolar < 0) throw new DadosInvalidos('anoEscolar')
+export function prepareProfile(data: ProfileData): ProfileData {
+  const { grade } = data
+  if (!Number.isInteger(grade) || grade < 0) throw new InvalidDataError('grade')
   return {
-    apelido: textoObrigatorio(dados.apelido, 'apelido'),
-    anoEscolar,
-    localidade: textoObrigatorio(dados.localidade, 'localidade'),
+    nickname: requiredText(data.nickname, 'nickname'),
+    grade,
+    region: requiredText(data.region, 'region'),
   }
 }

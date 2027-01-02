@@ -1,6 +1,6 @@
 import type { Buffer } from 'react-native-quick-crypto'
 
-import { CopiaInvalida, prepararSenha } from '@/domain/backup'
+import { InvalidBackupError, preparePassword } from '@/domain/backup'
 import {
   CUSTO_ATUAL,
   escreverCabecalho,
@@ -32,7 +32,7 @@ async function derivarChave(
   // A conta usa 128 * N * r bytes e mais um pouco. O dobro só evita esbarrar no limite da biblioteca.
   const maxmem = 2 * 128 * N * r
   return new Promise((resolver, rejeitar) => {
-    scrypt(prepararSenha(senha), sal, 32, { N, r, p, maxmem }, (erro, chave) => {
+    scrypt(preparePassword(senha), sal, 32, { N, r, p, maxmem }, (erro, chave) => {
       if (erro || !chave) rejeitar(erro ?? new Error('O scrypt não devolveu a chave'))
       else resolver(chave)
     })
@@ -83,6 +83,6 @@ export async function abrir(arquivo: Uint8Array, senha: string): Promise<Uint8Ar
     // É aqui que o selo é conferido. Antes disso, o que foi decifrado não vale nada.
     return juntar([conteudo, cifra.final()])
   } catch {
-    throw new CopiaInvalida('nao-abre')
+    throw new InvalidBackupError('wont-open')
   }
 }

@@ -1,23 +1,23 @@
 import { useState } from 'react'
 
 import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
-import type { DadosDoApoio } from '@/domain/plan'
+import type { SupportData } from '@/domain/plan'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { FolhaDoPlano } from './FolhaDoPlano'
 
 type Props = {
   /** O apoio a editar. Sem ele, a folha cria um e oferece exemplos. */
-  apoio?: DadosDoApoio
+  apoio?: SupportData
   /** As frases que o plano já tem, com as arquivadas. Elas saem dos exemplos. */
   cadastrados: readonly string[]
-  aoGuardar: (dados: DadosDoApoio) => Promise<void>
+  aoGuardar: (dados: SupportData) => Promise<void>
   aoFechar: () => void
 }
 
 /** Monte só enquanto estiver aberta: o campo começa do que está guardado. */
 export function FolhaDoApoio({ apoio, cadastrados, aoGuardar, aoFechar }: Props) {
-  const { formularioDoApoio: textos } = useTextos().plano
-  const inicial = apoio?.texto ?? ''
+  const { formularioDoApoio: textos } = useTextos().plan
+  const inicial = apoio?.text ?? ''
   const [texto, setTexto] = useState(inicial)
   const exemplos = textos.exemplos.filter((exemplo) => !cadastrados.includes(exemplo))
   // Somem quando a pessoa escreve a própria frase, para um toque não apagar o que ela escreveu.
@@ -31,7 +31,7 @@ export function FolhaDoApoio({ apoio, cadastrados, aoGuardar, aoFechar }: Props)
       texto={texto}
       aoMudarTexto={setTexto}
       mudou={texto.trim() !== inicial.trim()}
-      aoGuardar={() => aoGuardar({ texto })}
+      aoGuardar={() => aoGuardar({ text: texto })}
       aoFechar={aoFechar}
     >
       {oferecer && (

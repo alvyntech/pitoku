@@ -1,13 +1,13 @@
-import type { FalhaDaCopia, ResumoDoDiario } from '@/domain/backup'
+import type { BackupFailure, DiarySummary } from '@/domain/backup'
 
 const NADA_MUDOU = 'Nada mudou neste aparelho.'
 
-const falhas: Record<FalhaDaCopia | 'nao-leu' | 'nao-trocou', string> = {
-  'nao-e-copia': `Este arquivo não é uma cópia do Pitoku. Procure um que termine em .pitoku. ${NADA_MUDOU}`,
-  incompleta: `Falta uma parte deste arquivo. Se ele veio por mensagem ou por cabo, envie de novo e tente outra vez. ${NADA_MUDOU}`,
-  'mais-nova': `Esta cópia foi feita por uma versão mais nova do Pitoku. Atualize o app e tente de novo. ${NADA_MUDOU}`,
-  'nao-abre': `A senha não abriu esta cópia. Confira maiúsculas, espaços e acentos. Se a senha for essa mesma, o arquivo pode ter sido alterado. ${NADA_MUDOU}`,
-  danificada: `O conteúdo desta cópia está danificado, e ela não pode ser usada. Se você tiver outra, tente com ela. ${NADA_MUDOU}`,
+const falhas: Record<BackupFailure | 'nao-leu' | 'nao-trocou', string> = {
+  'not-a-backup': `Este arquivo não é uma cópia do Pitoku. Procure um que termine em .pitoku. ${NADA_MUDOU}`,
+  incomplete: `Falta uma parte deste arquivo. Se ele veio por mensagem ou por cabo, envie de novo e tente outra vez. ${NADA_MUDOU}`,
+  newer: `Esta cópia foi feita por uma versão mais nova do Pitoku. Atualize o app e tente de novo. ${NADA_MUDOU}`,
+  'wont-open': `A senha não abriu esta cópia. Confira maiúsculas, espaços e acentos. Se a senha for essa mesma, o arquivo pode ter sido alterado. ${NADA_MUDOU}`,
+  damaged: `O conteúdo desta cópia está danificado, e ela não pode ser usada. Se você tiver outra, tente com ela. ${NADA_MUDOU}`,
   'nao-leu': `Não foi possível ler a cópia agora. Tente de novo. ${NADA_MUDOU}`,
   'nao-trocou': `Não foi possível trazer a cópia agora. Tente de novo. ${NADA_MUDOU}`,
 }
@@ -60,7 +60,12 @@ export const copia = () => ({
     abrindo: 'Conferindo a cópia…',
     conferir: 'Confira a cópia',
     feitaEm: (dia: string) => `Data da cópia: ${dia}.`,
-    resumo: ({ apelido, registros, metas, apoios }: ResumoDoDiario) =>
+    resumo: ({
+      nickname: apelido,
+      entries: registros,
+      goals: metas,
+      supports: apoios,
+    }: DiarySummary) =>
       `Diário de ${apelido}, com ${contar(registros, 'registro', 'registros')}, ${contar(metas, 'meta', 'metas')} e ${contar(apoios, 'apoio', 'apoios')}.`,
     nesteAparelho: 'Neste aparelho',
     vaiSair: 'Este diário sai para dar lugar ao da cópia. Os dois não se juntam.',

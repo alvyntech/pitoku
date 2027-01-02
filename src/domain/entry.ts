@@ -1,124 +1,128 @@
-import { conferirData, type Data } from './date'
-import { DadosInvalidos } from './invalid-data'
-import { textoOuNulo } from './text'
+import { checkDate, type IsoDate } from './date'
+import { InvalidDataError } from './invalid-data'
+import { textOrNull } from './text'
 
 // Os valores abaixo ficam no banco e na cópia. Não mudam depois de publicados. O nome que aparece
 // na tela vem dos textos e da localidade.
 
-export const TIPOS_DE_REGISTRO = [
-  'dia_completo',
-  'dia_encurtado',
-  'ficar_em_casa',
-  'incidente',
-  'conversa',
-  'funcionou',
+export const ENTRY_TYPES = [
+  'full_day',
+  'short_day',
+  'stay_home',
+  'incident',
+  'chat',
+  'worked',
 ] as const
-export type TipoDeRegistro = (typeof TIPOS_DE_REGISTRO)[number]
+export type EntryType = (typeof ENTRY_TYPES)[number]
 
 /** Quem participou. É uma lista fechada, para nunca receber o nome de uma pessoa. */
-export const PAPEIS = [
-  'professor',
-  'professor_especializado',
-  'profissional_de_apoio',
-  'direcao',
-  'coordenacao',
-  'secretaria',
-  'colega_a',
-  'outro',
+export const ROLES = [
+  'teacher',
+  'specialist_teacher',
+  'support_staff',
+  'principal',
+  'coordinator',
+  'front_office',
+  'classmate_a',
+  'other',
 ] as const
-export type Papel = (typeof PAPEIS)[number]
+export type Role = (typeof ROLES)[number]
 
-export const MEIOS = ['whatsapp', 'email', 'ligacao', 'bilhete', 'reuniao', 'pessoalmente'] as const
-export type Meio = (typeof MEIOS)[number]
+export const CHANNELS = [
+  'whatsapp',
+  'email',
+  'phone_call',
+  'written_note',
+  'meeting',
+  'in_person',
+] as const
+export type Channel = (typeof CHANNELS)[number]
 
-export type DadosDoRegistro = {
-  tipo: TipoDeRegistro
-  data: Data
-  nota: string | null
-  papel: Papel | null
-  meio: Meio | null
-  horasFora: number | null
-  aguardandoResposta: boolean
+export type EntryData = {
+  type: EntryType
+  date: IsoDate
+  note: string | null
+  role: Role | null
+  channel: Channel | null
+  hoursOut: number | null
+  waiting: boolean
   /** O dia em que a escola respondeu à conversa, informado pela família. */
-  respondidaEm: Data | null
-  apoioId: string | null
+  repliedOn: IsoDate | null
+  supportId: string | null
 }
 
-export type Registro = DadosDoRegistro & {
+export type Entry = EntryData & {
   id: string
-  perfilId: string
+  profileId: string
   /** O instante em que foi guardado, em ISO 8601 e UTC. */
-  criadoEm: string
+  createdAt: string
 }
 
 /** Como o registro estava antes de uma edição. */
-export type VersaoDoRegistro = {
+export type EntryVersion = {
   id: string
   /** O instante da edição que substituiu esta versão, em ISO 8601 e UTC. */
-  alteradoEm: string
-  dados: DadosDoRegistro
+  changedAt: string
+  data: EntryData
 }
 
 /** O tipo vem do botão tocado. A data é o único campo que a família precisa preencher. */
-export type NovoRegistro = Pick<DadosDoRegistro, 'tipo' | 'data'> & Partial<DadosDoRegistro>
+export type NewEntry = Pick<EntryData, 'type' | 'date'> & Partial<EntryData>
 
-type CampoDoTipo = Exclude<keyof DadosDoRegistro, 'tipo' | 'data' | 'nota'>
+type TypeField = Exclude<keyof EntryData, 'type' | 'date' | 'note'>
 
 /** O que cada tipo aceita, além da data e da nota. */
-export const CAMPOS_DO_TIPO: Record<TipoDeRegistro, readonly CampoDoTipo[]> = {
-  dia_completo: [],
-  dia_encurtado: ['horasFora', 'papel'],
-  ficar_em_casa: ['papel'],
-  incidente: ['papel'],
-  conversa: ['papel', 'meio', 'aguardandoResposta', 'respondidaEm'],
-  funcionou: ['apoioId'],
+export const FIELDS_BY_TYPE: Record<EntryType, readonly TypeField[]> = {
+  full_day: [],
+  short_day: ['hoursOut', 'role'],
+  stay_home: ['role'],
+  incident: ['role'],
+  chat: ['role', 'channel', 'waiting', 'repliedOn'],
+  worked: ['supportId'],
 }
 
-function daLista<T extends string>(valor: T | null, lista: readonly T[], campo: string): T | null {
-  if (valor !== null && !lista.includes(valor)) throw new DadosInvalidos(campo)
-  return valor
+function oneOf<T extends string>(value: T | null, list: readonly T[], field: string): T | null {
+  if (value !== null && !list.includes(value)) throw new InvalidDataError(field)
+  return value
 }
 
 /**
  * Confere e completa os dados antes de guardar. Um campo que não é do tipo fica vazio: ao trocar uma
  * conversa por um incidente, o meio sai do registro e continua na versão anterior.
  */
-export function prepararRegistro(dados: NovoRegistro): DadosDoRegistro {
-  const { tipo } = dados
-  if (!TIPOS_DE_REGISTRO.includes(tipo)) throw new DadosInvalidos('tipo')
+export function prepareEntry(data: NewEntry): EntryData {
+  const { type } = data
+  if (!ENTRY_TYPES.includes(type)) throw new InvalidDataError('type')
 
-  const campo = <C extends CampoDoTipo>(nome: C) =>
-    CAMPOS_DO_TIPO[tipo].includes(nome) ? (dados[nome] ?? null) : null
+  const field = <C extends TypeField>(name: C) =>
+    FIELDS_BY_TYPE[type].includes(name) ? (data[name] ?? null) : null
 
-  const horasFora = campo('horasFora')
-  if (horasFora !== null && !(horasFora >= 0 && horasFora <= 24)) {
-    throw new DadosInvalidos('horasFora')
+  const hoursOut = field('hoursOut')
+  if (hoursOut !== null && !(hoursOut >= 0 && hoursOut <= 24)) {
+    throw new InvalidDataError('hoursOut')
   }
-  const aguardandoResposta = campo('aguardandoResposta') ?? false
-  const respondidaEm = aguardandoResposta ? null : campo('respondidaEm')
+  const waiting = field('waiting') ?? false
+  const repliedOn = waiting ? null : field('repliedOn')
 
   return {
-    tipo,
-    data: conferirData(dados.data),
-    nota: textoOuNulo(dados.nota),
-    papel: daLista(campo('papel'), PAPEIS, 'papel'),
-    meio: daLista(campo('meio'), MEIOS, 'meio'),
-    horasFora,
-    aguardandoResposta,
-    respondidaEm: respondidaEm === null ? null : conferirData(respondidaEm, 'respondidaEm'),
-    apoioId: campo('apoioId'),
+    type,
+    date: checkDate(data.date),
+    note: textOrNull(data.note),
+    role: oneOf(field('role'), ROLES, 'role'),
+    channel: oneOf(field('channel'), CHANNELS, 'channel'),
+    hoursOut,
+    waiting,
+    repliedOn: repliedOn === null ? null : checkDate(repliedOn, 'repliedOn'),
+    supportId: field('supportId'),
   }
 }
 
 /** Informar só o dia da resposta já basta para a conversa deixar de aguardar. */
-export function mudarRegistro(
-  antes: DadosDoRegistro,
-  mudancas: Partial<DadosDoRegistro>,
-): DadosDoRegistro {
-  const respondida = mudancas.respondidaEm != null ? { aguardandoResposta: false } : {}
-  return prepararRegistro({ ...antes, ...respondida, ...mudancas })
+export function changeEntry(before: EntryData, changes: Partial<EntryData>): EntryData {
+  const replied = changes.repliedOn != null ? { waiting: false } : {}
+  return prepareEntry({ ...before, ...replied, ...changes })
 }
 
-export function mesmosDados(a: DadosDoRegistro, b: DadosDoRegistro): boolean {
-  return (Object.keys(a) as (keyof DadosDoRegistro)[]).every((campo) => a[campo] === b[campo])
+export function sameData(a: EntryData, b: EntryData): boolean {
+  return (Object.keys(a) as (keyof EntryData)[]).every((field) => a[field] === b[field])
 }

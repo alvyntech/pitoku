@@ -1,5 +1,5 @@
 import type { Repositorios } from '@/data/repositorios'
-import { temAlgoEscrito, temConteudo, type Rascunho } from '@/domain/draft'
+import { hasAnyText, hasContent, type Draft } from '@/domain/draft'
 
 /**
  * Guarda o rascunho a cada mudança, porque o sistema pode fechar o app sem avisar, como em uma
@@ -7,18 +7,18 @@ import { temAlgoEscrito, temConteudo, type Rascunho } from '@/domain/draft'
  */
 export function criarGravador(rascunhos: Repositorios['rascunhos'], perfilId: string) {
   /** O que está na tela. Nulo quando não há nada a apagar ao sair. */
-  let atual: Rascunho | null = null
-  let pendente: Rascunho | null = null
+  let atual: Draft | null = null
+  let pendente: Draft | null = null
   let gravando = false
 
   async function gravar() {
     if (gravando) return
     gravando = true
     while (pendente) {
-      const rascunho: Rascunho = pendente
+      const rascunho: Draft = pendente
       pendente = null
       try {
-        await (temAlgoEscrito(rascunho)
+        await (hasAnyText(rascunho)
           ? rascunhos.guardar(perfilId, rascunho)
           : rascunhos.apagar(perfilId))
       } catch {
@@ -30,10 +30,10 @@ export function criarGravador(rascunhos: Repositorios['rascunhos'], perfilId: st
 
   return {
     /** O rascunho veio do banco: não há o que gravar. */
-    recuperar(rascunho: Rascunho) {
+    recuperar(rascunho: Draft) {
       atual = rascunho
     },
-    guardar(rascunho: Rascunho) {
+    guardar(rascunho: Draft) {
       atual = rascunho
       pendente = rascunho
       void gravar()
@@ -48,7 +48,7 @@ export function criarGravador(rascunhos: Repositorios['rascunhos'], perfilId: st
      * voltam depois como um rascunho que a pessoa não reconhece.
      */
     fechar() {
-      if (!atual || temConteudo(atual)) return
+      if (!atual || hasContent(atual)) return
       pendente = null
       // Se falhar, o rascunho aparece na próxima vez, e a pessoa pode descartar.
       void rascunhos.apagar(perfilId).catch(() => undefined)

@@ -4,9 +4,9 @@ import { useState } from 'react'
 import { Botao } from '@/design-system/Botao'
 import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
-import { dataDe } from '@/domain/date'
-import { edicaoDoRegistro, edicaoMudou } from '@/domain/entry-edit'
-import type { TipoDeRegistro } from '@/domain/entry'
+import { dateOf } from '@/domain/date'
+import { editFromEntry, editChanged } from '@/domain/entry-edit'
+import type { EntryType } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
 import { useConfirmarSaida } from '@/features/navegacao/useConfirmarSaida'
@@ -19,17 +19,17 @@ import { useEdicao } from './useEdicao'
 export function TelaEditarRegistro() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
-  const { registro: textos, diario } = useTextos()
-  const [hoje] = useState(() => dataDe(new Date()))
+  const { entry: textos, diario } = useTextos()
+  const [hoje] = useState(() => dateOf(new Date()))
   const [trocando, setTrocando] = useState(false)
   const { estado, naoLeu, problema, guardando, ...acoes } = useEdicao(id)
   const aberto = estado?.original ? estado : null
   const liberarSaida = useConfirmarSaida(
-    aberto !== null && edicaoMudou(edicaoDoRegistro(aberto.original), aberto.edicao),
+    aberto !== null && editChanged(editFromEntry(aberto.original), aberto.edicao),
   )
 
-  const escolher = (tipo: TipoDeRegistro) => {
-    acoes.mudar({ tipo })
+  const escolher = (tipo: EntryType) => {
+    acoes.mudar({ type: tipo })
     setTrocando(false)
   }
 

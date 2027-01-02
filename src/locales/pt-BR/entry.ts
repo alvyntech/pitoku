@@ -1,71 +1,71 @@
-import type { Termos } from '@/domain/region'
-import type { Meio, Papel, TipoDeRegistro } from '@/domain/entry'
+import type { Terms } from '@/domain/region'
+import type { Channel, Role, EntryType } from '@/domain/entry'
 
-/** `nome` cabe no botão, `titulo` abre o registro e `quando` explica o tipo. */
-const tipos: Record<TipoDeRegistro, { nome: string; titulo: string; quando: string }> = {
-  dia_completo: {
+/** `name` cabe no botão, `title` abre o registro e `quando` explica o tipo. */
+const tipos: Record<EntryType, { nome: string; title: string; quando: string }> = {
+  full_day: {
     nome: 'Dia completo',
-    titulo: 'Dia completo',
+    title: 'Dia completo',
     quando: 'Ficou na escola durante todo o período.',
   },
-  dia_encurtado: {
+  short_day: {
     nome: 'Dia encurtado',
-    titulo: 'Dia encurtado',
+    title: 'Dia encurtado',
     quando: 'Entrou mais tarde ou saiu antes do horário.',
   },
-  ficar_em_casa: {
+  stay_home: {
     nome: 'Ficar em casa',
-    titulo: 'Pedido para ficar em casa',
+    title: 'Pedido para ficar em casa',
     quando: 'A escola pediu que ficasse em casa.',
   },
-  incidente: {
+  incident: {
     nome: 'Incidente',
-    titulo: 'Incidente',
+    title: 'Incidente',
     quando: 'Um fato que você quer lembrar.',
   },
-  conversa: {
+  chat: {
     nome: 'Conversa',
-    titulo: 'Conversa com a escola',
+    title: 'Conversa com a escola',
     quando: 'Uma troca com a equipe escolar.',
   },
-  funcionou: {
+  worked: {
     nome: 'Funcionou',
-    titulo: 'Algo que funcionou',
+    title: 'Algo que funcionou',
     quando: 'Um apoio ou uma situação que ajudou.',
   },
 }
 
 /** A pergunta do texto livre. Descreve um fato, sem pedir conclusão. */
-const perguntas: Record<TipoDeRegistro, string> = {
-  dia_completo: 'Observação',
-  dia_encurtado: 'Observação',
-  ficar_em_casa: 'Motivo informado pela escola',
-  incidente: 'O que aconteceu?',
-  conversa: 'O que vocês conversaram?',
-  funcionou: 'O que ajudou?',
+const perguntas: Record<EntryType, string> = {
+  full_day: 'Observação',
+  short_day: 'Observação',
+  stay_home: 'Motivo informado pela escola',
+  incident: 'O que aconteceu?',
+  chat: 'O que vocês conversaram?',
+  worked: 'O que ajudou?',
 }
 
-const meios: Record<Meio, string> = {
+const meios: Record<Channel, string> = {
   whatsapp: 'WhatsApp',
   email: 'E-mail',
-  ligacao: 'Ligação',
-  bilhete: 'Bilhete',
-  reuniao: 'Reunião',
-  pessoalmente: 'Pessoalmente',
+  phone_call: 'Ligação',
+  written_note: 'Bilhete',
+  meeting: 'Reunião',
+  in_person: 'Pessoalmente',
 }
 
-const papeis = (termos: Termos): Record<Papel, string> => ({
-  professor: 'Professor(a)',
-  professor_especializado: termos.professorEspecializado,
-  profissional_de_apoio: termos.profissionalDeApoio,
-  direcao: 'Direção',
-  coordenacao: 'Coordenação',
-  secretaria: 'Secretaria',
-  colega_a: 'Colega A',
-  outro: 'Outro',
+const papeis = (termos: Terms): Record<Role, string> => ({
+  teacher: 'Professor(a)',
+  specialist_teacher: termos.specialistTeacher,
+  support_staff: termos.supportStaff,
+  principal: 'Direção',
+  coordinator: 'Coordenação',
+  front_office: 'Secretaria',
+  classmate_a: 'Colega A',
+  other: 'Outro',
 })
 
-export const registro = (termos: Termos) => ({
+export const registro = (termos: Terms) => ({
   titulo: 'Novo registro',
   escolhaUmaOpcao: 'Escolha uma opção',
   escolhaOTipo: 'O que você quer guardar?',
@@ -82,11 +82,11 @@ export const registro = (termos: Termos) => ({
   naoInformado: 'Não informado',
   resposta: 'Resposta da escola',
   perguntas,
-  papeis: papeis(termos),
-  meios,
+  roles: papeis(termos),
+  channels: meios,
   exemplo: 'Uma frase já basta.',
   lembreteDeNomes: 'Use funções, como “direção” ou “colega A”. Evite nomes de outras crianças.',
-  aguardando: 'Aguardando resposta',
+  waiting: 'Aguardando resposta',
   guardar: 'Guardar no diário',
   guardando: 'Guardando…',
   naoGuardou: 'Não foi possível guardar agora. O que você escreveu continua aqui. Tente de novo.',
@@ -110,5 +110,5 @@ export const registro = (termos: Termos) => ({
     ficar: 'Continuar este',
     sair: 'Começar outro',
   },
-  tipos,
+  types: tipos,
 })

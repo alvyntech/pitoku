@@ -7,18 +7,18 @@ import { Icone } from '@/design-system/Icone'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO, RAIO, TOQUE_MINIMO } from '@/design-system/tokens'
 import { useCores } from '@/design-system/useCores'
-import type { Data } from '@/domain/date'
-import type { Registro } from '@/domain/entry'
-import { trecho } from '@/domain/text'
+import type { IsoDate } from '@/domain/date'
+import type { Entry } from '@/domain/entry'
+import { excerpt } from '@/domain/text'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { DesenhoDoTipo } from './DesenhoDoTipo'
 
 const MAXIMO_DE_LETRAS = 140
 
 type Props = {
-  registro: Registro
+  registro: Entry
   /** Sem ele, a linha não mostra a data. No Diário, ela já está no título do dia. */
-  hoje?: Data
+  hoje?: IsoDate
   aoTocar: () => void
 }
 
@@ -26,7 +26,7 @@ type Props = {
 export function LinhaDoRegistro({ registro, hoje, aoTocar }: Props) {
   const cores = useCores()
   const textos = useTextos()
-  const { tipo, data, nota, aguardandoResposta } = registro
+  const { type: tipo, date: data, note: nota, waiting: aguardandoResposta } = registro
 
   return (
     <Pressable
@@ -41,7 +41,7 @@ export function LinhaDoRegistro({ registro, hoje, aoTocar }: Props) {
       <View style={estilos.conteudo}>
         <View style={estilos.topo}>
           <Texto variante="rotulo" estilo={estilos.titulo}>
-            {textos.registro.tipos[tipo].titulo}
+            {textos.entry.types[tipo].title}
           </Texto>
           {hoje && (
             <Texto variante="apoio" cor="textoSecundario">
@@ -51,11 +51,11 @@ export function LinhaDoRegistro({ registro, hoje, aoTocar }: Props) {
         </View>
         {nota && (
           <Texto variante="apoio" cor="textoSecundario">
-            {trecho(nota, MAXIMO_DE_LETRAS)}
+            {excerpt(nota, MAXIMO_DE_LETRAS)}
           </Texto>
         )}
         {aguardandoResposta && (
-          <Etiqueta tom="aguardando" icone={Clock3} texto={textos.registro.aguardando} />
+          <Etiqueta tom="aguardando" icone={Clock3} texto={textos.entry.waiting} />
         )}
       </View>
       <Icone desenho={ChevronRight} cor="contorno" />

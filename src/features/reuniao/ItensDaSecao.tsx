@@ -7,18 +7,18 @@ import { Etiqueta } from '@/design-system/Etiqueta'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
 import { useCores } from '@/design-system/useCores'
-import type { ItemAjustado, ResumoAjustado } from '@/domain/summary-adjustments'
-import type { SecaoDaPagina } from '@/domain/summary-page'
+import type { AdjustedItem, AdjustedSummary } from '@/domain/summary-adjustments'
+import type { PageSection } from '@/domain/summary-page'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** Um período longo pode ter centenas de itens. */
 const POR_VEZ = 10
 
 type Props = {
-  secao: ResumoAjustado['secoes'][number]
+  secao: AdjustedSummary['sections'][number]
   /** A mesma seção na folha. Não existe quando todos os itens foram escondidos. */
-  naPagina: SecaoDaPagina | undefined
-  aoEditar: (item: ItemAjustado) => void
+  naPagina: PageSection | undefined
+  aoEditar: (item: AdjustedItem) => void
   aoEsconder: (id: string) => void
   aoMostrar: (id: string) => void
   aoVoltarAoOriginal: (id: string) => void
@@ -35,7 +35,7 @@ export function ItensDaSecao({
   const { reuniao } = useTextos()
   const cores = useCores()
   const [quantos, setQuantos] = useState(0)
-  const { titulo, itens } = secao
+  const { title: titulo, items: itens } = secao
   const textos = reuniao.itens
 
   return (
@@ -45,17 +45,17 @@ export function ItensDaSecao({
       </Texto>
       <Texto cor="textoSecundario">{textos.quantos(itens.length)}</Texto>
       {itens.slice(0, quantos).map((item) => {
-        const { id, texto, pergunta, escondido, edicao } = item
-        const daFolha = naPagina?.itens.find((outro) => outro.id === id)
+        const { id, text: texto, question: pergunta, hidden: escondido, edit: edicao } = item
+        const daFolha = naPagina?.items.find((outro) => outro.id === id)
         return (
           <View key={id} style={[estilos.item, { borderColor: cores.linha }]}>
             <Texto cor={escondido ? 'textoSecundario' : 'texto'}>{texto}</Texto>
             {pergunta !== null && <Texto cor="textoSecundario">{pergunta}</Texto>}
             {escondido && <Etiqueta texto={textos.escondido} />}
-            {edicao === 'em_uso' && <Etiqueta texto={textos.editado} />}
-            {edicao === 'antiga' && <Etiqueta tom="aguardando" texto={textos.antiga} />}
+            {edicao === 'in_use' && <Etiqueta texto={textos.editado} />}
+            {edicao === 'stale' && <Etiqueta tom="aguardando" texto={textos.antiga} />}
             {!escondido && !daFolha && <Etiqueta texto={textos.foraDaPagina} />}
-            {!escondido && daFolha?.emParte && <Etiqueta texto={textos.emParte} />}
+            {!escondido && daFolha?.truncated && <Etiqueta texto={textos.emParte} />}
             <View style={estilos.acoes}>
               {escondido ? (
                 <Botao
@@ -80,7 +80,7 @@ export function ItensDaSecao({
                   />
                 </>
               )}
-              {edicao === 'em_uso' && (
+              {edicao === 'in_use' && (
                 <Botao
                   tipo="texto"
                   rotulo={textos.voltarAoOriginal}
@@ -88,7 +88,7 @@ export function ItensDaSecao({
                   aoTocar={() => aoVoltarAoOriginal(id)}
                 />
               )}
-              {edicao === 'antiga' && (
+              {edicao === 'stale' && (
                 <Botao
                   tipo="texto"
                   rotulo={textos.conferido}

@@ -1,17 +1,17 @@
-import { somarDias, type Data } from './date'
+import { addDays, type IsoDate } from './date'
 
 /** Os dois dias entram no período. */
-export type Periodo = { inicio: Data; fim: Data }
+export type Period = { start: IsoDate; end: IsoDate }
 
-export const PERIODOS_PRONTOS = ['quatro_semanas', 'doze_semanas', 'este_ano'] as const
-export type PeriodoPronto = (typeof PERIODOS_PRONTOS)[number]
+export const PERIOD_PRESETS = ['four_weeks', 'twelve_weeks', 'this_year'] as const
+export type PeriodPreset = (typeof PERIOD_PRESETS)[number]
 
 /** Todos acabam hoje e contam o dia de hoje. */
-export function periodoPronto(qual: PeriodoPronto, hoje: Data): Periodo {
-  const inicios: Record<PeriodoPronto, Data> = {
-    quatro_semanas: somarDias(hoje, -27),
-    doze_semanas: somarDias(hoje, -83),
-    este_ano: `${hoje.slice(0, 4)}-01-01`,
+export function presetPeriod(which: PeriodPreset, today: IsoDate): Period {
+  const starts: Record<PeriodPreset, IsoDate> = {
+    four_weeks: addDays(today, -27),
+    twelve_weeks: addDays(today, -83),
+    this_year: `${today.slice(0, 4)}-01-01`,
   }
-  return { inicio: inicios[qual], fim: hoje }
+  return { start: starts[which], end: today }
 }

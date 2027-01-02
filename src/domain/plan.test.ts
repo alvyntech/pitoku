@@ -1,32 +1,32 @@
 import { expect, it } from 'vitest'
 
-import { metaEmAberto, perguntaDaMeta, prepararApoio, prepararMeta } from './plan'
+import { isOpenGoal, goalQuestion, prepareSupport, prepareGoal } from './plan'
 
-it.each([undefined, null, '', '   '])('uma meta com critério %j fica em aberto', (criterio) => {
-  const meta = prepararMeta({ texto: 'Participar das conversas em grupo', criterio })
-  expect(meta.criterio).toBeNull()
-  expect(metaEmAberto(meta)).toBe(true)
+it.each([undefined, null, '', '   '])('a goal with criterion %j is open', (criterion) => {
+  const goal = prepareGoal({ text: 'Participar das conversas em grupo', criterion })
+  expect(goal.criterion).toBeNull()
+  expect(isOpenGoal(goal)).toBe(true)
 })
 
-it('uma meta com critério não fica em aberto', () => {
-  const meta = prepararMeta({ texto: 'Começar a tarefa', criterio: ' Em 3 de 5 atividades ' })
-  expect(meta.criterio).toBe('Em 3 de 5 atividades')
-  expect(metaEmAberto(meta)).toBe(false)
+it('a goal with a criterion is not open', () => {
+  const goal = prepareGoal({ text: 'Começar a tarefa', criterion: ' Em 3 de 5 atividades ' })
+  expect(goal.criterion).toBe('Em 3 de 5 atividades')
+  expect(isOpenGoal(goal)).toBe(false)
 })
 
 it.each([
-  { criterio: null, arquivada: false, esperada: 'Como saber?' },
-  { criterio: 'Em 3 de 5 atividades', arquivada: false, esperada: null },
-  { criterio: null, arquivada: true, esperada: null },
-  { criterio: 'Em 3 de 5 atividades', arquivada: true, esperada: null },
+  { criterion: null, archived: false, expected: 'Como saber?' },
+  { criterion: 'Em 3 de 5 atividades', archived: false, expected: null },
+  { criterion: null, archived: true, expected: null },
+  { criterion: 'Em 3 de 5 atividades', archived: true, expected: null },
 ])(
-  'com critério $criterio e arquivada $arquivada, a pergunta é $esperada',
-  ({ esperada, ...meta }) => {
-    expect(perguntaDaMeta(meta, 'Como saber?')).toBe(esperada)
+  'with criterion $criterion and archived $archived, the question is $expected',
+  ({ expected, ...goal }) => {
+    expect(goalQuestion(goal, 'Como saber?')).toBe(expected)
   },
 )
 
-it('meta e apoio precisam de uma frase', () => {
-  expect(() => prepararMeta({ texto: ' ' })).toThrow('Dados inválidos: texto')
-  expect(() => prepararApoio({ texto: ' ' })).toThrow('Dados inválidos: texto')
+it('goal and support need a sentence', () => {
+  expect(() => prepareGoal({ text: ' ' })).toThrow('Dados inválidos: text')
+  expect(() => prepareSupport({ text: ' ' })).toThrow('Dados inválidos: text')
 })

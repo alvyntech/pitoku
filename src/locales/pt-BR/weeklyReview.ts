@@ -1,4 +1,4 @@
-import type { Resposta } from '@/domain/plan'
+import type { Answer } from '@/domain/plan'
 
 export const semana = () => ({
   titulo: 'Apoios da semana',
@@ -10,12 +10,12 @@ export const semana = () => ({
   voltarParaEsta: 'Voltar para esta semana',
   pergunta: 'Quais apoios aconteceram na escola?',
   ajuda: 'Marque o que souber. Cada resposta é guardada ao tocar, e dá para mudar depois.',
-  respostas: {
-    sim: 'Sim',
-    parte: 'Em parte',
-    nao: 'Não',
-    nao_sei: 'Não sei',
-  } satisfies Record<Resposta, string>,
+  answers: {
+    yes: 'Sim',
+    partly: 'Em parte',
+    no: 'Não',
+    not_sure: 'Não sei',
+  } satisfies Record<Answer, string>,
   naoRespondido: 'Sem resposta',
   naoRespondida: 'Não respondida',
   tirarResposta: 'Tirar resposta',

@@ -12,14 +12,14 @@ import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
 import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
-import { CopiaInvalida, type FalhaDaCopia, type ResumoDoDiario } from '@/domain/backup'
-import { dataDe } from '@/domain/date'
+import { InvalidBackupError, type BackupFailure, type DiarySummary } from '@/domain/backup'
+import { dateOf } from '@/domain/date'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { escolherArquivo } from './arquivos'
 import { CampoDeSenha } from './CampoDeSenha'
 
-/** O que está no aparelho. Nulo se ainda não há diário, e `nao-abre` se há um que o app não consegue ler. */
-type DiarioAtual = ResumoDoDiario | 'nao-abre' | null
+/** O que está no aparelho. Nulo se ainda não há diário, e `wont-open` se há um que o app não consegue ler. */
+type DiarioAtual = DiarySummary | 'nao-abre' | null
 
 type Etapa =
   | { tipo: 'arquivo' }
@@ -43,7 +43,7 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
   const [senha, setSenha] = useState('')
   const [visivel, setVisivel] = useState(false)
   const [ocupado, setOcupado] = useState(false)
-  const [erro, setErro] = useState<FalhaDaCopia | 'nao-leu' | 'nao-trocou' | null>(null)
+  const [erro, setErro] = useState<BackupFailure | 'nao-leu' | 'nao-trocou' | null>(null)
   useAnuncioNoIOS(etapa.tipo === 'conferir' ? trazer.conferir : undefined)
 
   async function tentar(semMotivo: 'nao-leu' | 'nao-trocou', acao: () => Promise<void>) {
@@ -52,7 +52,7 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
     try {
       await acao()
     } catch (motivo) {
-      setErro(motivo instanceof CopiaInvalida ? motivo.falha : semMotivo)
+      setErro(motivo instanceof InvalidBackupError ? motivo.failure : semMotivo)
     }
     setOcupado(false)
   }
@@ -76,10 +76,10 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
 
   const trocar = (diario: DiarioConferido) => tentar('nao-trocou', () => aoTrocar(diario))
 
-  function confirmarTroca(diario: DiarioConferido, sai: ResumoDoDiario | 'nao-abre') {
+  function confirmarTroca(diario: DiarioConferido, sai: DiarySummary | 'nao-abre') {
     Alert.alert(
       trazer.confirmar.titulo,
-      sai === 'nao-abre' ? trazer.confirmar.semAbrir : trazer.confirmar.mensagem(sai.apelido),
+      sai === 'nao-abre' ? trazer.confirmar.semAbrir : trazer.confirmar.mensagem(sai.nickname),
       [
         { text: sai === 'nao-abre' ? trazer.naoTrocar : trazer.manter, style: 'cancel' },
         {
@@ -160,7 +160,7 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
           </Texto>
         </View>
         <Texto>
-          {trazer.feitaEm(datas.porExtenso(dataDe(new Date(diario.criadaEm)), dataDe(new Date())))}
+          {trazer.feitaEm(datas.porExtenso(dateOf(new Date(diario.criadaEm)), dateOf(new Date())))}
         </Texto>
         <Texto>{trazer.resumo(diario.resumo)}</Texto>
       </Cartao>

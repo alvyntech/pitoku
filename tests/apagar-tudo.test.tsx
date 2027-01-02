@@ -362,7 +362,7 @@ it.each([
 
 it('leva junto a aparência escolhida, e o app volta a seguir o aparelho na hora', async () => {
   const app = await appComDiario()
-  aparelho.disco.set(APARENCIA, JSON.stringify({ tema: 'escuro', movimento: 'reduzido' }))
+  aparelho.disco.set(APARENCIA, JSON.stringify({ theme: 'dark', motion: 'reduced' }))
   const reaberto = await abrirApp('O diário de Léo')
   expect(sistema.modoFixado).toBe('dark')
   const antiga = chave()
@@ -375,7 +375,7 @@ it('leva junto a aparência escolhida, e o app volta a seguir o aparelho na hora
 
 it('se o app fechar no meio, também esquece a aparência ao terminar', async () => {
   const app = await appComDiario()
-  aparelho.disco.set(APARENCIA, JSON.stringify({ tema: 'escuro', movimento: 'reduzido' }))
+  aparelho.disco.set(APARENCIA, JSON.stringify({ theme: 'dark', motion: 'reduced' }))
   aparelho.presos.add(BANCO)
   aparelho.presos.add(APARENCIA)
   await confirmar(app)
@@ -472,8 +472,8 @@ describe('quando o diário não abre', () => {
       novoId: () => `bia-${++id}`,
       agora: () => new Date(2026, 2, 10, 15),
     })
-    const perfil = await perfis.criar({ apelido: 'Bia', anoEscolar: 8, localidade: 'br' })
-    await registros.criar(perfil.id, { tipo: 'funcionou', data: '2026-03-09', nota: 'A pausa.' })
+    const perfil = await perfis.criar({ nickname: 'Bia', grade: 8, region: 'br' })
+    await registros.criar(perfil.id, { type: 'worked', date: '2026-03-09', note: 'A pausa.' })
     return criarCopia(conexao, SENHA, new Date(2026, 2, 10, 15))
   }
 

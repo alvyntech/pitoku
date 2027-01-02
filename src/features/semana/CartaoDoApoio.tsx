@@ -6,21 +6,26 @@ import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
 import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO, TOQUE_MINIMO } from '@/design-system/tokens'
-import { RESPOSTAS, type Resposta } from '@/domain/plan'
-import type { ItemDaRevisao } from '@/domain/review'
+import { ANSWERS, type Answer } from '@/domain/plan'
+import type { ReviewItem } from '@/domain/review'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
-type Props = ItemDaRevisao & {
+type Props = ReviewItem & {
   naoGuardou: boolean
   /** Nulo tira a resposta. */
-  aoResponder: (resposta: Resposta | null) => void
+  aoResponder: (resposta: Answer | null) => void
 }
 
-export function CartaoDoApoio({ apoio, resposta, naoGuardou, aoResponder }: Props) {
-  const { semana: textos } = useTextos()
+export function CartaoDoApoio({
+  support: apoio,
+  answer: resposta,
+  naoGuardou,
+  aoResponder,
+}: Props) {
+  const { weeklyReview: textos } = useTextos()
 
   // Sem resposta, um arquivado sairia da semana na hora, sem volta pela tela. Ele só pode ser corrigido.
-  const situacao = apoio.arquivado
+  const situacao = apoio.archived
     ? textos.arquivado
     : resposta === null
       ? textos.naoRespondido
@@ -29,8 +34,8 @@ export function CartaoDoApoio({ apoio, resposta, naoGuardou, aoResponder }: Prop
   return (
     <Cartao>
       <ListaDeOpcoes
-        rotulo={apoio.texto}
-        opcoes={RESPOSTAS.map((valor) => ({ valor, rotulo: textos.respostas[valor] }))}
+        rotulo={apoio.text}
+        opcoes={ANSWERS.map((valor) => ({ valor, rotulo: textos.answers[valor] }))}
         escolhida={resposta}
         aoEscolher={aoResponder}
       />
@@ -41,7 +46,7 @@ export function CartaoDoApoio({ apoio, resposta, naoGuardou, aoResponder }: Prop
           <Botao
             tipo="texto"
             rotulo={textos.tirarResposta}
-            nomeAcessivel={textos.nomeDeTirarResposta(apoio.texto)}
+            nomeAcessivel={textos.nomeDeTirarResposta(apoio.text)}
             aoTocar={() => aoResponder(null)}
           />
         ) : (

@@ -2,28 +2,33 @@ import { StyleSheet, View } from 'react-native'
 
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
-import type { Data } from '@/domain/date'
-import { escreverHoras } from '@/domain/draft'
-import type { DadosDoRegistro } from '@/domain/entry'
+import type { IsoDate } from '@/domain/date'
+import { formatHours } from '@/domain/draft'
+import type { EntryData } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
-type Props = { dados: DadosDoRegistro; apoio: string | null; hoje: Data }
+type Props = { dados: EntryData; apoio: string | null; hoje: IsoDate }
 
 /** O que foi informado em um registro, ou em uma versão anterior dele. */
 export function Fatos({ dados, apoio, hoje }: Props) {
-  const { diario, registro: textos, datas } = useTextos()
-  const { tipo, data, nota, papel, meio, horasFora, respondidaEm } = dados
-  const porExtenso = (dia: Data) => diario.dia(datas.porExtenso(dia, hoje))
+  const { diario, entry: textos, datas } = useTextos()
+  const {
+    type: tipo,
+    date: data,
+    note: nota,
+    role: papel,
+    channel: meio,
+    hoursOut: horasFora,
+    repliedOn: respondidaEm,
+  } = dados
+  const porExtenso = (dia: IsoDate) => diario.dia(datas.porExtenso(dia, hoje))
 
   const fatos: [rotulo: string, valor: string | null][] = [
     [diario.registro.data, porExtenso(data)],
-    [textos.horasFora, horasFora === null ? null : escreverHoras(horasFora)],
-    [textos.meio, meio && textos.meios[meio]],
+    [textos.horasFora, horasFora === null ? null : formatHours(horasFora)],
+    [textos.meio, meio && textos.channels[meio]],
     [textos.apoio, apoio],
-    [
-      tipo === 'ficar_em_casa' ? textos.quemPediu : textos.quemParticipou,
-      papel && textos.papeis[papel],
-    ],
+    [tipo === 'stay_home' ? textos.quemPediu : textos.quemParticipou, papel && textos.roles[papel]],
     [textos.perguntas[tipo], nota],
     [diario.registro.respondidaEm, respondidaEm && porExtenso(respondidaEm)],
   ]

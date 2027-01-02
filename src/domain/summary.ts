@@ -1,291 +1,286 @@
-import { conferirData, dataDe, type Data } from './date'
-import { DadosInvalidos } from './invalid-data'
-import { emUmaLinha } from './lines'
+import { checkDate, dateOf, type IsoDate } from './date'
+import { InvalidDataError } from './invalid-data'
+import { toSingleLine } from './lines'
 import {
-  metaEmAberto,
-  perguntaDaMeta,
-  RESPOSTAS,
-  type Apoio,
-  type Meta,
-  type Resposta,
-  type RevisaoSemanal,
+  isOpenGoal,
+  goalQuestion,
+  ANSWERS,
+  type Support,
+  type Goal,
+  type Answer,
+  type WeeklyReview,
 } from './plan'
-import type { Meio, Papel, Registro, TipoDeRegistro } from './entry'
-import { fimDaSemana } from './review'
+import type { Channel, Role, Entry, EntryType } from './entry'
+import { endOfWeek } from './review'
 
-// O resumo é montado uma vez, em `montarResumo`. O texto completo sai dele por `textoDoResumo`. A
-// prévia e o PDF saem da mesma página, por `paginarResumo`. Aqui só se organiza e se conta o que a
+// O resumo é montado uma vez, em `buildSummary`. O texto completo sai dele por `summaryText`. A
+// prévia e o PDF saem da mesma página, por `paginateSummary`. Aqui só se organiza e se conta o que a
 // família escreveu, sem comparar, classificar nem concluir (ADR 0003).
 
 /** A ordem do documento. “O que funcionou” abre sempre e não pode ser desligada. */
-export const SECOES_DO_RESUMO = [
-  'funcionou',
-  'dias',
-  'incidentes',
-  'conversas',
-  'apoios',
-  'metas',
+export const SUMMARY_SECTIONS = [
+  'worked',
+  'days',
+  'incidents',
+  'chats',
+  'supports',
+  'goals',
 ] as const
-export type SecaoDoResumoId = (typeof SECOES_DO_RESUMO)[number]
-export type SecaoOpcional = Exclude<SecaoDoResumoId, 'funcionou'>
+export type SummarySectionId = (typeof SUMMARY_SECTIONS)[number]
+export type OptionalSection = Exclude<SummarySectionId, 'worked'>
 
-export type OpcoesDoResumo = {
+export type SummaryOptions = {
   /** Os dois dias entram no período. */
-  inicio: Data
-  fim: Data
+  start: IsoDate
+  end: IsoDate
   /** As que a família deixou ligadas, em qualquer ordem. Sem a lista, entram todas. */
-  secoes?: readonly SecaoOpcional[]
+  sections?: readonly OptionalSection[]
 }
 
-export type DadosDoResumo = {
-  apelido: string
+export type SummaryData = {
+  nickname: string
   /** O nome do ano na localidade, como “8º ano”. */
-  anoEscolar: string
-  registros: readonly Registro[]
+  grade: string
+  entries: readonly Entry[]
   /** Com os arquivados: um apoio que saiu do plano ainda dá nome a um registro. */
-  apoios: readonly Apoio[]
-  metas: readonly Meta[]
-  revisoes: readonly RevisaoSemanal[]
+  supports: readonly Support[]
+  goals: readonly Goal[]
+  reviews: readonly WeeklyReview[]
 }
 
-export type ItemDoResumo = {
-  /** O id do registro, do apoio ou da meta. A linha das contagens usa `contagem`. */
+export type SummaryItem = {
+  /** O id do registro, do apoio ou da meta. A linha das contagens usa `count`. */
   id: string
-  texto: string
+  text: string
   /**
    * O que a linha diz, sem depender de como o período mostra as datas. Um total do período leva junto as
    * datas dele: a mesma contagem em outro período é outro fato. Se mudar, uma edição feita antes fala de
-   * outros fatos (veja `ajustes-do-resumo.ts`).
+   * outros fatos (veja `summary-adjustments.ts`).
    */
-  fatos: string
+  facts: string
   /** A pergunta de uma meta em aberto. Fica em linha própria e nunca é cortada. */
-  pergunta: string | null
+  question: string | null
   /** Entra na página antes dos outros quando não cabe tudo. */
-  prioritario: boolean
+  priority: boolean
 }
 
-export type SecaoDoResumo = {
-  id: SecaoDoResumoId
-  titulo: string
-  itens: ItemDoResumo[]
+export type SummarySection = {
+  id: SummarySectionId
+  title: string
+  items: SummaryItem[]
   /** O que a seção mostra quando não tem itens. */
-  vazio: string
+  empty: string
 }
 
-export type Resumo = {
-  titulo: string
-  subtitulo: string
-  secoes: SecaoDoResumo[]
-  assinatura: string
+export type Summary = {
+  title: string
+  subtitle: string
+  sections: SummarySection[]
+  signature: string
 }
 
 /** O que o resumo usa dos textos da interface. `useTextos()` já tem este formato. */
-export type TextosDoResumo = {
-  resumo: {
-    titulo: string
-    periodo: (inicio: Data, fim: Data) => string
-    dia: (data: Data, comAno: boolean) => string
-    secoes: Record<SecaoDoResumoId, { titulo: string; vazio: string }>
-    diasCompletos: (n: number) => string
-    diasEncurtados: (n: number) => string
-    pedidosParaFicarEmCasa: (n: number) => string
-    horasInformadas: (horas: number) => string
-    horasFora: (horas: number) => string
-    respondidaEm: (dia: string) => string
-    respostaDoApoio: (resposta: string, semanas: number) => string
-    apoioSemResposta: string
-    assinatura: string
+export type SummaryTexts = {
+  summary: {
+    title: string
+    period: (start: IsoDate, end: IsoDate) => string
+    day: (date: IsoDate, withYear: boolean) => string
+    sections: Record<SummarySectionId, { title: string; empty: string }>
+    fullDays: (n: number) => string
+    shortDays: (n: number) => string
+    stayHomeRequests: (n: number) => string
+    reportedHours: (hours: number) => string
+    hoursOut: (hours: number) => string
+    repliedOn: (day: string) => string
+    supportAnswer: (answer: string, weeks: number) => string
+    unansweredSupport: string
+    signature: string
   }
-  registro: {
-    aguardando: string
-    tipos: Record<TipoDeRegistro, { titulo: string }>
-    papeis: Record<Papel, string>
-    meios: Record<Meio, string>
+  entry: {
+    waiting: string
+    types: Record<EntryType, { title: string }>
+    roles: Record<Role, string>
+    channels: Record<Channel, string>
   }
-  semana: { respostas: Record<Resposta, string> }
-  plano: { metas: { pergunta: string } }
+  weeklyReview: { answers: Record<Answer, string> }
+  plan: { goals: { question: string } }
 }
 
-const juntar = (partes: readonly (string | null | undefined | false)[]) =>
-  partes.filter(Boolean).join(' · ')
+const join = (parts: readonly (string | null | undefined | false)[]) =>
+  parts.filter(Boolean).join(' · ')
 
-const item = (id: string, texto: string, outros: Partial<ItemDoResumo> = {}): ItemDoResumo => ({
+const item = (id: string, text: string, others: Partial<SummaryItem> = {}): SummaryItem => ({
   id,
-  texto: emUmaLinha(texto),
-  fatos: emUmaLinha(texto),
-  pergunta: null,
-  prioritario: false,
-  ...outros,
+  text: toSingleLine(text),
+  facts: toSingleLine(text),
+  question: null,
+  priority: false,
+  ...others,
 })
 
 /** Uma linha que soma o período inteiro, como a contagem dos dias e as respostas de um apoio. */
 const total = (
   id: string,
-  texto: string,
-  { inicio, fim }: Pick<OpcoesDoResumo, 'inicio' | 'fim'>,
-  outros: Partial<ItemDoResumo> = {},
-) => item(id, texto, { fatos: emUmaLinha(juntar([inicio, fim, texto])), ...outros })
+  text: string,
+  { start, end }: Pick<SummaryOptions, 'start' | 'end'>,
+  others: Partial<SummaryItem> = {},
+) => item(id, text, { facts: toSingleLine(join([start, end, text])), ...others })
 
-const comparar = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
+const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 /** Do mais recente ao mais antigo, com um desempate que não depende da ordem de chegada. */
-const maisRecente = (a: Registro, b: Registro) =>
-  comparar(b.data, a.data) || comparar(b.criadoEm, a.criadoEm) || comparar(a.id, b.id)
+const latest = (a: Entry, b: Entry) =>
+  compare(b.date, a.date) || compare(b.createdAt, a.createdAt) || compare(a.id, b.id)
 
-export function montarResumo(
-  dados: DadosDoResumo,
-  { inicio, fim, secoes }: OpcoesDoResumo,
-  textos: TextosDoResumo,
-): Resumo {
-  if (conferirData(inicio, 'inicio') > conferirData(fim, 'fim')) throw new DadosInvalidos('periodo')
+export function buildSummary(
+  data: SummaryData,
+  { start, end, sections }: SummaryOptions,
+  texts: SummaryTexts,
+): Summary {
+  if (checkDate(start, 'start') > checkDate(end, 'end')) throw new InvalidDataError('period')
 
-  const { resumo } = textos
-  const doPeriodo = dados.registros
-    .filter(({ data }) => data >= inicio && data <= fim)
-    .sort(maisRecente)
-  const doTipo = (...tipos: TipoDeRegistro[]) =>
-    doPeriodo.filter(({ tipo }) => tipos.includes(tipo))
-  const linha = linhaDoRegistro(dados.apoios, inicio.slice(0, 4) !== fim.slice(0, 4), textos)
+  const { summary } = texts
+  const inPeriod = data.entries.filter(({ date }) => date >= start && date <= end).sort(latest)
+  const ofType = (...types: EntryType[]) => inPeriod.filter(({ type }) => types.includes(type))
+  const line = entryLine(data.supports, start.slice(0, 4) !== end.slice(0, 4), texts)
 
-  const montar: Record<SecaoDoResumoId, () => ItemDoResumo[]> = {
-    funcionou: () => doTipo('funcionou').map((registro) => linha(registro)),
-    dias: () => {
-      const contagem = contarDias(doPeriodo, resumo)
+  const build: Record<SummarySectionId, () => SummaryItem[]> = {
+    worked: () => ofType('worked').map((entry) => line(entry)),
+    days: () => {
+      const count = countDays(inPeriod, summary)
       return [
-        ...(contagem ? [total('contagem', contagem, { inicio, fim }, { prioritario: true })] : []),
+        ...(count ? [total('count', count, { start, end }, { priority: true })] : []),
         // Um dia completo já está na contagem. Só entra na lista quando a família escreveu algo nele.
-        ...doTipo('dia_completo', 'dia_encurtado', 'ficar_em_casa')
-          .filter(({ tipo, nota }) => tipo !== 'dia_completo' || nota)
-          .map((registro) => linha(registro, true)),
+        ...ofType('full_day', 'short_day', 'stay_home')
+          .filter(({ type, note }) => type !== 'full_day' || note)
+          .map((entry) => line(entry, true)),
       ]
     },
-    incidentes: () => doTipo('incidente').map((registro) => linha(registro)),
-    conversas: () => {
-      const conversas = doTipo('conversa')
+    incidents: () => ofType('incident').map((entry) => line(entry)),
+    chats: () => {
+      const chats = ofType('chat')
       return [
-        ...conversas.filter(({ aguardandoResposta }) => aguardandoResposta),
-        ...conversas.filter(({ aguardandoResposta }) => !aguardandoResposta),
-      ].map((registro) => linha(registro))
+        ...chats.filter(({ waiting }) => waiting),
+        ...chats.filter(({ waiting }) => !waiting),
+      ].map((entry) => line(entry))
     },
-    apoios: () => itensDosApoios(dados, inicio, fim, textos),
-    metas: () => itensDasMetas(dados.metas, textos.plano.metas.pergunta),
+    supports: () => supportItems(data, start, end, texts),
+    goals: () => goalItems(data.goals, texts.plan.goals.question),
   }
 
   return {
-    titulo: resumo.titulo,
-    subtitulo: emUmaLinha(juntar([dados.apelido, dados.anoEscolar, resumo.periodo(inicio, fim)])),
-    secoes: SECOES_DO_RESUMO.filter(
-      (id) => id === 'funcionou' || !secoes || secoes.includes(id),
-    ).map((id) => ({ id, ...resumo.secoes[id], itens: montar[id]() })),
-    assinatura: resumo.assinatura,
+    title: summary.title,
+    subtitle: toSingleLine(join([data.nickname, data.grade, summary.period(start, end)])),
+    sections: SUMMARY_SECTIONS.filter(
+      (id) => id === 'worked' || !sections || sections.includes(id),
+    ).map((id) => ({ id, ...summary.sections[id], items: build[id]() })),
+    signature: summary.signature,
   }
 }
 
-function linhaDoRegistro(
-  apoios: readonly Apoio[],
-  comAno: boolean,
-  { resumo, registro: textos }: TextosDoResumo,
+function entryLine(
+  supports: readonly Support[],
+  withYear: boolean,
+  { summary, entry: texts }: SummaryTexts,
 ) {
-  const nomeDoApoio = new Map(apoios.map(({ id, texto }) => [id, texto]))
+  const supportName = new Map(supports.map(({ id, text }) => [id, text]))
 
-  const escrever = (registro: Registro, comTipo: boolean, comAno: boolean): string => {
-    const { data, tipo, papel, meio, horasFora, respondidaEm, apoioId, nota } = registro
+  const write = (entry: Entry, withType: boolean, withYear: boolean): string => {
+    const { date, type, role, channel, hoursOut, repliedOn, supportId, note } = entry
     // A resposta pode ser posterior ao período e cair em outro ano.
-    const respostaComAno = comAno || respondidaEm?.slice(0, 4) !== data.slice(0, 4)
-    const detalhes = juntar([
-      meio && textos.meios[meio],
-      papel && textos.papeis[papel],
-      !!horasFora && resumo.horasFora(horasFora),
-      apoioId !== null && nomeDoApoio.get(apoioId),
-      nota,
+    const replyWithYear = withYear || repliedOn?.slice(0, 4) !== date.slice(0, 4)
+    const details = join([
+      channel && texts.channels[channel],
+      role && texts.roles[role],
+      !!hoursOut && summary.hoursOut(hoursOut),
+      supportId !== null && supportName.get(supportId),
+      note,
     ])
-    return juntar([
+    return join([
       // Vem antes do texto da família, para continuar na página quando ele é cortado.
-      registro.aguardandoResposta && textos.aguardando,
-      resumo.dia(data, comAno),
-      (comTipo || !detalhes) && textos.tipos[tipo].titulo,
-      respondidaEm && resumo.respondidaEm(resumo.dia(respondidaEm, respostaComAno)),
-      detalhes,
+      entry.waiting && texts.waiting,
+      summary.day(date, withYear),
+      (withType || !details) && texts.types[type].title,
+      repliedOn && summary.repliedOn(summary.day(repliedOn, replyWithYear)),
+      details,
     ])
   }
 
-  return (registro: Registro, comTipo = false): ItemDoResumo =>
-    item(registro.id, escrever(registro, comTipo, comAno), {
-      fatos: emUmaLinha(escrever(registro, comTipo, true)),
+  return (entry: Entry, withType = false): SummaryItem =>
+    item(entry.id, write(entry, withType, withYear), {
+      facts: toSingleLine(write(entry, withType, true)),
     })
 }
 
 /** Um tipo sem registro não aparece como zero: pode só não ter sido anotado. */
-function contarDias(registros: readonly Registro[], textos: TextosDoResumo['resumo']): string {
-  const datas = (tipo: TipoDeRegistro) =>
-    new Set(registros.filter((registro) => registro.tipo === tipo).map(({ data }) => data)).size
-  const completos = datas('dia_completo')
-  const encurtados = datas('dia_encurtado')
-  const pedidos = registros.filter(({ tipo }) => tipo === 'ficar_em_casa').length
-  const horas = registros.reduce((total, { horasFora }) => total + (horasFora ?? 0), 0)
-  return juntar([
-    completos > 0 && textos.diasCompletos(completos),
-    encurtados > 0 && textos.diasEncurtados(encurtados),
-    horas > 0 && textos.horasInformadas(Math.round(horas * 100) / 100),
-    pedidos > 0 && textos.pedidosParaFicarEmCasa(pedidos),
+function countDays(entries: readonly Entry[], texts: SummaryTexts['summary']): string {
+  const dates = (type: EntryType) =>
+    new Set(entries.filter((entry) => entry.type === type).map(({ date }) => date)).size
+  const full = dates('full_day')
+  const short = dates('short_day')
+  const requests = entries.filter(({ type }) => type === 'stay_home').length
+  const hours = entries.reduce((total, { hoursOut }) => total + (hoursOut ?? 0), 0)
+  return join([
+    full > 0 && texts.fullDays(full),
+    short > 0 && texts.shortDays(short),
+    hours > 0 && texts.reportedHours(Math.round(hours * 100) / 100),
+    requests > 0 && texts.stayHomeRequests(requests),
   ])
 }
 
 /** Os apoios ativos e os arquivados que têm resposta em alguma semana que toca o período. */
-function itensDosApoios(
-  { apoios, revisoes }: DadosDoResumo,
-  inicio: Data,
-  fim: Data,
-  { resumo, semana }: TextosDoResumo,
-): ItemDoResumo[] {
-  const doPeriodo = revisoes.filter(
-    (revisao) => revisao.semana <= fim && fimDaSemana(revisao.semana) >= inicio,
-  )
-  return apoios.flatMap(({ id, texto, arquivado }) => {
-    const respostas = doPeriodo.filter(({ apoioId }) => apoioId === id)
-    if (arquivado && respostas.length === 0) return []
-    const contagem = RESPOSTAS.flatMap((resposta) => {
-      const semanas = respostas.filter((revisao) => revisao.resposta === resposta).length
-      return semanas > 0 ? [resumo.respostaDoApoio(semana.respostas[resposta], semanas)] : []
+function supportItems(
+  { supports, reviews }: SummaryData,
+  start: IsoDate,
+  end: IsoDate,
+  { summary, weeklyReview }: SummaryTexts,
+): SummaryItem[] {
+  const inPeriod = reviews.filter((review) => review.week <= end && endOfWeek(review.week) >= start)
+  return supports.flatMap(({ id, text, archived }) => {
+    const answers = inPeriod.filter(({ supportId }) => supportId === id)
+    if (archived && answers.length === 0) return []
+    const count = ANSWERS.flatMap((answer) => {
+      const weeks = answers.filter((review) => review.answer === answer).length
+      return weeks > 0 ? [summary.supportAnswer(weeklyReview.answers[answer], weeks)] : []
     })
-    const linha = juntar([texto, contagem.join(', ') || resumo.apoioSemResposta])
-    return [total(id, linha, { inicio, fim })]
+    const line = join([text, count.join(', ') || summary.unansweredSupport])
+    return [total(id, line, { start, end })]
   })
 }
 
 /** As metas ativas de hoje, com as em aberto primeiro. Não dependem do período. */
-function itensDasMetas(metas: readonly Meta[], pergunta: string): ItemDoResumo[] {
-  const ativas = metas.filter(({ arquivada }) => !arquivada)
+function goalItems(goals: readonly Goal[], question: string): SummaryItem[] {
+  const active = goals.filter(({ archived }) => !archived)
   return [
-    ...ativas
-      .filter(metaEmAberto)
-      .map((meta) =>
-        item(meta.id, meta.texto, { pergunta: perguntaDaMeta(meta, pergunta), prioritario: true }),
+    ...active
+      .filter(isOpenGoal)
+      .map((goal) =>
+        item(goal.id, goal.text, { question: goalQuestion(goal, question), priority: true }),
       ),
-    ...ativas
-      .filter((meta) => !metaEmAberto(meta))
-      .map((meta) => item(meta.id, juntar([meta.texto, meta.criterio]))),
+    ...active
+      .filter((goal) => !isOpenGoal(goal))
+      .map((goal) => item(goal.id, join([goal.text, goal.criterion]))),
   ]
 }
 
 /** Só a data: o nome do arquivo fica à vista de quem recebe e não pode trazer o apelido. */
-export const nomeDoPdf = (agora: Date): string => `resumo-da-reuniao-${dataDe(agora)}.pdf`
+export const pdfFileName = (now: Date): string => `resumo-da-reuniao-${dateOf(now)}.pdf`
 
 /** O texto completo, com tudo o que a página possa ter deixado de fora. */
-export function textoDoResumo({ titulo, subtitulo, secoes, assinatura }: Resumo): string {
+export function summaryText({ title, subtitle, sections, signature }: Summary): string {
   return [
-    titulo,
-    subtitulo,
+    title,
+    subtitle,
     '',
-    ...secoes.flatMap((secao) => [
-      secao.titulo,
-      ...(secao.itens.length > 0
-        ? secao.itens.flatMap(({ texto, pergunta }) => [
-            `• ${texto}`,
-            ...(pergunta === null ? [] : [`  ${pergunta}`]),
+    ...sections.flatMap((section) => [
+      section.title,
+      ...(section.items.length > 0
+        ? section.items.flatMap(({ text, question }) => [
+            `• ${text}`,
+            ...(question === null ? [] : [`  ${question}`]),
           ])
-        : [secao.vazio]),
+        : [section.empty]),
       '',
     ]),
-    assinatura,
+    signature,
   ].join('\n')
 }

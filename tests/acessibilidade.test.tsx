@@ -79,30 +79,28 @@ async function guardarExemplos() {
   })
   const { perfis, registros, metas, apoios } = repositorios
   // O apelido mais longo que o campo aceita.
-  const perfil = (
-    await perfis.criar({ apelido: 'Maria Clara Wandaw', anoEscolar: 8, localidade: 'br' })
-  ).id
+  const perfil = (await perfis.criar({ nickname: 'Maria Clara Wandaw', grade: 8, region: 'br' })).id
   const conversa = await registros.criar(perfil, {
-    tipo: 'conversa',
-    data: '2026-12-22',
-    nota: 'Perguntei sobre a prova adaptada.',
-    aguardandoResposta: true,
+    type: 'chat',
+    date: '2026-12-22',
+    note: 'Perguntei sobre a prova adaptada.',
+    waiting: true,
   })
   await registros.criar(perfil, {
-    tipo: 'funcionou',
-    data: '2026-12-23',
-    nota: 'O roteiro visual ajudou.',
+    type: 'worked',
+    date: '2026-12-23',
+    note: 'O roteiro visual ajudou.',
   })
-  await registros.criar(perfil, { tipo: 'dia_encurtado', data: '2026-12-23', horasFora: 1.5 })
+  await registros.criar(perfil, { type: 'short_day', date: '2026-12-23', hoursOut: 1.5 })
   await registros.criar(perfil, {
-    tipo: 'incidente',
-    data: '2026-12-24',
-    nota: 'O sinal tocou na leitura.',
+    type: 'incident',
+    date: '2026-12-24',
+    note: 'O sinal tocou na leitura.',
   })
-  await metas.criar(perfil, { texto: 'Participar em grupo', criterio: null })
-  await metas.criar(perfil, { texto: 'Começar a tarefa', criterio: 'Em 3 de 5 atividades' })
-  await apoios.criar(perfil, { texto: 'Lugar perto da professora ou do professor' })
-  await apoios.criar(perfil, { texto: 'Pausa em local tranquilo' })
+  await metas.criar(perfil, { text: 'Participar em grupo', criterion: null })
+  await metas.criar(perfil, { text: 'Começar a tarefa', criterion: 'Em 3 de 5 atividades' })
+  await apoios.criar(perfil, { text: 'Lugar perto da professora ou do professor' })
+  await apoios.criar(perfil, { text: 'Pausa em local tranquilo' })
   aparelho.parametros = { id: conversa.id }
 }
 

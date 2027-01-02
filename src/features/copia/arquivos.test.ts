@@ -71,7 +71,7 @@ it('desistir de escolher o arquivo ou a pasta não é um erro', async () => {
 it('não lê um arquivo grande demais para ser uma cópia', async () => {
   const bytes = vi.fn(async () => COPIA)
   disco.escolhido = { size: 65 * 1024 * 1024, bytes }
-  await expect(escolherArquivo()).rejects.toMatchObject({ falha: 'nao-e-copia' })
+  await expect(escolherArquivo()).rejects.toMatchObject({ failure: 'not-a-backup' })
   expect(bytes).not.toHaveBeenCalled()
 
   disco.escolhido = { size: 4, bytes }

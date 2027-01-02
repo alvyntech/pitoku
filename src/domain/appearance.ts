@@ -1,20 +1,20 @@
-export const TEMAS = ['sistema', 'claro', 'escuro'] as const
-export type Tema = (typeof TEMAS)[number]
+export const THEMES = ['system', 'light', 'dark'] as const
+export type Theme = (typeof THEMES)[number]
 
 /** Só dá para pedir menos movimento que o aparelho, e nunca mais. */
-export const MOVIMENTOS = ['sistema', 'reduzido'] as const
-export type Movimento = (typeof MOVIMENTOS)[number]
+export const MOTIONS = ['system', 'reduced'] as const
+export type Motion = (typeof MOTIONS)[number]
 
 /** Como a pessoa prefere ver o app. Não diz nada do estudante nem do diário. */
-export type Aparencia = { tema: Tema; movimento: Movimento }
+export type AppearancePreference = { theme: Theme; motion: Motion }
 
-export const APARENCIA_PADRAO: Aparencia = { tema: 'sistema', movimento: 'sistema' }
+export const DEFAULT_APPEARANCE: AppearancePreference = { theme: 'system', motion: 'system' }
 
 /** Aproveita o que der do que estava guardado. O que faltar ou não existir segue o aparelho. */
-export function aparenciaDe(guardado: unknown): Aparencia {
-  const { tema, movimento } = Object(guardado) as Record<string, unknown>
+export function parseAppearance(stored: unknown): AppearancePreference {
+  const { theme, motion } = Object(stored) as Record<string, unknown>
   return {
-    tema: TEMAS.find((opcao) => opcao === tema) ?? APARENCIA_PADRAO.tema,
-    movimento: MOVIMENTOS.find((opcao) => opcao === movimento) ?? APARENCIA_PADRAO.movimento,
+    theme: THEMES.find((option) => option === theme) ?? DEFAULT_APPEARANCE.theme,
+    motion: MOTIONS.find((option) => option === motion) ?? DEFAULT_APPEARANCE.motion,
   }
 }

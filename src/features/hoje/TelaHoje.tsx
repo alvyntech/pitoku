@@ -8,8 +8,8 @@ import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { SeletorDeData } from '@/design-system/SeletorDeData'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO, RAIO } from '@/design-system/tokens'
-import type { Data } from '@/domain/date'
-import type { Registro, TipoDeRegistro } from '@/domain/entry'
+import type { IsoDate } from '@/domain/date'
+import type { Entry, EntryType } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaDeAba } from '@/features/navegacao/TelaDeAba'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
@@ -25,13 +25,13 @@ const LETRA_COM_DESENHO = 1.3
 export function TelaHoje() {
   const router = useRouter()
   const { fontScale } = useWindowDimensions()
-  const { apelido } = usePerfil()
-  const { hoje: textos, datas, navegacao, registro } = useTextos()
+  const { nickname: apelido } = usePerfil()
+  const { hoje: textos, datas, navegacao, entry: registro } = useTextos()
   const { data, hoje, listas, aviso, falha, ...acoes } = useHoje()
   const porExtenso = datas.porExtenso(data, hoje)
 
-  const escolher = (tipo: TipoDeRegistro) => {
-    if (tipo === 'dia_completo') void acoes.guardarDiaCompleto()
+  const escolher = (tipo: EntryType) => {
+    if (tipo === 'full_day') void acoes.guardarDiaCompleto()
     else router.navigate({ pathname: '/novo-registro', params: { tipo, data } })
   }
 
@@ -39,8 +39,8 @@ export function TelaHoje() {
     if (aviso?.tipo === 'jaGuardado') return textos.jaGuardado
     if (aviso?.tipo === 'devolvido') return textos.devolvido
     if (aviso?.tipo !== 'guardado') return textos.desfeito
-    const { tipo, data: dia } = aviso.registro
-    const guardado = tipo === 'dia_completo' ? textos.diaCompleto : textos.registro
+    const { type: tipo, date: dia } = aviso.registro
+    const guardado = tipo === 'full_day' ? textos.diaCompleto : textos.registro
     return dia === hoje ? guardado.hoje : guardado.outroDia(datas.curta(dia, hoje))
   }
 
@@ -49,8 +49,7 @@ export function TelaHoje() {
     if (aviso?.tipo === 'desfeito') return () => void acoes.devolver(aviso.apagado)
   }
 
-  const abrir = ({ id }: Registro) =>
-    router.navigate({ pathname: '/registro/[id]', params: { id } })
+  const abrir = ({ id }: Entry) => router.navigate({ pathname: '/registro/[id]', params: { id } })
 
   const erroDeEscrita = falha !== null && falha !== 'naoLeu'
 
@@ -117,12 +116,12 @@ export function TelaHoje() {
       <BotoesDeRegistro
         aoEscolher={escolher}
         dicas={{
-          dia_completo: textos.dicaDiaCompleto,
-          dia_encurtado: registro.tipos.dia_encurtado.quando,
-          ficar_em_casa: registro.tipos.ficar_em_casa.quando,
-          incidente: registro.tipos.incidente.quando,
-          conversa: registro.tipos.conversa.quando,
-          funcionou: registro.tipos.funcionou.quando,
+          full_day: textos.dicaDiaCompleto,
+          short_day: registro.types.short_day.quando,
+          stay_home: registro.types.stay_home.quando,
+          incident: registro.types.incident.quando,
+          chat: registro.types.chat.quando,
+          worked: registro.types.worked.quando,
         }}
       />
 
@@ -134,7 +133,7 @@ export function TelaHoje() {
       )}
       {listas && listas.aguardando.length > 0 && (
         <Lista
-          titulo={registro.aguardando}
+          titulo={registro.waiting}
           registros={listas.aguardando}
           hoje={hoje}
           aoAbrir={abrir}
@@ -163,9 +162,9 @@ export function TelaHoje() {
 
 type PropsDaLista = {
   titulo: string
-  registros: Registro[]
-  hoje: Data
-  aoAbrir: (registro: Registro) => void
+  registros: Entry[]
+  hoje: IsoDate
+  aoAbrir: (registro: Entry) => void
   children?: React.ReactNode
 }
 

@@ -1,8 +1,8 @@
-import { FOLHA, MARCADOR, type PaginaDoResumo } from '@/domain/summary-page'
+import { PAGE, BULLET, type SummaryPage } from '@/domain/summary-page'
 import letras from './letras.json'
 
-const { margem, recuo, letra } = FOLHA
-const UTIL = FOLHA.largura - 2 * margem
+const { margin: margem, indent: recuo, fontSize: letra } = PAGE
+const UTIL = PAGE.width - 2 * margem
 
 /**
  * O desenho para antes do fim da folha, dentro da margem de baixo, que é branca. Sem essa folga, um
@@ -43,11 +43,11 @@ svg { display: block; width: 100%; break-inside: avoid; font-family: Inter, Robo
 </style>`
 
 /**
- * A folha de `paginarResumo` para o `expo-print`, com as mesmas linhas da prévia, no mesmo lugar. É um
+ * A folha de `paginateSummary` para o `expo-print`, com as mesmas linhas da prévia, no mesmo lugar. É um
  * desenho que ocupa a largura do papel: a letra não quebra de novo, e tanto faz quantos pontos cada
  * sistema põe em uma página.
  */
-export function htmlDaFolha(pagina: PaginaDoResumo): string {
+export function htmlDaFolha(pagina: SummaryPage): string {
   const desenho: string[] = []
   const linha = (
     texto: string,
@@ -61,45 +61,39 @@ export function htmlDaFolha(pagina: PaginaDoResumo): string {
       `<text x="${x}" y="${(topo + altura / 2 + tamanho * ATE_A_BASE).toFixed(2)}" font-size="${tamanho}" font-weight="${peso}">${escapar(texto)}</text>`,
     )
 
-  linha(pagina.titulo, margem, margem, FOLHA.linhaDoTitulo, letra.titulo, 700)
-  pagina.subtitulo.forEach((texto, i) =>
-    linha(
-      texto,
-      margem,
-      margem + FOLHA.linhaDoTitulo + i * FOLHA.linha,
-      FOLHA.linha,
-      letra.subtitulo,
-    ),
+  linha(pagina.title, margem, margem, PAGE.titleLine, letra.title, 700)
+  pagina.subtitle.forEach((texto, i) =>
+    linha(texto, margem, margem + PAGE.titleLine + i * PAGE.line, PAGE.line, letra.subtitle),
   )
 
-  let topo: number = margem + FOLHA.cabecalho
+  let topo: number = margem + PAGE.header
   const recuada = (texto: string, marcador = false) => {
-    if (marcador) linha(MARCADOR, margem, topo, FOLHA.linha, letra.corpo)
-    linha(texto, margem + recuo, topo, FOLHA.linha, letra.corpo)
-    topo += FOLHA.linha
+    if (marcador) linha(BULLET, margem, topo, PAGE.line, letra.body)
+    linha(texto, margem + recuo, topo, PAGE.line, letra.body)
+    topo += PAGE.line
   }
-  for (const { titulo, vazio, itens, mais } of pagina.secoes) {
-    linha(titulo, margem, topo, FOLHA.linhaDaSecao, letra.secao, 700)
-    topo += FOLHA.tituloDaSecao
+  for (const { title: titulo, empty: vazio, items: itens, more: mais } of pagina.sections) {
+    linha(titulo, margem, topo, PAGE.sectionLine, letra.section, 700)
+    topo += PAGE.sectionTitle
     for (const texto of vazio) recuada(texto)
-    for (const { linhas, pergunta } of itens) {
+    for (const { lines: linhas, question: pergunta } of itens) {
       linhas.forEach((texto, i) => recuada(texto, i === 0))
       for (const texto of pergunta) recuada(texto)
     }
     if (mais) recuada(mais)
-    topo += FOLHA.entreSecoes
+    topo += PAGE.sectionGap
   }
 
-  const fim = FOLHA.altura - margem
-  desenho.push(`<rect x="${margem}" y="${fim - FOLHA.rodape}" width="${UTIL}" height="0.75"/>`)
-  if (pagina.aviso) linha(pagina.aviso, margem, fim - 2 * FOLHA.linha, FOLHA.linha, letra.rodape)
-  linha(pagina.assinatura, margem, fim - FOLHA.linha, FOLHA.linha, letra.rodape)
+  const fim = PAGE.height - margem
+  desenho.push(`<rect x="${margem}" y="${fim - PAGE.footer}" width="${UTIL}" height="0.75"/>`)
+  if (pagina.notice) linha(pagina.notice, margem, fim - 2 * PAGE.line, PAGE.line, letra.footer)
+  linha(pagina.signature, margem, fim - PAGE.line, PAGE.line, letra.footer)
 
   return `${CABECA}
-<title>${escapar(pagina.titulo)}</title>
+<title>${escapar(pagina.title)}</title>
 </head>
 <body>
-<svg viewBox="0 0 ${FOLHA.largura} ${FOLHA.altura - FOLGA}">
+<svg viewBox="0 0 ${PAGE.width} ${PAGE.height - FOLGA}">
 ${desenho.join('\n')}
 </svg>
 </body>

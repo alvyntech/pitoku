@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { Platform } from '../../../tests/apoio/react-native'
-import { FOLHA, type PaginaDoResumo } from '@/domain/summary-page'
+import { PAGE, type SummaryPage } from '@/domain/summary-page'
 import { htmlDaFolha } from './htmlDaFolha'
 import { apagarPdfs, compartilharPdf } from './pdf'
 
@@ -36,14 +36,14 @@ vi.mock('expo-file-system', () => {
   return { File, Directory, Paths: { cache: 'cache' } }
 })
 
-const PAGINA: PaginaDoResumo = {
-  titulo: 'Reunião',
-  subtitulo: ['Léo'],
-  secoes: [],
-  fora: 0,
-  emParte: 0,
-  aviso: null,
-  assinatura: 'Registro da família',
+const PAGINA: SummaryPage = {
+  title: 'Reunião',
+  subtitle: ['Léo'],
+  sections: [],
+  omitted: 0,
+  truncated: 0,
+  notice: null,
+  signature: 'Registro da família',
 }
 const NOME = 'cache/Print/resumo.pdf'
 const compartilhar = () => compartilharPdf(PAGINA, 'resumo.pdf')
@@ -71,8 +71,8 @@ it('gera um A4 com a página da prévia e a letra no tamanho do papel', async ()
   await compartilhar()
   expect(printToFileAsync).toHaveBeenCalledExactlyOnceWith({
     html: htmlDaFolha(PAGINA),
-    width: FOLHA.largura,
-    height: FOLHA.altura,
+    width: PAGE.width,
+    height: PAGE.height,
     textZoom: 100,
   })
 })

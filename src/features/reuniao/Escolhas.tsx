@@ -7,20 +7,20 @@ import { FolhaInferior } from '@/design-system/FolhaInferior'
 import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
 import { SeletorDeData } from '@/design-system/SeletorDeData'
 import { Texto } from '@/design-system/Texto'
-import type { Data } from '@/domain/date'
-import { PERIODOS_PRONTOS, type Periodo } from '@/domain/period'
-import { SECOES_DO_RESUMO, type SecaoOpcional } from '@/domain/summary'
+import type { IsoDate } from '@/domain/date'
+import { PERIOD_PRESETS, type Period } from '@/domain/period'
+import { SUMMARY_SECTIONS, type OptionalSection } from '@/domain/summary'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { SECOES_OPCIONAIS, type EscolhaDePeriodo } from './useReuniao'
 
 type Props = {
-  hoje: Data
+  hoje: IsoDate
   escolha: EscolhaDePeriodo
-  periodo: Periodo
+  periodo: Period
   aoEscolherPeriodo: (escolha: EscolhaDePeriodo) => void
-  aoMudarDatas: (mudanca: Partial<Periodo>) => void
-  secoes: readonly SecaoOpcional[]
-  aoEscolherSecoes: (secoes: SecaoOpcional[]) => void
+  aoMudarDatas: (mudanca: Partial<Period>) => void
+  secoes: readonly OptionalSection[]
+  aoEscolherSecoes: (secoes: OptionalSection[]) => void
 }
 
 /** O período e as seções. As listas abrem em uma folha, para a prévia ficar perto do topo. */
@@ -40,7 +40,7 @@ export function Escolhas({
   const nomeDoPeriodo =
     escolha === 'datas' ? reuniao.periodo.datas : reuniao.periodo.prontos[escolha]
   // A primeira seção também conta, porque está sempre no resumo.
-  const nomeDasSecoes = reuniao.secoes.escolhidas(secoes.length + 1, SECOES_DO_RESUMO.length)
+  const nomeDasSecoes = reuniao.secoes.escolhidas(secoes.length + 1, SUMMARY_SECTIONS.length)
   const calendario = {
     textoUsar: textosDoCalendario.usarData,
     textoCancelar: textosDoCalendario.cancelar,
@@ -61,20 +61,20 @@ export function Escolhas({
         <>
           <SeletorDeData
             {...calendario}
-            data={periodo.inicio}
-            ate={periodo.fim}
-            aoMudar={(inicio) => aoMudarDatas({ inicio })}
-            rotulo={reuniao.periodo.de(datas.porExtenso(periodo.inicio, hoje))}
+            data={periodo.start}
+            ate={periodo.end}
+            aoMudar={(inicio) => aoMudarDatas({ start: inicio })}
+            rotulo={reuniao.periodo.de(datas.porExtenso(periodo.start, hoje))}
             dica={reuniao.periodo.dicaDoPrimeiro}
             titulo={reuniao.periodo.primeiroDia}
           />
           <SeletorDeData
             {...calendario}
-            data={periodo.fim}
-            desde={periodo.inicio}
+            data={periodo.end}
+            desde={periodo.start}
             ate={hoje}
-            aoMudar={(fim) => aoMudarDatas({ fim })}
-            rotulo={reuniao.periodo.ate(datas.porExtenso(periodo.fim, hoje))}
+            aoMudar={(fim) => aoMudarDatas({ end: fim })}
+            rotulo={reuniao.periodo.ate(datas.porExtenso(periodo.end, hoje))}
             dica={reuniao.periodo.dicaDoUltimo}
             titulo={reuniao.periodo.ultimoDia}
           />
@@ -99,7 +99,7 @@ export function Escolhas({
         <ListaDeOpcoes<EscolhaDePeriodo>
           rotulo={reuniao.periodo.rotulo}
           opcoes={[
-            ...PERIODOS_PRONTOS.map((valor) => ({ valor, rotulo: reuniao.periodo.prontos[valor] })),
+            ...PERIOD_PRESETS.map((valor) => ({ valor, rotulo: reuniao.periodo.prontos[valor] })),
             { valor: 'datas', rotulo: reuniao.periodo.datas },
           ]}
           escolhida={escolha}

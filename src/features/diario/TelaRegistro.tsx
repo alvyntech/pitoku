@@ -14,8 +14,8 @@ import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { SeletorDeData } from '@/design-system/SeletorDeData'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
-import type { Data } from '@/domain/date'
-import type { Registro } from '@/domain/entry'
+import type { IsoDate } from '@/domain/date'
+import type { Entry } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
 import { DesenhoDoTipo } from '@/features/registro/DesenhoDoTipo'
@@ -26,14 +26,14 @@ import { VersoesAnteriores } from './VersoesAnteriores'
 /** Tudo o que foi guardado em um registro, com as versões anteriores, Editar e Apagar. */
 export function TelaRegistro() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const { diario, registro: textosDoRegistro, hoje: textosDeHoje } = useTextos()
+  const { diario, entry: textosDoRegistro, hoje: textosDeHoje } = useTextos()
   const textos = diario.registro
   const router = useRouter()
   const { lido, hoje, falha, aviso, ...acoes } = useRegistro(id)
   const registro = lido?.registro
   const erroDeEscrita = falha !== null && falha !== 'naoLeu'
   const apoioDe = (apoioId: string | null) =>
-    lido?.apoios.find((apoio) => apoio.id === apoioId)?.texto ?? null
+    lido?.apoios.find((apoio) => apoio.id === apoioId)?.text ?? null
 
   const desfazer =
     aviso === 'marcada'
@@ -44,7 +44,7 @@ export function TelaRegistro() {
 
   return (
     <TelaEmpilhada
-      titulo={registro ? textosDoRegistro.tipos[registro.tipo].titulo : textos.titulo}
+      titulo={registro ? textosDoRegistro.types[registro.type].title : textos.titulo}
       rodape={
         (aviso || erroDeEscrita) && (
           <View style={estilos.rodape}>
@@ -72,10 +72,10 @@ export function TelaRegistro() {
       {registro && (
         <>
           <Cartao>
-            <DesenhoDoTipo tipo={registro.tipo} tamanho={40} />
-            <Fatos dados={registro} apoio={apoioDe(registro.apoioId)} hoje={hoje} />
+            <DesenhoDoTipo tipo={registro.type} tamanho={40} />
+            <Fatos dados={registro} apoio={apoioDe(registro.supportId)} hoje={hoje} />
           </Cartao>
-          {registro.aguardandoResposta && (
+          {registro.waiting && (
             <Resposta
               conversa={registro}
               hoje={hoje}
@@ -102,18 +102,18 @@ export function TelaRegistro() {
   )
 }
 
-type PropsDaResposta = { conversa: Registro; hoje: Data; aoMarcar: (dia: Data) => void }
+type PropsDaResposta = { conversa: Entry; hoje: IsoDate; aoMarcar: (dia: IsoDate) => void }
 
 /** O dia já vem como hoje: quando a resposta acabou de chegar, basta um toque. */
 function Resposta({ conversa, hoje, aoMarcar }: PropsDaResposta) {
-  const { diario, registro, datas, hoje: textosDaData, navegacao } = useTextos()
+  const { diario, entry: registro, datas, hoje: textosDaData, navegacao } = useTextos()
   const textos = diario.registro
-  const [escolhido, setEscolhido] = useState<Data | null>(null)
+  const [escolhido, setEscolhido] = useState<IsoDate | null>(null)
   const dia = escolhido ?? hoje
 
   return (
     <Cartao>
-      <Etiqueta tom="aguardando" icone={Clock3} texto={registro.aguardando} />
+      <Etiqueta tom="aguardando" icone={Clock3} texto={registro.waiting} />
       <Texto variante="secao" cabecalho>
         {textos.pergunta}
       </Texto>
@@ -122,7 +122,7 @@ function Resposta({ conversa, hoje, aoMarcar }: PropsDaResposta) {
         <SeletorDeData
           data={dia}
           // A resposta não vem antes da conversa.
-          desde={conversa.data < hoje ? conversa.data : hoje}
+          desde={conversa.date < hoje ? conversa.date : hoje}
           ate={hoje}
           aoMudar={setEscolhido}
           rotulo={diario.dia(datas.porExtenso(dia, hoje))}

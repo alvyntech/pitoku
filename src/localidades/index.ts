@@ -1,7 +1,7 @@
-import type { Localidade } from '@/domain/region'
+import type { Region } from '@/domain/region'
 import { br } from './br'
 
 export const LOCALIDADE_PADRAO = br
 
 /** As localidades que a família pode escolher. */
-export const LOCALIDADES: readonly Localidade[] = [br]
+export const LOCALIDADES: readonly Region[] = [br]

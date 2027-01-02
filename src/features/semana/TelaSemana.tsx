@@ -5,7 +5,7 @@ import { Cartao } from '@/design-system/Cartao'
 import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
 import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
-import type { Data } from '@/domain/date'
+import type { IsoDate } from '@/domain/date'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
 import { CartaoDoApoio } from './CartaoDoApoio'
@@ -15,7 +15,7 @@ import { useSemana } from './useSemana'
 
 /** Um toque por apoio, guardado na hora. Não há soma, nota nem lembrete (ADR 0003). */
 export function TelaSemana() {
-  const { semana: textos, datas } = useTextos()
+  const { weeklyReview: textos, datas } = useTextos()
   const { hoje, semana, itens, historico, ...revisao } = useSemana()
   const [vindasDoHistorico, setVindasDoHistorico] = useState(0)
 
@@ -27,7 +27,7 @@ export function TelaSemana() {
   if (!mudou && periodo !== aoAbrir) setMudou(true)
   useAnuncioNoIOS(mudou ? periodo : undefined)
 
-  const abrirDoHistorico = (outra: Data) => {
+  const abrirDoHistorico = (outra: IsoDate) => {
     revisao.irPara(outra)
     setVindasDoHistorico((vezes) => vezes + 1)
   }
@@ -62,10 +62,10 @@ export function TelaSemana() {
           <Texto cor="textoSecundario">{textos.ajuda}</Texto>
           {itens.map((item) => (
             <CartaoDoApoio
-              key={item.apoio.id}
+              key={item.support.id}
               {...item}
-              naoGuardou={revisao.naoGuardou(item.apoio.id)}
-              aoResponder={(resposta) => void revisao.responder(item.apoio.id, resposta)}
+              naoGuardou={revisao.naoGuardou(item.support.id)}
+              aoResponder={(resposta) => void revisao.responder(item.support.id, resposta)}
             />
           ))}
         </>

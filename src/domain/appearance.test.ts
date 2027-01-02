@@ -1,20 +1,20 @@
 import { expect, it } from 'vitest'
 
-import { aparenciaDe, APARENCIA_PADRAO } from './appearance'
+import { parseAppearance, DEFAULT_APPEARANCE } from './appearance'
 
-it('mantém o que foi escolhido, e nada além disso', () => {
-  const escolhida = { tema: 'escuro', movimento: 'reduzido' }
-  expect(aparenciaDe({ ...escolhida, apelido: 'Léo' })).toEqual(escolhida)
+it('keeps what was selected, and nothing else', () => {
+  const selected = { theme: 'dark', motion: 'reduced' }
+  expect(parseAppearance({ ...selected, nickname: 'Léo' })).toEqual(selected)
 })
 
-it.each([null, undefined, 'escuro', 3, [], {}, { tema: 'roxo', movimento: true }])(
-  'segue o aparelho quando o guardado é %j',
-  (guardado) => expect(aparenciaDe(guardado)).toEqual(APARENCIA_PADRAO),
+it.each([null, undefined, 'dark', 3, [], {}, { theme: 'roxo', motion: true }])(
+  'follows the device when the stored value is %j',
+  (stored) => expect(parseAppearance(stored)).toEqual(DEFAULT_APPEARANCE),
 )
 
-it('um valor desconhecido não derruba o outro', () => {
-  expect(aparenciaDe({ tema: 'roxo', movimento: 'reduzido' })).toEqual({
-    tema: 'sistema',
-    movimento: 'reduzido',
+it('an unknown value does not take down the other', () => {
+  expect(parseAppearance({ theme: 'roxo', motion: 'reduced' })).toEqual({
+    theme: 'system',
+    motion: 'reduced',
   })
 })

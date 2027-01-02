@@ -84,7 +84,7 @@ let conexao: Conexao
 
 /** Uma tela que ficou aberta por baixo de Ajustes. */
 function OutraTela() {
-  const { apelido, anoEscolar } = usePerfil()
+  const { nickname: apelido, grade: anoEscolar } = usePerfil()
   return createElement('OutraTela', { apelido, anoEscolar, ref: contarMontagem })
 }
 const contarMontagem = (no: unknown) => void (no && aparelho.montagens++)
@@ -232,7 +232,7 @@ describe('onde a aparência fica', () => {
     const app = await abrirApp()
     await tocar(app, 'Pressable', 'Sempre claro')
     expect([...aparelho.disco]).toEqual([
-      [ARQUIVO, JSON.stringify({ tema: 'claro', movimento: 'sistema' })],
+      [ARQUIVO, JSON.stringify({ theme: 'light', motion: 'system' })],
     ])
   })
 
@@ -249,7 +249,7 @@ describe('onde a aparência fica', () => {
   })
 
   it('um arquivo estragado não impede de abrir', async () => {
-    aparelho.disco.set(ARQUIVO, '{"tema":')
+    aparelho.disco.set(ARQUIVO, '{"theme":')
     expect(marcadas(await abrirApp())).toEqual(['Como no aparelho', 'Como no aparelho'])
   })
 })

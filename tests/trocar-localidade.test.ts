@@ -5,8 +5,8 @@ import type { Conexao } from '@/data/banco/conexao'
 import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
 import { migrar } from '@/data/banco/migrar'
 import { criarRepositorios } from '@/data/repositorios'
-import type { Localidade } from '@/domain/region'
-import { novoRascunho } from '@/domain/draft'
+import type { Region } from '@/domain/region'
+import { newDraft } from '@/domain/draft'
 import { TelaDiario } from '@/features/diario/TelaDiario'
 import { useLocalidade, useTextos } from '@/features/localidade/LocalidadeProvider'
 import { useEditarPerfil } from '@/features/perfil/PortaDoPerfil'
@@ -35,23 +35,23 @@ vi.mock('expo-router', () => ({
 }))
 
 // Um lugar inventado, só para provar a troca. Não é uma localidade do app.
-const FICTICIA: Localidade = {
-  codigo: 'teste',
-  lugar: 'Lugar de teste',
-  termos: {
-    plano: { sigla: 'XYZ', nome: 'Plano de Teste' },
-    rotuloDoPlano: 'XYZ',
-    professorEspecializado: 'Professor(a) de teste',
-    profissionalDeApoio: 'Apoio de teste',
+const FICTICIA: Region = {
+  code: 'teste',
+  place: 'Lugar de teste',
+  terms: {
+    plan: { acronym: 'XYZ', name: 'Plano de Teste' },
+    planLabel: 'XYZ',
+    specialistTeacher: 'Professor(a) de teste',
+    supportStaff: 'Apoio de teste',
   },
-  anosEscolares: LOCALIDADE_PADRAO.anosEscolares.map((_, posicao) => `Etapa ${posicao}`),
-  ajuda: { termos: [], canais: [], fontes: [] },
+  grades: LOCALIDADE_PADRAO.grades.map((_, posicao) => `Etapa ${posicao}`),
+  help: { terms: [], services: [], sources: [] },
 }
 
 const montou = vi.fn()
 let conexao: Conexao
 /** Muda o que aparece e guarda o código no perfil, como a escolha de Ajustes vai fazer. */
-let trocar: (localidade: Localidade) => Promise<void>
+let trocar: (localidade: Region) => Promise<void>
 
 function OutraTela() {
   const { localidade, trocarLocalidade } = useLocalidade()
@@ -59,11 +59,11 @@ function OutraTela() {
   useEffect(() => {
     trocar = async (nova) => {
       trocarLocalidade(nova)
-      await editarPerfil({ localidade: nova.codigo })
+      await editarPerfil({ region: nova.code })
     }
   })
   useEffect(() => void montou(), [])
-  return createElement('Text', null, localidade.anosEscolares[8])
+  return createElement('Text', null, localidade.grades[8])
 }
 
 function TelaComTermos() {
@@ -98,25 +98,25 @@ async function preencher() {
     novoId: () => `id-${++ultimo}`,
     agora: () => new Date('2026-03-10T15:00:00.000Z'),
   })
-  const { id } = await perfis.criar({ apelido: 'Léo', anoEscolar: 8, localidade: 'br' })
-  await metas.criar(id, { texto: 'Pedir uma pausa' })
-  const apoio = await apoios.criar(id, { texto: 'Tempo extra' })
-  await revisoes.responder(apoio.id, '2026-03-04', 'parte')
-  await registros.criar(id, { tipo: 'dia_completo', data: '2026-03-02' })
-  await registros.criar(id, { tipo: 'dia_encurtado', data: '2026-03-03', horasFora: 1.5 })
-  await registros.criar(id, { tipo: 'ficar_em_casa', data: '2026-03-04' })
-  await registros.criar(id, { tipo: 'incidente', data: '2026-03-05', papel: 'direcao' })
-  await registros.criar(id, { tipo: 'funcionou', data: '2026-03-06', apoioId: apoio.id })
+  const { id } = await perfis.criar({ nickname: 'Léo', grade: 8, region: 'br' })
+  await metas.criar(id, { text: 'Pedir uma pausa' })
+  const apoio = await apoios.criar(id, { text: 'Tempo extra' })
+  await revisoes.responder(apoio.id, '2026-03-04', 'partly')
+  await registros.criar(id, { type: 'full_day', date: '2026-03-02' })
+  await registros.criar(id, { type: 'short_day', date: '2026-03-03', hoursOut: 1.5 })
+  await registros.criar(id, { type: 'stay_home', date: '2026-03-04' })
+  await registros.criar(id, { type: 'incident', date: '2026-03-05', role: 'principal' })
+  await registros.criar(id, { type: 'worked', date: '2026-03-06', supportId: apoio.id })
   const conversa = await registros.criar(id, {
-    tipo: 'conversa',
-    data: '2026-03-06',
-    nota: NOTA,
-    papel: 'professor',
-    meio: 'whatsapp',
-    aguardandoResposta: true,
+    type: 'chat',
+    date: '2026-03-06',
+    note: NOTA,
+    role: 'teacher',
+    channel: 'whatsapp',
+    waiting: true,
   })
-  await registros.editar(conversa.id, { respondidaEm: '2026-03-07' })
-  await rascunhos.guardar(id, { ...novoRascunho('incidente', '2026-03-10'), nota: 'O sinal' })
+  await registros.editar(conversa.id, { repliedOn: '2026-03-07' })
+  await rascunhos.guardar(id, { ...newDraft('incident', '2026-03-10'), note: 'O sinal' })
 }
 
 /** Todas as linhas de todas as tabelas, também das que ainda vierem. */

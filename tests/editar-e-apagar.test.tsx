@@ -9,7 +9,7 @@ import type { Conexao } from '@/data/banco/conexao'
 import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
 import { migrar } from '@/data/banco/migrar'
 import { criarRepositorios, type Repositorios } from '@/data/repositorios'
-import type { NovoRegistro } from '@/domain/entry'
+import type { NewEntry } from '@/domain/entry'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import TelaRegistro from '../app/registro/[id]'
 import TelaEditarRegistro from '../app/registro/[id]/editar'
@@ -125,7 +125,7 @@ beforeEach(async () => {
   pasta = mkdtempSync(join(tmpdir(), 'pitoku-'))
   ultimoId = 0
   await religarApp()
-  await repositorios.perfis.criar({ apelido: 'Léo', anoEscolar: 8, localidade: 'br' })
+  await repositorios.perfis.criar({ nickname: 'Léo', grade: 8, region: 'br' })
   app.protegida = false
   aberturas.length = 0
   Object.assign(sistema, { modo: 'light', alertas: [], focos: [], anuncios: [] })
@@ -144,7 +144,7 @@ const esperar = () =>
       await new Promise((seguir) => setImmediate(seguir))
     }
   })
-const criar = (novo: NovoRegistro) => repositorios.registros.criar('id-1', novo)
+const criar = (novo: NewEntry) => repositorios.registros.criar('id-1', novo)
 const porId = (id: string) => repositorios.registros.porId(id)
 const versoes = (id: string) => repositorios.registros.versoes(id)
 
@@ -180,18 +180,18 @@ const abrirEdicao = async (id: string) => {
 const guardar = (tela: TestInstance) => tocarEm(tela, 'Guardar alterações')
 
 const NOTA = 'O que aconteceu?'
-const incidente: NovoRegistro = {
-  tipo: 'incidente',
-  data: '2026-12-10',
-  nota: 'O sinal tocou.',
-  papel: 'direcao',
+const incidente: NewEntry = {
+  type: 'incident',
+  date: '2026-12-10',
+  note: 'O sinal tocou.',
+  role: 'principal',
 }
-const respondida: NovoRegistro = {
-  tipo: 'conversa',
-  data: '2026-12-10',
-  nota: 'Pedi a ata.',
-  meio: 'email',
-  respondidaEm: '2026-12-14',
+const respondida: NewEntry = {
+  type: 'chat',
+  date: '2026-12-10',
+  note: 'Pedi a ata.',
+  channel: 'email',
+  repliedOn: '2026-12-14',
 }
 
 describe('editar', () => {
@@ -206,7 +206,7 @@ describe('editar', () => {
     expect(rota()).toMatchObject({ tela: 'registro', editado: undefined })
     expect(textoDe(tela)).toContain('Registro atualizado.')
     expect(tem(tela, 'Desfazer')).toBe(false)
-    expect(await porId(registro.id)).toEqual({ ...registro, nota: 'O sinal tocou duas vezes.' })
+    expect(await porId(registro.id)).toEqual({ ...registro, note: 'O sinal tocou duas vezes.' })
     achar(tela, 'Text', 'O sinal tocou duas vezes.')
 
     expect(textoDe(tela)).not.toContain('Como estava até')
@@ -234,40 +234,40 @@ describe('editar', () => {
     await guardar(tela)
 
     expect(await porId(id)).toMatchObject({
-      tipo: 'conversa',
-      data: '2026-12-08',
-      nota: 'Veio um bilhete.',
-      papel: null,
-      meio: 'bilhete',
-      aguardandoResposta: false,
-      respondidaEm: '2026-12-09',
+      type: 'chat',
+      date: '2026-12-08',
+      note: 'Veio um bilhete.',
+      role: null,
+      channel: 'written_note',
+      waiting: false,
+      repliedOn: '2026-12-09',
     })
     await tocarEm(tela, 'Ver a versão anterior')
     expect(textoDe(tela)).toContain('IncidenteDataQuinta-feira, 10 de dezembro')
   })
 
   it('muda as horas e o apoio, que aparece mesmo arquivado', async () => {
-    const { id } = await criar({ tipo: 'dia_encurtado', data: '2026-12-10', horasFora: 1.5 })
+    const { id } = await criar({ type: 'short_day', date: '2026-12-10', hoursOut: 1.5 })
     const encurtado = await abrirEdicao(id)
     expect(achar(encurtado, 'TextInput', 'Horas fora da escola').props.value).toBe('1,5')
     await escrever(encurtado, 'Horas fora da escola', '2,25')
     await guardar(encurtado)
-    expect(await porId(id)).toMatchObject({ horasFora: 2.25 })
+    expect(await porId(id)).toMatchObject({ hoursOut: 2.25 })
 
-    const apoio = await repositorios.apoios.criar('id-1', { texto: 'Roteiro visual' })
+    const apoio = await repositorios.apoios.criar('id-1', { text: 'Roteiro visual' })
     await repositorios.apoios.arquivar(apoio.id)
-    const ajudou = await criar({ tipo: 'funcionou', data: '2026-12-10', apoioId: apoio.id })
+    const ajudou = await criar({ type: 'worked', date: '2026-12-10', supportId: apoio.id })
     const tela = await abrirEdicao(ajudou.id)
     await tocarEm(tela, 'Roteiro visual. Qual apoio ajudou?')
     await tocarEm(todos(tela, 'Modal')[0]!, 'Não informado')
     await guardar(tela)
-    expect(await porId(ajudou.id)).toMatchObject({ apoioId: null })
+    expect(await porId(ajudou.id)).toMatchObject({ supportId: null })
     await tocarEm(tela, 'Ver a versão anterior')
     expect(textoDe(tela)).toContain('Qual apoio ajudou?Roteiro visual')
   })
 
   it('a versão que aguardava resposta diz isso por escrito', async () => {
-    const { id } = await criar({ tipo: 'conversa', data: '2026-12-10', aguardandoResposta: true })
+    const { id } = await criar({ type: 'chat', date: '2026-12-10', waiting: true })
     const tela = await abrir(id)
     await tocarEm(tela, 'Marcar como respondida')
     expect(textoDe(tela)).not.toContain('Aguardando resposta')
@@ -277,9 +277,9 @@ describe('editar', () => {
 
   it('mostra todas as versões, da mais recente à mais antiga', async () => {
     const { id } = await criar(incidente)
-    await repositorios.registros.editar(id, { nota: 'Segunda' })
+    await repositorios.registros.editar(id, { note: 'Segunda' })
     vi.setSystemTime(new Date(2026, 11, 25, 16))
-    await repositorios.registros.editar(id, { nota: 'Terceira' })
+    await repositorios.registros.editar(id, { note: 'Terceira' })
     const tela = await abrir(id)
     await tocarEm(tela, 'Ver as 2 versões anteriores')
     const texto = textoDe(tela)
@@ -310,7 +310,7 @@ describe('editar', () => {
   })
 
   it('horas que não são um número e a resposta antes da conversa avisam e não guardam', async () => {
-    const encurtado = await criar({ tipo: 'dia_encurtado', data: '2026-12-10' })
+    const encurtado = await criar({ type: 'short_day', date: '2026-12-10' })
     const horas = await abrirEdicao(encurtado.id)
     await escrever(horas, 'Horas fora da escola', '30')
     await guardar(horas)
@@ -326,7 +326,7 @@ describe('editar', () => {
   })
 
   it('não cria um segundo dia completo na mesma data, e deixa editar o que já existe', async () => {
-    const completo = await criar({ tipo: 'dia_completo', data: '2026-12-10' })
+    const completo = await criar({ type: 'full_day', date: '2026-12-10' })
     const outro = await criar(incidente)
     const tela = await abrirEdicao(outro.id)
     await tocarEm(tela, 'Trocar o tipo')
@@ -338,14 +338,14 @@ describe('editar', () => {
     const mesmo = await abrirEdicao(completo.id)
     await escrever(mesmo, 'Observação', 'Foi tranquilo.')
     await guardar(mesmo)
-    expect(await porId(completo.id)).toEqual({ ...completo, nota: 'Foi tranquilo.' })
+    expect(await porId(completo.id)).toEqual({ ...completo, note: 'Foi tranquilo.' })
   })
 
   it('se falhar, avisa, mantém o texto e a nova tentativa guarda uma vez', async () => {
     const registro = await criar(incidente)
     const tela = await abrirEdicao(registro.id)
     await escrever(tela, NOTA, 'Outra')
-    vi.spyOn(repositorios.registros, 'editar').mockRejectedValueOnce(new Error('cheio'))
+    vi.spyOn(repositorios.registros, 'editar').mockRejectedValueOnce(new Error('full'))
     await guardar(tela)
     expect(textoDe(tela)).toContain('Não foi possível guardar agora.')
     expect(achar(tela, 'TextInput', NOTA).props.value).toBe('Outra')
@@ -395,9 +395,9 @@ describe('editar', () => {
 
 describe('apagar', () => {
   const comHistorico = async () => {
-    const { id } = await criar({ ...incidente, nota: 'Primeira versão inventada' })
+    const { id } = await criar({ ...incidente, note: 'Primeira versão inventada' })
     vi.setSystemTime(new Date(2026, 11, 25, 15, 30))
-    await repositorios.registros.editar(id, { nota: 'Segunda versão inventada' })
+    await repositorios.registros.editar(id, { note: 'Segunda versão inventada' })
     return id
   }
   const retrato = async () => [
@@ -486,7 +486,7 @@ describe('apagar', () => {
     const id = await comHistorico()
     const antes = await retrato()
     const tela = await abrir(id)
-    vi.spyOn(repositorios.registros, 'apagar').mockRejectedValueOnce(new Error('cheio'))
+    vi.spyOn(repositorios.registros, 'apagar').mockRejectedValueOnce(new Error('full'))
     await tocarEm(tela, 'Apagar registro')
     expect(textoDe(tela)).toContain('Não foi possível apagar agora.')
     expect(tem(tela, 'Editar')).toBe(true)
@@ -537,7 +537,7 @@ describe('apagar', () => {
     const antes = await retrato()
     const tela = await abrir(id)
     await tocarEm(tela, 'Apagar registro')
-    vi.spyOn(repositorios.registros, 'devolver').mockRejectedValueOnce(new Error('cheio'))
+    vi.spyOn(repositorios.registros, 'devolver').mockRejectedValueOnce(new Error('full'))
     await tocarEm(tela, 'Desfazer')
     expect(textoDe(tela)).toContain('Não foi possível trazer o registro de volta.')
     await tocarEm(tela, 'Desfazer')
@@ -549,7 +549,7 @@ describe.each(['light', 'dark'] as const)('modo %s', (modo) => {
   it.each([false, true])('contraste AA e alvos de toque, pressionados: %s', async (pressed) => {
     sistema.modo = modo
     const { id } = await criar(respondida)
-    await repositorios.registros.editar(id, { nota: 'Outra' })
+    await repositorios.registros.editar(id, { note: 'Outra' })
     const conferir = (tela: TestInstance) => {
       for (const texto of todos(tela, 'Text')) {
         const cor = estiloDe(texto).color as string

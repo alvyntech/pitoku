@@ -1,171 +1,174 @@
 import { describe, expect, it } from 'vitest'
-import { alturaDaPagina, FOLHA, paginarResumo } from './summary-page'
-import { SECOES_DO_RESUMO, type ItemDoResumo, type Resumo, type SecaoDoResumoId } from './summary'
+import { pageHeight, PAGE, paginateSummary } from './summary-page'
+import { SUMMARY_SECTIONS, type SummaryItem, type Summary, type SummarySectionId } from './summary'
 
-const textos = {
-  mais: (n: number) => `mais ${n}`,
-  aviso: (fora: number, emParte: number) => `${fora} fora, ${emParte} em parte`,
+const texts = {
+  more: (n: number) => `mais ${n}`,
+  notice: (omitted: number, truncated: number) => `${omitted} fora, ${truncated} em parte`,
 }
-const LONGO = 'Texto de exemplo com muitas palavras. '.repeat(60)
-const PERGUNTA = 'Como vamos saber?'
+const LONG = 'Texto de exemplo com muitas palavras. '.repeat(60)
+const QUESTION = 'Como vamos saber?'
 
-const lista = (
-  prefixo: string,
+const list = (
+  prefix: string,
   n: number,
-  texto = 'Um fato.',
-  outros: Partial<ItemDoResumo> = {},
-): ItemDoResumo[] =>
+  text = 'Um fato.',
+  others: Partial<SummaryItem> = {},
+): SummaryItem[] =>
   Array.from({ length: n }, (_, i) => ({
-    id: `${prefixo}${i}`,
-    texto,
-    fatos: texto,
-    pergunta: null,
-    prioritario: false,
-    ...outros,
+    id: `${prefix}${i}`,
+    text,
+    facts: text,
+    question: null,
+    priority: false,
+    ...others,
   }))
-const emAberto = (n: number, texto: string) =>
-  lista('m', n, texto, { pergunta: PERGUNTA, prioritario: true })
+const openGoal = (n: number, text: string) =>
+  list('m', n, text, { question: QUESTION, priority: true })
 
-const resumoCom = (itens: Partial<Record<SecaoDoResumoId, ItemDoResumo[]>>): Resumo => ({
-  titulo: 'Reunião',
-  subtitulo: 'Léo',
-  secoes: SECOES_DO_RESUMO.map((id) => ({
+const summaryWith = (items: Partial<Record<SummarySectionId, SummaryItem[]>>): Summary => ({
+  title: 'Reunião',
+  subtitle: 'Léo',
+  sections: SUMMARY_SECTIONS.map((id) => ({
     id,
-    titulo: id,
-    vazio: 'Nada.',
-    itens: itens[id] ?? [],
+    title: id,
+    empty: 'Nada.',
+    items: items[id] ?? [],
   })),
-  assinatura: 'Família',
+  signature: 'Família',
 })
-const paginar = (itens: Parameters<typeof resumoCom>[0]) => paginarResumo(resumoCom(itens), textos)
-const secao = (pagina: ReturnType<typeof paginar>, id: SecaoDoResumoId) =>
-  pagina.secoes.find((achada) => achada.id === id)!
+const paginate = (items: Parameters<typeof summaryWith>[0]) =>
+  paginateSummary(summaryWith(items), texts)
+const section = (page: ReturnType<typeof paginate>, id: SummarySectionId) =>
+  page.sections.find((found) => found.id === id)!
 
-const cheio = (texto: string) => ({
-  funcionou: lista('f', 60, texto),
-  dias: [...lista('contagem', 1, '9 dias', { prioritario: true }), ...lista('d', 120, texto)],
-  incidentes: lista('i', 60, texto),
-  conversas: lista('c', 60, texto),
-  apoios: lista('a', 30, texto),
-  metas: [...emAberto(3, texto), ...lista('n', 30, texto)],
+const full = (text: string) => ({
+  worked: list('f', 60, text),
+  days: [...list('count', 1, '9 dias', { priority: true }), ...list('d', 120, text)],
+  incidents: list('i', 60, text),
+  chats: list('c', 60, text),
+  supports: list('a', 30, text),
+  goals: [...openGoal(3, text), ...list('n', 30, text)],
 })
 
-describe('quando cabe tudo', () => {
-  it('traz tudo, sem aviso', () => {
-    const pagina = paginar({ funcionou: lista('f', 3), metas: emAberto(1, 'Meta') })
-    expect(pagina).toMatchObject({ fora: 0, emParte: 0, aviso: null })
-    expect(secao(pagina, 'funcionou').itens.map(({ id }) => id)).toEqual(['f0', 'f1', 'f2'])
-    expect(secao(pagina, 'metas').itens[0]).toMatchObject({
-      linhas: ['Meta'],
-      pergunta: [PERGUNTA],
+describe('when everything fits', () => {
+  it('includes everything, without a notice', () => {
+    const page = paginate({ worked: list('f', 3), goals: openGoal(1, 'Meta') })
+    expect(page).toMatchObject({ omitted: 0, truncated: 0, notice: null })
+    expect(section(page, 'worked').items.map(({ id }) => id)).toEqual(['f0', 'f1', 'f2'])
+    expect(section(page, 'goals').items[0]).toMatchObject({
+      lines: ['Meta'],
+      question: [QUESTION],
     })
-    expect(secao(pagina, 'incidentes')).toMatchObject({ itens: [], vazio: ['Nada.'], mais: null })
+    expect(section(page, 'incidents')).toMatchObject({ items: [], empty: ['Nada.'], more: null })
   })
 
-  it('não corta um texto longo se há espaço para ele', () => {
-    const texto = 'Texto de exemplo com muitas palavras. '.repeat(12).trim()
-    const [item] = secao(paginar({ incidentes: lista('i', 1, texto) }), 'incidentes').itens
-    expect(item!.linhas.length).toBeGreaterThan(3)
-    expect(item!.linhas.join(' ')).toBe(texto)
+  it('does not cut a long text if there is space for it', () => {
+    const text = 'Texto de exemplo com muitas palavras. '.repeat(12).trim()
+    const [item] = section(paginate({ incidents: list('i', 1, text) }), 'incidents').items
+    expect(item!.lines.length).toBeGreaterThan(3)
+    expect(item!.lines.join(' ')).toBe(text)
   })
 
-  it('sem nada no período, cabe e continua com todas as seções', () => {
-    const pagina = paginar({})
-    expect(pagina.secoes.map(({ id }) => id)).toEqual([...SECOES_DO_RESUMO])
-    expect(pagina.aviso).toBeNull()
-    expect(alturaDaPagina(pagina)).toBeLessThanOrEqual(FOLHA.altura)
+  it('with nothing in the period, it fits and still has all the sections', () => {
+    const page = paginate({})
+    expect(page.sections.map(({ id }) => id)).toEqual([...SUMMARY_SECTIONS])
+    expect(page.notice).toBeNull()
+    expect(pageHeight(page)).toBeLessThanOrEqual(PAGE.height)
   })
 })
 
-describe('quando não cabe tudo', () => {
+describe('when not everything fits', () => {
   it.each([
-    ['curtos', 'Um fato.'],
-    ['longos', LONGO],
-    ['sem espaços', 'a'.repeat(3000)],
-    ['em outro alfabeto', 'ユ'.repeat(800)],
-  ])('com textos %s, usa uma folha quase cheia', (_caso, texto) => {
-    const altura = alturaDaPagina(paginar(cheio(texto)))
-    expect(altura).toBeLessThanOrEqual(FOLHA.altura)
-    expect(altura).toBeGreaterThan(FOLHA.altura - 5 * FOLHA.linha)
+    ['short', 'Um fato.'],
+    ['long', LONG],
+    ['unspaced', 'a'.repeat(3000)],
+    ['non-Latin', 'ユ'.repeat(800)],
+  ])('with %s texts, uses an almost full page', (_testCase, text) => {
+    const height = pageHeight(paginate(full(text)))
+    expect(height).toBeLessThanOrEqual(PAGE.height)
+    expect(height).toBeGreaterThan(PAGE.height - 5 * PAGE.line)
   })
 
-  it('conta o que ficou fora, na seção e na página', () => {
-    const itens = cheio(LONGO)
-    const pagina = paginar(itens)
-    for (const { id, itens: dentro, fora, mais } of pagina.secoes) {
-      expect(dentro.length + fora).toBe(itens[id].length)
-      expect(mais).toBe(fora > 0 ? `mais ${fora}` : null)
+  it('counts what was omitted, in the section and on the page', () => {
+    const items = full(LONG)
+    const page = paginate(items)
+    for (const { id, items: inside, omitted, more } of page.sections) {
+      expect(inside.length + omitted).toBe(items[id].length)
+      expect(more).toBe(omitted > 0 ? `mais ${omitted}` : null)
     }
-    const dentro = pagina.secoes.flatMap((s) => s.itens)
-    const total = Object.values(itens).flat().length
-    expect(pagina.fora).toBe(total - dentro.length)
-    expect(pagina.emParte).toBe(dentro.filter(({ linhas }) => linhas.at(-1)!.endsWith('…')).length)
-    expect(pagina.emParte).toBeGreaterThan(0)
-    expect(pagina.aviso).toBe(`${pagina.fora} fora, ${pagina.emParte} em parte`)
+    const inside = page.sections.flatMap((s) => s.items)
+    const total = Object.values(items).flat().length
+    expect(page.omitted).toBe(total - inside.length)
+    expect(page.truncated).toBe(inside.filter(({ lines }) => lines.at(-1)!.endsWith('…')).length)
+    expect(page.truncated).toBeGreaterThan(0)
+    expect(page.notice).toBe(`${page.omitted} fora, ${page.truncated} em parte`)
   })
 
-  it('avisa também quando só um texto foi cortado', () => {
-    expect(paginar({ incidentes: lista('i', 1, LONGO.repeat(3)) })).toMatchObject({
-      fora: 0,
-      emParte: 1,
-      aviso: '0 fora, 1 em parte',
+  it('also gives the notice when only one text was cut', () => {
+    expect(paginate({ incidents: list('i', 1, LONG.repeat(3)) })).toMatchObject({
+      omitted: 0,
+      truncated: 1,
+      notice: '0 fora, 1 em parte',
     })
   })
 
-  it('usa as linhas que sobram para mostrar mais dos textos cortados', () => {
-    const cheia = FOLHA.altura - FOLHA.linha
-    const uma = paginar({ incidentes: lista('i', 1, LONGO.repeat(3)) })
-    expect(alturaDaPagina(uma)).toBeGreaterThan(cheia)
-    expect(alturaDaPagina(uma)).toBeLessThanOrEqual(FOLHA.altura)
+  it('uses the spare lines to show more of the truncated texts', () => {
+    const fullHeight = PAGE.height - PAGE.line
+    const one = paginate({ incidents: list('i', 1, LONG.repeat(3)) })
+    expect(pageHeight(one)).toBeGreaterThan(fullHeight)
+    expect(pageHeight(one)).toBeLessThanOrEqual(PAGE.height)
 
-    const varias = paginar({
-      incidentes: lista('i', 2, LONGO.repeat(3)),
-      conversas: [...lista('c', 1), ...lista('d', 1, LONGO.repeat(3))],
+    const many = paginate({
+      incidents: list('i', 2, LONG.repeat(3)),
+      chats: [...list('c', 1), ...list('d', 1, LONG.repeat(3))],
     })
-    expect(alturaDaPagina(varias)).toBeGreaterThan(cheia)
-    expect(alturaDaPagina(varias)).toBeLessThanOrEqual(FOLHA.altura)
-    const cortados = varias.secoes.flatMap(({ itens }) => itens).filter(({ emParte }) => emParte)
-    const linhas = cortados.map((item) => item.linhas.length)
-    expect(linhas).toHaveLength(3)
-    expect(Math.max(...linhas) - Math.min(...linhas)).toBeLessThanOrEqual(1)
+    expect(pageHeight(many)).toBeGreaterThan(fullHeight)
+    expect(pageHeight(many)).toBeLessThanOrEqual(PAGE.height)
+    const truncatedItems = many.sections
+      .flatMap(({ items }) => items)
+      .filter(({ truncated }) => truncated)
+    const lines = truncatedItems.map((item) => item.lines.length)
+    expect(lines).toHaveLength(3)
+    expect(Math.max(...lines) - Math.min(...lines)).toBeLessThanOrEqual(1)
   })
 
-  it('não pula itens no meio da seção', () => {
-    for (const { id, itens } of paginar(cheio('Um fato.')).secoes)
-      expect(itens.map((item) => item.id)).toEqual(
-        cheio('')
-          [id].slice(0, itens.length)
+  it('does not skip items in the middle of the section', () => {
+    for (const { id, items } of paginate(full('Um fato.')).sections)
+      expect(items.map((item) => item.id)).toEqual(
+        full('')
+          [id].slice(0, items.length)
           .map((item) => item.id),
       )
   })
 
-  it('mantém um exemplo do que funcionou, a contagem e todas as perguntas', () => {
-    const pagina = paginar(cheio(LONGO))
-    expect(pagina.secoes[0]!.itens[0]!.id).toBe('f0')
-    expect(secao(pagina, 'dias').itens[0]!.id).toBe('contagem0')
-    const perguntas = secao(pagina, 'metas').itens.filter(({ pergunta }) => pergunta.length > 0)
-    expect(perguntas.map(({ id }) => id)).toEqual(['m0', 'm1', 'm2'])
+  it('keeps an example of what worked, the count and all the questions', () => {
+    const page = paginate(full(LONG))
+    expect(page.sections[0]!.items[0]!.id).toBe('f0')
+    expect(section(page, 'days').items[0]!.id).toBe('count0')
+    const questions = section(page, 'goals').items.filter(({ question }) => question.length > 0)
+    expect(questions.map(({ id }) => id)).toEqual(['m0', 'm1', 'm2'])
   })
 
-  it('encurta os textos antes de deixar uma meta em aberto fora', () => {
-    const pagina = paginar({ ...cheio(LONGO), metas: emAberto(9, LONGO) })
-    expect(secao(pagina, 'metas')).toMatchObject({ fora: 0 })
-    expect(alturaDaPagina(pagina)).toBeLessThanOrEqual(FOLHA.altura)
+  it('shortens the texts before omitting an open goal', () => {
+    const page = paginate({ ...full(LONG), goals: openGoal(9, LONG) })
+    expect(section(page, 'goals')).toMatchObject({ omitted: 0 })
+    expect(pageHeight(page)).toBeLessThanOrEqual(PAGE.height)
   })
 
-  it('com metas demais para uma folha, conta as que ficaram fora', () => {
-    const pagina = paginar({ ...cheio(LONGO), metas: emAberto(80, LONGO) })
-    const { itens, fora } = secao(pagina, 'metas')
-    expect(fora).toBe(80 - itens.length)
-    expect(itens.every(({ pergunta }) => pergunta[0] === PERGUNTA)).toBe(true)
-    expect(pagina.secoes[0]!.itens).toHaveLength(1)
-    expect(alturaDaPagina(pagina)).toBeLessThanOrEqual(FOLHA.altura)
+  it('with too many goals for one page, counts the omitted ones', () => {
+    const page = paginate({ ...full(LONG), goals: openGoal(80, LONG) })
+    const { items, omitted } = section(page, 'goals')
+    expect(omitted).toBe(80 - items.length)
+    expect(items.every(({ question }) => question[0] === QUESTION)).toBe(true)
+    expect(page.sections[0]!.items).toHaveLength(1)
+    expect(pageHeight(page)).toBeLessThanOrEqual(PAGE.height)
   })
 
-  it('dá sempre o mesmo resultado, sem mudar o resumo', () => {
-    const resumo = resumoCom(cheio(LONGO))
-    const antes = JSON.stringify(resumo)
-    expect(paginarResumo(resumo, textos)).toEqual(paginarResumo(resumo, textos))
-    expect(JSON.stringify(resumo)).toBe(antes)
+  it('always gives the same result, without changing the summary', () => {
+    const summary = summaryWith(full(LONG))
+    const before = JSON.stringify(summary)
+    expect(paginateSummary(summary, texts)).toEqual(paginateSummary(summary, texts))
+    expect(JSON.stringify(summary)).toBe(before)
   })
 })

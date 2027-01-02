@@ -1,28 +1,24 @@
 import { expect, it } from 'vitest'
 
-import { agruparPorDia } from './diary'
-import { prepararRegistro, type Registro } from './entry'
+import { groupByDay } from './diary'
+import { prepareEntry, type Entry } from './entry'
 
-const registro = (id: string, data: string): Registro => ({
+const entry = (id: string, date: string): Entry => ({
   id,
-  perfilId: 'p1',
-  criadoEm: '2026-03-10T15:00:00.000Z',
-  ...prepararRegistro({ tipo: 'incidente', data }),
+  profileId: 'p1',
+  createdAt: '2026-03-10T15:00:00.000Z',
+  ...prepareEntry({ type: 'incident', date }),
 })
 
-it('junta os registros do mesmo dia, sem mudar a ordem', () => {
-  const lista = [
-    registro('c', '2026-03-06'),
-    registro('b', '2026-03-06'),
-    registro('a', '2026-02-06'),
-  ]
-  const dias = agruparPorDia(lista).map(({ data, registros }) => [data, registros.map((r) => r.id)])
-  expect(dias).toEqual([
+it('groups the entries of the same day, without changing the order', () => {
+  const list = [entry('c', '2026-03-06'), entry('b', '2026-03-06'), entry('a', '2026-02-06')]
+  const days = groupByDay(list).map(({ date, entries }) => [date, entries.map((r) => r.id)])
+  expect(days).toEqual([
     ['2026-03-06', ['c', 'b']],
     ['2026-02-06', ['a']],
   ])
 })
 
-it('sem registros, não há dias', () => {
-  expect(agruparPorDia([])).toEqual([])
+it('without entries, there are no days', () => {
+  expect(groupByDay([])).toEqual([])
 })

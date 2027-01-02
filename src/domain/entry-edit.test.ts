@@ -1,66 +1,66 @@
 import { expect, it } from 'vitest'
 
 import {
-  dadosDaEdicao,
-  edicaoDoRegistro,
-  edicaoMudou,
-  respostaAntesDaConversa,
-  situacaoDaResposta,
+  dataFromEdit,
+  editFromEntry,
+  editChanged,
+  isReplyBeforeChat,
+  replyStatus,
 } from './entry-edit'
-import { mudarRegistro, prepararRegistro, type NovoRegistro } from './entry'
+import { changeEntry, prepareEntry, type NewEntry } from './entry'
 
-const EXEMPLOS: NovoRegistro[] = [
-  { tipo: 'dia_completo', data: '2026-03-02' },
-  { tipo: 'dia_encurtado', data: '2026-03-02', horasFora: 1.25, papel: 'direcao', nota: 'Saiu.' },
-  { tipo: 'ficar_em_casa', data: '2026-03-02', papel: 'secretaria' },
-  { tipo: 'incidente', data: '2026-03-02', papel: 'colega_a', nota: 'O sinal\ntocou.' },
-  { tipo: 'conversa', data: '2026-03-02', meio: 'email', aguardandoResposta: true },
-  { tipo: 'conversa', data: '2026-03-02', papel: 'professor', respondidaEm: '2026-03-04' },
-  { tipo: 'funcionou', data: '2026-03-02', apoioId: 'apoio-1' },
+const EXAMPLES: NewEntry[] = [
+  { type: 'full_day', date: '2026-03-02' },
+  { type: 'short_day', date: '2026-03-02', hoursOut: 1.25, role: 'principal', note: 'Saiu.' },
+  { type: 'stay_home', date: '2026-03-02', role: 'front_office' },
+  { type: 'incident', date: '2026-03-02', role: 'classmate_a', note: 'O sinal\ntocou.' },
+  { type: 'chat', date: '2026-03-02', channel: 'email', waiting: true },
+  { type: 'chat', date: '2026-03-02', role: 'teacher', repliedOn: '2026-03-04' },
+  { type: 'worked', date: '2026-03-02', supportId: 'support-1' },
 ]
-const conversa = edicaoDoRegistro(prepararRegistro(EXEMPLOS[5]!))
+const chat = editFromEntry(prepareEntry(EXAMPLES[5]!))
 
-it.each(EXEMPLOS)('abrir e guardar $tipo sem mexer não muda nada', (exemplo) => {
-  const dados = prepararRegistro(exemplo)
-  expect(mudarRegistro(dados, dadosDaEdicao(edicaoDoRegistro(dados)))).toEqual(dados)
+it.each(EXAMPLES)('opening and saving $type without touching it changes nothing', (example) => {
+  const data = prepareEntry(example)
+  expect(changeEntry(data, dataFromEdit(editFromEntry(data)))).toEqual(data)
 })
 
-it('limpar um campo também é uma mudança', () => {
-  const antes = prepararRegistro(EXEMPLOS[1]!)
-  const edicao = { ...edicaoDoRegistro(antes), nota: '', papel: null, horasFora: '' }
-  expect(edicaoMudou(edicaoDoRegistro(antes), edicao)).toBe(true)
-  expect(mudarRegistro(antes, dadosDaEdicao(edicao))).toMatchObject({
-    nota: null,
-    papel: null,
-    horasFora: null,
+it('clearing a field is also a change', () => {
+  const before = prepareEntry(EXAMPLES[1]!)
+  const edit = { ...editFromEntry(before), note: '', role: null, hoursOut: '' }
+  expect(editChanged(editFromEntry(before), edit)).toBe(true)
+  expect(changeEntry(before, dataFromEdit(edit))).toMatchObject({
+    note: null,
+    role: null,
+    hoursOut: null,
   })
 })
 
-it('a resposta vai de respondida a aguardando e a não informada', () => {
-  const antes = prepararRegistro(EXEMPLOS[5]!)
-  expect(situacaoDaResposta(conversa)).toBe('respondida')
+it('the reply goes from replied to waiting and to not given', () => {
+  const before = prepareEntry(EXAMPLES[5]!)
+  expect(replyStatus(chat)).toBe('replied')
 
   // O dia fica na tela, mas não vai para o diário.
-  const aguardando = { ...conversa, aguardandoResposta: true }
-  expect(situacaoDaResposta(aguardando)).toBe('aguardando')
-  expect(mudarRegistro(antes, dadosDaEdicao(aguardando))).toMatchObject({
-    aguardandoResposta: true,
-    respondidaEm: null,
+  const waiting = { ...chat, waiting: true }
+  expect(replyStatus(waiting)).toBe('waiting')
+  expect(changeEntry(before, dataFromEdit(waiting))).toMatchObject({
+    waiting: true,
+    repliedOn: null,
   })
 
-  const nenhuma = { ...conversa, respondidaEm: null }
-  expect(situacaoDaResposta(nenhuma)).toBe('nenhuma')
-  expect(mudarRegistro(antes, dadosDaEdicao(nenhuma))).toMatchObject({
-    aguardandoResposta: false,
-    respondidaEm: null,
+  const none = { ...chat, repliedOn: null }
+  expect(replyStatus(none)).toBe('none')
+  expect(changeEntry(before, dataFromEdit(none))).toMatchObject({
+    waiting: false,
+    repliedOn: null,
   })
 })
 
-it('acusa a resposta antes da conversa, e só quando ela vai para o diário', () => {
-  expect(respostaAntesDaConversa(conversa)).toBe(false)
-  expect(respostaAntesDaConversa({ ...conversa, data: '2026-03-04' })).toBe(false)
-  const antes = { ...conversa, data: '2026-03-05' }
-  expect(respostaAntesDaConversa(antes)).toBe(true)
-  expect(respostaAntesDaConversa({ ...antes, aguardandoResposta: true })).toBe(false)
-  expect(respostaAntesDaConversa({ ...antes, tipo: 'incidente' })).toBe(false)
+it('flags the reply before the chat, and only when the reply goes to the diary', () => {
+  expect(isReplyBeforeChat(chat)).toBe(false)
+  expect(isReplyBeforeChat({ ...chat, date: '2026-03-04' })).toBe(false)
+  const before = { ...chat, date: '2026-03-05' }
+  expect(isReplyBeforeChat(before)).toBe(true)
+  expect(isReplyBeforeChat({ ...before, waiting: true })).toBe(false)
+  expect(isReplyBeforeChat({ ...before, type: 'incident' })).toBe(false)
 })

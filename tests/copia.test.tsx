@@ -59,8 +59,8 @@ async function diario(apelido?: string): Promise<Conexao> {
     novoId: () => `${apelido}-${Math.random()}`,
     agora: () => AGORA,
   })
-  const { id } = await perfis.criar({ apelido, anoEscolar: 8, localidade: 'br' })
-  await registros.criar(id, { tipo: 'dia_completo', data: '2026-03-09' })
+  const { id } = await perfis.criar({ nickname: apelido, grade: 8, region: 'br' })
+  await registros.criar(id, { type: 'full_day', date: '2026-03-09' })
   return conexao
 }
 const copiaDe = async (apelido: string) => criarCopia(await diario(apelido), SENHA, AGORA)
@@ -68,7 +68,7 @@ const copiaDe = async (apelido: string) => criarCopia(await diario(apelido), SEN
 let conexao: Conexao
 
 function Perfil() {
-  return createElement('Perfil', { apelido: usePerfil().apelido })
+  return createElement('Perfil', { apelido: usePerfil().nickname })
 }
 
 beforeEach(async () => {
@@ -99,7 +99,7 @@ const escrever = (app: TestInstance, rotulo: string, texto: string) =>
     (achar(app, 'TextInput', rotulo).props.onChangeText as (valor: string) => void)(texto),
   )
 
-const apelidoGuardado = async () => (await resumirDiario(conexao))?.apelido
+const apelidoGuardado = async () => (await resumirDiario(conexao))?.nickname
 
 it('Ajustes leva a guardar e a trazer uma cópia', async () => {
   const app = await abrirApp(TelaAjustes, 'Cópia do diário')

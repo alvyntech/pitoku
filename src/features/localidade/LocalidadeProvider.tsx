@@ -1,20 +1,20 @@
 import { createContext, type ReactNode, useContext, useState } from 'react'
-import type { Localidade } from '@/domain/region'
+import type { Region } from '@/domain/region'
 import { IDIOMAS, type Textos } from '@/locales'
 import { LOCALIDADE_PADRAO } from '@/localidades'
 
 type Valor = {
-  localidade: Localidade
+  localidade: Region
   textos: Textos
   /** Muda só o que aparece. Quem chama guarda o código no perfil. */
-  trocarLocalidade: (localidade: Localidade) => void
+  trocarLocalidade: (localidade: Region) => void
 }
 
 const Contexto = createContext<Valor | null>(null)
 
 export function LocalidadeProvider({ children }: { children: ReactNode }) {
-  const [localidade, trocarLocalidade] = useState<Localidade>(LOCALIDADE_PADRAO)
-  const textos = IDIOMAS['pt-BR'](localidade.termos)
+  const [localidade, trocarLocalidade] = useState<Region>(LOCALIDADE_PADRAO)
+  const textos = IDIOMAS['pt-BR'](localidade.terms)
 
   return <Contexto value={{ localidade, textos, trocarLocalidade }}>{children}</Contexto>
 }

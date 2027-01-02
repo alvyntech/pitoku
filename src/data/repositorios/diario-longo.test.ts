@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { TIPOS_DE_REGISTRO, type Registro } from '@/domain/entry'
+import { ENTRY_TYPES, type Entry } from '@/domain/entry'
 import { criarRepositorios, type Repositorios } from '.'
 import type { Conexao, Valor } from '../banco/conexao'
 import { conexaoDeTeste } from '../banco/conexao-de-teste'
@@ -12,7 +12,7 @@ const consultas: { sql: string; valores: Valor[] }[] = []
 let conexao: Conexao
 let registros: Repositorios['registros']
 let perfilId: string
-const todos: Registro[] = []
+const todos: Entry[] = []
 
 beforeAll(async () => {
   const banco = conexaoDeTeste()
@@ -30,35 +30,37 @@ beforeAll(async () => {
     agora: () => new Date(Date.UTC(2026, 0, 1, 0, 0, passo)),
   })
   registros = repositorios.registros
-  const perfil = { apelido: 'Léo', anoEscolar: 8, localidade: 'br' }
+  const perfil = { nickname: 'Léo', grade: 8, region: 'br' }
   perfilId = (await repositorios.perfis.criar(perfil)).id
-  const outro = (await repositorios.perfis.criar({ ...perfil, apelido: 'Bia' })).id
+  const outro = (await repositorios.perfis.criar({ ...perfil, nickname: 'Bia' })).id
   for (let i = 0; i < QUANTOS; i++) {
-    const tipo = TIPOS_DE_REGISTRO[i % TIPOS_DE_REGISTRO.length]!
+    const tipo = ENTRY_TYPES[i % ENTRY_TYPES.length]!
     const data = new Date(Date.UTC(2024, 0, 1 + ((i * 7) % 600))).toISOString().slice(0, 10)
-    const aguardandoResposta = tipo === 'conversa' && i % 4 === 0
-    todos.push(await registros.criar(perfilId, { tipo, data, aguardandoResposta }))
+    const aguardandoResposta = tipo === 'chat' && i % 4 === 0
+    todos.push(
+      await registros.criar(perfilId, { type: tipo, date: data, waiting: aguardandoResposta }),
+    )
   }
-  await registros.criar(outro, { tipo: 'conversa', data: '2025-01-01', aguardandoResposta: true })
+  await registros.criar(outro, { type: 'chat', date: '2025-01-01', waiting: true })
 })
 
-const esperado = (passa: (registro: Registro) => boolean) =>
+const esperado = (passa: (registro: Entry) => boolean) =>
   todos
     .filter(passa)
-    .sort((a, b) => b.data.localeCompare(a.data) || b.criadoEm.localeCompare(a.criadoEm))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
     .map(({ id }) => id)
 
 describe('um diário com 1.000 registros', () => {
   it.each([
     ['sem filtro', {}, () => true],
-    ['por tipo', { tipo: 'conversa' }, ({ tipo }: Registro) => tipo === 'conversa'],
-    ['aguardando', { aguardandoResposta: true }, (r: Registro) => r.aguardandoResposta],
+    ['por tipo', { tipo: 'chat' }, ({ type: tipo }: Entry) => tipo === 'chat'],
+    ['aguardando', { aguardandoResposta: true }, (r: Entry) => r.waiting],
     [
       'os dois juntos',
-      { tipo: 'conversa', aguardandoResposta: true },
-      (r: Registro) => r.tipo === 'conversa' && r.aguardandoResposta,
+      { tipo: 'chat', aguardandoResposta: true },
+      (r: Entry) => r.type === 'chat' && r.waiting,
     ],
-    ['juntos e sem resultado', { tipo: 'incidente', aguardandoResposta: true }, () => false],
+    ['juntos e sem resultado', { tipo: 'incident', aguardandoResposta: true }, () => false],
   ] as const)('traz todos os que passam, em ordem: %s', async (nome, filtro, passa) => {
     const ids = (await registros.listar(perfilId, filtro)).map(({ id }) => id)
     expect(ids).toEqual(esperado(passa))
@@ -66,7 +68,7 @@ describe('um diário com 1.000 registros', () => {
   })
 
   it('procura pelo índice do perfil, e não na tabela inteira', async () => {
-    await registros.listar(perfilId, { tipo: 'conversa', aguardandoResposta: true })
+    await registros.listar(perfilId, { tipo: 'chat', aguardandoResposta: true })
     const { sql, valores } = consultas.at(-1)!
     const plano = await conexao.getAllAsync<{ detail: string }>(
       `EXPLAIN QUERY PLAN ${sql}`,

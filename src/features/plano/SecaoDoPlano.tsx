@@ -60,7 +60,7 @@ type Props<Item, Dados> = AvisosDaSecao & {
 }
 
 /** Uma lista do plano, com criar, editar, arquivar e devolver. Serve às metas e aos apoios. */
-export function SecaoDoPlano<Item extends { id: string; texto: string }, Dados>({
+export function SecaoDoPlano<Item extends { id: string; text: string }, Dados>({
   textos,
   lista,
   estaArquivado,
@@ -97,7 +97,7 @@ export function SecaoDoPlano<Item extends { id: string; texto: string }, Dados>(
 
   const cartao = (item: Item, acoes: ReactNode) => (
     <Cartao key={item.id}>
-      <Texto variante="rotulo">{item.texto}</Texto>
+      <Texto variante="rotulo">{item.text}</Texto>
       {detalhe?.(item)}
       <View style={estilos.acoes}>{acoes}</View>
     </Cartao>
@@ -118,14 +118,14 @@ export function SecaoDoPlano<Item extends { id: string; texto: string }, Dados>(
               tipo="texto"
               icone={Pencil}
               rotulo={textos.editar}
-              nomeAcessivel={textos.nomeDeEditar(item.texto)}
+              nomeAcessivel={textos.nomeDeEditar(item.text)}
               aoTocar={() => setAberta(item)}
             />
             <Botao
               tipo="texto"
               icone={Archive}
               rotulo={textos.arquivar}
-              nomeAcessivel={textos.nomeDeArquivar(item.texto)}
+              nomeAcessivel={textos.nomeDeArquivar(item.text)}
               dica={textos.dicaDeArquivar}
               aoTocar={() =>
                 void tentar(() => arquivar(item.id), {
@@ -161,7 +161,7 @@ export function SecaoDoPlano<Item extends { id: string; texto: string }, Dados>(
               tipo="texto"
               icone={ArchiveRestore}
               rotulo={textos.devolver}
-              nomeAcessivel={textos.nomeDeDevolver(item.texto)}
+              nomeAcessivel={textos.nomeDeDevolver(item.text)}
               aoTocar={() => void tentar(() => arquivar(item.id, false))}
             />,
           ),

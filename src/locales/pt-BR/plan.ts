@@ -1,17 +1,17 @@
-import type { Termos } from '@/domain/region'
+import type { Terms } from '@/domain/region'
 
-export const plano = ({ plano: { sigla } }: Termos) => ({
+export const plano = ({ plan: { acronym: sigla } }: Terms) => ({
   titulo: 'Plano escolar',
   naoGuardou: 'Não foi possível guardar agora. Tente de novo.',
   desfazer: 'Desfazer',
-  metas: {
+  goals: {
     titulo: 'Metas',
     introducao: `Copie as metas principais do ${sigla}. Duas ou três já bastam.`,
     naoLeu: 'Não foi possível mostrar as metas agora. Nada foi apagado.',
     tentarDeNovo: 'Tentar de novo',
     nomeDeTentarDeNovo: 'Tentar de novo: metas',
     emAberto: 'Em aberto',
-    pergunta: 'Como vamos saber que esta meta foi alcançada?',
+    question: 'Como vamos saber que esta meta foi alcançada?',
     comoAcompanhar: 'Como acompanhar',
     adicionar: 'Adicionar meta',
     editar: 'Editar',

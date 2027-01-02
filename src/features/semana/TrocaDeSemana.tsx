@@ -18,7 +18,7 @@ type Props = {
 
 /** A semana à vista e os botões para ir a outra. Não passa da semana atual. */
 export function TrocaDeSemana({ periodo, ehAtual, ...acoes }: Props) {
-  const { semana: textos } = useTextos()
+  const { weeklyReview: textos } = useTextos()
 
   return (
     <View style={estilos.troca}>

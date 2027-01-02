@@ -30,7 +30,7 @@ CREATE INDEX apoio_do_perfil ON apoio (perfil_id);
 CREATE TABLE revisao_semanal (
   apoio_id TEXT NOT NULL REFERENCES apoio (id) ON DELETE CASCADE,
   semana TEXT NOT NULL,
-  resposta TEXT NOT NULL CHECK (resposta IN ('sim', 'parte', 'nao', 'nao_sei')),
+  resposta TEXT NOT NULL CHECK (resposta IN ('yes', 'partly', 'no', 'not_sure')),
   PRIMARY KEY (apoio_id, semana)
 ) STRICT;
 
@@ -38,7 +38,7 @@ CREATE TABLE registro (
   id TEXT PRIMARY KEY NOT NULL,
   perfil_id TEXT NOT NULL REFERENCES perfil (id) ON DELETE CASCADE,
   tipo TEXT NOT NULL CHECK (
-    tipo IN ('dia_completo', 'dia_encurtado', 'ficar_em_casa', 'incidente', 'conversa', 'funcionou')
+    tipo IN ('full_day', 'short_day', 'stay_home', 'incident', 'chat', 'worked')
   ),
   data TEXT NOT NULL,
   nota TEXT,

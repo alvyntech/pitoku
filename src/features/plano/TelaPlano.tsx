@@ -6,7 +6,7 @@ import { useAvisosDoPlano } from './useAvisosDoPlano'
 
 /** Uma seção por assunto. Cada uma cuida dos próprios dados e divide o rodapé com as outras. */
 export function TelaPlano() {
-  const { plano } = useTextos()
+  const { plan: plano } = useTextos()
   const { tentar, limparFalha, rodape } = useAvisosDoPlano()
 
   return (

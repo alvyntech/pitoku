@@ -8,7 +8,7 @@ import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
 import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
-import type { Registro } from '@/domain/entry'
+import type { Entry } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaDeAba } from '@/features/navegacao/TelaDeAba'
 import { LinhaDoRegistro } from '@/features/registro/LinhaDoRegistro'
@@ -68,7 +68,7 @@ export function TelaDiario() {
   )
 }
 
-type PropsDoItem = { registro: Registro; aoAbrir: (id: string) => void }
+type PropsDoItem = { registro: Entry; aoAbrir: (id: string) => void }
 
 const Item = memo(function Item({ registro, aoAbrir }: PropsDoItem) {
   return (
@@ -83,12 +83,12 @@ const Item = memo(function Item({ registro, aoAbrir }: PropsDoItem) {
 /** Quantos registros o filtro achou, ou o que fazer quando não há nenhum. */
 function Resultado({ quantos, filtro }: { quantos: number; filtro: Filtro }) {
   const router = useRouter()
-  const { diario: textos, registro } = useTextos()
+  const { diario: textos, entry: registro } = useTextos()
   const { aguardando } = filtro
-  const tipo = filtro.tipo && registro.tipos[filtro.tipo].titulo
+  const tipo = filtro.tipo && registro.types[filtro.tipo].title
   const filtrado = tipo !== null || aguardando
   // Só conversas aguardam resposta: com esse tipo, o que falta são pendências, e não outro tipo.
-  const soPendencias = aguardando && (filtro.tipo === null || filtro.tipo === 'conversa')
+  const soPendencias = aguardando && (filtro.tipo === null || filtro.tipo === 'chat')
   const vazio =
     textos.vazio[
       soPendencias ? 'aguardando' : aguardando ? 'juntos' : filtro.tipo ? 'tipo' : 'diario'
