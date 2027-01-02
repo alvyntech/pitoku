@@ -25,7 +25,6 @@ const erasePdfs = vi.hoisted(() => vi.fn())
 vi.mock('@/features/meeting/pdf', () => ({ erasePdfs }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
-vi.mock('expo-router/js-tabs', () => ({ Tabs: () => null }))
 vi.mock('expo-router', () => ({
   DefaultTheme: { colors: {} },
   Stack: Object.assign((props: object) => createElement('Stack', props), {

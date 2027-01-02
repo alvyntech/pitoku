@@ -1,11 +1,11 @@
 import { act, useEffect } from 'react'
-import { View } from 'react-native'
 import type { TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { contrast } from '../../../tests/helpers/contrast'
 import { openCalls } from '../../../tests/helpers/datetimepicker'
 import { backgroundOf } from '../../../tests/helpers/background'
+import { InTab } from '../../../tests/helpers/in-tab'
 import { widthOf, measure } from '../../../tests/helpers/measure'
 import { changeAppState, Platform, fakeSystem } from '../../../tests/helpers/react-native'
 import { insets } from '../../../tests/helpers/react-native-safe-area-context'
@@ -16,8 +16,6 @@ import { migrate } from '@/data/database/migrate'
 import { createRepositories, type Repositories } from '@/data/repositories'
 import type { NewEntry } from '@/domain/entry'
 import { RegionProvider } from '@/features/region/RegionProvider'
-import { TABS } from '@/features/navigation/tabs'
-import { TabBar } from '@/features/navigation/TabBar'
 import { TodayScreen } from './TodayScreen'
 
 // The screen on top of a real SQLite. The navigation and the system calendar are fake.
@@ -448,24 +446,25 @@ it('does not show a streak of days nor ask about the days without an entry', asy
 })
 
 describe('layout calculated with Yoga', () => {
-  /** The whole screen, with the tab bar, and the part of it that scrolls. */
+  /** The whole screen, with the tab bar, and the part of it that scrolls in view. */
   async function openWithBar(width: number, height: number, fontScale = 1) {
     Object.assign(fakeSystem, { width, fontScale })
-    const routes = TABS.map(({ route }) => ({ key: route, name: route }))
     const root = await render(
       <RegionProvider>
-        <View style={{ flex: 1 }}>
+        <InTab>
           <TodayScreen />
-          <TabBar state={{ index: 0, routes }} emitter={{} as never} navigateToTab={vi.fn()} />
-        </View>
+        </InTab>
       </RegionProvider>,
     )
     await wait()
     const calculate = () => {
       const box = measure(findAll(root, 'View')[0]!, { width, height, fontScale })
-      const scroll = box(findAll(root, 'ScrollView')[0]!)
+      const bar = box(findAll(root, 'SystemTabBar')[0]!)
+      const { top, bottom } = box(findAll(root, 'ScrollView')[0]!)
+      // On iPhone, the content goes on under the bar.
+      const scroll = { top, bottom: Math.min(bottom, bar.top) }
       const buttons = NAMES.map((name) => box(find(root, 'Pressable', name)))
-      return { scroll, buttons, end: Math.max(...buttons.map(({ bottom }) => bottom)), box }
+      return { scroll, buttons, end: Math.max(...buttons.map(({ bottom }) => bottom)), bar, box }
     }
     return { root, calculate }
   }
@@ -523,43 +522,44 @@ describe('layout calculated with Yoga', () => {
 
   it.each([
     { ...IPHONE, date: new Date(2026, 11, 23, 12), message: 'Dia completo de 23 de dez guardado.' },
+    { ...IPHONE, date: LAST_YEAR, message: LAST_YEAR_MESSAGE },
+    { ...TALLER_IPHONE, date: LAST_YEAR, message: LAST_YEAR_MESSAGE },
     { ...ANDROID, date: LAST_YEAR, message: LAST_YEAR_MESSAGE },
   ])(
-    'with another date and the notice, the six types still fit: $os, $message',
+    'with another date and the notice, the six types still fit: $os, $top at the top, $message',
     async ({ date, message, ...phone }) => {
       const { root, calculate } = await openWithDateAndNotice(phone, date)
       expect(has(root, message)).toBe(true)
-      const { scroll, end } = calculate()
-      expect(end).toBeLessThanOrEqual(scroll.bottom)
+      const check = () => {
+        const { scroll, end, bar, box } = calculate()
+        expect(end).toBeLessThanOrEqual(scroll.bottom)
+        const notice = box(find(root, 'Pressable', 'Fechar aviso'))
+        expect(notice.top).toBeGreaterThanOrEqual(scroll.bottom)
+        expect(notice.bottom).toBeLessThanOrEqual(bar.top)
+      }
+      check()
 
       await pressOn(root, 'Desfazer')
       find(root, 'Pressable', 'Trazer de volta')
-      const undone = calculate()
-      expect(undone.end).toBeLessThanOrEqual(undone.scroll.bottom)
+      check()
     },
   )
 
-  // The larger text does not leave room for everything here. What matters is that the last row is in view, so that
-  // it is clear that the screen goes on, and that it scrolls instead of going under the notice.
-  it.each([IPHONE, TALLER_IPHONE])(
-    'on iPhone, $top at the top, with a date of another year and the notice, the end of the last row scrolls',
+  it.each([IPHONE, ANDROID])(
+    'the content goes under the bar on iPhone, and the notice never does: $os',
     async (phone) => {
-      const { root, calculate } = await openWithDateAndNotice(phone, LAST_YEAR)
-      expect(has(root, LAST_YEAR_MESSAGE)).toBe(true)
-      const scrolling = findAll(root, 'ScrollView')[0]!
-      const check = () => {
-        const { scroll, box } = calculate()
-        for (const name of NAMES) {
-          const button = find(scrolling, 'Pressable', name)
-          const drawing = box(findAll(button, 'Image')[0]!)
-          expect(drawing.bottom, name).toBeLessThanOrEqual(scroll.bottom)
-        }
-        const notice = box(find(root, 'Pressable', 'Fechar aviso'))
-        expect(notice.top).toBeGreaterThanOrEqual(scroll.bottom)
-      }
-      check()
-      await pressOn(root, 'Desfazer')
-      check()
+      setPhone(phone)
+      const { root, calculate } = await openWithBar(390, 844)
+      const { bar, box } = calculate()
+      const screen = box(findAll(root, 'ScrollView')[0]!)
+      expect(screen.bottom).toBe(phone.os === 'ios' ? 844 : bar.top)
+
+      await pressOn(root, 'Dia completo')
+      const withNotice = calculate()
+      const undo = withNotice.box(find(root, 'Pressable', 'Desfazer'))
+      expect(undo.bottom).toBeLessThanOrEqual(bar.top)
+      // And there is no empty space between the two.
+      expect(bar.top - undo.bottom).toBeLessThan(24)
     },
   )
 

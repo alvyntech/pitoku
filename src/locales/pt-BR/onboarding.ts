@@ -16,7 +16,7 @@ export const onboarding = ({ plan }: Terms) => ({
     device: 'Os registros ficam só neste aparelho, sem conta. A escola não vê o diário.',
     limits:
       'O Pitoku ajuda a família a se organizar. Não substitui a escola, a equipe clínica nem orientação jurídica.',
-    plan: `As metas e os apoios do ${plan.acronym} podem ficar para depois, na aba Plano escolar.`,
+    plan: `As metas e os apoios do ${plan.acronym} podem ficar para depois, na aba Plano.`,
   },
   open: 'Abrir diário',
   opening: 'Abrindo…',

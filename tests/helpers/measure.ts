@@ -181,6 +181,7 @@ const APPLY: Record<string, Apply> = {
   paddingLeft: (n, v: number) => n.setPadding(Edge.Left, v),
   paddingRight: (n, v: number) => n.setPadding(Edge.Right, v),
   marginTop: (n, v: number) => n.setMargin(Edge.Top, v),
+  marginBottom: (n, v: number) => n.setMargin(Edge.Bottom, v),
   borderWidth: (n, v: number) => n.setBorder(Edge.All, v),
   borderTopWidth: (n, v: number) => n.setBorder(Edge.Top, v),
   width: (n, v: number) => n.setWidth(v),

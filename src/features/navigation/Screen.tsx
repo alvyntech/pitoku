@@ -69,7 +69,7 @@ export function Screen({ title, header, overTabs = false, footer, children, list
             {children}
           </ScrollView>
         )}
-        {footer && <Footer>{footer}</Footer>}
+        {footer && <Footer overTabs={overTabs}>{footer}</Footer>}
       </KeyboardAvoidingView>
     </SafeAreaView>
   )

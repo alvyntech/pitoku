@@ -2,7 +2,7 @@
 
 O que vai dentro do Pitoku e o que cada biblioteca pode fazer com a rede. **Nenhuma coleta dados, pelo que o código mostra.** Falta a prova na prática: uma captura de rede com o app em um aparelho.
 
-Auditoria de 26/12/2026, sobre as versões do `package-lock.json`. Em 31/12/2026 entraram `expo-print` e `expo-clipboard`. Foram olhadas todas as bibliotecas de `dependencies` e todas as que o Expo liga ao código nativo. O teste [`privacy.test.ts`](../../tests/privacy.test.ts) falha se entrar ou sair uma sem mudar esta página.
+Auditoria de 26/12/2026, sobre as versões do `package-lock.json`. Em 31/12/2026 entraram `expo-print` e `expo-clipboard`, e em 02/01/2027, `expo-symbols`. Foram olhadas todas as bibliotecas de `dependencies` e todas as que o Expo liga ao código nativo. O teste [`privacy.test.ts`](../../tests/privacy.test.ts) falha se entrar ou sair uma sem mudar esta página.
 
 ## O que foi conferido
 
@@ -40,6 +40,7 @@ Auditoria de 26/12/2026, sobre as versões do `package-lock.json`. Em 31/12/2026
 | `expo-splash-screen` | Imagem de abertura | Não usa |
 | `expo-sqlite` | O banco, com SQLCipher | Não usa |
 | `expo-status-bar` | Cor da barra de status | Não usa |
+| `expo-symbols` | Ícones das abas no Android. A fonte deles, Material Symbols, vai dentro do app | Não usa |
 | `expo-system-ui` | Cor de fundo da janela. Guarda essa cor no aparelho | Não usa |
 | `lucide-react-native` | Ícones | Não usa |
 | `react` | Interface | Não usa |
