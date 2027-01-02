@@ -5,17 +5,17 @@ import { useState } from 'react'
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { AvisoComDesfazer } from '@/design-system/AvisoComDesfazer'
-import { Botao } from '@/design-system/Botao'
-import { Campo } from '@/design-system/Campo'
-import { Cartao } from '@/design-system/Cartao'
-import { Etiqueta } from '@/design-system/Etiqueta'
-import { FolhaInferior } from '@/design-system/FolhaInferior'
-import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
-import { SeletorDeData } from '@/design-system/SeletorDeData'
-import { Texto } from '@/design-system/Texto'
-import { ESPACO } from '@/design-system/tokens'
-import { useCores } from '@/design-system/useCores'
+import { UndoNotice } from '@/design-system/UndoNotice'
+import { Button } from '@/design-system/Button'
+import { TextField } from '@/design-system/TextField'
+import { Card } from '@/design-system/Card'
+import { Tag } from '@/design-system/Tag'
+import { Sheet } from '@/design-system/Sheet'
+import { OptionList } from '@/design-system/OptionList'
+import { DatePicker } from '@/design-system/DatePicker'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
+import { useColors } from '@/design-system/useColors'
 import { useAparencia } from '@/features/aparencia/AparenciaProvider'
 
 type Apoio = 'roteiro' | 'tempo' | 'pausa'
@@ -24,7 +24,7 @@ const semAcao = () => {}
 
 /** Só para desenvolvimento: mostra cada componente em cada estado. A rota é app/componentes.tsx. */
 export function TelaDeComponentes() {
-  const cores = useCores()
+  const cores = useColors()
   const { fontScale } = useWindowDimensions()
   const { aparencia, mudarAparencia } = useAparencia()
   const [apoios, setApoios] = useState<Apoio[]>(['roteiro'])
@@ -35,155 +35,155 @@ export function TelaDeComponentes() {
   const [avisoAberto, setAvisoAberto] = useState(true)
 
   return (
-    <SafeAreaView style={[estilos.tela, { backgroundColor: cores.fundo }]}>
+    <SafeAreaView style={[estilos.tela, { backgroundColor: cores.background }]}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.conteudo}>
-        <Texto variante="titulo" cabecalho>
+        <AppText variant="title" header>
           Componentes
-        </Texto>
-        <Texto cor="textoSecundario">
+        </AppText>
+        <AppText color="textSecondary">
           {`Letra do sistema em ${Math.round(fontScale * 100)}%. Mude nos ajustes do aparelho para testar.`}
-        </Texto>
-        <ListaDeOpcoes
-          rotulo="Modo"
-          opcoes={[
-            { valor: 'system', rotulo: 'Do sistema' },
-            { valor: 'light', rotulo: 'Claro' },
-            { valor: 'dark', rotulo: 'Escuro' },
+        </AppText>
+        <OptionList
+          label="Modo"
+          options={[
+            { value: 'system', rotulo: 'Do sistema' },
+            { value: 'light', rotulo: 'Claro' },
+            { value: 'dark', rotulo: 'Escuro' },
           ]}
-          escolhida={aparencia.theme}
-          aoEscolher={(tema) => mudarAparencia({ theme: tema })}
+          selected={aparencia.theme}
+          onSelect={(tema) => mudarAparencia({ theme: tema })}
         />
 
-        <Cartao>
-          <Texto variante="secao" cabecalho>
+        <Card>
+          <AppText variant="section" header>
             Textos
-          </Texto>
-          <Texto variante="marca">Pitoku</Texto>
-          <Texto variante="titulo">Título da tela</Texto>
-          <Texto variante="secao">Título de seção</Texto>
-          <Texto>Com o roteiro visual, começou a atividade por conta própria.</Texto>
-          <Texto variante="rotulo">Rótulo de campo ou botão</Texto>
-          <Texto variante="apoio" cor="textoSecundario">
+          </AppText>
+          <AppText variant="brand">Pitoku</AppText>
+          <AppText variant="title">Título da tela</AppText>
+          <AppText variant="section">Título de seção</AppText>
+          <AppText>Com o roteiro visual, começou a atividade por conta própria.</AppText>
+          <AppText variant="label">Rótulo de campo ou botão</AppText>
+          <AppText variant="caption" color="textSecondary">
             Só a data é obrigatória.
-          </Texto>
-          <Texto variante="rotulo" cor="destaque">
+          </AppText>
+          <AppText variant="label" color="accent">
             Texto em destaque
-          </Texto>
-        </Cartao>
+          </AppText>
+        </Card>
 
-        <Cartao>
-          <Texto variante="secao" cabecalho>
+        <Card>
+          <AppText variant="section" header>
             Botões
-          </Texto>
-          <Botao rotulo="Guardar no diário" icone={Check} aoTocar={semAcao} />
-          <Botao tipo="secundario" rotulo="Adicionar meta" icone={Plus} aoTocar={semAcao} />
-          <Botao tipo="texto" rotulo="Ver diário" aoTocar={semAcao} />
-          <Botao tipo="perigo" rotulo="Apagar registro" aoTocar={semAcao} />
-          <Botao desativado rotulo="Guardar no diário" icone={Check} aoTocar={semAcao} />
-          <Botao ocupado rotulo="Guardando…" aoTocar={semAcao} />
-        </Cartao>
+          </AppText>
+          <Button label="Guardar no diário" icon={Check} onPress={semAcao} />
+          <Button variant="secondary" label="Adicionar meta" icon={Plus} onPress={semAcao} />
+          <Button variant="text" label="Ver diário" onPress={semAcao} />
+          <Button variant="danger" label="Apagar registro" onPress={semAcao} />
+          <Button disabled label="Guardar no diário" icon={Check} onPress={semAcao} />
+          <Button busy label="Guardando…" onPress={semAcao} />
+        </Card>
 
-        <Cartao>
-          <Texto variante="secao" cabecalho>
+        <Card>
+          <AppText variant="section" header>
             Campos
-          </Texto>
-          <Campo rotulo="Quem participou" valor={papel} aoMudar={setPapel} />
-          <Campo
-            rotulo="O que ajudou?"
-            valor={nota}
-            aoMudar={setNota}
-            exemplo="Uma frase já basta."
-            ajuda="Use funções, como “direção” ou “colega A”. Evite nomes de outras crianças."
-            variasLinhas
+          </AppText>
+          <TextField label="Quem participou" value={papel} onChange={setPapel} />
+          <TextField
+            label="O que ajudou?"
+            value={nota}
+            onChange={setNota}
+            example="Uma frase já basta."
+            help="Use funções, como “direção” ou “colega A”. Evite nomes de outras crianças."
+            multiline
           />
-          <SeletorDeData
-            data={data}
-            ate="2026-12-25"
-            aoMudar={setData}
-            rotulo={data}
-            dica="Abre o calendário"
-            titulo="Dia do registro"
-            textoUsar="Usar esta data"
-            textoCancelar="Cancelar"
-            textoFechar="Fechar"
+          <DatePicker
+            date={data}
+            to="2026-12-25"
+            onChange={setData}
+            label={data}
+            hint="Abre o calendário"
+            title="Dia do registro"
+            confirmText="Usar esta data"
+            cancelText="Cancelar"
+            closeText="Fechar"
           />
-          <Campo
-            rotulo="Horas fora da escola"
-            valor="27"
-            aoMudar={semAcao}
-            erro="Use um número de 0 a 24."
-            teclado={{ inputMode: 'numeric' }}
+          <TextField
+            label="Horas fora da escola"
+            value="27"
+            onChange={semAcao}
+            error="Use um número de 0 a 24."
+            keyboard={{ inputMode: 'numeric' }}
           />
-        </Cartao>
+        </Card>
 
-        <Cartao>
-          <ListaDeOpcoes
-            varias
-            rotulo="Quais apoios ajudaram?"
-            opcoes={[
-              { valor: 'roteiro', rotulo: 'Roteiro visual', ajuda: 'Combinado no plano escolar' },
-              { valor: 'tempo', rotulo: 'Tempo extra', ajuda: 'Nas provas e nas tarefas' },
-              { valor: 'pausa', rotulo: 'Pausa em local tranquilo' },
+        <Card>
+          <OptionList
+            multiple
+            label="Quais apoios ajudaram?"
+            options={[
+              { value: 'roteiro', rotulo: 'Roteiro visual', ajuda: 'Combinado no plano escolar' },
+              { value: 'tempo', rotulo: 'Tempo extra', ajuda: 'Nas provas e nas tarefas' },
+              { value: 'pausa', rotulo: 'Pausa em local tranquilo' },
             ]}
-            escolhidas={apoios}
-            aoEscolher={setApoios}
+            selectedValues={apoios}
+            onSelect={setApoios}
           />
-        </Cartao>
+        </Card>
 
-        <Cartao>
-          <Texto variante="secao" cabecalho>
+        <Card>
+          <AppText variant="section" header>
             Etiquetas
-          </Texto>
+          </AppText>
           <View style={estilos.etiquetas}>
-            <Etiqueta texto="Só eu" />
-            <Etiqueta tom="positivo" icone={Check} texto="Respondida" />
-            <Etiqueta tom="aguardando" icone={Clock3} texto="Aguardando resposta" />
+            <Tag text="Só eu" />
+            <Tag tone="positive" icon={Check} text="Respondida" />
+            <Tag tone="waiting" icon={Clock3} text="Aguardando resposta" />
           </View>
-        </Cartao>
+        </Card>
 
-        <Cartao>
-          <Texto variante="secao" cabecalho>
+        <Card>
+          <AppText variant="section" header>
             Aviso e folha
-          </Texto>
-          <Botao tipo="secundario" rotulo="Mostrar aviso" aoTocar={() => setAvisoAberto(true)} />
-          <Botao tipo="secundario" rotulo="Abrir folha" aoTocar={() => setFolhaAberta(true)} />
-        </Cartao>
+          </AppText>
+          <Button variant="secondary" label="Mostrar aviso" onPress={() => setAvisoAberto(true)} />
+          <Button variant="secondary" label="Abrir folha" onPress={() => setFolhaAberta(true)} />
+        </Card>
       </ScrollView>
 
       {avisoAberto && (
         <View style={estilos.aviso}>
-          <AvisoComDesfazer
-            mensagem="Dia completo guardado."
-            textoDesfazer="Desfazer"
-            aoDesfazer={() => setAvisoAberto(false)}
-            textoFechar="Fechar aviso"
-            aoFechar={() => setAvisoAberto(false)}
+          <UndoNotice
+            message="Dia completo guardado."
+            undoText="Desfazer"
+            onUndo={() => setAvisoAberto(false)}
+            closeText="Fechar aviso"
+            onClose={() => setAvisoAberto(false)}
           />
         </View>
       )}
 
-      <FolhaInferior
-        visivel={folhaAberta}
-        titulo="Novo registro"
-        textoFechar="Fechar"
-        aoFechar={() => setFolhaAberta(false)}
+      <Sheet
+        visible={folhaAberta}
+        title="Novo registro"
+        closeText="Fechar"
+        onClose={() => setFolhaAberta(false)}
       >
-        <Campo
-          rotulo="O que aconteceu?"
-          valor={nota}
-          aoMudar={setNota}
-          exemplo="Uma frase já basta."
-          variasLinhas
+        <TextField
+          label="O que aconteceu?"
+          value={nota}
+          onChange={setNota}
+          example="Uma frase já basta."
+          multiline
         />
-        <Botao rotulo="Guardar no diário" aoTocar={() => setFolhaAberta(false)} />
-      </FolhaInferior>
+        <Button label="Guardar no diário" onPress={() => setFolhaAberta(false)} />
+      </Sheet>
     </SafeAreaView>
   )
 }
 
 const estilos = StyleSheet.create({
   tela: { flex: 1 },
-  conteudo: { padding: ESPACO.g, gap: ESPACO.g },
-  etiquetas: { flexDirection: 'row', flexWrap: 'wrap', gap: ESPACO.p },
-  aviso: { padding: ESPACO.p },
+  conteudo: { padding: SPACE.l, gap: SPACE.l },
+  etiquetas: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.s },
+  aviso: { padding: SPACE.s },
 })

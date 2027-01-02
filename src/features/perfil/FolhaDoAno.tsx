@@ -1,5 +1,5 @@
-import { FolhaInferior } from '@/design-system/FolhaInferior'
-import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
+import { Sheet } from '@/design-system/Sheet'
+import { OptionList } from '@/design-system/OptionList'
 import { useLocalidade } from '@/features/localidade/LocalidadeProvider'
 
 type Props = {
@@ -16,21 +16,21 @@ export function FolhaDoAno({ visivel, escolhido, aoEscolher, aoFechar }: Props) 
   const { boasVindas, navegacao } = textos
 
   return (
-    <FolhaInferior
-      visivel={visivel}
-      titulo={boasVindas.anoEscolar}
-      textoFechar={navegacao.fechar}
-      aoFechar={aoFechar}
+    <Sheet
+      visible={visivel}
+      title={boasVindas.anoEscolar}
+      closeText={navegacao.fechar}
+      onClose={aoFechar}
     >
-      <ListaDeOpcoes
-        rotulo={boasVindas.perguntaDoAno}
-        opcoes={localidade.grades.map((ano, posicao) => ({
-          valor: String(posicao),
+      <OptionList
+        label={boasVindas.perguntaDoAno}
+        options={localidade.grades.map((ano, posicao) => ({
+          value: String(posicao),
           rotulo: ano,
         }))}
-        escolhida={escolhido === null ? null : String(escolhido)}
-        aoEscolher={(valor) => aoEscolher(Number(valor))}
+        selected={escolhido === null ? null : String(escolhido)}
+        onSelect={(valor) => aoEscolher(Number(valor))}
       />
-    </FolhaInferior>
+    </Sheet>
   )
 }

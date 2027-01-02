@@ -6,12 +6,12 @@ import { openBackup } from '@/data/backup/backup'
 import type { CheckedDiary } from '@/data/backup/diary'
 import { parseHeader } from '@/data/backup/format'
 import { openMemory } from '@/data/backup/memory'
-import { Botao } from '@/design-system/Botao'
-import { Cartao } from '@/design-system/Cartao'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
-import { Texto } from '@/design-system/Texto'
-import { ESPACO } from '@/design-system/tokens'
-import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
+import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import { InvalidBackupError, type BackupFailure, type DiarySummary } from '@/domain/backup'
 import { dateOf } from '@/domain/date'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
@@ -44,7 +44,7 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
   const [visivel, setVisivel] = useState(false)
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState<BackupFailure | 'nao-leu' | 'nao-trocou' | null>(null)
-  useAnuncioNoIOS(etapa.tipo === 'conferir' ? trazer.conferir : undefined)
+  useIosAnnouncement(etapa.tipo === 'conferir' ? trazer.conferir : undefined)
 
   async function tentar(semMotivo: 'nao-leu' | 'nao-trocou', acao: () => Promise<void>) {
     setErro(null)
@@ -98,18 +98,18 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
     setEtapa({ tipo: 'arquivo' })
   }
 
-  const mensagemDeErro = erro && <MensagemDeErro texto={falhas[erro]} />
+  const mensagemDeErro = erro && <ErrorMessage text={falhas[erro]} />
 
   if (etapa.tipo === 'arquivo') {
     return (
-      <View style={{ gap: ESPACO.g }}>
-        <Texto>{trazer.descricao}</Texto>
+      <View style={{ gap: SPACE.l }}>
+        <AppText>{trazer.descricao}</AppText>
         {mensagemDeErro}
-        <Botao
-          rotulo={trazer.escolher}
-          icone={FileDown}
-          ocupado={ocupado}
-          aoTocar={() => void escolher()}
+        <Button
+          label={trazer.escolher}
+          icon={FileDown}
+          busy={ocupado}
+          onPress={() => void escolher()}
         />
       </View>
     )
@@ -117,34 +117,34 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
 
   if (etapa.tipo === 'senha') {
     return (
-      <View style={{ gap: ESPACO.g }}>
+      <View style={{ gap: SPACE.l }}>
         <CampoDeSenha
-          rotulo={trazer.senha}
-          valor={senha}
-          aoMudar={(valor) => {
+          label={trazer.senha}
+          value={senha}
+          onChange={(valor) => {
             setSenha(valor)
             setErro(null)
           }}
           visivel={visivel}
-          ajuda={trazer.ajudaDaSenha}
+          help={trazer.ajudaDaSenha}
         />
-        <Botao
-          tipo="texto"
-          rotulo={visivel ? textos.esconderSenha : textos.mostrarSenha}
-          aoTocar={() => setVisivel(!visivel)}
+        <Button
+          variant="text"
+          label={visivel ? textos.esconderSenha : textos.mostrarSenha}
+          onPress={() => setVisivel(!visivel)}
         />
         {mensagemDeErro}
-        <Botao
-          rotulo={ocupado ? trazer.abrindo : trazer.abrir}
-          ocupado={ocupado}
-          desativado={senha === ''}
-          aoTocar={() => void abrir(etapa.arquivo)}
+        <Button
+          label={ocupado ? trazer.abrindo : trazer.abrir}
+          busy={ocupado}
+          disabled={senha === ''}
+          onPress={() => void abrir(etapa.arquivo)}
         />
-        <Botao
-          tipo="secundario"
-          rotulo={trazer.escolherOutro}
-          desativado={ocupado}
-          aoTocar={recomecar}
+        <Button
+          variant="secondary"
+          label={trazer.escolherOutro}
+          disabled={ocupado}
+          onPress={recomecar}
         />
       </View>
     )
@@ -152,39 +152,39 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
 
   const { diario, atual } = etapa
   return (
-    <View style={{ gap: ESPACO.g }}>
-      <Cartao>
+    <View style={{ gap: SPACE.l }}>
+      <Card>
         <View accessibilityLiveRegion="polite">
-          <Texto variante="secao" cabecalho>
+          <AppText variant="section" header>
             {trazer.conferir}
-          </Texto>
+          </AppText>
         </View>
-        <Texto>
+        <AppText>
           {trazer.feitaEm(datas.porExtenso(dateOf(new Date(diario.createdAt)), dateOf(new Date())))}
-        </Texto>
-        <Texto>{trazer.resumo(diario.summary)}</Texto>
-      </Cartao>
+        </AppText>
+        <AppText>{trazer.resumo(diario.summary)}</AppText>
+      </Card>
       {atual && (
-        <Cartao>
-          <Texto variante="secao" cabecalho>
+        <Card>
+          <AppText variant="section" header>
             {trazer.nesteAparelho}
-          </Texto>
-          <Texto>{atual === 'nao-abre' ? trazer.naoAbre : trazer.resumo(atual)}</Texto>
-          <Texto>{atual === 'nao-abre' ? trazer.vaiSairSemAbrir : trazer.vaiSair}</Texto>
-        </Cartao>
+          </AppText>
+          <AppText>{atual === 'nao-abre' ? trazer.naoAbre : trazer.resumo(atual)}</AppText>
+          <AppText>{atual === 'nao-abre' ? trazer.vaiSairSemAbrir : trazer.vaiSair}</AppText>
+        </Card>
       )}
       {mensagemDeErro}
-      <Botao
-        tipo={atual ? 'perigo' : 'primario'}
-        rotulo={ocupado ? trazer.trocando : atual ? trazer.trocar : trazer.restaurar}
-        ocupado={ocupado}
-        aoTocar={() => (atual ? confirmarTroca(diario, atual) : void trocar(diario))}
+      <Button
+        variant={atual ? 'danger' : 'primary'}
+        label={ocupado ? trazer.trocando : atual ? trazer.trocar : trazer.restaurar}
+        busy={ocupado}
+        onPress={() => (atual ? confirmarTroca(diario, atual) : void trocar(diario))}
       />
-      <Botao
-        tipo="secundario"
-        rotulo={atual && atual !== 'nao-abre' ? trazer.manter : trazer.escolherOutro}
-        desativado={ocupado}
-        aoTocar={recomecar}
+      <Button
+        variant="secondary"
+        label={atual && atual !== 'nao-abre' ? trazer.manter : trazer.escolherOutro}
+        disabled={ocupado}
+        onPress={recomecar}
       />
     </View>
   )

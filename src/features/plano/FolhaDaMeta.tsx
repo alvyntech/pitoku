@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { Campo } from '@/design-system/Campo'
+import { TextField } from '@/design-system/TextField'
 import type { GoalData } from '@/domain/plan'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { FolhaDoPlano } from './FolhaDoPlano'
@@ -29,13 +29,13 @@ export function FolhaDaMeta({ meta, aoGuardar, aoFechar }: Props) {
       aoGuardar={() => aoGuardar({ text: texto, criterion: criterio })}
       aoFechar={aoFechar}
     >
-      <Campo
-        rotulo={textos.criterio}
-        valor={criterio}
-        aoMudar={setCriterio}
-        exemplo={textos.exemploDeCriterio}
-        ajuda={textos.ajudaDoCriterio}
-        variasLinhas
+      <TextField
+        label={textos.criterio}
+        value={criterio}
+        onChange={setCriterio}
+        example={textos.exemploDeCriterio}
+        help={textos.ajudaDoCriterio}
+        multiline
       />
     </FolhaDoPlano>
   )

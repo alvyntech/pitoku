@@ -2,9 +2,9 @@ import { useRouter } from 'expo-router'
 import Download from 'lucide-react-native/icons/download'
 import FileDown from 'lucide-react-native/icons/file-down'
 
-import { Botao } from '@/design-system/Botao'
-import { Cartao } from '@/design-system/Cartao'
-import { Texto } from '@/design-system/Texto'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { AppText } from '@/design-system/AppText'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** A entrada da cópia em Ajustes. */
@@ -13,23 +13,23 @@ export function CartaoDaCopia() {
   const router = useRouter()
 
   return (
-    <Cartao>
-      <Texto variante="secao" cabecalho>
+    <Card>
+      <AppText variant="section" header>
         {copia.secao}
-      </Texto>
-      <Texto>{copia.descricao}</Texto>
-      <Botao
-        tipo="secundario"
-        icone={Download}
-        rotulo={copia.abrirGuardar}
-        aoTocar={() => router.navigate('/guardar-copia')}
+      </AppText>
+      <AppText>{copia.descricao}</AppText>
+      <Button
+        variant="secondary"
+        icon={Download}
+        label={copia.abrirGuardar}
+        onPress={() => router.navigate('/guardar-copia')}
       />
-      <Botao
-        tipo="secundario"
-        icone={FileDown}
-        rotulo={copia.abrirTrazer}
-        aoTocar={() => router.navigate('/trazer-copia')}
+      <Button
+        variant="secondary"
+        icon={FileDown}
+        label={copia.abrirTrazer}
+        onPress={() => router.navigate('/trazer-copia')}
       />
-    </Cartao>
+    </Card>
   )
 }

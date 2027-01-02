@@ -4,10 +4,10 @@ import Trash from 'lucide-react-native/icons/trash-2'
 import { useState } from 'react'
 import { Alert } from 'react-native'
 
-import { Botao } from '@/design-system/Botao'
-import { Cartao } from '@/design-system/Cartao'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
-import { Texto } from '@/design-system/Texto'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
 import { useApagarTudo } from '@/features/banco/PortaDoBanco'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
@@ -48,29 +48,29 @@ export function TelaApagarTudo() {
 
   return (
     <TelaEmpilhada titulo={apagar.titulo}>
-      <Texto>{apagar.oQueSai(apelido)}</Texto>
-      <Texto>{apagar.semVolta}</Texto>
-      <Texto>{apagar.oQueFica}</Texto>
-      <Cartao>
-        <Texto variante="secao" cabecalho>
+      <AppText>{apagar.oQueSai(apelido)}</AppText>
+      <AppText>{apagar.semVolta}</AppText>
+      <AppText>{apagar.oQueFica}</AppText>
+      <Card>
+        <AppText variant="section" header>
           {apagar.copiaAntes}
-        </Texto>
-        <Texto>{apagar.explicaCopia}</Texto>
-        <Botao
-          tipo="secundario"
-          icone={Download}
-          rotulo={apagar.guardarCopia}
-          desativado={apagando}
-          aoTocar={() => router.navigate('/guardar-copia')}
+        </AppText>
+        <AppText>{apagar.explicaCopia}</AppText>
+        <Button
+          variant="secondary"
+          icon={Download}
+          label={apagar.guardarCopia}
+          disabled={apagando}
+          onPress={() => router.navigate('/guardar-copia')}
         />
-      </Cartao>
-      {naoComecou && <MensagemDeErro texto={apagar.naoComecou} />}
-      <Botao
-        tipo="perigo"
-        icone={Trash}
-        rotulo={apagando ? apagar.apagando : apagar.apagar}
-        ocupado={apagando}
-        aoTocar={confirmar}
+      </Card>
+      {naoComecou && <ErrorMessage text={apagar.naoComecou} />}
+      <Button
+        variant="danger"
+        icon={Trash}
+        label={apagando ? apagar.apagando : apagar.apagar}
+        busy={apagando}
+        onPress={confirmar}
       />
     </TelaEmpilhada>
   )

@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router'
 import Info from 'lucide-react-native/icons/info'
 
-import { Botao } from '@/design-system/Botao'
-import { Cartao } from '@/design-system/Cartao'
-import { Texto } from '@/design-system/Texto'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { AppText } from '@/design-system/AppText'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** A entrada em Ajustes. */
@@ -12,17 +12,17 @@ export function CartaoSobre() {
   const router = useRouter()
 
   return (
-    <Cartao>
-      <Texto variante="secao" cabecalho>
+    <Card>
+      <AppText variant="section" header>
         {sobre.titulo}
-      </Texto>
-      <Texto>{sobre.resumo}</Texto>
-      <Botao
-        tipo="secundario"
-        icone={Info}
-        rotulo={sobre.abrir}
-        aoTocar={() => router.navigate('/sobre')}
+      </AppText>
+      <AppText>{sobre.resumo}</AppText>
+      <Button
+        variant="secondary"
+        icon={Info}
+        label={sobre.abrir}
+        onPress={() => router.navigate('/sobre')}
       />
-    </Cartao>
+    </Card>
   )
 }

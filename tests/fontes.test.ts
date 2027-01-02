@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
 
-import { TEXTO } from '@/design-system/tokens'
+import { TYPOGRAPHY } from '@/design-system/tokens'
 
 const raiz = fileURLToPath(new URL('..', import.meta.url))
 
@@ -40,7 +40,7 @@ function identidade(arquivo: string) {
   return `${familias.get(16) ?? familias.get(1)} ${dados.readUInt16BE(tabela('OS/2') + 4)}`
 }
 
-const usadas = new Set(Object.values(TEXTO).map((t) => `${t.fontFamily} ${t.fontWeight}`))
+const usadas = new Set(Object.values(TYPOGRAPHY).map((t) => `${t.fontFamily} ${t.fontWeight}`))
 
 it('o iOS embute todas as fontes usadas, e só elas', () => {
   expect(new Set(ios.fonts.map(identidade))).toEqual(usadas)

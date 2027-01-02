@@ -6,14 +6,14 @@ import Trash2 from 'lucide-react-native/icons/trash-2'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { AvisoComDesfazer } from '@/design-system/AvisoComDesfazer'
-import { Botao } from '@/design-system/Botao'
-import { Cartao } from '@/design-system/Cartao'
-import { Etiqueta } from '@/design-system/Etiqueta'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
-import { SeletorDeData } from '@/design-system/SeletorDeData'
-import { Texto } from '@/design-system/Texto'
-import { ESPACO } from '@/design-system/tokens'
+import { UndoNotice } from '@/design-system/UndoNotice'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { Tag } from '@/design-system/Tag'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { DatePicker } from '@/design-system/DatePicker'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
 import type { IsoDate } from '@/domain/date'
 import type { Entry } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
@@ -48,14 +48,14 @@ export function TelaRegistro() {
       rodape={
         (aviso || erroDeEscrita) && (
           <View style={estilos.rodape}>
-            {erroDeEscrita && <MensagemDeErro texto={textos[falha]} />}
+            {erroDeEscrita && <ErrorMessage text={textos[falha]} />}
             {aviso && (
-              <AvisoComDesfazer
-                mensagem={textos[aviso]}
-                textoDesfazer={textosDeHoje.desfazer}
-                aoDesfazer={desfazer && (() => void desfazer())}
-                textoFechar={textosDeHoje.fecharAviso}
-                aoFechar={acoes.fecharAviso}
+              <UndoNotice
+                message={textos[aviso]}
+                undoText={textosDeHoje.desfazer}
+                onUndo={desfazer && (() => void desfazer())}
+                closeText={textosDeHoje.fecharAviso}
+                onClose={acoes.fecharAviso}
               />
             )}
           </View>
@@ -63,18 +63,22 @@ export function TelaRegistro() {
       }
     >
       {falha === 'naoLeu' && (
-        <Cartao>
-          <MensagemDeErro texto={textos.naoLeu} />
-          <Botao tipo="secundario" rotulo={diario.tentarDeNovo} aoTocar={() => void acoes.ler()} />
-        </Cartao>
+        <Card>
+          <ErrorMessage text={textos.naoLeu} />
+          <Button
+            variant="secondary"
+            label={diario.tentarDeNovo}
+            onPress={() => void acoes.ler()}
+          />
+        </Card>
       )}
-      {lido && !registro && <Texto>{acoes.podeDevolver ? textos.prazo : textos.ausente}</Texto>}
+      {lido && !registro && <AppText>{acoes.podeDevolver ? textos.prazo : textos.ausente}</AppText>}
       {registro && (
         <>
-          <Cartao>
+          <Card>
             <DesenhoDoTipo tipo={registro.type} tamanho={40} />
             <Fatos dados={registro} apoio={apoioDe(registro.supportId)} hoje={hoje} />
-          </Cartao>
+          </Card>
           {registro.waiting && (
             <Resposta
               conversa={registro}
@@ -82,19 +86,19 @@ export function TelaRegistro() {
               aoMarcar={(dia) => void acoes.marcarRespondida(dia)}
             />
           )}
-          <Botao
-            tipo="secundario"
-            icone={Pencil}
-            rotulo={textos.editar}
-            aoTocar={() => router.navigate({ pathname: '/registro/[id]/editar', params: { id } })}
+          <Button
+            variant="secondary"
+            icon={Pencil}
+            label={textos.editar}
+            onPress={() => router.navigate({ pathname: '/registro/[id]/editar', params: { id } })}
           />
           <VersoesAnteriores versoes={lido.versoes} apoioDe={apoioDe} hoje={hoje} />
-          <Botao
-            tipo="texto"
-            icone={Trash2}
-            rotulo={textos.apagar}
-            dica={textos.dicaDeApagar}
-            aoTocar={() => void acoes.apagar()}
+          <Button
+            variant="text"
+            icon={Trash2}
+            label={textos.apagar}
+            hint={textos.dicaDeApagar}
+            onPress={() => void acoes.apagar()}
           />
         </>
       )}
@@ -112,33 +116,33 @@ function Resposta({ conversa, hoje, aoMarcar }: PropsDaResposta) {
   const dia = escolhido ?? hoje
 
   return (
-    <Cartao>
-      <Etiqueta tom="aguardando" icone={Clock3} texto={registro.waiting} />
-      <Texto variante="secao" cabecalho>
+    <Card>
+      <Tag tone="waiting" icon={Clock3} text={registro.waiting} />
+      <AppText variant="section" header>
         {textos.pergunta}
-      </Texto>
+      </AppText>
       <View style={estilos.data}>
-        <Texto variante="rotulo">{textos.dataDaResposta}</Texto>
-        <SeletorDeData
-          data={dia}
+        <AppText variant="label">{textos.dataDaResposta}</AppText>
+        <DatePicker
+          date={dia}
           // A resposta não vem antes da conversa.
-          desde={conversa.date < hoje ? conversa.date : hoje}
-          ate={hoje}
-          aoMudar={setEscolhido}
-          rotulo={diario.dia(datas.porExtenso(dia, hoje))}
-          dica={textos.dicaDaData}
-          titulo={textos.dataDaResposta}
-          textoUsar={textosDaData.usarData}
-          textoCancelar={textosDaData.cancelar}
-          textoFechar={navegacao.fechar}
+          from={conversa.date < hoje ? conversa.date : hoje}
+          to={hoje}
+          onChange={setEscolhido}
+          label={diario.dia(datas.porExtenso(dia, hoje))}
+          hint={textos.dicaDaData}
+          title={textos.dataDaResposta}
+          confirmText={textosDaData.usarData}
+          cancelText={textosDaData.cancelar}
+          closeText={navegacao.fechar}
         />
       </View>
-      <Botao icone={Check} rotulo={textos.marcar} aoTocar={() => aoMarcar(dia)} />
-    </Cartao>
+      <Button icon={Check} label={textos.marcar} onPress={() => aoMarcar(dia)} />
+    </Card>
   )
 }
 
 const estilos = StyleSheet.create({
-  data: { gap: ESPACO.p },
-  rodape: { gap: ESPACO.p, paddingHorizontal: ESPACO.g, paddingVertical: ESPACO.p },
+  data: { gap: SPACE.s },
+  rodape: { gap: SPACE.s, paddingHorizontal: SPACE.l, paddingVertical: SPACE.s },
 })

@@ -6,7 +6,7 @@ import Layout from '../app/_layout'
 import type { Connection } from '@/data/database/connection'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
-import { CORES } from '@/design-system/tokens'
+import { COLORS } from '@/design-system/tokens'
 import { TelaAjustes } from '@/features/ajustes/TelaAjustes'
 import { TelaDeComponentes } from '@/features/componentes/TelaDeComponentes'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
@@ -155,24 +155,24 @@ describe('modo claro ou escuro', () => {
   it('sem escolha, segue o aparelho, mesmo quando ele muda com o app aberto', async () => {
     const app = await abrirApp()
     expect(marcadas(app)).toEqual(['Como no aparelho', 'Como no aparelho'])
-    expect(corDoTitulo(app)).toBe(CORES.claro.texto)
+    expect(corDoTitulo(app)).toBe(COLORS.light.text)
     await act(async () => mudarModoDoAparelho('dark'))
-    expect(corDoTitulo(app)).toBe(CORES.escuro.texto)
+    expect(corDoTitulo(app)).toBe(COLORS.dark.text)
   })
 
   it('fixado, vale na hora, não muda com o aparelho e continua ao reabrir', async () => {
     const app = await abrirApp()
     await tocar(app, 'Pressable', 'Sempre escuro')
-    expect(corDoTitulo(app)).toBe(CORES.escuro.texto)
+    expect(corDoTitulo(app)).toBe(COLORS.dark.text)
     expect(aparelho.montagens).toBe(1)
 
     await act(async () => mudarModoDoAparelho('dark'))
     await act(async () => mudarModoDoAparelho('light'))
-    expect(corDoTitulo(app)).toBe(CORES.escuro.texto)
+    expect(corDoTitulo(app)).toBe(COLORS.dark.text)
 
     sistema.modoFixado = 'auto' // O sistema esquece quando o app fecha.
     const reaberto = await abrirApp()
-    expect(corDoTitulo(reaberto)).toBe(CORES.escuro.texto)
+    expect(corDoTitulo(reaberto)).toBe(COLORS.dark.text)
     expect(marcadas(reaberto)).toEqual(['Sempre escuro', 'Como no aparelho'])
   })
 
@@ -184,7 +184,7 @@ describe('modo claro ou escuro', () => {
       'Pressable',
       'Como no aparelho',
     )
-    expect(corDoTitulo(app)).toBe(CORES.claro.texto)
+    expect(corDoTitulo(app)).toBe(COLORS.light.text)
   })
 
   it('a tela interna de componentes mostra e muda o mesmo modo', async () => {
@@ -195,7 +195,7 @@ describe('modo claro ou escuro', () => {
 
     await tocar(app, 'Pressable', 'Claro')
     expect(marcadas(app)).toEqual(expect.arrayContaining(['Sempre claro', 'Claro']))
-    expect(corDoTitulo(app)).toBe(CORES.claro.texto)
+    expect(corDoTitulo(app)).toBe(COLORS.light.text)
   })
 })
 
@@ -240,7 +240,7 @@ describe('onde a aparência fica', () => {
     aparelho.discoCheio = true
     const app = await abrirApp()
     await tocar(app, 'Pressable', 'Sempre escuro')
-    expect(corDoTitulo(app)).toBe(CORES.escuro.texto)
+    expect(corDoTitulo(app)).toBe(COLORS.dark.text)
     expect(textoDe(app)).toContain('não foi possível guardar')
 
     aparelho.discoCheio = false

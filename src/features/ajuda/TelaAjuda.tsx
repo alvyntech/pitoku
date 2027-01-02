@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { Cartao } from '@/design-system/Cartao'
-import { Texto } from '@/design-system/Texto'
-import { ESPACO } from '@/design-system/tokens'
+import { Card } from '@/design-system/Card'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
 import type { Citation } from '@/domain/region'
 import { useLocalidade, useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaEmpilhada } from '@/features/navegacao/TelaEmpilhada'
@@ -17,52 +17,52 @@ export function TelaAjuda() {
 
   return (
     <TelaEmpilhada titulo={ajuda.titulo}>
-      <Cartao>
-        <Texto variante="rotulo">{ajuda.aviso.titulo}</Texto>
-        <Texto>{ajuda.aviso.texto}</Texto>
-      </Cartao>
+      <Card>
+        <AppText variant="label">{ajuda.aviso.titulo}</AppText>
+        <AppText>{ajuda.aviso.texto}</AppText>
+      </Card>
 
       <Secao titulo={ajuda.termos.titulo} descricao={ajuda.termos.descricao}>
         {termos.map(({ acronym: sigla, name: nome, explanation: explicacao, ...origem }) => (
-          <Cartao key={nome}>
-            <Texto variante="rotulo" cabecalho>
+          <Card key={nome}>
+            <AppText variant="label" header>
               {sigla ? `${sigla} · ${nome}` : nome}
-            </Texto>
-            <Texto>{explicacao}</Texto>
+            </AppText>
+            <AppText>{explicacao}</AppText>
             <DeOndeVeio {...origem} />
-          </Cartao>
+          </Card>
         ))}
       </Secao>
 
       <Secao titulo={ajuda.canais.titulo} descricao={ajuda.canais.descricao}>
         {canais.map(
           ({ name: nome, explanation: explicacao, contacts: contatos, site, ...origem }) => (
-            <Cartao key={nome}>
-              <Texto variante="rotulo" cabecalho>
+            <Card key={nome}>
+              <AppText variant="label" header>
                 {nome}
-              </Texto>
-              <Texto>{explicacao}</Texto>
+              </AppText>
+              <AppText>{explicacao}</AppText>
               {contatos?.map((contato) => (
-                <Texto key={contato}>{contato}</Texto>
+                <AppText key={contato}>{contato}</AppText>
               ))}
               <DeOndeVeio {...origem} />
               {site && <LinkExterno rotulo={ajuda.canais.abrir} destino={nome} url={site} />}
-            </Cartao>
+            </Card>
           ),
         )}
       </Secao>
 
       <Secao titulo={ajuda.fontes.titulo} descricao={ajuda.fontes.descricao}>
         {fontes.map(({ name: nome, url, readOn: consultadaEm }) => (
-          <Cartao key={url}>
-            <Texto variante="rotulo" cabecalho>
+          <Card key={url}>
+            <AppText variant="label" header>
               {nome}
-            </Texto>
-            <Texto variante="apoio" cor="textoSecundario">
+            </AppText>
+            <AppText variant="caption" color="textSecondary">
               {`${url.split('/')[2]}\n${ajuda.conferidaEm(consultadaEm)}`}
-            </Texto>
+            </AppText>
             <LinkExterno rotulo={ajuda.fontes.abrir} destino={nome} url={url} />
-          </Cartao>
+          </Card>
         ))}
       </Secao>
     </TelaEmpilhada>
@@ -72,10 +72,10 @@ export function TelaAjuda() {
 function Secao(props: { titulo: string; descricao: string; children: ReactNode }) {
   return (
     <View style={estilos.secao}>
-      <Texto variante="secao" cabecalho>
+      <AppText variant="section" header>
         {props.titulo}
-      </Texto>
-      <Texto cor="textoSecundario">{props.descricao}</Texto>
+      </AppText>
+      <AppText color="textSecondary">{props.descricao}</AppText>
       {props.children}
     </View>
   )
@@ -85,12 +85,12 @@ function DeOndeVeio({ source: fonte, excerpt: trecho }: Citation) {
   const { ajuda } = useTextos()
 
   return (
-    <Texto variante="apoio" cor="textoSecundario">
+    <AppText variant="caption" color="textSecondary">
       {`${ajuda.fonte(fonte.name, trecho)} ${ajuda.conferidaEm(fonte.readOn)}`}
-    </Texto>
+    </AppText>
   )
 }
 
 const estilos = StyleSheet.create({
-  secao: { gap: ESPACO.m, marginTop: ESPACO.p },
+  secao: { gap: SPACE.m, marginTop: SPACE.s },
 })

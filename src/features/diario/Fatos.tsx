@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native'
 
-import { Texto } from '@/design-system/Texto'
-import { ESPACO } from '@/design-system/tokens'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
 import type { IsoDate } from '@/domain/date'
 import { formatHours } from '@/domain/draft'
 import type { EntryData } from '@/domain/entry'
@@ -37,13 +37,13 @@ export function Fatos({ dados, apoio, hoje }: Props) {
     ([rotulo, valor]) =>
       valor !== null && (
         <View key={rotulo} accessible style={estilos.fato}>
-          <Texto variante="apoio" cor="textoSecundario">
+          <AppText variant="caption" color="textSecondary">
             {rotulo}
-          </Texto>
-          <Texto>{valor}</Texto>
+          </AppText>
+          <AppText>{valor}</AppText>
         </View>
       ),
   )
 }
 
-const estilos = StyleSheet.create({ fato: { gap: ESPACO.pp } })
+const estilos = StyleSheet.create({ fato: { gap: SPACE.xs } })

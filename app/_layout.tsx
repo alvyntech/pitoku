@@ -2,7 +2,7 @@ import { Stack, ThemeProvider } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 
-import { useReduzirMovimento } from '@/design-system/useReduzirMovimento'
+import { useReduceMotion } from '@/design-system/useReduceMotion'
 import { useTemaDoFundo } from '@/features/abertura/useTemaDoFundo'
 import { AparenciaProvider, useAparencia } from '@/features/aparencia/AparenciaProvider'
 import { PortaDoBanco } from '@/features/banco/PortaDoBanco'
@@ -23,7 +23,7 @@ export default function Layout() {
 
 function App() {
   const { relerAparencia } = useAparencia()
-  const reduzirMovimento = useReduzirMovimento()
+  const reduzirMovimento = useReduceMotion()
   // O app pode ter fechado logo depois de compartilhar um resumo.
   useEffect(apagarPdfs, [])
 

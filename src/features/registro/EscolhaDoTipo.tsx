@@ -1,4 +1,4 @@
-import { Texto } from '@/design-system/Texto'
+import { AppText } from '@/design-system/AppText'
 import { ENTRY_TYPES, type EntryType } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { BotoesDeRegistro } from './BotoesDeRegistro'
@@ -11,7 +11,7 @@ export function EscolhaDoTipo({ pergunta, aoEscolher }: Props) {
 
   return (
     <>
-      <Texto>{pergunta}</Texto>
+      <AppText>{pergunta}</AppText>
       <BotoesDeRegistro
         aoEscolher={aoEscolher}
         dicas={

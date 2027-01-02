@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native'
 
-import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
-import { SeletorDeData } from '@/design-system/SeletorDeData'
-import { Texto } from '@/design-system/Texto'
-import { ESPACO } from '@/design-system/tokens'
+import { OptionList } from '@/design-system/OptionList'
+import { DatePicker } from '@/design-system/DatePicker'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
 import type { IsoDate } from '@/domain/date'
 import { replyStatus, type EntryEdit, type ReplyStatus } from '@/domain/entry-edit'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
@@ -28,31 +28,31 @@ export function CampoDaResposta({ edicao, hoje, aoMudar }: Props) {
 
   return (
     <View style={estilos.grupo}>
-      <ListaDeOpcoes<ReplyStatus>
-        rotulo={textos.resposta}
-        opcoes={[
-          { valor: 'none', rotulo: textos.editar.semResposta },
-          { valor: 'waiting', rotulo: textos.waiting },
-          { valor: 'replied', rotulo: textos.editar.respondida },
+      <OptionList<ReplyStatus>
+        label={textos.resposta}
+        options={[
+          { value: 'none', rotulo: textos.editar.semResposta },
+          { value: 'waiting', rotulo: textos.waiting },
+          { value: 'replied', rotulo: textos.editar.respondida },
         ]}
-        escolhida={situacao}
-        aoEscolher={escolher}
+        selected={situacao}
+        onSelect={escolher}
       />
       {situacao === 'replied' && (
         <>
-          <Texto variante="rotulo">{diario.registro.dataDaResposta}</Texto>
-          <SeletorDeData
-            data={dia}
+          <AppText variant="label">{diario.registro.dataDaResposta}</AppText>
+          <DatePicker
+            date={dia}
             // A resposta não vem antes da conversa.
-            desde={edicao.date < hoje ? edicao.date : hoje}
-            ate={hoje}
-            aoMudar={(respondidaEm) => aoMudar({ repliedOn: respondidaEm })}
-            rotulo={diario.dia(datas.porExtenso(dia, hoje))}
-            dica={diario.registro.dicaDaData}
-            titulo={diario.registro.dataDaResposta}
-            textoUsar={textosDaData.usarData}
-            textoCancelar={textosDaData.cancelar}
-            textoFechar={navegacao.fechar}
+            from={edicao.date < hoje ? edicao.date : hoje}
+            to={hoje}
+            onChange={(respondidaEm) => aoMudar({ repliedOn: respondidaEm })}
+            label={diario.dia(datas.porExtenso(dia, hoje))}
+            hint={diario.registro.dicaDaData}
+            title={diario.registro.dataDaResposta}
+            confirmText={textosDaData.usarData}
+            cancelText={textosDaData.cancelar}
+            closeText={navegacao.fechar}
           />
         </>
       )}
@@ -60,4 +60,4 @@ export function CampoDaResposta({ edicao, hoje, aoMudar }: Props) {
   )
 }
 
-const estilos = StyleSheet.create({ grupo: { gap: ESPACO.p } })
+const estilos = StyleSheet.create({ grupo: { gap: SPACE.s } })

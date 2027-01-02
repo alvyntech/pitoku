@@ -2,12 +2,12 @@ import { useRouter } from 'expo-router'
 import { memo, useCallback } from 'react'
 import { SectionList, StyleSheet, View } from 'react-native'
 
-import { Botao } from '@/design-system/Botao'
-import { Cartao } from '@/design-system/Cartao'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
-import { Texto } from '@/design-system/Texto'
-import { ESPACO } from '@/design-system/tokens'
-import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
+import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import type { Entry } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaDeAba } from '@/features/navegacao/TelaDeAba'
@@ -36,9 +36,9 @@ export function TelaDiario() {
           renderItem={({ item }) => <Item registro={item} aoAbrir={abrir} />}
           renderSectionHeader={({ section: { dia } }) => (
             <View style={estilos.dia}>
-              <Texto variante="rotulo" cor="textoSecundario" cabecalho>
+              <AppText variant="label" color="textSecondary" header>
                 {textos.dia(datas.porExtenso(dia, lido!.hoje))}
-              </Texto>
+              </AppText>
             </View>
           )}
           // Preso no topo, o dia cobriria os registros com letra grande.
@@ -50,14 +50,14 @@ export function TelaDiario() {
               {titulo}
               <Filtros filtro={filtro} aoFiltrar={filtrar} aoLimpar={limpar} />
               {naoLeu && (
-                <Cartao>
-                  <MensagemDeErro texto={textos.naoLeu} />
-                  <Botao
-                    tipo="secundario"
-                    rotulo={textos.tentarDeNovo}
-                    aoTocar={() => void ler()}
+                <Card>
+                  <ErrorMessage text={textos.naoLeu} />
+                  <Button
+                    variant="secondary"
+                    label={textos.tentarDeNovo}
+                    onPress={() => void ler()}
                   />
-                </Cartao>
+                </Card>
               )}
               {lido && <Resultado quantos={lido.registros.length} filtro={lido.filtro} />}
             </View>
@@ -73,9 +73,9 @@ type PropsDoItem = { registro: Entry; aoAbrir: (id: string) => void }
 const Item = memo(function Item({ registro, aoAbrir }: PropsDoItem) {
   return (
     <View style={estilos.item}>
-      <Cartao>
+      <Card>
         <LinhaDoRegistro registro={registro} aoTocar={() => aoAbrir(registro.id)} />
-      </Cartao>
+      </Card>
     </View>
   )
 })
@@ -96,39 +96,39 @@ function Resultado({ quantos, filtro }: { quantos: number; filtro: Filtro }) {
   const mensagem =
     quantos === 0 ? vazio.titulo(tipo) : textos.encontrados(quantos, tipo, aguardando)
   // Quem usa leitor de tela sabe o que o filtro fez sem percorrer a lista.
-  useAnuncioNoIOS(filtrado ? mensagem : undefined)
+  useIosAnnouncement(filtrado ? mensagem : undefined)
 
   if (quantos > 0) {
     return (
       <View accessibilityLiveRegion="polite">
         {filtrado && (
-          <Texto variante="apoio" cor="textoSecundario">
+          <AppText variant="caption" color="textSecondary">
             {mensagem}
-          </Texto>
+          </AppText>
         )}
       </View>
     )
   }
 
   return (
-    <Cartao>
+    <Card>
       <View accessibilityLiveRegion="polite">
-        <Texto variante="secao" cabecalho>
+        <AppText variant="section" header>
           {mensagem}
-        </Texto>
+        </AppText>
       </View>
-      <Texto>{vazio.descricao}</Texto>
+      <AppText>{vazio.descricao}</AppText>
       {!filtrado && (
-        <Botao rotulo={textos.comecar} aoTocar={() => router.navigate('/novo-registro')} />
+        <Button label={textos.comecar} onPress={() => router.navigate('/novo-registro')} />
       )}
-    </Cartao>
+    </Card>
   )
 }
 
 // Sem `gap` no conteúdo: a lista calcula a posição de cada item pela altura dele.
 const estilos = StyleSheet.create({
-  conteudo: { padding: ESPACO.g },
-  topo: { gap: ESPACO.g },
-  dia: { paddingTop: ESPACO.g, paddingBottom: ESPACO.p },
-  item: { paddingBottom: ESPACO.p },
+  conteudo: { padding: SPACE.l },
+  topo: { gap: SPACE.l },
+  dia: { paddingTop: SPACE.l, paddingBottom: SPACE.s },
+  item: { paddingBottom: SPACE.s },
 })

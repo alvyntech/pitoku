@@ -2,10 +2,10 @@ import GraduationCap from 'lucide-react-native/icons/graduation-cap'
 import Pencil from 'lucide-react-native/icons/pencil'
 import { useState } from 'react'
 
-import { Botao } from '@/design-system/Botao'
-import { Cartao } from '@/design-system/Cartao'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
-import { Texto } from '@/design-system/Texto'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
 import { useLocalidade } from '@/features/localidade/LocalidadeProvider'
 import { FolhaDoAno } from './FolhaDoAno'
 import { FolhaDoApelido } from './FolhaDoApelido'
@@ -33,29 +33,29 @@ export function CartaoDoPerfil() {
   }
 
   return (
-    <Cartao>
-      <Texto variante="secao" cabecalho>
+    <Card>
+      <AppText variant="section" header>
         {rotulos.secao}
-      </Texto>
-      <Texto>{rotulos.apelido(apelido)}</Texto>
-      <Botao
-        tipo="secundario"
-        icone={Pencil}
-        rotulo={rotulos.mudarApelido}
-        aoTocar={() => setAberta('apelido')}
+      </AppText>
+      <AppText>{rotulos.apelido(apelido)}</AppText>
+      <Button
+        variant="secondary"
+        icon={Pencil}
+        label={rotulos.mudarApelido}
+        onPress={() => setAberta('apelido')}
       />
-      <Texto>{rotulos.ano(localidade.grades[anoEscolar] ?? '')}</Texto>
-      {anoFalhou && <MensagemDeErro texto={rotulos.naoGuardouAno} />}
-      <Botao
-        tipo="secundario"
-        icone={GraduationCap}
-        rotulo={rotulos.mudarAno}
-        aoTocar={() => setAberta('ano')}
+      <AppText>{rotulos.ano(localidade.grades[anoEscolar] ?? '')}</AppText>
+      {anoFalhou && <ErrorMessage text={rotulos.naoGuardouAno} />}
+      <Button
+        variant="secondary"
+        icon={GraduationCap}
+        label={rotulos.mudarAno}
+        onPress={() => setAberta('ano')}
       />
-      <Texto>{rotulos.localidade(localidade.place)}</Texto>
-      <Texto variante="apoio" cor="textoSecundario">
+      <AppText>{rotulos.localidade(localidade.place)}</AppText>
+      <AppText variant="caption" color="textSecondary">
         {rotulos.explicaLocalidade(localidade.place)}
-      </Texto>
+      </AppText>
 
       {aberta === 'apelido' && <FolhaDoApelido aoFechar={fechar} />}
       <FolhaDoAno
@@ -64,6 +64,6 @@ export function CartaoDoPerfil() {
         aoEscolher={(ano) => void mudarAno(ano)}
         aoFechar={fechar}
       />
-    </Cartao>
+    </Card>
   )
 }

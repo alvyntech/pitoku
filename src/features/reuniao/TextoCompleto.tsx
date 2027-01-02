@@ -4,12 +4,12 @@ import Copy from 'lucide-react-native/icons/copy'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { Botao } from '@/design-system/Botao'
-import { FolhaInferior } from '@/design-system/FolhaInferior'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
-import { Texto } from '@/design-system/Texto'
-import { ESPACO } from '@/design-system/tokens'
-import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
+import { Button } from '@/design-system/Button'
+import { Sheet } from '@/design-system/Sheet'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
+import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import { summaryText, type Summary } from '@/domain/summary'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
@@ -22,7 +22,7 @@ export function TextoCompleto({ resumo, aoFechar }: { resumo: Summary; aoFechar:
   const [copiado, setCopiado] = useState<string | null>(null)
   const [falhou, setFalhou] = useState(false)
   const jaCopiou = copiado === texto
-  useAnuncioNoIOS(jaCopiou ? copiar.copiado : undefined)
+  useIosAnnouncement(jaCopiou ? copiar.copiado : undefined)
 
   async function aoCopiar() {
     setFalhou(false)
@@ -37,20 +37,20 @@ export function TextoCompleto({ resumo, aoFechar }: { resumo: Summary; aoFechar:
   }
 
   return (
-    <FolhaInferior
-      visivel
-      titulo={reuniao.previa.textoCompleto}
-      textoFechar={navegacao.fechar}
-      aoFechar={aoFechar}
+    <Sheet
+      visible
+      title={reuniao.previa.textoCompleto}
+      closeText={navegacao.fechar}
+      onClose={aoFechar}
     >
-      <Texto cor="textoSecundario">{copiar.antes}</Texto>
-      {falhou && <MensagemDeErro texto={copiar.falhou} />}
+      <AppText color="textSecondary">{copiar.antes}</AppText>
+      {falhou && <ErrorMessage text={copiar.falhou} />}
       <View accessibilityLiveRegion="polite">
-        <Botao
-          tipo="secundario"
-          icone={jaCopiou ? Check : Copy}
-          rotulo={jaCopiou ? copiar.copiado : copiar.copiar}
-          aoTocar={() => void aoCopiar()}
+        <Button
+          variant="secondary"
+          icon={jaCopiou ? Check : Copy}
+          label={jaCopiou ? copiar.copiado : copiar.copiar}
+          onPress={() => void aoCopiar()}
         />
       </View>
       {/* Os itens têm uma linha só. No texto, uma linha em branco sempre separa duas partes. */}
@@ -58,15 +58,15 @@ export function TextoCompleto({ resumo, aoFechar }: { resumo: Summary; aoFechar:
         const [titulo, ...linhas] = parte.split('\n')
         return (
           <View key={i} style={estilos.parte}>
-            <Texto variante={linhas.length > 0 ? 'rotulo' : 'corpo'} cabecalho={linhas.length > 0}>
+            <AppText variant={linhas.length > 0 ? 'label' : 'body'} header={linhas.length > 0}>
               {titulo}
-            </Texto>
-            {linhas.length > 0 && <Texto>{linhas.join('\n')}</Texto>}
+            </AppText>
+            {linhas.length > 0 && <AppText>{linhas.join('\n')}</AppText>}
           </View>
         )
       })}
-    </FolhaInferior>
+    </Sheet>
   )
 }
 
-const estilos = StyleSheet.create({ parte: { gap: ESPACO.pp } })
+const estilos = StyleSheet.create({ parte: { gap: SPACE.xs } })

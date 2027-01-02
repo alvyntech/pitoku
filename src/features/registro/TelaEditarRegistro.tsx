@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
 
-import { Botao } from '@/design-system/Botao'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
-import { Texto } from '@/design-system/Texto'
+import { Button } from '@/design-system/Button'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
 import { dateOf } from '@/domain/date'
 import { editFromEntry, editChanged } from '@/domain/entry-edit'
 import type { EntryType } from '@/domain/entry'
@@ -46,11 +46,11 @@ export function TelaEditarRegistro() {
     <TelaEmpilhada modal titulo={textos.editar.titulo}>
       {naoLeu && (
         <>
-          <MensagemDeErro texto={textos.editar.naoLeu} />
-          <Botao tipo="secundario" rotulo={textos.tentarDeNovo} aoTocar={acoes.lerDeNovo} />
+          <ErrorMessage text={textos.editar.naoLeu} />
+          <Button variant="secondary" label={textos.tentarDeNovo} onPress={acoes.lerDeNovo} />
         </>
       )}
-      {estado?.original === null && <Texto>{diario.registro.ausente}</Texto>}
+      {estado?.original === null && <AppText>{diario.registro.ausente}</AppText>}
       {aberto && trocando && <EscolhaDoTipo pergunta={textos.editar.tipo} aoEscolher={escolher} />}
       {aberto && !trocando && (
         <FormularioDoRegistro

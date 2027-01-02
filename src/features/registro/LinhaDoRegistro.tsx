@@ -2,11 +2,11 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right'
 import Clock3 from 'lucide-react-native/icons/clock-3'
 import { Pressable, StyleSheet, View } from 'react-native'
 
-import { Etiqueta } from '@/design-system/Etiqueta'
-import { Icone } from '@/design-system/Icone'
-import { Texto } from '@/design-system/Texto'
-import { ESPACO, RAIO, TOQUE_MINIMO } from '@/design-system/tokens'
-import { useCores } from '@/design-system/useCores'
+import { Tag } from '@/design-system/Tag'
+import { Icon } from '@/design-system/Icon'
+import { AppText } from '@/design-system/AppText'
+import { SPACE, RADIUS, MIN_TOUCH_SIZE } from '@/design-system/tokens'
+import { useColors } from '@/design-system/useColors'
 import type { IsoDate } from '@/domain/date'
 import type { Entry } from '@/domain/entry'
 import { excerpt } from '@/domain/text'
@@ -24,7 +24,7 @@ type Props = {
 
 /** Um registro em uma lista. O leitor de tela lê a linha de uma vez, e o toque abre o detalhe. */
 export function LinhaDoRegistro({ registro, hoje, aoTocar }: Props) {
-  const cores = useCores()
+  const cores = useColors()
   const textos = useTextos()
   const { type: tipo, date: data, note: nota, waiting: aguardandoResposta } = registro
 
@@ -33,52 +33,50 @@ export function LinhaDoRegistro({ registro, hoje, aoTocar }: Props) {
       accessibilityRole="button"
       accessibilityHint={textos.diario.abrir}
       onPress={aoTocar}
-      style={({ pressed }) => [estilos.linha, pressed && { backgroundColor: cores.destaqueSuave }]}
+      style={({ pressed }) => [estilos.linha, pressed && { backgroundColor: cores.accentSubtle }]}
     >
-      <View style={[estilos.desenho, { backgroundColor: cores.suave }]}>
+      <View style={[estilos.desenho, { backgroundColor: cores.subtle }]}>
         <DesenhoDoTipo tipo={tipo} tamanho={24} />
       </View>
       <View style={estilos.conteudo}>
         <View style={estilos.topo}>
-          <Texto variante="rotulo" estilo={estilos.titulo}>
+          <AppText variant="label" style={estilos.titulo}>
             {textos.entry.types[tipo].title}
-          </Texto>
+          </AppText>
           {hoje && (
-            <Texto variante="apoio" cor="textoSecundario">
+            <AppText variant="caption" color="textSecondary">
               {textos.datas.curta(data, hoje)}
-            </Texto>
+            </AppText>
           )}
         </View>
         {nota && (
-          <Texto variante="apoio" cor="textoSecundario">
+          <AppText variant="caption" color="textSecondary">
             {excerpt(nota, MAXIMO_DE_LETRAS)}
-          </Texto>
+          </AppText>
         )}
-        {aguardandoResposta && (
-          <Etiqueta tom="aguardando" icone={Clock3} texto={textos.entry.waiting} />
-        )}
+        {aguardandoResposta && <Tag tone="waiting" icon={Clock3} text={textos.entry.waiting} />}
       </View>
-      <Icone desenho={ChevronRight} cor="contorno" />
+      <Icon glyph={ChevronRight} color="outline" />
     </Pressable>
   )
 }
 
 const estilos = StyleSheet.create({
   linha: {
-    minHeight: TOQUE_MINIMO,
-    minWidth: TOQUE_MINIMO,
+    minHeight: MIN_TOUCH_SIZE,
+    minWidth: MIN_TOUCH_SIZE,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: ESPACO.m,
-    borderRadius: RAIO.campo,
+    gap: SPACE.m,
+    borderRadius: RADIUS.field,
   },
-  desenho: { alignSelf: 'flex-start', padding: ESPACO.p, borderRadius: RAIO.campo },
-  conteudo: { flex: 1, gap: ESPACO.pp },
+  desenho: { alignSelf: 'flex-start', padding: SPACE.s, borderRadius: RADIUS.field },
+  conteudo: { flex: 1, gap: SPACE.xs },
   topo: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    columnGap: ESPACO.p,
+    columnGap: SPACE.s,
   },
   titulo: { flexShrink: 1 },
 })

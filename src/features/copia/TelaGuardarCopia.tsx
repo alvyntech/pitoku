@@ -6,11 +6,11 @@ import { useState } from 'react'
 import { Platform, View } from 'react-native'
 
 import { createBackup } from '@/data/backup/backup'
-import { Botao } from '@/design-system/Botao'
-import { Cartao } from '@/design-system/Cartao'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
-import { Texto } from '@/design-system/Texto'
-import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
+import { Button } from '@/design-system/Button'
+import { Card } from '@/design-system/Card'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
+import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import { checkNewPassword, backupFileName, type PasswordProblem } from '@/domain/backup'
 import { useBanco } from '@/features/banco/PortaDoBanco'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
@@ -37,7 +37,7 @@ export function TelaGuardarCopia() {
   const [salva, setSalva] = useState(false)
   useConfirmarSaida(senha !== '' || repetida !== '')
   const mensagem = salva ? guardar.salva : copia ? guardar.pronta : undefined
-  useAnuncioNoIOS(mensagem)
+  useIosAnnouncement(mensagem)
 
   async function criar() {
     const encontrado = checkNewPassword(senha, repetida)
@@ -69,36 +69,36 @@ export function TelaGuardarCopia() {
     const entregando = situacao === 'entregando'
     return (
       <TelaEmpilhada titulo={guardar.titulo}>
-        <Cartao>
+        <Card>
           <View accessibilityLiveRegion="polite">
-            <Texto variante="secao">{mensagem}</Texto>
+            <AppText variant="section">{mensagem}</AppText>
           </View>
-          {!salva && <Texto>{guardar.ondeGuardar}</Texto>}
-          <Texto variante="apoio" cor="textoSecundario">
+          {!salva && <AppText>{guardar.ondeGuardar}</AppText>}
+          <AppText variant="caption" color="textSecondary">
             {copia.nome}
-          </Texto>
-          {situacao === 'nao-entregou' && <MensagemDeErro texto={guardar.naoEntregou} />}
+          </AppText>
+          {situacao === 'nao-entregou' && <ErrorMessage text={guardar.naoEntregou} />}
           {/* No Android, a folha de compartilhamento pode não ter onde salvar sem internet. */}
           {Platform.OS === 'android' && (
-            <Botao
-              rotulo={guardar.salvarEmPasta}
-              icone={FolderDown}
-              ocupado={entregando}
-              aoTocar={() =>
+            <Button
+              label={guardar.salvarEmPasta}
+              icon={FolderDown}
+              busy={entregando}
+              onPress={() =>
                 void entregar(async () => {
                   if (await salvarEmPasta(copia.bytes, copia.nome)) setSalva(true)
                 })
               }
             />
           )}
-          <Botao
-            tipo={Platform.OS === 'android' ? 'secundario' : 'primario'}
-            rotulo={Platform.OS === 'android' ? guardar.compartilhar : guardar.compartilharOuSalvar}
-            icone={Share}
-            ocupado={entregando}
-            aoTocar={() => void entregar(() => compartilhar(copia.bytes, copia.nome))}
+          <Button
+            variant={Platform.OS === 'android' ? 'secondary' : 'primary'}
+            label={Platform.OS === 'android' ? guardar.compartilhar : guardar.compartilharOuSalvar}
+            icon={Share}
+            busy={entregando}
+            onPress={() => void entregar(() => compartilhar(copia.bytes, copia.nome))}
           />
-        </Cartao>
+        </Card>
       </TelaEmpilhada>
     )
   }
@@ -106,44 +106,44 @@ export function TelaGuardarCopia() {
   const criando = situacao === 'criando'
   return (
     <TelaEmpilhada titulo={guardar.titulo}>
-      <Texto>{guardar.descricao}</Texto>
-      <Cartao>
+      <AppText>{guardar.descricao}</AppText>
+      <Card>
         <Aviso icone={KeyRound} texto={guardar.semRecuperacao} />
         <Aviso icone={Smartphone} texto={guardar.foraDoAparelho} />
-      </Cartao>
+      </Card>
 
       <CampoDeSenha
-        rotulo={guardar.senha}
-        valor={senha}
-        aoMudar={(valor) => {
+        label={guardar.senha}
+        value={senha}
+        onChange={(valor) => {
           setSenha(valor)
           setProblema(null)
         }}
         visivel={visivel}
-        ajuda={guardar.ajudaDaSenha}
-        erro={problema === 'short' ? guardar.senhaCurta : undefined}
+        help={guardar.ajudaDaSenha}
+        error={problema === 'short' ? guardar.senhaCurta : undefined}
       />
       <CampoDeSenha
-        rotulo={guardar.repetir}
-        valor={repetida}
-        aoMudar={(valor) => {
+        label={guardar.repetir}
+        value={repetida}
+        onChange={(valor) => {
           setRepetida(valor)
           setProblema(null)
         }}
         visivel={visivel}
-        erro={problema === 'mismatch' ? guardar.senhaDiferente : undefined}
+        error={problema === 'mismatch' ? guardar.senhaDiferente : undefined}
       />
-      <Botao
-        tipo="texto"
-        rotulo={visivel ? textos.esconderSenha : textos.mostrarSenha}
-        aoTocar={() => setVisivel(!visivel)}
+      <Button
+        variant="text"
+        label={visivel ? textos.esconderSenha : textos.mostrarSenha}
+        onPress={() => setVisivel(!visivel)}
       />
 
-      {situacao === 'nao-criou' && <MensagemDeErro texto={guardar.naoCriou} />}
-      <Botao
-        rotulo={criando ? guardar.criando : guardar.criar}
-        ocupado={criando}
-        aoTocar={() => void criar()}
+      {situacao === 'nao-criou' && <ErrorMessage text={guardar.naoCriou} />}
+      <Button
+        label={criando ? guardar.criando : guardar.criar}
+        busy={criando}
+        onPress={() => void criar()}
       />
     </TelaEmpilhada>
   )

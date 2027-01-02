@@ -15,12 +15,12 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Botao } from '@/design-system/Botao'
-import { Icone } from '@/design-system/Icone'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
-import { Texto } from '@/design-system/Texto'
-import { ESPACO, RAIO } from '@/design-system/tokens'
-import { useCores } from '@/design-system/useCores'
+import { Button } from '@/design-system/Button'
+import { Icon } from '@/design-system/Icon'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
+import { SPACE, RADIUS } from '@/design-system/tokens'
+import { useColors } from '@/design-system/useColors'
 import type { ProfileData } from '@/domain/profile'
 import { useLocalidade } from '@/features/localidade/LocalidadeProvider'
 import { CampoDoApelido } from '@/features/perfil/CampoDoApelido'
@@ -36,7 +36,7 @@ type Props = {
 
 /** A primeira tela, uma só: pede o apelido e o ano escolar, e nada mais. */
 export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
-  const cores = useCores()
+  const cores = useColors()
   const { localidade, textos } = useLocalidade()
   const { boasVindas } = textos
   const [apelido, setApelido] = useState('')
@@ -75,7 +75,7 @@ export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
   }
 
   return (
-    <SafeAreaView style={[estilos.tela, { backgroundColor: cores.fundo }]}>
+    <SafeAreaView style={[estilos.tela, { backgroundColor: cores.background }]}>
       {/* No iPhone, quem abre espaço para o teclado é a própria ScrollView. */}
       <KeyboardAvoidingView
         behavior="padding"
@@ -95,10 +95,10 @@ export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
             importantForAccessibility="no"
             style={estilos.desenho}
           />
-          <Texto variante="titulo" cabecalho>
+          <AppText variant="title" header>
             {boasVindas.titulo}
-          </Texto>
-          <Texto>{boasVindas.descricao}</Texto>
+          </AppText>
+          <AppText>{boasVindas.descricao}</AppText>
 
           <View onLayout={({ nativeEvent }) => (topoDoApelido.current = nativeEvent.layout.y)}>
             <CampoDoApelido
@@ -111,15 +111,15 @@ export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
               erro={faltaApelido ? boasVindas.faltaApelido : undefined}
             />
           </View>
-          <Botao
-            tipo="secundario"
-            icone={GraduationCap}
-            rotulo={
+          <Button
+            variant="secondary"
+            icon={GraduationCap}
+            label={
               anoEscolar === null
                 ? boasVindas.escolherAno
                 : boasVindas.anoEscolhido(localidade.grades[anoEscolar] ?? '')
             }
-            aoTocar={escolherAno}
+            onPress={escolherAno}
           />
 
           <View style={estilos.avisos}>
@@ -129,25 +129,25 @@ export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
               { texto: boasVindas.avisos.plano, icone: ClipboardList },
             ].map(({ texto, icone }) => (
               <View key={texto} style={estilos.aviso}>
-                <Icone desenho={icone} cor="destaque" />
-                <Texto variante="apoio" cor="textoSecundario" estilo={estilos.textoDoAviso}>
+                <Icon glyph={icone} color="accent" />
+                <AppText variant="caption" color="textSecondary" style={estilos.textoDoAviso}>
                   {texto}
-                </Texto>
+                </AppText>
               </View>
             ))}
           </View>
 
-          {situacao === 'falhou' && <MensagemDeErro texto={boasVindas.naoGuardou} />}
-          <Botao
-            rotulo={guardando ? boasVindas.abrindo : boasVindas.abrir}
-            ocupado={guardando}
-            aoTocar={() => void abrirDiario()}
+          {situacao === 'falhou' && <ErrorMessage text={boasVindas.naoGuardou} />}
+          <Button
+            label={guardando ? boasVindas.abrindo : boasVindas.abrir}
+            busy={guardando}
+            onPress={() => void abrirDiario()}
           />
-          <Botao
-            tipo="texto"
-            rotulo={boasVindas.trazerCopia}
-            desativado={guardando}
-            aoTocar={aoTrazerCopia}
+          <Button
+            variant="text"
+            label={boasVindas.trazerCopia}
+            disabled={guardando}
+            onPress={aoTrazerCopia}
           />
         </ScrollView>
       </KeyboardAvoidingView>
@@ -167,16 +167,16 @@ export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1 },
-  conteudo: { padding: ESPACO.g, gap: ESPACO.g },
+  conteudo: { padding: SPACE.l, gap: SPACE.l },
   desenho: {
     width: '100%',
     maxWidth: 480,
     height: undefined,
     aspectRatio: 680 / 260,
     alignSelf: 'center',
-    borderRadius: RAIO.cartao,
+    borderRadius: RADIUS.card,
   },
-  avisos: { gap: ESPACO.m },
-  aviso: { flexDirection: 'row', gap: ESPACO.m },
+  avisos: { gap: SPACE.m },
+  aviso: { flexDirection: 'row', gap: SPACE.m },
   textoDoAviso: { flex: 1 },
 })

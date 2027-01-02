@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
-import { Cartao } from '@/design-system/Cartao'
-import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
-import { Texto } from '@/design-system/Texto'
+import { Card } from '@/design-system/Card'
+import { OptionList } from '@/design-system/OptionList'
+import { ErrorMessage } from '@/design-system/ErrorMessage'
+import { AppText } from '@/design-system/AppText'
 import { MOTIONS, THEMES, type AppearancePreference } from '@/domain/appearance'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { useAparencia } from './AparenciaProvider'
@@ -17,25 +17,25 @@ export function CartaoDaAparencia() {
   const mudar = (mudanca: Partial<AppearancePreference>) => setGuardou(mudarAparencia(mudanca))
 
   return (
-    <Cartao>
-      <Texto variante="secao" cabecalho>
+    <Card>
+      <AppText variant="section" header>
         {textos.secao}
-      </Texto>
-      {!guardou && <MensagemDeErro texto={textos.naoGuardou} />}
-      <ListaDeOpcoes
-        rotulo={textos.tema}
-        opcoes={THEMES.map((valor) => ({ valor, rotulo: textos.temas[valor] }))}
-        escolhida={aparencia.theme}
-        aoEscolher={(tema) => mudar({ theme: tema })}
+      </AppText>
+      {!guardou && <ErrorMessage text={textos.naoGuardou} />}
+      <OptionList
+        label={textos.tema}
+        options={THEMES.map((valor) => ({ value: valor, rotulo: textos.temas[valor] }))}
+        selected={aparencia.theme}
+        onSelect={(tema) => mudar({ theme: tema })}
       />
-      <ListaDeOpcoes
-        rotulo={textos.movimento}
-        opcoes={MOTIONS.map((valor) => ({ valor, ...textos.movimentos[valor] }))}
-        escolhida={aparencia.motion}
-        aoEscolher={(movimento) => mudar({ motion: movimento })}
+      <OptionList
+        label={textos.movimento}
+        options={MOTIONS.map((valor) => ({ value: valor, ...textos.movimentos[valor] }))}
+        selected={aparencia.motion}
+        onSelect={(movimento) => mudar({ motion: movimento })}
       />
-      <Texto>{textos.letra}</Texto>
-      <Texto>{textos.semSomNemAviso}</Texto>
-    </Cartao>
+      <AppText>{textos.letra}</AppText>
+      <AppText>{textos.semSomNemAviso}</AppText>
+    </Card>
   )
 }

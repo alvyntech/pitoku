@@ -5,19 +5,19 @@ Cores, espaços, raios, textos e os componentes que todas as telas usam. Seguem 
 | Arquivo | Para quê |
 |---|---|
 | `tokens.ts` | Os valores, nos modos claro e escuro |
-| `useCores.ts` | As cores do modo atual |
-| `useReduzirMovimento.ts` | Diz se é para ficar sem animação, pelo aparelho ou pelos Ajustes. Toda animação consulta |
-| `useAnuncioNoIOS.ts` | Faz o VoiceOver ler uma mensagem que surge na tela |
-| `Texto` | Todo texto. Escolhe a fonte, o peso e a cor |
-| `Botao`, `BotaoDeIcone` | Ações. O de ícone pede um rótulo para o leitor de tela |
-| `Cartao` | Agrupa conteúdo |
-| `Campo` | Texto digitado, com ajuda e erro |
-| `MensagemDeErro` | Um erro por escrito. O `Campo` já usa; fora dele, serve para o que não deu para guardar |
-| `ListaDeOpcoes` | Uma escolha, ou várias com `varias` |
-| `SeletorDeData` | Um botão que abre o calendário do sistema |
-| `Etiqueta` | Uma situação, como “Aguardando resposta” |
-| `AvisoComDesfazer` | Confirma o que foi feito e deixa voltar atrás. Sem `aoDesfazer`, só confirma |
-| `FolhaInferior` | Conteúdo que sobe por cima da tela |
+| `useColors.ts` | As cores do modo atual |
+| `useReduceMotion.ts` | Diz se é para ficar sem animação, pelo aparelho ou pelos Ajustes. Toda animação consulta |
+| `useIosAnnouncement.ts` | Faz o VoiceOver ler uma mensagem que surge na tela |
+| `AppText` | Todo texto. Escolhe a fonte, o peso e a cor |
+| `Button`, `IconButton` | Ações. O de ícone pede um rótulo para o leitor de tela |
+| `Card` | Agrupa conteúdo |
+| `TextField` | Texto digitado, com ajuda e erro |
+| `ErrorMessage` | Um erro por escrito. O `TextField` já usa; fora dele, serve para o que não deu para guardar |
+| `OptionList` | Uma escolha, ou várias com `multiple` |
+| `DatePicker` | Um botão que abre o calendário do sistema |
+| `Tag` | Uma situação, como “Aguardando resposta” |
+| `UndoNotice` | Confirma o que foi feito e deixa voltar atrás. Sem `onUndo`, só confirma |
+| `Sheet` | Conteúdo que sobe por cima da tela |
 
 - Os textos chegam prontos, por propriedade. Eles moram em [`src/locales/`](../locales/README.md).
 - Use os tokens. Cor ou tamanho escrito direto na tela fica fora dos testes de contraste e de toque.

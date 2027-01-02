@@ -1,24 +1,27 @@
 import { StyleSheet, View } from 'react-native'
 
-import { Texto } from '@/design-system/Texto'
-import { ESPACO } from '@/design-system/tokens'
-import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
-import { useCores } from '@/design-system/useCores'
+import { AppText } from '@/design-system/AppText'
+import { SPACE } from '@/design-system/tokens'
+import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
+import { useColors } from '@/design-system/useColors'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** Fica no lugar de todas as telas enquanto o diário sai: nenhuma pode ler ou guardar nada. */
 export function TelaApagando() {
-  const cores = useCores()
+  const cores = useColors()
   const { apagar } = useTextos()
-  useAnuncioNoIOS(apagar.apagando)
+  useIosAnnouncement(apagar.apagando)
 
   return (
-    <View accessibilityLiveRegion="polite" style={[estilos.tela, { backgroundColor: cores.fundo }]}>
-      <Texto variante="secao">{apagar.apagando}</Texto>
+    <View
+      accessibilityLiveRegion="polite"
+      style={[estilos.tela, { backgroundColor: cores.background }]}
+    >
+      <AppText variant="section">{apagar.apagando}</AppText>
     </View>
   )
 }
 
 const estilos = StyleSheet.create({
-  tela: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: ESPACO.gg },
+  tela: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SPACE.xl },
 })

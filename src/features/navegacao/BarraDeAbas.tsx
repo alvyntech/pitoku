@@ -12,10 +12,10 @@ import {
 } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Icone } from '@/design-system/Icone'
-import { Texto } from '@/design-system/Texto'
-import { ESPACO, RAIO, TOQUE_MINIMO, type Cor } from '@/design-system/tokens'
-import { useCores } from '@/design-system/useCores'
+import { Icon } from '@/design-system/Icon'
+import { AppText } from '@/design-system/AppText'
+import { SPACE, RADIUS, MIN_TOUCH_SIZE, type Color } from '@/design-system/tokens'
+import { useColors } from '@/design-system/useColors'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { ABAS } from './abas'
 
@@ -28,7 +28,7 @@ type Props = Pick<BottomTabBarProps, 'state' | 'emitter' | 'navigateToTab'>
 
 /** As abas e, ao lado delas, o botão que abre um novo registro. */
 export function BarraDeAbas({ state, emitter, navigateToTab }: Props) {
-  const cores = useCores()
+  const cores = useColors()
   const router = useRouter()
   const { navegacao } = useTextos()
   const { width, fontScale } = useWindowDimensions()
@@ -37,8 +37,7 @@ export function BarraDeAbas({ state, emitter, navigateToTab }: Props) {
 
   // Quando a letra cresce, cinco colunas partiriam as palavras. Aí os itens ficam sem ícone e
   // ocupam quantas linhas precisarem.
-  const emColunas =
-    (largura - 2 * ESPACO.pp) / COLUNAS >= PALAVRA_MAIS_LONGA * fontScale + ESPACO.pp
+  const emColunas = (largura - 2 * SPACE.xs) / COLUNAS >= PALAVRA_MAIS_LONGA * fontScale + SPACE.xs
 
   const tocarNaAba = (chave: string, atual: boolean) => {
     const evento = emitter.emit({ type: 'tabPress', target: chave, canPreventDefault: true })
@@ -48,7 +47,7 @@ export function BarraDeAbas({ state, emitter, navigateToTab }: Props) {
   return (
     <SafeAreaView
       edges={['bottom', 'left', 'right']}
-      style={[estilos.barra, { backgroundColor: cores.cartao, borderColor: cores.linha }]}
+      style={[estilos.barra, { backgroundColor: cores.card, borderColor: cores.separator }]}
     >
       <View style={[estilos.itens, !emColunas && estilos.emLinhas]}>
         <View
@@ -66,9 +65,9 @@ export function BarraDeAbas({ state, emitter, navigateToTab }: Props) {
                 key={key}
                 rotulo={rotulo}
                 icone={emColunas ? aba.icone : undefined}
-                cor={atual ? 'destaque' : 'textoSecundario'}
-                fundo={atual ? 'destaqueSuave' : 'cartao'}
-                marca={atual ? 'destaque' : undefined}
+                cor={atual ? 'accent' : 'textSecondary'}
+                fundo={atual ? 'accentSubtle' : 'card'}
+                marca={atual ? 'accent' : undefined}
                 emColuna={emColunas}
                 aoTocar={() => tocarNaAba(key, atual)}
                 acessibilidade={{
@@ -88,9 +87,9 @@ export function BarraDeAbas({ state, emitter, navigateToTab }: Props) {
         <Item
           rotulo={navegacao.registrar}
           icone={emColunas ? Plus : undefined}
-          cor="textoSobreAcao"
-          fundo="acao"
-          fundoPressionado="acaoPressionada"
+          cor="textOnAction"
+          fundo="action"
+          fundoPressionado="actionPressed"
           emColuna={emColunas}
           aoTocar={() => router.navigate('/novo-registro')}
           acessibilidade={{
@@ -106,11 +105,11 @@ export function BarraDeAbas({ state, emitter, navigateToTab }: Props) {
 type PropsDoItem = {
   rotulo: string
   icone?: LucideIcon
-  cor: Cor
-  fundo: Cor
-  fundoPressionado?: Cor
+  cor: Color
+  fundo: Color
+  fundoPressionado?: Color
   /** O traço que mostra a aba atual também para quem não distingue a cor. */
-  marca?: Cor
+  marca?: Color
   emColuna: boolean
   aoTocar: () => void
   acessibilidade: AccessibilityProps
@@ -121,13 +120,13 @@ function Item({
   icone,
   cor,
   fundo,
-  fundoPressionado = 'destaqueSuave',
+  fundoPressionado = 'accentSubtle',
   marca,
   emColuna,
   aoTocar,
   acessibilidade,
 }: PropsDoItem) {
-  const cores = useCores()
+  const cores = useColors()
 
   return (
     <Pressable
@@ -140,10 +139,10 @@ function Item({
       ]}
     >
       <View style={[estilos.marca, { backgroundColor: marca ? cores[marca] : 'transparent' }]} />
-      {icone && <Icone desenho={icone} cor={cor} tamanho={22} />}
-      <Texto variante="etiqueta" cor={cor} estilo={estilos.rotulo}>
+      {icone && <Icon glyph={icone} color={cor} size={22} />}
+      <AppText variant="tag" color={cor} style={estilos.rotulo}>
         {rotulo}
-      </Texto>
+      </AppText>
     </Pressable>
   )
 }
@@ -155,24 +154,24 @@ const estilos = StyleSheet.create({
     width: '100%',
     maxWidth: LARGURA_MAXIMA,
     alignSelf: 'center',
-    padding: ESPACO.pp,
+    padding: SPACE.xs,
   },
   emLinhas: { flexWrap: 'wrap' },
   abasEmColunas: { flex: ABAS.length, flexDirection: 'row' },
   // Sem o limite, as abas passariam da borda da tela em vez de quebrar a linha.
   abasEmLinhas: { flexGrow: 1, flexShrink: 1, maxWidth: '100%', flexDirection: 'row' },
   item: {
-    minHeight: TOQUE_MINIMO,
-    minWidth: TOQUE_MINIMO,
+    minHeight: MIN_TOUCH_SIZE,
+    minWidth: MIN_TOUCH_SIZE,
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: ESPACO.pp,
-    paddingBottom: ESPACO.p,
-    paddingHorizontal: ESPACO.m,
-    borderRadius: RAIO.botao,
+    gap: SPACE.xs,
+    paddingBottom: SPACE.s,
+    paddingHorizontal: SPACE.m,
+    borderRadius: RADIUS.button,
   },
   coluna: { flex: 1, justifyContent: 'flex-start', paddingHorizontal: 0 },
-  marca: { height: 3, width: ESPACO.gg, borderRadius: RAIO.etiqueta },
+  marca: { height: 3, width: SPACE.xl, borderRadius: RADIUS.tag },
   rotulo: { textAlign: 'center' },
 })
