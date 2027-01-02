@@ -175,7 +175,7 @@ find ipa/Payload -name '*.xcprivacy'
 ```
 
 - [ ] No `Info.plist`, `ITSAppUsesNonExemptEncryption` é `False`
-- [ ] `DTXcode` é `2640` ou maior, e o registro do EAS, em “Spin up build environment”, mostra a imagem do `eas.json`
+- [ ] `DTXcode` é `2640` ou maior, e o registro do EAS, em “Spin up build environment”, mostra a imagem do `eas.json`. O Expo lista a 27.1 como versão candidata: se a Apple recusar o envio por isso, use `macos-tahoe-26.6-xcode-27.2`
 - [ ] Não há nenhuma das [quatro chaves de desenvolvimento](#o-que-é-só-de-desenvolvimento)
 - [ ] Cada chave que termina em `UsageDescription` tem um recurso que precisa dela. Hoje o esperado é nenhuma
 - [ ] O `PrivacyInfo.xcprivacy` tem os sete [motivos](#motivos-declarados-no-iphone)
