@@ -1,113 +1,113 @@
 import type { OpenFailure } from '@/data/database/opening'
 
-interface TextoDaFalha {
-  titulo: string
-  paragrafos: string[]
+interface FailureText {
+  title: string
+  paragraphs: string[]
 }
 
 // Fala só da falha. Depois de Apagar tudo e reabrir o app, “Nada foi apagado” seria falso.
-const NAO_APAGOU = 'Esta falha não apagou nada.'
-const JA_APAGOU = 'Tudo foi apagado, como você pediu. Falta só começar um diário novo.'
+const NOTHING_ERASED = 'Esta falha não apagou nada.'
+const ALREADY_ERASED = 'Tudo foi apagado, como você pediu. Falta só começar um diário novo.'
 
-const falhas = (oQueApagou: string): Record<OpenFailure, TextoDaFalha> => ({
+const failures = (whatWasErased: string): Record<OpenFailure, FailureText> => ({
   'secure-store-unavailable': {
-    titulo: 'Não foi possível ler a chave do diário',
-    paragrafos: [
+    title: 'Não foi possível ler a chave do diário',
+    paragraphs: [
       'O diário é protegido por uma chave guardada no cofre do aparelho, e o cofre não respondeu agora.',
-      oQueApagou,
+      whatWasErased,
       'Desbloqueie o aparelho e tente de novo. Se continuar, reinicie o aparelho.',
     ],
   },
   'missing-key': {
-    titulo: 'O diário está aqui, mas sem a chave',
-    paragrafos: [
+    title: 'O diário está aqui, mas sem a chave',
+    paragraphs: [
       'A chave que abre o diário fica só no aparelho em que ele foi criado. Ela pode faltar depois de restaurar um backup ou trocar de aparelho.',
-      oQueApagou,
+      whatWasErased,
       'Se você ainda tem o aparelho antigo, o diário continua abrindo por lá.',
     ],
   },
   'unreadable-database': {
-    titulo: 'Não foi possível abrir o diário',
-    paragrafos: [
+    title: 'Não foi possível abrir o diário',
+    paragraphs: [
       'O app não conseguiu abrir ou criar o arquivo do diário neste aparelho.',
-      oQueApagou,
+      whatWasErased,
       'Veja se há espaço livre no aparelho. Depois feche o app, abra de novo e tente outra vez.',
     ],
   },
   'update-failed': {
-    titulo: 'Não foi possível preparar o diário',
-    paragrafos: [
+    title: 'Não foi possível preparar o diário',
+    paragraphs: [
       'A chave abriu o diário, mas o app não conseguiu prepará-lo para esta versão. O que está nele não mudou.',
-      oQueApagou,
+      whatWasErased,
       'Veja se há espaço livre no aparelho e tente de novo. Se continuar, instale a versão mais recente do Pitoku.',
     ],
   },
   'newer-database': {
-    titulo: 'O diário precisa da versão mais nova do app',
-    paragrafos: [
+    title: 'O diário precisa da versão mais nova do app',
+    paragraphs: [
       'Este diário foi guardado por uma versão mais nova do Pitoku, e esta não sabe ler tudo o que está nele.',
-      oQueApagou,
+      whatWasErased,
       'Instale a versão mais recente do Pitoku para abrir o diário.',
     ],
   },
   'erase-incomplete': {
-    titulo: 'Falta terminar de apagar',
-    paragrafos: [
+    title: 'Falta terminar de apagar',
+    paragraphs: [
       'Uma parte do que o app guardou ainda está neste aparelho.',
       'Tente de novo. Se continuar, feche o app e abra outra vez: ele termina de apagar antes de começar um diário novo.',
     ],
   },
   'readable-file': {
-    titulo: 'O arquivo do diário está sem proteção',
-    paragrafos: [
+    title: 'O arquivo do diário está sem proteção',
+    paragraphs: [
       'O app encontrou neste aparelho um arquivo do diário que não está cifrado. Por isso, não vai abrir esse arquivo nem guardar nada nele.',
-      oQueApagou,
+      whatWasErased,
     ],
   },
   unencrypted: {
-    titulo: 'Esta versão do app não protege o diário',
-    paragrafos: [
+    title: 'Esta versão do app não protege o diário',
+    paragraphs: [
       'O app não conseguiu confirmar que o diário fica cifrado. Por isso, não vai guardar nada.',
-      oQueApagou,
+      whatWasErased,
       'Instale a versão mais recente do Pitoku.',
     ],
   },
 })
 
-export const banco = () => ({
-  tentarDeNovo: 'Tentar de novo',
-  tentando: 'Tentando…',
-  falhas: falhas(NAO_APAGOU),
-  falhasDepoisDeApagar: falhas(JA_APAGOU),
-  copiaEmEspera:
+export const database = () => ({
+  retry: 'Tentar de novo',
+  retrying: 'Tentando…',
+  failures: failures(NOTHING_ERASED),
+  failuresAfterErase: failures(ALREADY_ERASED),
+  pendingBackup:
     'A cópia que você escolheu está pronta para entrar. Toque em Tentar de novo. Se o app fechar antes, escolha o arquivo outra vez nas boas-vindas.',
-  seNaoAbrir: 'Se continuar sem abrir',
-  saidas:
+  ifItWontOpen: 'Se continuar sem abrir',
+  waysOut:
     'Você pode trazer uma cópia que guardou ou começar um diário novo. Nos dois casos, o diário que não abre sai deste aparelho. Antes, o app explica e pergunta.',
-  trazerCopia: 'Trazer uma cópia',
-  recomecar: {
-    titulo: 'Começar de novo',
-    oQueSai:
+  restoreBackup: 'Trazer uma cópia',
+  startOver: {
+    title: 'Começar de novo',
+    whatGoes:
       'O diário que não abre sai deste aparelho. Saem também a chave guardada no cofre, se houver, os arquivos temporários do app e a aparência escolhida em Ajustes.',
-    semVolta:
+    noWayBack:
       'Não dá para desfazer. Sem uma cópia, ninguém consegue recuperar o que está nele, nem nós.',
-    comCopia:
+    withBackup:
       'Se você guardou uma cópia, feche aqui e escolha Trazer uma cópia. Uma cópia guardada fora do app continua onde está.',
-    apagar: 'Apagar e começar de novo',
-    confirmar: {
-      titulo: 'Apagar o diário que não abre?',
-      mensagem:
+    erase: 'Apagar e começar de novo',
+    confirm: {
+      title: 'Apagar o diário que não abre?',
+      message:
         'Ele vai ser apagado deste aparelho, e não dá para desfazer. Antes, o app tenta abrir mais uma vez.',
-      manter: 'Não apagar',
+      keep: 'Não apagar',
     },
   },
-  voltouAAbrir: {
-    titulo: 'O diário abriu',
-    mensagem: 'O app tentou mais uma vez e conseguiu. Nada foi apagado nem trocado.',
+  opensAgain: {
+    title: 'O diário abriu',
+    message: 'O app tentou mais uma vez e conseguiu. Nada foi apagado nem trocado.',
   },
-  copiaNaoEntrou: {
-    titulo: 'A cópia não entrou',
-    mensagem:
+  restoreFailed: {
+    title: 'A cópia não entrou',
+    message:
       'O diário que não abria já saiu, mas não foi possível pôr o da cópia no lugar. O arquivo da cópia continua onde você guardou. Toque em “Já tenho uma cópia” para tentar de novo.',
   },
 })

@@ -2,41 +2,41 @@ import type { Terms } from '@/domain/region'
 import type { Channel, Role, EntryType } from '@/domain/entry'
 
 /** `name` cabe no botão, `title` abre o registro e `when` explica o tipo. */
-const tipos: Record<EntryType, { nome: string; title: string; quando: string }> = {
+const types: Record<EntryType, { name: string; title: string; when: string }> = {
   full_day: {
-    nome: 'Dia completo',
+    name: 'Dia completo',
     title: 'Dia completo',
-    quando: 'Ficou na escola durante todo o período.',
+    when: 'Ficou na escola durante todo o período.',
   },
   short_day: {
-    nome: 'Dia encurtado',
+    name: 'Dia encurtado',
     title: 'Dia encurtado',
-    quando: 'Entrou mais tarde ou saiu antes do horário.',
+    when: 'Entrou mais tarde ou saiu antes do horário.',
   },
   stay_home: {
-    nome: 'Ficar em casa',
+    name: 'Ficar em casa',
     title: 'Pedido para ficar em casa',
-    quando: 'A escola pediu que ficasse em casa.',
+    when: 'A escola pediu que ficasse em casa.',
   },
   incident: {
-    nome: 'Incidente',
+    name: 'Incidente',
     title: 'Incidente',
-    quando: 'Um fato que você quer lembrar.',
+    when: 'Um fato que você quer lembrar.',
   },
   chat: {
-    nome: 'Conversa',
+    name: 'Conversa',
     title: 'Conversa com a escola',
-    quando: 'Uma troca com a equipe escolar.',
+    when: 'Uma troca com a equipe escolar.',
   },
   worked: {
-    nome: 'Funcionou',
+    name: 'Funcionou',
     title: 'Algo que funcionou',
-    quando: 'Um apoio ou uma situação que ajudou.',
+    when: 'Um apoio ou uma situação que ajudou.',
   },
 }
 
 /** A pergunta do texto livre. Descreve um fato, sem pedir conclusão. */
-const perguntas: Record<EntryType, string> = {
+const questions: Record<EntryType, string> = {
   full_day: 'Observação',
   short_day: 'Observação',
   stay_home: 'Motivo informado pela escola',
@@ -45,7 +45,7 @@ const perguntas: Record<EntryType, string> = {
   worked: 'O que ajudou?',
 }
 
-const meios: Record<Channel, string> = {
+const channels: Record<Channel, string> = {
   whatsapp: 'WhatsApp',
   email: 'E-mail',
   phone_call: 'Ligação',
@@ -54,10 +54,10 @@ const meios: Record<Channel, string> = {
   in_person: 'Pessoalmente',
 }
 
-const papeis = (termos: Terms): Record<Role, string> => ({
+const roles = (terms: Terms): Record<Role, string> => ({
   teacher: 'Professor(a)',
-  specialist_teacher: termos.specialistTeacher,
-  support_staff: termos.supportStaff,
+  specialist_teacher: terms.specialistTeacher,
+  support_staff: terms.supportStaff,
   principal: 'Direção',
   coordinator: 'Coordenação',
   front_office: 'Secretaria',
@@ -65,50 +65,50 @@ const papeis = (termos: Terms): Record<Role, string> => ({
   other: 'Outro',
 })
 
-export const registro = (termos: Terms) => ({
-  titulo: 'Novo registro',
-  escolhaUmaOpcao: 'Escolha uma opção',
-  escolhaOTipo: 'O que você quer guardar?',
-  trocarTipo: 'Trocar o tipo',
-  data: 'Data',
-  soAData: 'Só a data é obrigatória.',
-  horasFora: 'Horas fora da escola',
-  exemploDeHoras: 'Ex.: 1,5',
-  horasInvalidas: 'Escreva um número de 0 a 24, como 1,5.',
-  quemParticipou: 'Quem participou?',
-  quemPediu: 'Quem fez o pedido?',
-  meio: 'Meio da conversa',
-  apoio: 'Qual apoio ajudou?',
-  naoInformado: 'Não informado',
-  resposta: 'Resposta da escola',
-  perguntas,
-  roles: papeis(termos),
-  channels: meios,
-  exemplo: 'Uma frase já basta.',
-  lembreteDeNomes: 'Use funções, como “direção” ou “colega A”. Evite nomes de outras crianças.',
+export const entry = (terms: Terms) => ({
+  title: 'Novo registro',
+  selectOption: 'Escolha uma opção',
+  selectType: 'O que você quer guardar?',
+  changeType: 'Trocar o tipo',
+  date: 'Data',
+  onlyDateRequired: 'Só a data é obrigatória.',
+  hoursOut: 'Horas fora da escola',
+  hoursExample: 'Ex.: 1,5',
+  invalidHours: 'Escreva um número de 0 a 24, como 1,5.',
+  whoTookPart: 'Quem participou?',
+  whoAsked: 'Quem fez o pedido?',
+  channel: 'Meio da conversa',
+  support: 'Qual apoio ajudou?',
+  notGiven: 'Não informado',
+  reply: 'Resposta da escola',
+  questions,
+  roles: roles(terms),
+  channels,
+  example: 'Uma frase já basta.',
+  namesReminder: 'Use funções, como “direção” ou “colega A”. Evite nomes de outras crianças.',
   waiting: 'Aguardando resposta',
-  guardar: 'Guardar no diário',
-  guardando: 'Guardando…',
-  naoGuardou: 'Não foi possível guardar agora. O que você escreveu continua aqui. Tente de novo.',
-  confiraAsHoras: 'Confira as horas fora da escola para guardar.',
-  naoLeu: 'Não foi possível abrir o novo registro agora. Nada foi apagado.',
-  tentarDeNovo: 'Tentar de novo',
-  recuperado: 'Você já tinha começado este registro. Pode continuar de onde parou.',
-  comecarOutro: 'Começar outro',
-  editar: {
-    titulo: 'Editar registro',
-    guardar: 'Guardar alterações',
-    tipo: 'Qual tipo combina melhor?',
-    semResposta: 'Não informado',
-    respondida: 'Respondida',
-    respostaAntes: 'O dia da resposta ficou antes da conversa. Confira as duas datas.',
-    naoLeu: 'Não foi possível abrir o registro para editar. Nada foi apagado.',
+  save: 'Guardar no diário',
+  saving: 'Guardando…',
+  saveFailed: 'Não foi possível guardar agora. O que você escreveu continua aqui. Tente de novo.',
+  checkHours: 'Confira as horas fora da escola para guardar.',
+  loadFailed: 'Não foi possível abrir o novo registro agora. Nada foi apagado.',
+  retry: 'Tentar de novo',
+  recovered: 'Você já tinha começado este registro. Pode continuar de onde parou.',
+  startAnother: 'Começar outro',
+  edit: {
+    title: 'Editar registro',
+    save: 'Guardar alterações',
+    type: 'Qual tipo combina melhor?',
+    noReply: 'Não informado',
+    replied: 'Respondida',
+    replyBeforeChat: 'O dia da resposta ficou antes da conversa. Confira as duas datas.',
+    loadFailed: 'Não foi possível abrir o registro para editar. Nada foi apagado.',
   },
-  descartar: {
-    titulo: 'Começar outro registro?',
-    mensagem: 'O que está neste ainda não foi guardado e vai se perder.',
-    ficar: 'Continuar este',
-    sair: 'Começar outro',
+  discard: {
+    title: 'Começar outro registro?',
+    message: 'O que está neste ainda não foi guardado e vai se perder.',
+    stay: 'Continuar este',
+    leave: 'Começar outro',
   },
-  types: tipos,
+  types,
 })

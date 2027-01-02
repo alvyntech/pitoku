@@ -22,21 +22,21 @@ type Props = { montado: AdjustedSummary & { pagina: SummaryPage }; periodo: Peri
 
 /** A folha que a escola vai receber e o que ficou fora dela. */
 export function Previa({ montado, periodo }: Props) {
-  const { reuniao, summary: textosDoResumo } = useTextos()
+  const { meeting: reuniao, summary: textosDoResumo } = useTextos()
   const cores = useColors()
   const margens = useSafeAreaInsets()
   const { width, fontScale } = useWindowDimensions()
   const [ampliada, setAmpliada] = useState(false)
   const [verTexto, setVerTexto] = useState(false)
   const { pagina, summary: resumo, hiddenCount: escondidos, staleCount: antigas } = montado
-  const textos = reuniao.previa
+  const textos = reuniao.preview
 
   // Ao abrir, a tela já é lida. O aviso é só para quando algo muda.
   const situacao = [
     `${textosDoResumo.period(periodo.start, periodo.end)}.`,
-    pagina.notice ?? textos.cabeTudo,
-    escondidos > 0 && textos.escondidos(escondidos),
-    antigas > 0 && textos.antigas(antigas),
+    pagina.notice ?? textos.allFits,
+    escondidos > 0 && textos.hiddenCount(escondidos),
+    antigas > 0 && textos.staleCount(antigas),
   ].filter((frase) => frase !== false)
   const paraAnunciar = situacao.join(' ')
   const [aoAbrir] = useState(paraAnunciar)
@@ -53,7 +53,7 @@ export function Previa({ montado, periodo }: Props) {
   return (
     <View style={estilos.grupo}>
       <AppText variant="section" header>
-        {textos.titulo}
+        {textos.title}
       </AppText>
       <View accessibilityLiveRegion="polite" style={estilos.situacao}>
         {situacao.map((frase) => (
@@ -63,16 +63,16 @@ export function Previa({ montado, periodo }: Props) {
       <Button
         variant="secondary"
         icon={FileText}
-        label={textos.verTexto}
+        label={textos.showText}
         onPress={() => setVerTexto(true)}
       />
       <Button
         variant="text"
         icon={ampliada ? ZoomOut : ZoomIn}
-        label={ampliada ? textos.reduzir : textos.ampliar}
+        label={ampliada ? textos.reduce : textos.enlarge}
         onPress={() => setAmpliada(!ampliada)}
       />
-      {ampliada && <AppText color="textSecondary">{textos.dicaDaFolha}</AppText>}
+      {ampliada && <AppText color="textSecondary">{textos.pageHint}</AppText>}
       <View
         style={[
           estilos.moldura,

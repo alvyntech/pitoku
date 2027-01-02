@@ -15,14 +15,14 @@ import { useReuniao } from './useReuniao'
 
 /** A família escolhe o que leva e vê a folha antes de qualquer coisa sair do aparelho. */
 export function TelaReuniao() {
-  const { reuniao } = useTextos()
+  const { meeting: reuniao } = useTextos()
   const { montado, periodo, ...tela } = useReuniao()
   const [emEdicao, setEmEdicao] = useState<AdjustedItem | null>(null)
   const secoesComItens = montado?.sections.filter(({ items: itens }) => itens.length > 0) ?? []
 
   return (
-    <TelaDeAba titulo={reuniao.titulo}>
-      <AppText>{reuniao.introducao}</AppText>
+    <TelaDeAba titulo={reuniao.title}>
+      <AppText>{reuniao.introduction}</AppText>
       <Escolhas
         hoje={tela.hoje}
         escolha={tela.escolha}
@@ -35,12 +35,8 @@ export function TelaReuniao() {
 
       {tela.naoLeu && (
         <Card>
-          <ErrorMessage text={reuniao.naoLeu} />
-          <Button
-            variant="secondary"
-            label={reuniao.tentarDeNovo}
-            onPress={() => void tela.ler()}
-          />
+          <ErrorMessage text={reuniao.loadFailed} />
+          <Button variant="secondary" label={reuniao.retry} onPress={() => void tela.ler()} />
         </Card>
       )}
 
@@ -49,9 +45,9 @@ export function TelaReuniao() {
       {montado && secoesComItens.length > 0 && (
         <>
           <AppText variant="section" header>
-            {reuniao.itens.titulo}
+            {reuniao.items.title}
           </AppText>
-          <AppText color="textSecondary">{reuniao.itens.ajuda}</AppText>
+          <AppText color="textSecondary">{reuniao.items.help}</AppText>
           {secoesComItens.map((secao) => (
             <ItensDaSecao
               key={secao.id}

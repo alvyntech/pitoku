@@ -16,17 +16,17 @@ type Props = {
 
 /** Monte só enquanto estiver aberta: o campo começa do que está guardado. */
 export function FolhaDoApoio({ apoio, cadastrados, aoGuardar, aoFechar }: Props) {
-  const { formularioDoApoio: textos } = useTextos().plan
+  const { supportForm: textos } = useTextos().plan
   const inicial = apoio?.text ?? ''
   const [texto, setTexto] = useState(inicial)
-  const exemplos = textos.exemplos.filter((exemplo) => !cadastrados.includes(exemplo))
+  const exemplos = textos.examples.filter((exemplo) => !cadastrados.includes(exemplo))
   // Somem quando a pessoa escreve a própria frase, para um toque não apagar o que ela escreveu.
   const oferecer =
     !apoio && exemplos.length > 0 && (texto.trim() === '' || exemplos.includes(texto))
 
   return (
     <FolhaDoPlano
-      titulo={apoio ? textos.editar : textos.adicionar}
+      titulo={apoio ? textos.edit : textos.add}
       textos={textos}
       texto={texto}
       aoMudarTexto={setTexto}
@@ -36,8 +36,8 @@ export function FolhaDoApoio({ apoio, cadastrados, aoGuardar, aoFechar }: Props)
     >
       {oferecer && (
         <OptionList
-          label={textos.comecarPorExemplo}
-          options={exemplos.map((exemplo) => ({ value: exemplo, rotulo: exemplo }))}
+          label={textos.startFromExample}
+          options={exemplos.map((exemplo) => ({ value: exemplo, label: exemplo }))}
           selected={texto}
           onSelect={setTexto}
         />

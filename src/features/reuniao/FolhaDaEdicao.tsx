@@ -13,12 +13,12 @@ type Props = { item: AdjustedItem; aoUsar: (texto: string) => void; aoFechar: ()
 
 /** Muda como um item aparece no resumo. Não recebe o registro, e por isso não tem como mudá-lo. */
 export function FolhaDaEdicao({ item, aoUsar, aoFechar }: Props) {
-  const { reuniao, navegacao } = useTextos()
+  const { meeting: reuniao, navigation: navegacao } = useTextos()
   const perguntarAntesDeSair = usePerguntaAntesDeSair()
   const [texto, setTexto] = useState(item.text)
   const [falta, setFalta] = useState(false)
   const campo = useRef<ComponentRef<typeof TextInput>>(null)
-  const textos = reuniao.edicao
+  const textos = reuniao.edit
 
   function usar() {
     if (texto.trim() === '') {
@@ -33,24 +33,24 @@ export function FolhaDaEdicao({ item, aoUsar, aoFechar }: Props) {
   return (
     <Sheet
       visible
-      title={textos.titulo}
-      closeText={navegacao.fechar}
+      title={textos.title}
+      closeText={navegacao.close}
       onClose={() => (texto === item.text ? aoFechar() : perguntarAntesDeSair(aoFechar))}
     >
       <TextField
         ref={campo}
         multiline
-        label={textos.texto}
+        label={textos.text}
         value={texto}
         onChange={(novo) => {
           setTexto(novo)
           setFalta(false)
         }}
-        help={textos.ajuda}
-        error={falta ? textos.falta : undefined}
+        help={textos.help}
+        error={falta ? textos.missing : undefined}
       />
       {item.question !== null && <AppText color="textSecondary">{item.question}</AppText>}
-      <Button label={textos.usar} onPress={usar} />
+      <Button label={textos.use} onPress={usar} />
     </Sheet>
   )
 }

@@ -26,9 +26,9 @@ export function TelaHoje() {
   const router = useRouter()
   const { fontScale } = useWindowDimensions()
   const { nickname: apelido } = usePerfil()
-  const { hoje: textos, datas, navegacao, entry: registro } = useTextos()
+  const { today: textos, dates: datas, navigation: navegacao, entry: registro } = useTextos()
   const { data, hoje, listas, aviso, falha, ...acoes } = useHoje()
-  const porExtenso = datas.porExtenso(data, hoje)
+  const porExtenso = datas.long(data, hoje)
 
   const escolher = (tipo: EntryType) => {
     if (tipo === 'full_day') void acoes.guardarDiaCompleto()
@@ -36,12 +36,12 @@ export function TelaHoje() {
   }
 
   const mensagem = () => {
-    if (aviso?.tipo === 'jaGuardado') return textos.jaGuardado
-    if (aviso?.tipo === 'devolvido') return textos.devolvido
-    if (aviso?.tipo !== 'guardado') return textos.desfeito
+    if (aviso?.tipo === 'jaGuardado') return textos.alreadySaved
+    if (aviso?.tipo === 'devolvido') return textos.restored
+    if (aviso?.tipo !== 'guardado') return textos.undone
     const { type: tipo, date: dia } = aviso.registro
-    const guardado = tipo === 'full_day' ? textos.diaCompleto : textos.registro
-    return dia === hoje ? guardado.hoje : guardado.outroDia(datas.curta(dia, hoje))
+    const guardado = tipo === 'full_day' ? textos.fullDay : textos.entry
+    return dia === hoje ? guardado.today : guardado.otherDay(datas.short(dia, hoje))
   }
 
   const voltarAtras = () => {
@@ -55,7 +55,7 @@ export function TelaHoje() {
 
   return (
     <TelaDeAba
-      titulo={textos.titulo}
+      titulo={textos.title}
       rodape={
         (aviso || erroDeEscrita) && (
           <View style={estilos.rodape}>
@@ -63,9 +63,9 @@ export function TelaHoje() {
             {aviso && (
               <UndoNotice
                 message={mensagem()}
-                undoText={aviso.tipo === 'desfeito' ? textos.devolver : textos.desfazer}
+                undoText={aviso.tipo === 'desfeito' ? textos.restore : textos.undo}
                 onUndo={voltarAtras()}
-                closeText={textos.fecharAviso}
+                closeText={textos.closeNotice}
                 onClose={acoes.fecharAviso}
               />
             )}
@@ -77,17 +77,17 @@ export function TelaHoje() {
         date={data}
         to={hoje}
         onChange={acoes.escolherData}
-        label={textos.dataEscolhida(porExtenso)}
-        hint={textos.dicaDaData}
-        title={textos.tituloDaData}
-        confirmText={textos.usarData}
-        cancelText={textos.cancelar}
-        closeText={navegacao.fechar}
+        label={textos.selectedDate(porExtenso)}
+        hint={textos.dateHint}
+        title={textos.dateTitle}
+        confirmText={textos.useDate}
+        cancelText={textos.cancel}
+        closeText={navegacao.close}
       />
       {data !== hoje && (
         <Button
           variant="text"
-          label={textos.voltarParaHoje}
+          label={textos.backToToday}
           onPress={() => acoes.escolherData(hoje)}
         />
       )}
@@ -95,10 +95,10 @@ export function TelaHoje() {
       <View style={estilos.abertura}>
         <View style={estilos.pergunta}>
           <AppText variant="section" header>
-            {textos.pergunta(apelido)}
+            {textos.question(apelido)}
           </AppText>
           <AppText variant="caption" color="textSecondary">
-            {textos.umToque}
+            {textos.oneTap}
           </AppText>
         </View>
         {/* Enfeite: o leitor de tela vai da pergunta aos botões. */}
@@ -116,23 +116,19 @@ export function TelaHoje() {
       <BotoesDeRegistro
         aoEscolher={escolher}
         dicas={{
-          full_day: textos.dicaDiaCompleto,
-          short_day: registro.types.short_day.quando,
-          stay_home: registro.types.stay_home.quando,
-          incident: registro.types.incident.quando,
-          chat: registro.types.chat.quando,
-          worked: registro.types.worked.quando,
+          full_day: textos.fullDayHint,
+          short_day: registro.types.short_day.when,
+          stay_home: registro.types.stay_home.when,
+          incident: registro.types.incident.when,
+          chat: registro.types.chat.when,
+          worked: registro.types.worked.when,
         }}
       />
 
       {falha === 'naoLeu' && (
         <Card>
-          <ErrorMessage text={textos.naoLeu} />
-          <Button
-            variant="secondary"
-            label={textos.tentarDeNovo}
-            onPress={() => void acoes.ler()}
-          />
+          <ErrorMessage text={textos.loadFailed} />
+          <Button variant="secondary" label={textos.retry} onPress={() => void acoes.ler()} />
         </Card>
       )}
       {listas && listas.aguardando.length > 0 && (
@@ -144,10 +140,10 @@ export function TelaHoje() {
         />
       )}
       {listas && listas.ultimos.length > 0 && (
-        <Lista titulo={textos.ultimos} registros={listas.ultimos} hoje={hoje} aoAbrir={abrir}>
+        <Lista titulo={textos.recent} registros={listas.ultimos} hoje={hoje} aoAbrir={abrir}>
           <Button
             variant="text"
-            label={textos.verDiario}
+            label={textos.openDiary}
             onPress={() => router.navigate('/diario')}
           />
         </Lista>
@@ -155,9 +151,9 @@ export function TelaHoje() {
       {listas?.ultimos.length === 0 && (
         <Card>
           <AppText variant="section" header>
-            {textos.primeiroDia.titulo}
+            {textos.firstDay.title}
           </AppText>
-          <AppText>{textos.primeiroDia.descricao}</AppText>
+          <AppText>{textos.firstDay.description}</AppText>
         </Card>
       )}
     </TelaDeAba>

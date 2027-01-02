@@ -12,7 +12,13 @@ type Props = { edicao: EntryEdit; hoje: IsoDate; aoMudar: (mudancas: Partial<Ent
 
 /** A resposta da escola em uma conversa que já está no diário, com o dia em que chegou. */
 export function CampoDaResposta({ edicao, hoje, aoMudar }: Props) {
-  const { entry: textos, diario, datas, hoje: textosDaData, navegacao } = useTextos()
+  const {
+    entry: textos,
+    diary: diario,
+    dates: datas,
+    today: textosDaData,
+    navigation: navegacao,
+  } = useTextos()
   const situacao = replyStatus(edicao)
   const dia = edicao.repliedOn ?? hoje
 
@@ -29,30 +35,30 @@ export function CampoDaResposta({ edicao, hoje, aoMudar }: Props) {
   return (
     <View style={estilos.grupo}>
       <OptionList<ReplyStatus>
-        label={textos.resposta}
+        label={textos.reply}
         options={[
-          { value: 'none', rotulo: textos.editar.semResposta },
-          { value: 'waiting', rotulo: textos.waiting },
-          { value: 'replied', rotulo: textos.editar.respondida },
+          { value: 'none', label: textos.edit.noReply },
+          { value: 'waiting', label: textos.waiting },
+          { value: 'replied', label: textos.edit.replied },
         ]}
         selected={situacao}
         onSelect={escolher}
       />
       {situacao === 'replied' && (
         <>
-          <AppText variant="label">{diario.registro.dataDaResposta}</AppText>
+          <AppText variant="label">{diario.entry.replyDate}</AppText>
           <DatePicker
             date={dia}
             // A resposta não vem antes da conversa.
             from={edicao.date < hoje ? edicao.date : hoje}
             to={hoje}
             onChange={(respondidaEm) => aoMudar({ repliedOn: respondidaEm })}
-            label={diario.dia(datas.porExtenso(dia, hoje))}
-            hint={diario.registro.dicaDaData}
-            title={diario.registro.dataDaResposta}
-            confirmText={textosDaData.usarData}
-            cancelText={textosDaData.cancelar}
-            closeText={navegacao.fechar}
+            label={diario.day(datas.long(dia, hoje))}
+            hint={diario.entry.dateHint}
+            title={diario.entry.replyDate}
+            confirmText={textosDaData.useDate}
+            cancelText={textosDaData.cancel}
+            closeText={navegacao.close}
           />
         </>
       )}

@@ -13,7 +13,7 @@ type Props = {
   icone?: LucideIcon
   /** O que o toque abre, para o leitor de tela. Sem ela, diz que abre no navegador. */
   dica?: string
-  seNaoAbrir?: { titulo: string; mensagem: string }
+  seNaoAbrir?: { title: string; message: string }
 }
 
 /** Abre no navegador ou, com `mailto:`, no app de e-mail. Se nenhum app puder abrir, mostra o endereço por escrito. */
@@ -25,13 +25,13 @@ export function LinkExterno({
   dica,
   seNaoAbrir,
 }: Props) {
-  const { ajuda } = useTextos()
+  const { help: ajuda } = useTextos()
 
   const abrir = () =>
     void Linking.openURL(url).catch(() =>
       Alert.alert(
-        seNaoAbrir?.titulo ?? ajuda.linkNaoAbriu.titulo,
-        seNaoAbrir?.mensagem ?? ajuda.linkNaoAbriu.mensagem(url),
+        seNaoAbrir?.title ?? ajuda.linkFailed.title,
+        seNaoAbrir?.message ?? ajuda.linkFailed.message(url),
       ),
     )
 
@@ -39,7 +39,7 @@ export function LinkExterno({
     <Button
       label={rotulo}
       a11yLabel={`${rotulo}: ${destino}`}
-      hint={dica ?? ajuda.fontes.dica}
+      hint={dica ?? ajuda.sources.hint}
       variant="secondary"
       icon={icone}
       onPress={abrir}

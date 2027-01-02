@@ -6,7 +6,7 @@ import { addDays } from '@/domain/date'
 import { pageHeight, PAGE, paginateSummary, type SummaryPage } from '@/domain/summary-page'
 import { prepareEntry, ENTRY_TYPES, type NewEntry } from '@/domain/entry'
 import { buildSummary, summaryText, type SummaryData } from '@/domain/summary'
-import { IDIOMAS } from '@/locales'
+import { LANGUAGES } from '@/locales'
 import { LOCALIDADES } from '@/localidades'
 import { larguraNaFonte } from './apoio/medir'
 
@@ -86,7 +86,7 @@ const excesso = (nota: string): typeof exemplo => ({
   ],
 })
 
-const casos = Object.entries(IDIOMAS).flatMap(([idioma, criar]) =>
+const casos = Object.entries(LANGUAGES).flatMap(([idioma, criar]) =>
   LOCALIDADES.map((localidade) => ({ idioma, criar, localidade, lugar: localidade.place })),
 )
 
@@ -169,7 +169,7 @@ describe.each(casos)('resumo em $idioma com os termos de $lugar', ({ criar, loca
 })
 
 describe('aviso', () => {
-  const { notice: aviso } = IDIOMAS['pt-BR'](LOCALIDADES[0]!.terms).summary
+  const { notice: aviso } = LANGUAGES['pt-BR'](LOCALIDADES[0]!.terms).summary
 
   it.each([
     [1, 0, '1 item ficou fora desta página. O texto completo traz tudo.'],

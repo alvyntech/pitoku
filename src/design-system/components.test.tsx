@@ -148,8 +148,8 @@ describe('TextField', () => {
 
 describe('OptionList', () => {
   const options = [
-    { value: 'yes', rotulo: 'Sim' },
-    { value: 'no', rotulo: 'Não' },
+    { value: 'yes', label: 'Sim' },
+    { value: 'no', label: 'Não' },
   ] as const
 
   it('with single choice, replaces the option', async () => {
@@ -194,7 +194,7 @@ it.each([
     Platform.OS = platform
     const list = {
       label: 'Quais?',
-      options: [{ value: 'yes', rotulo: 'Sim' }],
+      options: [{ value: 'yes', label: 'Sim' }],
       onSelect: () => {},
     }
     const screen = await renderizar(

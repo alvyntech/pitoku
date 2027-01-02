@@ -26,25 +26,25 @@ export function TrocaDeSemana({ periodo, ehAtual, ...acoes }: Props) {
         <AppText variant="section" header>
           {periodo}
         </AppText>
-        {ehAtual && <AppText color="textSecondary">{textos.estaSemana}</AppText>}
+        {ehAtual && <AppText color="textSecondary">{textos.thisWeek}</AppText>}
       </View>
       <View style={estilos.botoes}>
         <Button
           variant="secondary"
           icon={ChevronLeft}
-          label={textos.semanaAnterior}
+          label={textos.previousWeek}
           onPress={acoes.aoVoltar}
         />
         <Button
           variant="secondary"
           icon={ChevronRight}
-          label={textos.semanaSeguinte}
+          label={textos.nextWeek}
           disabled={ehAtual}
           onPress={acoes.aoAvancar}
         />
       </View>
       {!ehAtual && (
-        <Button variant="text" label={textos.voltarParaEsta} onPress={acoes.aoVoltarParaEsta} />
+        <Button variant="text" label={textos.backToThisWeek} onPress={acoes.aoVoltarParaEsta} />
       )}
     </View>
   )

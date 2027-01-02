@@ -9,8 +9,8 @@ import type { Entry, EntryVersion } from '@/domain/entry'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 
 type Lido = { registro: Entry | null; versoes: EntryVersion[]; apoios: Support[] }
-type Falha = 'naoLeu' | 'naoMarcou' | 'naoDesfez' | 'naoApagou' | 'naoDevolveu'
-type Aviso = 'marcada' | 'desfeito' | 'editado' | 'apagado' | 'devolvido'
+type Falha = 'naoLeu' | 'markFailed' | 'undoFailed' | 'removeFailed' | 'restoreFailed'
+type Aviso = 'checked' | 'undone' | 'edited' | 'removed' | 'restored'
 
 const AUSENTE: Lido = { registro: null, versoes: [], apoios: [] }
 
@@ -72,7 +72,7 @@ export function useRegistro(id: string) {
   useEffect(() => {
     if (!editado) return
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAviso('editado')
+    setAviso('edited')
     // Sem isto, refazer a tela mais tarde confirmaria de novo.
     router.setParams({ editado: undefined })
   }, [editado, router])
@@ -122,14 +122,14 @@ export function useRegistro(id: string) {
     fecharAviso,
     ler,
     marcarRespondida: (respondidaEm: IsoDate) =>
-      escrever(() => registros.edit(id, { repliedOn: respondidaEm }), 'marcada', 'naoMarcou'),
+      escrever(() => registros.edit(id, { repliedOn: respondidaEm }), 'checked', 'markFailed'),
     desfazerResposta: () =>
-      escrever(() => registros.edit(id, { waiting: true }), 'desfeito', 'naoDesfez'),
+      escrever(() => registros.edit(id, { waiting: true }), 'undone', 'undoFailed'),
     apagar: () =>
       escrever(
         async () => setApagado(await registros.remove(id)),
-        'apagado',
-        'naoApagou',
+        'removed',
+        'removeFailed',
         tirarDaTela,
       ),
     devolver: () =>
@@ -141,8 +141,8 @@ export function useRegistro(id: string) {
           // Até a leitura terminar, a tela não sabe o que há no banco.
           setLido(null)
         },
-        'devolvido',
-        'naoDevolveu',
+        'restored',
+        'restoreFailed',
       ),
   }
 }

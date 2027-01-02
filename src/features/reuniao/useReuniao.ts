@@ -113,7 +113,7 @@ export function useReuniao() {
 
   const montado = useMemo(() => {
     if (!original) return null
-    const ajustado = adjustSummary(original, ajustes, textos.summary.semExemplos)
+    const ajustado = adjustSummary(original, ajustes, textos.summary.noExamples)
     return { ...ajustado, pagina: paginateSummary(ajustado.summary, textos.summary) }
   }, [original, ajustes, textos])
 

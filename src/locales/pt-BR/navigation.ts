@@ -1,20 +1,21 @@
-export const navegacao = () => ({
-  marca: 'Pitoku',
-  abas: { hoje: 'Hoje', diario: 'Diário', plano: 'Plano escolar', reuniao: 'Reunião' },
-  abaNoIOS: (nome: string, posicao: number, total: number) => `${nome}, aba ${posicao} de ${total}`,
-  registrar: 'Registrar',
-  dicaDeRegistrar: 'Abre um novo registro',
+export const navigation = () => ({
+  brand: 'Pitoku',
+  tabs: { today: 'Hoje', diary: 'Diário', plan: 'Plano escolar', meeting: 'Reunião' },
+  iosTabLabel: (name: string, position: number, total: number) =>
+    `${name}, aba ${position} de ${total}`,
+  addEntry: 'Registrar',
+  addEntryHint: 'Abre um novo registro',
   menu: 'Menu',
-  abrirMenu: 'Abrir menu',
-  fecharMenu: 'Fechar menu',
-  ajuda: 'Ajuda',
-  ajustes: 'Ajustes',
-  voltar: 'Voltar',
-  fechar: 'Fechar',
-  sairSemGuardar: {
-    titulo: 'Sair sem guardar?',
-    mensagem: 'O que você escreveu ainda não foi guardado e vai se perder.',
-    ficar: 'Continuar escrevendo',
-    sair: 'Sair sem guardar',
+  openMenu: 'Abrir menu',
+  closeMenu: 'Fechar menu',
+  help: 'Ajuda',
+  settings: 'Ajustes',
+  back: 'Voltar',
+  close: 'Fechar',
+  leaveWithoutSaving: {
+    title: 'Sair sem guardar?',
+    message: 'O que você escreveu ainda não foi guardado e vai se perder.',
+    stay: 'Continuar escrevendo',
+    leave: 'Sair sem guardar',
   },
 })

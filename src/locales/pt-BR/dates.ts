@@ -1,7 +1,7 @@
 import { dateOf, previousDay, weekdayOf, type IsoDate } from '@/domain/date'
 import { endOfWeek } from '@/domain/review'
 
-const DIAS = [
+const DAYS = [
   'domingo',
   'segunda-feira',
   'terça-feira',
@@ -10,7 +10,7 @@ const DIAS = [
   'sexta-feira',
   'sábado',
 ]
-const MESES = [
+const MONTHS = [
   'janeiro',
   'fevereiro',
   'março',
@@ -25,41 +25,41 @@ const MESES = [
   'dezembro',
 ]
 
-const partes = (data: IsoDate) => data.split('-').map(Number) as [number, number, number]
-const doAno = (data: IsoDate, hoje: IsoDate) =>
-  data.slice(0, 4) === hoje.slice(0, 4) ? '' : ` de ${partes(data)[0]}`
+const parts = (date: IsoDate) => date.split('-').map(Number) as [number, number, number]
+const ofYear = (date: IsoDate, today: IsoDate) =>
+  date.slice(0, 4) === today.slice(0, 4) ? '' : ` de ${parts(date)[0]}`
 
-const diaEMes = (data: IsoDate) => {
-  const [, mes, dia] = partes(data)
-  return `${dia === 1 ? '1º' : dia} de ${MESES[mes - 1]}`
+const dayAndMonth = (date: IsoDate) => {
+  const [, month, day] = parts(date)
+  return `${day === 1 ? '1º' : day} de ${MONTHS[month - 1]}`
 }
 
-const porExtenso = (data: IsoDate, hoje: IsoDate) =>
-  `${DIAS[weekdayOf(data)]}, ${diaEMes(data)}${doAno(data, hoje)}`
+const long = (date: IsoDate, today: IsoDate) =>
+  `${DAYS[weekdayOf(date)]}, ${dayAndMonth(date)}${ofYear(date, today)}`
 
 // O ano só aparece quando não é o atual.
-export const datas = () => ({
-  porExtenso,
+export const dates = () => ({
+  long,
   /** Um instante do banco, em UTC, no dia e na hora do aparelho. */
-  comHora(instante: string, hoje: IsoDate) {
-    const local = new Date(instante)
-    const minutos = String(local.getMinutes()).padStart(2, '0')
-    return `${porExtenso(dateOf(local), hoje)}, ${local.getHours()}:${minutos}`
+  withTime(instant: string, today: IsoDate) {
+    const local = new Date(instant)
+    const minutes = String(local.getMinutes()).padStart(2, '0')
+    return `${long(dateOf(local), today)}, ${local.getHours()}:${minutes}`
   },
   /** De segunda a domingo, a partir da segunda-feira. O que os dois dias têm em comum aparece uma vez. */
-  semana(segunda: IsoDate, hoje: IsoDate) {
-    const domingo = endOfWeek(segunda)
-    const fim = `${diaEMes(domingo)}${doAno(domingo, hoje)}`
-    if (segunda.slice(0, 4) !== domingo.slice(0, 4))
-      return `${diaEMes(segunda)} de ${partes(segunda)[0]} a ${diaEMes(domingo)} de ${partes(domingo)[0]}`
-    if (segunda.slice(0, 7) !== domingo.slice(0, 7)) return `${diaEMes(segunda)} a ${fim}`
-    const dia = partes(segunda)[2]
-    return `${dia === 1 ? '1º' : dia} a ${fim}`
+  week(monday: IsoDate, today: IsoDate) {
+    const sunday = endOfWeek(monday)
+    const end = `${dayAndMonth(sunday)}${ofYear(sunday, today)}`
+    if (monday.slice(0, 4) !== sunday.slice(0, 4))
+      return `${dayAndMonth(monday)} de ${parts(monday)[0]} a ${dayAndMonth(sunday)} de ${parts(sunday)[0]}`
+    if (monday.slice(0, 7) !== sunday.slice(0, 7)) return `${dayAndMonth(monday)} a ${end}`
+    const day = parts(monday)[2]
+    return `${day === 1 ? '1º' : day} a ${end}`
   },
-  curta(data: IsoDate, hoje: IsoDate) {
-    if (data === hoje) return 'Hoje'
-    if (data === previousDay(hoje)) return 'Ontem'
-    const [, mes, dia] = partes(data)
-    return `${dia} de ${MESES[mes - 1]!.slice(0, 3)}${doAno(data, hoje)}`
+  short(date: IsoDate, today: IsoDate) {
+    if (date === today) return 'Hoje'
+    if (date === previousDay(today)) return 'Ontem'
+    const [, month, day] = parts(date)
+    return `${day} de ${MONTHS[month - 1]!.slice(0, 3)}${ofYear(date, today)}`
   },
 })

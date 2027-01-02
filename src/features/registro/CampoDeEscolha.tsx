@@ -13,7 +13,7 @@ const NENHUMA = ''
 
 type Props<Valor extends string> = {
   rotulo: string
-  opcoes: readonly { value: Valor; rotulo: string }[]
+  opcoes: readonly { value: Valor; label: string }[]
   escolhida: Valor | null
   aoEscolher: (valor: Valor | null) => void
 }
@@ -25,9 +25,9 @@ export function CampoDeEscolha<Valor extends string>({
   escolhida,
   aoEscolher,
 }: Props<Valor>) {
-  const { entry: registro, navegacao } = useTextos()
+  const { entry: registro, navigation: navegacao } = useTextos()
   const [aberta, setAberta] = useState(false)
-  const valor = opcoes.find((opcao) => opcao.value === escolhida)?.rotulo ?? registro.naoInformado
+  const valor = opcoes.find((opcao) => opcao.value === escolhida)?.label ?? registro.notGiven
 
   return (
     <View style={estilos.grupo}>
@@ -44,13 +44,13 @@ export function CampoDeEscolha<Valor extends string>({
       />
       <Sheet
         visible={aberta}
-        title={registro.escolhaUmaOpcao}
-        closeText={navegacao.fechar}
+        title={registro.selectOption}
+        closeText={navegacao.close}
         onClose={() => setAberta(false)}
       >
         <OptionList<Valor | typeof NENHUMA>
           label={rotulo}
-          options={[{ value: NENHUMA, rotulo: registro.naoInformado }, ...opcoes]}
+          options={[{ value: NENHUMA, label: registro.notGiven }, ...opcoes]}
           selected={escolhida ?? NENHUMA}
           onSelect={(nova) => {
             setAberta(false)

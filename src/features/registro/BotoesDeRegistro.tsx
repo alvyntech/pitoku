@@ -60,7 +60,7 @@ export function BotoesDeRegistro({ aoEscolher, dicas }: Props) {
         >
           <DesenhoDoTipo tipo={tipo} tamanho={40} />
           <AppText variant="tag" style={estilos.nome}>
-            {registro.types[tipo].nome}
+            {registro.types[tipo].name}
           </AppText>
         </Pressable>
       ))}

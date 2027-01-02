@@ -67,7 +67,7 @@ function OutraTela() {
 }
 
 function TelaComTermos() {
-  return createElement('Text', null, useTextos().boasVindas.avisos.plano)
+  return createElement('Text', null, useTextos().onboarding.notices.plan)
 }
 
 function Telas() {

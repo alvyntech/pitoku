@@ -17,14 +17,14 @@ export function DetalheDaMeta({ meta }: { meta: Goal }) {
       {meta.criterion !== null && (
         <View style={estilos.grupo}>
           <AppText variant="caption" color="textSecondary">
-            {textos.comoAcompanhar}
+            {textos.howToFollow}
           </AppText>
           <AppText>{meta.criterion}</AppText>
         </View>
       )}
       {pergunta !== null && (
         <View style={estilos.grupo}>
-          <Tag text={textos.emAberto} tone="waiting" icon={MessageCircleMore} />
+          <Tag text={textos.open} tone="waiting" icon={MessageCircleMore} />
           <AppText>{pergunta}</AppText>
         </View>
       )}

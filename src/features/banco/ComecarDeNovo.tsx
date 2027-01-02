@@ -9,8 +9,8 @@ import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** Explica o que se perde. O diário só sai depois de dois toques: este botão e o da pergunta do sistema. */
 export function ComecarDeNovo({ aoConfirmar }: { aoConfirmar: () => Promise<void> }) {
-  const { apagar, banco } = useTextos()
-  const { recomecar } = banco
+  const { erase: apagar, database: banco } = useTextos()
+  const { startOver: recomecar } = banco
   const [apagando, setApagando] = useState(false)
   const [naoComecou, setNaoComecou] = useState(false)
 
@@ -27,11 +27,11 @@ export function ComecarDeNovo({ aoConfirmar }: { aoConfirmar: () => Promise<void
   function confirmar() {
     setNaoComecou(false)
     Alert.alert(
-      recomecar.confirmar.titulo,
-      recomecar.confirmar.mensagem,
+      recomecar.confirm.title,
+      recomecar.confirm.message,
       [
-        { text: recomecar.confirmar.manter, style: 'cancel' },
-        { text: recomecar.apagar, style: 'destructive', onPress: () => void comecar() },
+        { text: recomecar.confirm.keep, style: 'cancel' },
+        { text: recomecar.erase, style: 'destructive', onPress: () => void comecar() },
       ],
       { cancelable: true },
     )
@@ -39,14 +39,14 @@ export function ComecarDeNovo({ aoConfirmar }: { aoConfirmar: () => Promise<void
 
   return (
     <>
-      <AppText>{recomecar.oQueSai}</AppText>
-      <AppText>{recomecar.semVolta}</AppText>
-      <AppText>{recomecar.comCopia}</AppText>
-      {naoComecou && <ErrorMessage text={apagar.naoComecou} />}
+      <AppText>{recomecar.whatGoes}</AppText>
+      <AppText>{recomecar.noWayBack}</AppText>
+      <AppText>{recomecar.withBackup}</AppText>
+      {naoComecou && <ErrorMessage text={apagar.startFailed} />}
       <Button
         variant="danger"
         icon={Trash}
-        label={apagando ? apagar.apagando : recomecar.apagar}
+        label={apagando ? apagar.erasing : recomecar.erase}
         busy={apagando}
         onPress={confirmar}
       />

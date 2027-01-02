@@ -30,7 +30,7 @@ type Props = Pick<BottomTabBarProps, 'state' | 'emitter' | 'navigateToTab'>
 export function BarraDeAbas({ state, emitter, navigateToTab }: Props) {
   const cores = useColors()
   const router = useRouter()
-  const { navegacao } = useTextos()
+  const { navigation: navegacao } = useTextos()
   const { width, fontScale } = useWindowDimensions()
   const margens = useSafeAreaInsets()
   const largura = Math.min(width - margens.left - margens.right, LARGURA_MAXIMA)
@@ -58,7 +58,7 @@ export function BarraDeAbas({ state, emitter, navigateToTab }: Props) {
             const aba = ABAS.find(({ rota }) => rota === name)
             if (!aba) return null
             const atual = posicao === state.index
-            const rotulo = navegacao.abas[aba.nome]
+            const rotulo = navegacao.tabs[aba.nome]
 
             return (
               <Item
@@ -75,7 +75,7 @@ export function BarraDeAbas({ state, emitter, navigateToTab }: Props) {
                   ...(Platform.OS === 'ios'
                     ? {
                         accessibilityRole: 'button',
-                        accessibilityLabel: navegacao.abaNoIOS(rotulo, posicao + 1, ABAS.length),
+                        accessibilityLabel: navegacao.iosTabLabel(rotulo, posicao + 1, ABAS.length),
                       }
                     : { accessibilityRole: 'tab' }),
                   accessibilityState: { selected: atual },
@@ -85,7 +85,7 @@ export function BarraDeAbas({ state, emitter, navigateToTab }: Props) {
           })}
         </View>
         <Item
-          rotulo={navegacao.registrar}
+          rotulo={navegacao.addEntry}
           icone={emColunas ? Plus : undefined}
           cor="textOnAction"
           fundo="action"
@@ -94,7 +94,7 @@ export function BarraDeAbas({ state, emitter, navigateToTab }: Props) {
           aoTocar={() => router.navigate('/novo-registro')}
           acessibilidade={{
             accessibilityRole: 'button',
-            accessibilityHint: navegacao.dicaDeRegistrar,
+            accessibilityHint: navegacao.addEntryHint,
           }}
         />
       </View>

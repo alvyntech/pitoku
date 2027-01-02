@@ -10,7 +10,7 @@ export function TelaPlano() {
   const { tentar, limparFalha, rodape } = useAvisosDoPlano()
 
   return (
-    <TelaDeAba titulo={plano.titulo} rodape={rodape}>
+    <TelaDeAba titulo={plano.title} rodape={rodape}>
       <SecaoMetas tentar={tentar} limparFalha={limparFalha} />
       <SecaoApoios tentar={tentar} limparFalha={limparFalha} />
     </TelaDeAba>

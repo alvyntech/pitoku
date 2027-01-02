@@ -37,10 +37,12 @@ export function TelaBancoIndisponivel({
   aoRecomecar,
 }: Props) {
   const cores = useColors()
-  const { banco, navegacao } = useTextos()
+  const { database: banco, navigation: navegacao } = useTextos()
   const [folha, setFolha] = useState<'copia' | 'recomecar' | null>(null)
   const [recomecando, setRecomecando] = useState(false)
-  const { titulo, paragrafos } = (depoisDeApagar ? banco.falhasDepoisDeApagar : banco.falhas)[falha]
+  const { title: titulo, paragraphs: paragrafos } = (
+    depoisDeApagar ? banco.failuresAfterErase : banco.failures
+  )[falha]
   // Se tudo já foi apagado, não há o que trocar: falta só o diário novo abrir.
   const temSaida = canStartOver(falha) && !depoisDeApagar
 
@@ -69,27 +71,27 @@ export function TelaBancoIndisponivel({
             {paragrafo}
           </AppText>
         ))}
-        {temCopiaEmEspera && <AppText>{banco.copiaEmEspera}</AppText>}
+        {temCopiaEmEspera && <AppText>{banco.pendingBackup}</AppText>}
         <Button
-          label={tentando ? banco.tentando : banco.tentarDeNovo}
+          label={tentando ? banco.retrying : banco.retry}
           busy={tentando}
           onPress={aoTentarDeNovo}
         />
         {temSaida && (
           <>
             <AppText variant="section" header>
-              {banco.seNaoAbrir}
+              {banco.ifItWontOpen}
             </AppText>
-            <AppText color="textSecondary">{banco.saidas}</AppText>
+            <AppText color="textSecondary">{banco.waysOut}</AppText>
             <Button
               variant="secondary"
-              label={banco.trazerCopia}
+              label={banco.restoreBackup}
               disabled={tentando}
               onPress={() => setFolha('copia')}
             />
             <Button
               variant="secondary"
-              label={banco.recomecar.titulo}
+              label={banco.startOver.title}
               disabled={tentando}
               onPress={() => setFolha('recomecar')}
             />
@@ -99,16 +101,16 @@ export function TelaBancoIndisponivel({
       {/* Folhas, porque aqui não há rotas: elas só existem com o diário aberto. */}
       <Sheet
         visible={temSaida && folha === 'copia'}
-        title={banco.trazerCopia}
-        closeText={navegacao.fechar}
+        title={banco.restoreBackup}
+        closeText={navegacao.close}
         onClose={fechar}
       >
         <PassosDaCopia lerAtual={async () => 'nao-abre'} aoTrocar={recomecar} />
       </Sheet>
       <Sheet
         visible={temSaida && folha === 'recomecar'}
-        title={banco.recomecar.titulo}
-        closeText={navegacao.fechar}
+        title={banco.startOver.title}
+        closeText={navegacao.close}
         onClose={fechar}
       >
         <ComecarDeNovo aoConfirmar={() => recomecar(null)} />

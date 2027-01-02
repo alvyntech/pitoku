@@ -19,7 +19,7 @@ import { useEdicao } from './useEdicao'
 export function TelaEditarRegistro() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
-  const { entry: textos, diario } = useTextos()
+  const { entry: textos, diary: diario } = useTextos()
   const [hoje] = useState(() => dateOf(new Date()))
   const [trocando, setTrocando] = useState(false)
   const { estado, naoLeu, problema, guardando, ...acoes } = useEdicao(id)
@@ -43,22 +43,22 @@ export function TelaEditarRegistro() {
   }
 
   return (
-    <TelaEmpilhada modal titulo={textos.editar.titulo}>
+    <TelaEmpilhada modal titulo={textos.edit.title}>
       {naoLeu && (
         <>
-          <ErrorMessage text={textos.editar.naoLeu} />
-          <Button variant="secondary" label={textos.tentarDeNovo} onPress={acoes.lerDeNovo} />
+          <ErrorMessage text={textos.edit.loadFailed} />
+          <Button variant="secondary" label={textos.retry} onPress={acoes.lerDeNovo} />
         </>
       )}
-      {estado?.original === null && <AppText>{diario.registro.ausente}</AppText>}
-      {aberto && trocando && <EscolhaDoTipo pergunta={textos.editar.tipo} aoEscolher={escolher} />}
+      {estado?.original === null && <AppText>{diario.entry.missing}</AppText>}
+      {aberto && trocando && <EscolhaDoTipo pergunta={textos.edit.type} aoEscolher={escolher} />}
       {aberto && !trocando && (
         <FormularioDoRegistro
           rascunho={aberto.edicao}
           hoje={hoje}
           problema={problema}
           guardando={guardando}
-          textoGuardar={textos.editar.guardar}
+          textoGuardar={textos.edit.save}
           resposta={<CampoDaResposta edicao={aberto.edicao} hoje={hoje} aoMudar={acoes.mudar} />}
           aoMudar={acoes.mudar}
           aoTrocarTipo={() => setTrocando(true)}

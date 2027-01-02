@@ -25,28 +25,24 @@ export function CartaoDoApoio({
   const { weeklyReview: textos } = useTextos()
 
   // Sem resposta, um arquivado sairia da semana na hora, sem volta pela tela. Ele só pode ser corrigido.
-  const situacao = apoio.archived
-    ? textos.arquivado
-    : resposta === null
-      ? textos.naoRespondido
-      : null
+  const situacao = apoio.archived ? textos.archived : resposta === null ? textos.unanswered : null
 
   return (
     <Card>
       <OptionList
         label={apoio.text}
-        options={ANSWERS.map((valor) => ({ value: valor, rotulo: textos.answers[valor] }))}
+        options={ANSWERS.map((valor) => ({ value: valor, label: textos.answers[valor] }))}
         selected={resposta}
         onSelect={aoResponder}
       />
-      {naoGuardou && <ErrorMessage text={textos.naoGuardou} />}
+      {naoGuardou && <ErrorMessage text={textos.saveFailed} />}
       {/* A linha tem a altura do botão: responder não empurra o próximo apoio sob o dedo. */}
       <View style={estilos.rodape}>
         {situacao === null ? (
           <Button
             variant="text"
-            label={textos.tirarResposta}
-            a11yLabel={textos.nomeDeTirarResposta(apoio.text)}
+            label={textos.clearAnswer}
+            a11yLabel={textos.clearAnswerA11yLabel(apoio.text)}
             onPress={() => aoResponder(null)}
           />
         ) : (

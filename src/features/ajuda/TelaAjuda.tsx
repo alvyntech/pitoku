@@ -12,17 +12,17 @@ import { LinkExterno } from './LinkExterno'
 /** Tudo o que está aqui vem no app. A internet só entra quando a família toca em um link. */
 export function TelaAjuda() {
   const { localidade, textos } = useLocalidade()
-  const { ajuda } = textos
+  const { help: ajuda } = textos
   const { terms: termos, services: canais, sources: fontes } = localidade.help
 
   return (
-    <TelaEmpilhada titulo={ajuda.titulo}>
+    <TelaEmpilhada titulo={ajuda.title}>
       <Card>
-        <AppText variant="label">{ajuda.aviso.titulo}</AppText>
-        <AppText>{ajuda.aviso.texto}</AppText>
+        <AppText variant="label">{ajuda.notice.title}</AppText>
+        <AppText>{ajuda.notice.text}</AppText>
       </Card>
 
-      <Secao titulo={ajuda.termos.titulo} descricao={ajuda.termos.descricao}>
+      <Secao titulo={ajuda.terms.title} descricao={ajuda.terms.description}>
         {termos.map(({ acronym: sigla, name: nome, explanation: explicacao, ...origem }) => (
           <Card key={nome}>
             <AppText variant="label" header>
@@ -34,7 +34,7 @@ export function TelaAjuda() {
         ))}
       </Secao>
 
-      <Secao titulo={ajuda.canais.titulo} descricao={ajuda.canais.descricao}>
+      <Secao titulo={ajuda.services.title} descricao={ajuda.services.description}>
         {canais.map(
           ({ name: nome, explanation: explicacao, contacts: contatos, site, ...origem }) => (
             <Card key={nome}>
@@ -46,22 +46,22 @@ export function TelaAjuda() {
                 <AppText key={contato}>{contato}</AppText>
               ))}
               <DeOndeVeio {...origem} />
-              {site && <LinkExterno rotulo={ajuda.canais.abrir} destino={nome} url={site} />}
+              {site && <LinkExterno rotulo={ajuda.services.open} destino={nome} url={site} />}
             </Card>
           ),
         )}
       </Secao>
 
-      <Secao titulo={ajuda.fontes.titulo} descricao={ajuda.fontes.descricao}>
+      <Secao titulo={ajuda.sources.title} descricao={ajuda.sources.description}>
         {fontes.map(({ name: nome, url, readOn: consultadaEm }) => (
           <Card key={url}>
             <AppText variant="label" header>
               {nome}
             </AppText>
             <AppText variant="caption" color="textSecondary">
-              {`${url.split('/')[2]}\n${ajuda.conferidaEm(consultadaEm)}`}
+              {`${url.split('/')[2]}\n${ajuda.checkedOn(consultadaEm)}`}
             </AppText>
-            <LinkExterno rotulo={ajuda.fontes.abrir} destino={nome} url={url} />
+            <LinkExterno rotulo={ajuda.sources.open} destino={nome} url={url} />
           </Card>
         ))}
       </Secao>
@@ -82,11 +82,11 @@ function Secao(props: { titulo: string; descricao: string; children: ReactNode }
 }
 
 function DeOndeVeio({ source: fonte, excerpt: trecho }: Citation) {
-  const { ajuda } = useTextos()
+  const { help: ajuda } = useTextos()
 
   return (
     <AppText variant="caption" color="textSecondary">
-      {`${ajuda.fonte(fonte.name, trecho)} ${ajuda.conferidaEm(fonte.readOn)}`}
+      {`${ajuda.source(fonte.name, trecho)} ${ajuda.checkedOn(fonte.readOn)}`}
     </AppText>
   )
 }

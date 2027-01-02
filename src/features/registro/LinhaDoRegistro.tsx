@@ -31,7 +31,7 @@ export function LinhaDoRegistro({ registro, hoje, aoTocar }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityHint={textos.diario.abrir}
+      accessibilityHint={textos.diary.open}
       onPress={aoTocar}
       style={({ pressed }) => [estilos.linha, pressed && { backgroundColor: cores.accentSubtle }]}
     >
@@ -45,7 +45,7 @@ export function LinhaDoRegistro({ registro, hoje, aoTocar }: Props) {
           </AppText>
           {hoje && (
             <AppText variant="caption" color="textSecondary">
-              {textos.datas.curta(data, hoje)}
+              {textos.dates.short(data, hoje)}
             </AppText>
           )}
         </View>

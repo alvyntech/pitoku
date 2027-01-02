@@ -38,7 +38,7 @@ type Props = {
 export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
   const cores = useColors()
   const { localidade, textos } = useLocalidade()
-  const { boasVindas } = textos
+  const { onboarding: boasVindas } = textos
   const [apelido, setApelido] = useState('')
   const [anoEscolar, setAnoEscolar] = useState<number | null>(null)
   const [escolhendoAno, setEscolhendoAno] = useState(false)
@@ -96,9 +96,9 @@ export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
             style={estilos.desenho}
           />
           <AppText variant="title" header>
-            {boasVindas.titulo}
+            {boasVindas.title}
           </AppText>
-          <AppText>{boasVindas.descricao}</AppText>
+          <AppText>{boasVindas.description}</AppText>
 
           <View onLayout={({ nativeEvent }) => (topoDoApelido.current = nativeEvent.layout.y)}>
             <CampoDoApelido
@@ -108,7 +108,7 @@ export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
                 setApelido(valor)
                 setFaltaApelido(false)
               }}
-              erro={faltaApelido ? boasVindas.faltaApelido : undefined}
+              erro={faltaApelido ? boasVindas.nicknameMissing : undefined}
             />
           </View>
           <Button
@@ -116,17 +116,17 @@ export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
             icon={GraduationCap}
             label={
               anoEscolar === null
-                ? boasVindas.escolherAno
-                : boasVindas.anoEscolhido(localidade.grades[anoEscolar] ?? '')
+                ? boasVindas.selectGrade
+                : boasVindas.selectedGrade(localidade.grades[anoEscolar] ?? '')
             }
             onPress={escolherAno}
           />
 
           <View style={estilos.avisos}>
             {[
-              { texto: boasVindas.avisos.aparelho, icone: LockKeyhole },
-              { texto: boasVindas.avisos.limites, icone: Info },
-              { texto: boasVindas.avisos.plano, icone: ClipboardList },
+              { texto: boasVindas.notices.device, icone: LockKeyhole },
+              { texto: boasVindas.notices.limits, icone: Info },
+              { texto: boasVindas.notices.plan, icone: ClipboardList },
             ].map(({ texto, icone }) => (
               <View key={texto} style={estilos.aviso}>
                 <Icon glyph={icone} color="accent" />
@@ -137,15 +137,15 @@ export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
             ))}
           </View>
 
-          {situacao === 'falhou' && <ErrorMessage text={boasVindas.naoGuardou} />}
+          {situacao === 'falhou' && <ErrorMessage text={boasVindas.saveFailed} />}
           <Button
-            label={guardando ? boasVindas.abrindo : boasVindas.abrir}
+            label={guardando ? boasVindas.opening : boasVindas.open}
             busy={guardando}
             onPress={() => void abrirDiario()}
           />
           <Button
             variant="text"
-            label={boasVindas.trazerCopia}
+            label={boasVindas.restoreBackup}
             disabled={guardando}
             onPress={aoTrazerCopia}
           />

@@ -1,35 +1,35 @@
 import type { PeriodPreset } from '@/domain/period'
 import type { OptionalSection } from '@/domain/summary'
 
-const itens = (n: number) => (n === 1 ? '1 item' : `${n} itens`)
+const items = (n: number) => (n === 1 ? '1 item' : `${n} itens`)
 
-export const reuniao = () => ({
-  titulo: 'Reunião',
-  introducao:
+export const meeting = () => ({
+  title: 'Reunião',
+  introduction:
     'Escolha o que levar para a conversa com a escola. A prévia mostra o que ela vai ler.',
-  naoLeu: 'Não foi possível montar o resumo agora. Nada foi apagado.',
-  tentarDeNovo: 'Tentar de novo',
-  periodo: {
-    rotulo: 'Período',
-    prontos: {
+  loadFailed: 'Não foi possível montar o resumo agora. Nada foi apagado.',
+  retry: 'Tentar de novo',
+  period: {
+    label: 'Período',
+    presets: {
       four_weeks: 'Últimas 4 semanas',
       twelve_weeks: 'Últimas 12 semanas',
       this_year: 'Este ano, desde janeiro',
     } satisfies Record<PeriodPreset, string>,
-    datas: 'Escolher as datas',
-    de: (data: string) => `De ${data}`,
-    ate: (data: string) => `Até ${data}`,
-    primeiroDia: 'Primeiro dia',
-    ultimoDia: 'Último dia',
-    dicaDoPrimeiro: 'Abre o calendário',
-    dicaDoUltimo: 'Abre o calendário',
+    dates: 'Escolher as datas',
+    from: (date: string) => `De ${date}`,
+    to: (date: string) => `Até ${date}`,
+    firstDay: 'Primeiro dia',
+    lastDay: 'Último dia',
+    firstHint: 'Abre o calendário',
+    lastHint: 'Abre o calendário',
   },
-  secoes: {
-    rotulo: 'O que incluir',
-    escolhidas: (n: number, total: number) =>
+  sections: {
+    label: 'O que incluir',
+    selectedCount: (n: number, total: number) =>
       n === total ? 'Todas as seções' : `${n} de ${total} seções`,
-    sempre: '“O que funcionou” abre sempre o resumo e não pode ser desligado.',
-    nomes: {
+    always: '“O que funcionou” abre sempre o resumo e não pode ser desligado.',
+    names: {
       days: 'Dias na escola',
       incidents: 'Incidentes',
       chats: 'Conversas com a escola',
@@ -37,68 +37,67 @@ export const reuniao = () => ({
       goals: 'Metas e perguntas',
     } satisfies Record<OptionalSection, string>,
   },
-  previa: {
-    titulo: 'Prévia · 1 página',
-    ampliar: 'Ampliar a folha',
-    reduzir: 'Ver a folha inteira',
-    dicaDaFolha: 'Deslize para os lados para ler a folha ampliada.',
-    cabeTudo: 'Tudo coube em uma página.',
-    escondidos: (n: number) =>
+  preview: {
+    title: 'Prévia · 1 página',
+    enlarge: 'Ampliar a folha',
+    reduce: 'Ver a folha inteira',
+    pageHint: 'Deslize para os lados para ler a folha ampliada.',
+    allFits: 'Tudo coube em uma página.',
+    hiddenCount: (n: number) =>
       n === 1
         ? '1 item que você escondeu não entra na folha nem no texto.'
         : `${n} itens que você escondeu não entram na folha nem no texto.`,
-    antigas: (n: number) =>
-      `Em ${itens(n)}, a sua mudança saiu porque os fatos ou o período mudaram. Confira antes de levar.`,
-    verTexto: 'Ver o texto completo',
-    textoCompleto: 'Texto completo',
+    staleCount: (n: number) =>
+      `Em ${items(n)}, a sua mudança saiu porque os fatos ou o período mudaram. Confira antes de levar.`,
+    showText: 'Ver o texto completo',
+    fullText: 'Texto completo',
   },
   pdf: {
-    antes:
+    before:
       'O PDF é esta folha, em A4 e preto e branco. Ele não tem senha: quem receber consegue ler e repassar. Antes de mandar, releia o texto e confira se não ficou o nome de alguém.',
-    compartilhar: 'Compartilhar em PDF',
-    gerando: 'Preparando o PDF…',
-    falhou:
+    share: 'Compartilhar em PDF',
+    generating: 'Preparando o PDF…',
+    failed:
       'Não foi possível preparar ou compartilhar o PDF agora. O diário continua igual. Tente de novo.',
   },
-  copiar: {
-    antes:
+  copy: {
+    before:
       'Copie para colar em uma mensagem ou em um e-mail. O teclado e o app onde você colar podem ler o texto.',
-    copiar: 'Copiar o texto',
-    copiado: 'Texto copiado',
-    falhou: 'Não foi possível copiar agora. Tente de novo.',
+    copy: 'Copiar o texto',
+    copied: 'Texto copiado',
+    failed: 'Não foi possível copiar agora. Tente de novo.',
   },
-  itens: {
-    titulo: 'Itens do resumo',
-    ajuda:
-      'Mude ou esconda um item só neste resumo. O diário continua como está. Se o app fechar, o resumo volta ao original.',
-    quantos: itens,
-    ver: 'Ver os itens',
-    nomeDeVer: (secao: string) => `Ver os itens: ${secao}`,
-    recolher: 'Recolher os itens',
-    nomeDeRecolher: (secao: string) => `Recolher os itens: ${secao}`,
-    verMais: 'Ver mais itens',
-    nomeDeVerMais: (secao: string) => `Ver mais itens: ${secao}`,
-    editar: 'Editar',
-    nomeDeEditar: (item: string) => `Editar: ${item}`,
-    esconder: 'Esconder',
-    nomeDeEsconder: (item: string) => `Esconder: ${item}`,
-    mostrar: 'Mostrar de novo',
-    nomeDeMostrar: (item: string) => `Mostrar de novo: ${item}`,
-    voltarAoOriginal: 'Voltar ao original',
-    nomeDeVoltarAoOriginal: (item: string) => `Voltar ao original: ${item}`,
-    conferido: 'Já conferi',
-    nomeDeConferido: (item: string) => `Já conferi: ${item}`,
-    escondido: 'Escondido',
-    editado: 'Editado só aqui',
-    antiga: 'Confira: voltou ao original',
-    foraDaPagina: 'Só no texto completo',
-    emParte: 'Em parte na folha',
+  items: {
+    title: 'Itens do resumo',
+    help: 'Mude ou esconda um item só neste resumo. O diário continua como está. Se o app fechar, o resumo volta ao original.',
+    count: items,
+    view: 'Ver os itens',
+    viewA11yLabel: (section: string) => `Ver os itens: ${section}`,
+    collapse: 'Recolher os itens',
+    collapseA11yLabel: (section: string) => `Recolher os itens: ${section}`,
+    showMore: 'Ver mais itens',
+    showMoreA11yLabel: (section: string) => `Ver mais itens: ${section}`,
+    edit: 'Editar',
+    editA11yLabel: (item: string) => `Editar: ${item}`,
+    hide: 'Esconder',
+    hideA11yLabel: (item: string) => `Esconder: ${item}`,
+    show: 'Mostrar de novo',
+    showA11yLabel: (item: string) => `Mostrar de novo: ${item}`,
+    revert: 'Voltar ao original',
+    revertA11yLabel: (item: string) => `Voltar ao original: ${item}`,
+    checked: 'Já conferi',
+    checkedA11yLabel: (item: string) => `Já conferi: ${item}`,
+    hidden: 'Escondido',
+    edited: 'Editado só aqui',
+    stale: 'Confira: voltou ao original',
+    offPage: 'Só no texto completo',
+    truncated: 'Em parte na folha',
   },
-  edicao: {
-    titulo: 'Editar no resumo',
-    texto: 'Como este item aparece no resumo',
-    ajuda: 'Muda só este resumo. O registro no diário continua como está.',
-    falta: 'Escreva uma frase. Para tirar o item, feche e toque em Esconder.',
-    usar: 'Usar no resumo',
+  edit: {
+    title: 'Editar no resumo',
+    text: 'Como este item aparece no resumo',
+    help: 'Muda só este resumo. O registro no diário continua como está.',
+    missing: 'Escreva uma frase. Para tirar o item, feche e toque em Esconder.',
+    use: 'Usar no resumo',
   },
 })

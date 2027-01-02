@@ -15,11 +15,11 @@ import { useSemana } from './useSemana'
 
 /** Um toque por apoio, guardado na hora. Não há soma, nota nem lembrete (ADR 0003). */
 export function TelaSemana() {
-  const { weeklyReview: textos, datas } = useTextos()
+  const { weeklyReview: textos, dates: datas } = useTextos()
   const { hoje, semana, itens, historico, ...revisao } = useSemana()
   const [vindasDoHistorico, setVindasDoHistorico] = useState(0)
 
-  const periodo = datas.semana(semana, hoje)
+  const periodo = datas.week(semana, hoje)
   // Ao abrir, o leitor de tela já lê o título. O aviso é só para quando a semana muda. Ele fica aqui, e
   // não na TrocaDeSemana, porque a `key` abaixo a refaz e ela não saberia que a semana mudou.
   const [aoAbrir] = useState(periodo)
@@ -34,7 +34,7 @@ export function TelaSemana() {
 
   return (
     // A `key` refaz a tela no topo: o histórico fica embaixo, longe das respostas da semana aberta.
-    <TelaEmpilhada key={vindasDoHistorico} titulo={textos.titulo}>
+    <TelaEmpilhada key={vindasDoHistorico} titulo={textos.title}>
       <TrocaDeSemana
         periodo={periodo}
         ehAtual={revisao.ehAtual}
@@ -45,21 +45,17 @@ export function TelaSemana() {
 
       {revisao.naoLeu && (
         <Card>
-          <ErrorMessage text={textos.naoLeu} />
-          <Button
-            variant="secondary"
-            label={textos.tentarDeNovo}
-            onPress={() => void revisao.ler()}
-          />
+          <ErrorMessage text={textos.loadFailed} />
+          <Button variant="secondary" label={textos.retry} onPress={() => void revisao.ler()} />
         </Card>
       )}
 
       {itens && itens.length > 0 && (
         <>
           <AppText variant="section" header>
-            {textos.pergunta}
+            {textos.question}
           </AppText>
-          <AppText color="textSecondary">{textos.ajuda}</AppText>
+          <AppText color="textSecondary">{textos.help}</AppText>
           {itens.map((item) => (
             <CartaoDoApoio
               key={item.support.id}
@@ -70,7 +66,7 @@ export function TelaSemana() {
           ))}
         </>
       )}
-      {itens?.length === 0 && <AppText>{textos.semApoios}</AppText>}
+      {itens?.length === 0 && <AppText>{textos.noSupports}</AppText>}
 
       {historico && historico.length > 0 && (
         <Historico semanas={historico} hoje={hoje} aoRever={abrirDoHistorico} />

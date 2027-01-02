@@ -37,16 +37,16 @@ type Props = {
  * só muda no último toque. Não usa o banco, porque a tela de falha também mostra estes passos.
  */
 export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
-  const { copia: textos, datas } = useTextos()
-  const { trazer, falhas } = textos
+  const { backup: textos, dates: datas } = useTextos()
+  const { restore: trazer, failures: falhas } = textos
   const [etapa, setEtapa] = useState<Etapa>({ tipo: 'arquivo' })
   const [senha, setSenha] = useState('')
   const [visivel, setVisivel] = useState(false)
   const [ocupado, setOcupado] = useState(false)
-  const [erro, setErro] = useState<BackupFailure | 'nao-leu' | 'nao-trocou' | null>(null)
-  useIosAnnouncement(etapa.tipo === 'conferir' ? trazer.conferir : undefined)
+  const [erro, setErro] = useState<BackupFailure | 'load-failed' | 'replace-failed' | null>(null)
+  useIosAnnouncement(etapa.tipo === 'conferir' ? trazer.check : undefined)
 
-  async function tentar(semMotivo: 'nao-leu' | 'nao-trocou', acao: () => Promise<void>) {
+  async function tentar(semMotivo: 'load-failed' | 'replace-failed', acao: () => Promise<void>) {
     setErro(null)
     setOcupado(true)
     try {
@@ -58,7 +58,7 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
   }
 
   const escolher = () =>
-    tentar('nao-leu', async () => {
+    tentar('load-failed', async () => {
       const arquivo = await escolherArquivo()
       if (!arquivo) return
       // Avisa já que o arquivo não serve, antes de pedir a senha.
@@ -68,22 +68,22 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
     })
 
   const abrir = (arquivo: Uint8Array) =>
-    tentar('nao-leu', async () => {
+    tentar('load-failed', async () => {
       const diario = await openBackup(arquivo, senha, openMemory)
       setEtapa({ tipo: 'conferir', diario, atual: await lerAtual() })
       setSenha('')
     })
 
-  const trocar = (diario: CheckedDiary) => tentar('nao-trocou', () => aoTrocar(diario))
+  const trocar = (diario: CheckedDiary) => tentar('replace-failed', () => aoTrocar(diario))
 
   function confirmarTroca(diario: CheckedDiary, sai: DiarySummary | 'nao-abre') {
     Alert.alert(
-      trazer.confirmar.titulo,
-      sai === 'nao-abre' ? trazer.confirmar.semAbrir : trazer.confirmar.mensagem(sai.nickname),
+      trazer.confirm.title,
+      sai === 'nao-abre' ? trazer.confirm.unopenable : trazer.confirm.message(sai.nickname),
       [
-        { text: sai === 'nao-abre' ? trazer.naoTrocar : trazer.manter, style: 'cancel' },
+        { text: sai === 'nao-abre' ? trazer.keepCurrent : trazer.keep, style: 'cancel' },
         {
-          text: trazer.confirmar.trocar,
+          text: trazer.confirm.replace,
           style: 'destructive',
           onPress: () => void trocar(diario),
         },
@@ -103,10 +103,10 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
   if (etapa.tipo === 'arquivo') {
     return (
       <View style={{ gap: SPACE.l }}>
-        <AppText>{trazer.descricao}</AppText>
+        <AppText>{trazer.description}</AppText>
         {mensagemDeErro}
         <Button
-          label={trazer.escolher}
+          label={trazer.select}
           icon={FileDown}
           busy={ocupado}
           onPress={() => void escolher()}
@@ -119,30 +119,30 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
     return (
       <View style={{ gap: SPACE.l }}>
         <CampoDeSenha
-          label={trazer.senha}
+          label={trazer.password}
           value={senha}
           onChange={(valor) => {
             setSenha(valor)
             setErro(null)
           }}
           visivel={visivel}
-          help={trazer.ajudaDaSenha}
+          help={trazer.passwordHelp}
         />
         <Button
           variant="text"
-          label={visivel ? textos.esconderSenha : textos.mostrarSenha}
+          label={visivel ? textos.hidePassword : textos.showPassword}
           onPress={() => setVisivel(!visivel)}
         />
         {mensagemDeErro}
         <Button
-          label={ocupado ? trazer.abrindo : trazer.abrir}
+          label={ocupado ? trazer.opening : trazer.open}
           busy={ocupado}
           disabled={senha === ''}
           onPress={() => void abrir(etapa.arquivo)}
         />
         <Button
           variant="secondary"
-          label={trazer.escolherOutro}
+          label={trazer.selectAnother}
           disabled={ocupado}
           onPress={recomecar}
         />
@@ -156,33 +156,33 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
       <Card>
         <View accessibilityLiveRegion="polite">
           <AppText variant="section" header>
-            {trazer.conferir}
+            {trazer.check}
           </AppText>
         </View>
         <AppText>
-          {trazer.feitaEm(datas.porExtenso(dateOf(new Date(diario.createdAt)), dateOf(new Date())))}
+          {trazer.madeOn(datas.long(dateOf(new Date(diario.createdAt)), dateOf(new Date())))}
         </AppText>
-        <AppText>{trazer.resumo(diario.summary)}</AppText>
+        <AppText>{trazer.summary(diario.summary)}</AppText>
       </Card>
       {atual && (
         <Card>
           <AppText variant="section" header>
-            {trazer.nesteAparelho}
+            {trazer.onThisDevice}
           </AppText>
-          <AppText>{atual === 'nao-abre' ? trazer.naoAbre : trazer.resumo(atual)}</AppText>
-          <AppText>{atual === 'nao-abre' ? trazer.vaiSairSemAbrir : trazer.vaiSair}</AppText>
+          <AppText>{atual === 'nao-abre' ? trazer.wontOpen : trazer.summary(atual)}</AppText>
+          <AppText>{atual === 'nao-abre' ? trazer.leavesUnopened : trazer.leaves}</AppText>
         </Card>
       )}
       {mensagemDeErro}
       <Button
         variant={atual ? 'danger' : 'primary'}
-        label={ocupado ? trazer.trocando : atual ? trazer.trocar : trazer.restaurar}
+        label={ocupado ? trazer.replacing : atual ? trazer.replace : trazer.restore}
         busy={ocupado}
         onPress={() => (atual ? confirmarTroca(diario, atual) : void trocar(diario))}
       />
       <Button
         variant="secondary"
-        label={atual && atual !== 'nao-abre' ? trazer.manter : trazer.escolherOutro}
+        label={atual && atual !== 'nao-abre' ? trazer.keep : trazer.selectAnother}
         disabled={ocupado}
         onPress={recomecar}
       />

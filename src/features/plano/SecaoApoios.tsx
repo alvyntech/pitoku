@@ -15,7 +15,7 @@ export function SecaoApoios(avisos: AvisosDaSecao) {
     <>
       <SecaoDoPlano
         {...avisos}
-        textos={plano.apoios}
+        textos={plano.supports}
         lista={apoios}
         estaArquivado={({ archived: arquivado }) => arquivado}
         folha={({ item, ...folha }) => (

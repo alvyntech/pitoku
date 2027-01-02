@@ -8,19 +8,19 @@ import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** A entrada em Ajustes. Só abre a tela: um toque aqui não apaga nada. */
 export function CartaoDeApagar() {
-  const { apagar } = useTextos()
+  const { erase: apagar } = useTextos()
   const router = useRouter()
 
   return (
     <Card>
       <AppText variant="section" header>
-        {apagar.secao}
+        {apagar.section}
       </AppText>
-      <AppText>{apagar.resumo}</AppText>
+      <AppText>{apagar.summary}</AppText>
       <Button
         variant="secondary"
         icon={Trash}
-        label={apagar.abrir}
+        label={apagar.open}
         onPress={() => router.navigate('/apagar-tudo')}
       />
     </Card>

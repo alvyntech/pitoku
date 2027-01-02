@@ -37,9 +37,9 @@ export function TelaNovoRegistro() {
   }
 
   const comecarOutro = () =>
-    Alert.alert(textos.descartar.titulo, textos.descartar.mensagem, [
-      { text: textos.descartar.ficar, style: 'cancel' },
-      { text: textos.descartar.sair, style: 'destructive', onPress: acoes.comecarOutro },
+    Alert.alert(textos.discard.title, textos.discard.message, [
+      { text: textos.discard.stay, style: 'cancel' },
+      { text: textos.discard.leave, style: 'destructive', onPress: acoes.comecarOutro },
     ])
 
   async function guardar() {
@@ -51,22 +51,22 @@ export function TelaNovoRegistro() {
   }
 
   return (
-    <TelaEmpilhada modal titulo={textos.titulo}>
+    <TelaEmpilhada modal titulo={textos.title}>
       {acoes.naoLeu && (
         <>
-          <ErrorMessage text={textos.naoLeu} />
-          <Button variant="secondary" label={textos.tentarDeNovo} onPress={acoes.lerDeNovo} />
+          <ErrorMessage text={textos.loadFailed} />
+          <Button variant="secondary" label={textos.retry} onPress={acoes.lerDeNovo} />
         </>
       )}
       {!acoes.lendo && (rascunho === null || trocando) && (
-        <EscolhaDoTipo pergunta={textos.escolhaOTipo} aoEscolher={escolher} />
+        <EscolhaDoTipo pergunta={textos.selectType} aoEscolher={escolher} />
       )}
       {rascunho !== null && !trocando && (
         <>
           {acoes.recuperado && (
             <Card>
-              <AppText>{textos.recuperado}</AppText>
-              <Button variant="text" label={textos.comecarOutro} onPress={comecarOutro} />
+              <AppText>{textos.recovered}</AppText>
+              <Button variant="text" label={textos.startAnother} onPress={comecarOutro} />
             </Card>
           )}
           <FormularioDoRegistro

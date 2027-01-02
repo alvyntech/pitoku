@@ -9,15 +9,15 @@ import { useTextos } from '@/features/localidade/LocalidadeProvider'
 /** Fica no lugar de todas as telas enquanto o diário sai: nenhuma pode ler ou guardar nada. */
 export function TelaApagando() {
   const cores = useColors()
-  const { apagar } = useTextos()
-  useIosAnnouncement(apagar.apagando)
+  const { erase: apagar } = useTextos()
+  useIosAnnouncement(apagar.erasing)
 
   return (
     <View
       accessibilityLiveRegion="polite"
       style={[estilos.tela, { backgroundColor: cores.background }]}
     >
-      <AppText variant="section">{apagar.apagando}</AppText>
+      <AppText variant="section">{apagar.erasing}</AppText>
     </View>
   )
 }

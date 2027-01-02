@@ -1,37 +1,37 @@
 import type { Terms } from '@/domain/region'
-import { ajuda } from './help'
-import { ajustes } from './settings'
-import { apagar } from './erase'
-import { banco } from './database'
-import { boasVindas } from './onboarding'
-import { copia } from './backup'
-import { datas } from './dates'
-import { diario } from './diary'
-import { hoje } from './today'
-import { navegacao } from './navigation'
-import { plano } from './plan'
-import { registro } from './entry'
-import { resumo } from './summary'
-import { reuniao } from './meeting'
-import { semana } from './weeklyReview'
-import { sobre } from './about'
+import { help } from './help'
+import { settings } from './settings'
+import { erase } from './erase'
+import { database } from './database'
+import { onboarding } from './onboarding'
+import { backup } from './backup'
+import { dates } from './dates'
+import { diary } from './diary'
+import { today } from './today'
+import { navigation } from './navigation'
+import { plan } from './plan'
+import { entry } from './entry'
+import { summary } from './summary'
+import { meeting } from './meeting'
+import { weeklyReview } from './weeklyReview'
+import { about } from './about'
 
 // Uma linha por funcionalidade, em ordem alfabética.
-export const ptBR = (termos: Terms) => ({
-  ajuda: ajuda(termos),
-  ajustes: ajustes(termos),
-  apagar: apagar(),
-  banco: banco(),
-  boasVindas: boasVindas(termos),
-  copia: copia(),
-  datas: datas(),
-  diario: diario(),
-  hoje: hoje(),
-  navegacao: navegacao(),
-  plan: plano(termos),
-  entry: registro(termos),
-  summary: resumo(termos),
-  reuniao: reuniao(),
-  weeklyReview: semana(),
-  sobre: sobre(),
+export const ptBR = (terms: Terms) => ({
+  help: help(terms),
+  settings: settings(terms),
+  erase: erase(),
+  database: database(),
+  onboarding: onboarding(terms),
+  backup: backup(),
+  dates: dates(),
+  diary: diary(),
+  today: today(),
+  navigation: navigation(),
+  plan: plan(terms),
+  entry: entry(terms),
+  summary: summary(terms),
+  meeting: meeting(),
+  weeklyReview: weeklyReview(),
+  about: about(),
 })

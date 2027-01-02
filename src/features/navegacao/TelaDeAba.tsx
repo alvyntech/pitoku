@@ -32,7 +32,7 @@ type Props = {
 export function TelaDeAba({ titulo, children, lista, rodape }: Props) {
   const cores = useColors()
   const router = useRouter()
-  const { navegacao } = useTextos()
+  const { navigation: navegacao } = useTextos()
   const topoRola = useWindowDimensions().fontScale >= LETRA_GRANDE
   const [menuAberto, setMenuAberto] = useState(false)
 
@@ -43,9 +43,9 @@ export function TelaDeAba({ titulo, children, lista, rodape }: Props) {
 
   const topo = (
     <View style={estilos.topo}>
-      <IconButton label={navegacao.abrirMenu} icon={Menu} onPress={() => setMenuAberto(true)} />
+      <IconButton label={navegacao.openMenu} icon={Menu} onPress={() => setMenuAberto(true)} />
       <AppText variant="section" style={estilos.marca}>
-        {navegacao.marca}
+        {navegacao.brand}
       </AppText>
     </View>
   )
@@ -77,19 +77,19 @@ export function TelaDeAba({ titulo, children, lista, rodape }: Props) {
       <Sheet
         visible={menuAberto}
         title={navegacao.menu}
-        closeText={navegacao.fecharMenu}
+        closeText={navegacao.closeMenu}
         onClose={() => setMenuAberto(false)}
       >
         <Button
           variant="secondary"
           icon={CircleQuestionMark}
-          label={navegacao.ajuda}
+          label={navegacao.help}
           onPress={() => abrir('/ajuda')}
         />
         <Button
           variant="secondary"
           icon={Settings}
-          label={navegacao.ajustes}
+          label={navegacao.settings}
           onPress={() => abrir('/ajustes')}
         />
       </Sheet>

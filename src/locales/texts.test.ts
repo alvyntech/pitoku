@@ -2,55 +2,55 @@ import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { LOCALIDADES } from '@/localidades'
-import { IDIOMAS } from '.'
+import { LANGUAGES } from '.'
 
 /** Cada chave com o tipo do valor, como “inicio.titulo: string”. */
-function chaves(valor: object, prefixo = ''): string[] {
-  return Object.entries(valor).flatMap(([chave, filho]) =>
-    typeof filho === 'object' && filho !== null
-      ? chaves(filho, `${prefixo}${chave}.`)
-      : [`${prefixo}${chave}: ${typeof filho}`],
+function keys(value: object, prefix = ''): string[] {
+  return Object.entries(value).flatMap(([key, child]) =>
+    typeof child === 'object' && child !== null
+      ? keys(child, `${prefix}${key}.`)
+      : [`${prefix}${key}: ${typeof child}`],
   )
 }
 
-function semTexto(valor: object, prefixo = ''): string[] {
-  return Object.entries(valor).flatMap(([chave, filho]) => {
-    const caminho = prefixo + chave
-    if (typeof filho === 'function') return []
-    if (typeof filho === 'object' && filho !== null) return semTexto(filho, `${caminho}.`)
-    return typeof filho === 'string' && filho.trim() ? [] : [caminho]
+function withoutText(value: object, prefix = ''): string[] {
+  return Object.entries(value).flatMap(([key, child]) => {
+    const path = prefix + key
+    if (typeof child === 'function') return []
+    if (typeof child === 'object' && child !== null) return withoutText(child, `${path}.`)
+    return typeof child === 'string' && child.trim() ? [] : [path]
   })
 }
 
-const casos = Object.entries(IDIOMAS).flatMap(([idioma, criar]) =>
-  LOCALIDADES.map((localidade) => ({ idioma, criar, localidade, lugar: localidade.place })),
+const cases = Object.entries(LANGUAGES).flatMap(([language, create]) =>
+  LOCALIDADES.map((region) => ({ language, create, region, place: region.place })),
 )
 
-describe.each(casos)('$idioma com os termos de $lugar', ({ criar, localidade }) => {
-  const textos = criar(localidade.terms)
+describe.each(cases)('$language with the terms of $place', ({ create, region }) => {
+  const texts = create(region.terms)
 
-  it('tem as mesmas chaves que o português', () => {
-    const base = IDIOMAS['pt-BR'](localidade.terms)
-    expect(chaves(textos).sort()).toEqual(chaves(base).sort())
+  it('has the same keys as Portuguese', () => {
+    const base = LANGUAGES['pt-BR'](region.terms)
+    expect(keys(texts).sort()).toEqual(keys(base).sort())
   })
 
-  it('não tem texto vazio', () => {
-    expect(semTexto(textos)).toEqual([])
+  it('has no empty text', () => {
+    expect(withoutText(texts)).toEqual([])
   })
 })
 
-it.each(Object.entries(IDIOMAS))('%s usa todos os arquivos da pasta', (idioma, criar) => {
-  const pasta = fileURLToPath(new URL(idioma, import.meta.url))
-  const arquivos = readdirSync(pasta)
-    .filter((nome) => nome !== 'index.ts')
-    .map((nome) => nome.replace(/\.ts$/, ''))
-  expect(Object.keys(criar(LOCALIDADES[0]!.terms)).sort()).toEqual(arquivos.sort())
+it.each(Object.entries(LANGUAGES))('%s uses every file in the folder', (language, create) => {
+  const folder = fileURLToPath(new URL(language, import.meta.url))
+  const files = readdirSync(folder)
+    .filter((name) => name !== 'index.ts')
+    .map((name) => name.replace(/\.ts$/, ''))
+  expect(Object.keys(create(LOCALIDADES[0]!.terms)).sort()).toEqual(files.sort())
 })
 
-it('a conferência acusa chave que falta e texto vazio', () => {
-  expect(chaves({ hoje: { titulo: 'Hoje' } })).not.toEqual(chaves({ hoje: {} }))
-  expect(semTexto({ hoje: { titulo: ' ', ajuda: undefined, dias: () => '' } })).toEqual([
-    'hoje.titulo',
-    'hoje.ajuda',
+it('the check reports a missing key and an empty text', () => {
+  expect(keys({ today: { title: 'Hoje' } })).not.toEqual(keys({ today: {} }))
+  expect(withoutText({ today: { title: ' ', help: undefined, days: () => '' } })).toEqual([
+    'today.title',
+    'today.help',
   ])
 })

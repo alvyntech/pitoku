@@ -16,7 +16,7 @@ type Aviso =
   /** O que saiu do banco fica só aqui, na memória, até o aviso fechar ou outro registro ser guardado. */
   | { tipo: 'desfeito'; apagado: RemovedEntry }
   | { tipo: 'devolvido' }
-type Falha = 'naoLeu' | 'jaGuardado' | 'naoGuardou' | 'naoDesfez' | 'naoDevolveu'
+type Falha = 'naoLeu' | 'alreadySaved' | 'saveFailed' | 'undoFailed' | 'restoreFailed'
 type Listas = { aguardando: Entry[]; ultimos: Entry[] }
 
 const diaDeAgora = () => dateOf(new Date())
@@ -130,11 +130,11 @@ export function useHoje() {
   }
 
   const guardarDiaCompleto = () =>
-    escrever('naoGuardou', async () => {
+    escrever('saveFailed', async () => {
       if (await registros.hasFullDay(perfilId, data)) {
         if (aviso?.tipo !== 'desfeito') return { tipo: 'jaGuardado', date: data }
         // Nada foi guardado: o Trazer de volta continua, e a mensagem aparece junto dele.
-        setFalha('jaGuardado')
+        setFalha('alreadySaved')
         return (atual) => atual
       }
       const registro = await registros.create(perfilId, { type: 'full_day', date: data })
@@ -142,13 +142,13 @@ export function useHoje() {
     })
 
   const desfazer = (registro: Entry) =>
-    escrever('naoDesfez', async () => ({
+    escrever('undoFailed', async () => ({
       tipo: 'desfeito',
       apagado: await registros.remove(registro.id),
     }))
 
   const devolver = (apagado: RemovedEntry) =>
-    escrever('naoDevolveu', async () => {
+    escrever('restoreFailed', async () => {
       await registros.restore(apagado)
       return { tipo: 'devolvido' }
     })

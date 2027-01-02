@@ -11,7 +11,7 @@ type Props = { dados: EntryData; apoio: string | null; hoje: IsoDate }
 
 /** O que foi informado em um registro, ou em uma versão anterior dele. */
 export function Fatos({ dados, apoio, hoje }: Props) {
-  const { diario, entry: textos, datas } = useTextos()
+  const { diary: diario, entry: textos, dates: datas } = useTextos()
   const {
     type: tipo,
     date: data,
@@ -21,16 +21,16 @@ export function Fatos({ dados, apoio, hoje }: Props) {
     hoursOut: horasFora,
     repliedOn: respondidaEm,
   } = dados
-  const porExtenso = (dia: IsoDate) => diario.dia(datas.porExtenso(dia, hoje))
+  const porExtenso = (dia: IsoDate) => diario.day(datas.long(dia, hoje))
 
   const fatos: [rotulo: string, valor: string | null][] = [
-    [diario.registro.data, porExtenso(data)],
-    [textos.horasFora, horasFora === null ? null : formatHours(horasFora)],
-    [textos.meio, meio && textos.channels[meio]],
-    [textos.apoio, apoio],
-    [tipo === 'stay_home' ? textos.quemPediu : textos.quemParticipou, papel && textos.roles[papel]],
-    [textos.perguntas[tipo], nota],
-    [diario.registro.respondidaEm, respondidaEm && porExtenso(respondidaEm)],
+    [diario.entry.date, porExtenso(data)],
+    [textos.hoursOut, horasFora === null ? null : formatHours(horasFora)],
+    [textos.channel, meio && textos.channels[meio]],
+    [textos.support, apoio],
+    [tipo === 'stay_home' ? textos.whoAsked : textos.whoTookPart, papel && textos.roles[papel]],
+    [textos.questions[tipo], nota],
+    [diario.entry.repliedOn, respondidaEm && porExtenso(respondidaEm)],
   ]
 
   return fatos.map(

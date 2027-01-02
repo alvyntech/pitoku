@@ -20,31 +20,31 @@ type Props = {
 
 /** Só as palavras que a família marcou, semana a semana. */
 export function Historico({ semanas, hoje, aoRever }: Props) {
-  const { weeklyReview: textos, datas } = useTextos()
+  const { weeklyReview: textos, dates: datas } = useTextos()
   const [quantas, setQuantas] = useState(SEMANAS_POR_VEZ)
 
   return (
     <View style={estilos.secao}>
       <AppText variant="section" header>
-        {textos.historico.titulo}
+        {textos.history.title}
       </AppText>
       {semanas.slice(0, quantas).map(({ week: semana, items: itens }) => {
-        const periodo = datas.semana(semana, hoje)
+        const periodo = datas.week(semana, hoje)
         return (
           <Card key={semana}>
             <AppText variant="label" header>
               {periodo}
             </AppText>
-            {itens.length === 0 && <AppText>{textos.naoRespondida}</AppText>}
+            {itens.length === 0 && <AppText>{textos.unansweredWeek}</AppText>}
             {itens.map(({ support: apoio, answer: resposta }) => (
               <AppText key={apoio.id}>
-                {textos.historico.item(apoio.text, textos.answers[resposta])}
+                {textos.history.item(apoio.text, textos.answers[resposta])}
               </AppText>
             ))}
             <Button
               variant="text"
-              label={textos.historico.rever}
-              a11yLabel={textos.historico.nomeDeRever(periodo)}
+              label={textos.history.review}
+              a11yLabel={textos.history.reviewA11yLabel(periodo)}
               onPress={() => aoRever(semana)}
             />
           </Card>
@@ -53,7 +53,7 @@ export function Historico({ semanas, hoje, aoRever }: Props) {
       {semanas.length > quantas && (
         <Button
           variant="secondary"
-          label={textos.historico.verMais}
+          label={textos.history.showMore}
           onPress={() => setQuantas(quantas + SEMANAS_POR_VEZ)}
         />
       )}

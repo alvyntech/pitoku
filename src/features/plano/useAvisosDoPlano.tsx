@@ -13,7 +13,7 @@ export type Tentar = (acao: () => Promise<void>, aviso?: Aviso) => Promise<void>
 
 /** O rodapé do plano, um só para todas as seções: elas agem por `attempt`. */
 export function useAvisosDoPlano() {
-  const { plan: plano, navegacao } = useTextos()
+  const { plan: plano, navigation: navegacao } = useTextos()
   const [atual, setAtual] = useState<{ vez: number; aviso: Aviso | 'falhou' | null }>({
     vez: 0,
     aviso: null,
@@ -40,13 +40,13 @@ export function useAvisosDoPlano() {
   const rodape = aviso && (
     <View key={vez} style={estilos.rodape}>
       {aviso === 'falhou' ? (
-        <ErrorMessage text={plano.naoGuardou} />
+        <ErrorMessage text={plano.saveFailed} />
       ) : (
         <UndoNotice
           message={aviso.mensagem}
-          undoText={plano.desfazer}
+          undoText={plano.undo}
           onUndo={() => void tentar(aviso.desfazer)}
-          closeText={navegacao.fechar}
+          closeText={navegacao.close}
           onClose={() => mostrar(null)}
         />
       )}

@@ -20,22 +20,22 @@ export type AvisosDaSecao = {
 }
 
 type Textos = {
-  titulo: string
-  introducao: string
-  naoLeu: string
-  tentarDeNovo: string
-  nomeDeTentarDeNovo: string
-  adicionar: string
-  editar: string
-  nomeDeEditar: (item: string) => string
-  arquivar: string
-  nomeDeArquivar: (item: string) => string
-  dicaDeArquivar: string
-  avisoDeArquivar: string
-  verArquivados: (n: number) => string
-  esconderArquivados: string
-  devolver: string
-  nomeDeDevolver: (item: string) => string
+  title: string
+  introduction: string
+  loadFailed: string
+  retry: string
+  retryA11yLabel: string
+  add: string
+  edit: string
+  editA11yLabel: (item: string) => string
+  archive: string
+  archiveA11yLabel: (item: string) => string
+  archiveHint: string
+  archiveNotice: string
+  showArchived: (n: number) => string
+  hideArchived: string
+  unarchive: string
+  unarchiveA11yLabel: (item: string) => string
 }
 
 type Props<Item, Dados> = AvisosDaSecao & {
@@ -79,13 +79,13 @@ export function SecaoDoPlano<Item extends { id: string; text: string }, Dados>({
     return (
       <View style={estilos.secao}>
         <AppText variant="section" header>
-          {textos.titulo}
+          {textos.title}
         </AppText>
-        <ErrorMessage text={textos.naoLeu} />
+        <ErrorMessage text={textos.loadFailed} />
         <Button
           variant="secondary"
-          label={textos.tentarDeNovo}
-          a11yLabel={textos.nomeDeTentarDeNovo}
+          label={textos.retry}
+          a11yLabel={textos.retryA11yLabel}
           onPress={lerDeNovo}
         />
       </View>
@@ -106,9 +106,9 @@ export function SecaoDoPlano<Item extends { id: string; text: string }, Dados>({
   return (
     <View style={estilos.secao}>
       <AppText variant="section" header>
-        {textos.titulo}
+        {textos.title}
       </AppText>
-      <AppText color="textSecondary">{textos.introducao}</AppText>
+      <AppText color="textSecondary">{textos.introduction}</AppText>
 
       {ativos.map((item) =>
         cartao(
@@ -117,19 +117,19 @@ export function SecaoDoPlano<Item extends { id: string; text: string }, Dados>({
             <Button
               variant="text"
               icon={Pencil}
-              label={textos.editar}
-              a11yLabel={textos.nomeDeEditar(item.text)}
+              label={textos.edit}
+              a11yLabel={textos.editA11yLabel(item.text)}
               onPress={() => setAberta(item)}
             />
             <Button
               variant="text"
               icon={Archive}
-              label={textos.arquivar}
-              a11yLabel={textos.nomeDeArquivar(item.text)}
-              hint={textos.dicaDeArquivar}
+              label={textos.archive}
+              a11yLabel={textos.archiveA11yLabel(item.text)}
+              hint={textos.archiveHint}
               onPress={() =>
                 void tentar(() => arquivar(item.id), {
-                  mensagem: textos.avisoDeArquivar,
+                  mensagem: textos.archiveNotice,
                   desfazer: () => arquivar(item.id, false),
                 })
               }
@@ -140,16 +140,14 @@ export function SecaoDoPlano<Item extends { id: string; text: string }, Dados>({
       <Button
         variant="secondary"
         icon={Plus}
-        label={textos.adicionar}
+        label={textos.add}
         onPress={() => setAberta('nova')}
       />
 
       {arquivados.length > 0 && (
         <Button
           variant="text"
-          label={
-            verArquivados ? textos.esconderArquivados : textos.verArquivados(arquivados.length)
-          }
+          label={verArquivados ? textos.hideArchived : textos.showArchived(arquivados.length)}
           onPress={() => setVerArquivados(!verArquivados)}
         />
       )}
@@ -160,8 +158,8 @@ export function SecaoDoPlano<Item extends { id: string; text: string }, Dados>({
             <Button
               variant="text"
               icon={ArchiveRestore}
-              label={textos.devolver}
-              a11yLabel={textos.nomeDeDevolver(item.text)}
+              label={textos.unarchive}
+              a11yLabel={textos.unarchiveA11yLabel(item.text)}
               onPress={() => void tentar(() => arquivar(item.id, false))}
             />,
           ),

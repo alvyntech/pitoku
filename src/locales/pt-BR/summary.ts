@@ -1,15 +1,16 @@
 import type { IsoDate } from '@/domain/date'
 import type { Terms } from '@/domain/region'
 
-const contar = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
-const horas = (n: number) => `${String(n).replace('.', ',')} h`
-const completa = (data: IsoDate) => data.split('-').reverse().join('/')
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+const hours = (n: number) => `${String(n).replace('.', ',')} h`
+const fullDate = (date: IsoDate) => date.split('-').reverse().join('/')
 
 /** O que está escrito no documento que a família leva à escola. */
-export const resumo = ({ planLabel: rotuloDoPlano }: Terms) => ({
-  title: `Reunião escolar · ${rotuloDoPlano}`,
-  period: (inicio: IsoDate, fim: IsoDate) => `${completa(inicio)} a ${completa(fim)}`,
-  day: (data: IsoDate, comAno: boolean) => (comAno ? completa(data) : completa(data).slice(0, 5)),
+export const summary = ({ planLabel }: Terms) => ({
+  title: `Reunião escolar · ${planLabel}`,
+  period: (start: IsoDate, end: IsoDate) => `${fullDate(start)} a ${fullDate(end)}`,
+  day: (date: IsoDate, withYear: boolean) =>
+    withYear ? fullDate(date) : fullDate(date).slice(0, 5),
   sections: {
     worked: {
       title: 'O que funcionou',
@@ -25,28 +26,32 @@ export const resumo = ({ planLabel: rotuloDoPlano }: Terms) => ({
     goals: { title: 'Metas e perguntas', empty: 'Nenhuma meta no plano.' },
   },
   /** Quando a família escondeu todos os exemplos: dizer que não há registros seria falso. */
-  semExemplos: 'Nenhum exemplo incluído neste resumo.',
-  fullDays: (n: number) => contar(n, 'dia completo', 'dias completos'),
-  shortDays: (n: number) => contar(n, 'dia encurtado', 'dias encurtados'),
+  noExamples: 'Nenhum exemplo incluído neste resumo.',
+  fullDays: (n: number) => count(n, 'dia completo', 'dias completos'),
+  shortDays: (n: number) => count(n, 'dia encurtado', 'dias encurtados'),
   stayHomeRequests: (n: number) =>
-    contar(n, 'pedido para ficar em casa', 'pedidos para ficar em casa'),
+    count(n, 'pedido para ficar em casa', 'pedidos para ficar em casa'),
   /** A soma. “Informadas” porque nem todo dia encurtado tem as horas. */
-  reportedHours: (n: number) => `${horas(n)} informadas fora da escola`,
-  hoursOut: (n: number) => `${horas(n)} fora da escola`,
-  repliedOn: (dia: string) => `Respondida em ${dia}`,
-  supportAnswer: (resposta: string, semanas: number) =>
-    `${resposta} (${contar(semanas, 'semana', 'semanas')})`,
+  reportedHours: (n: number) => `${hours(n)} informadas fora da escola`,
+  hoursOut: (n: number) => `${hours(n)} fora da escola`,
+  repliedOn: (day: string) => `Respondida em ${day}`,
+  supportAnswer: (answer: string, weeks: number) =>
+    `${answer} (${count(weeks, 'semana', 'semanas')})`,
   unansweredSupport: 'sem marcação neste período',
-  more: (n: number) => `Mais ${contar(n, 'item', 'itens')} no texto completo.`,
-  notice(fora: number, emParte: number) {
-    const ficou = contar(fora, 'item ficou fora desta página', 'itens ficaram fora desta página')
-    const frase =
-      fora === 0
-        ? contar(emParte, 'item aparece só em parte', 'itens aparecem só em parte')
-        : emParte === 0
-          ? ficou
-          : `${ficou} e ${contar(emParte, 'aparece só em parte', 'aparecem só em parte')}`
-    return `${frase}. O texto completo traz tudo.`
+  more: (n: number) => `Mais ${count(n, 'item', 'itens')} no texto completo.`,
+  notice(omitted: number, truncated: number) {
+    const omittedText = count(
+      omitted,
+      'item ficou fora desta página',
+      'itens ficaram fora desta página',
+    )
+    const sentence =
+      omitted === 0
+        ? count(truncated, 'item aparece só em parte', 'itens aparecem só em parte')
+        : truncated === 0
+          ? omittedText
+          : `${omittedText} e ${count(truncated, 'aparece só em parte', 'aparecem só em parte')}`
+    return `${sentence}. O texto completo traz tudo.`
   },
   signature: 'Registro da família',
 })
