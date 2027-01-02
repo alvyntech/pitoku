@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router'
 import ListChecks from 'lucide-react-native/icons/list-checks'
 
-import { Botao } from '@/design-system/Botao'
-import { Cartao } from '@/design-system/Cartao'
-import { Texto } from '@/design-system/Texto'
+import { Botao } from '@/design-system/Button'
+import { Cartao } from '@/design-system/Card'
+import { Texto } from '@/design-system/AppText'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** A entrada da revisão, na aba do plano. Não diz se falta responder, para não cobrar. */

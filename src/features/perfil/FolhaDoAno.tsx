@@ -1,5 +1,5 @@
-import { FolhaInferior } from '@/design-system/FolhaInferior'
-import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
+import { FolhaInferior } from '@/design-system/Sheet'
+import { ListaDeOpcoes } from '@/design-system/OptionList'
 import { useLocalidade } from '@/features/localidade/LocalidadeProvider'
 
 type Props = {

@@ -2,8 +2,8 @@ import ChevronLeft from 'lucide-react-native/icons/chevron-left'
 import ChevronRight from 'lucide-react-native/icons/chevron-right'
 import { StyleSheet, View } from 'react-native'
 
-import { Botao } from '@/design-system/Botao'
-import { Texto } from '@/design-system/Texto'
+import { Botao } from '@/design-system/Button'
+import { Texto } from '@/design-system/AppText'
 import { ESPACO } from '@/design-system/tokens'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 

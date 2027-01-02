@@ -1,9 +1,9 @@
 import type { LucideIcon } from 'lucide-react-native'
 import { Pressable, StyleSheet } from 'react-native'
 
-import { Icone } from './Icone'
+import { Icone } from './Icon'
 import { RAIO, TOQUE_MINIMO, type Cor } from './tokens'
-import { useCores } from './useCores'
+import { useCores } from './useColors'
 
 type Props = {
   /** Lido pelo leitor de tela. Quem enxerga vê só o ícone, então use um que todos conheçam. */

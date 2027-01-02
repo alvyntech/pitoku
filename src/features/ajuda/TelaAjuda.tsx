@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { Cartao } from '@/design-system/Cartao'
-import { Texto } from '@/design-system/Texto'
+import { Cartao } from '@/design-system/Card'
+import { Texto } from '@/design-system/AppText'
 import { ESPACO } from '@/design-system/tokens'
 import type { Citation } from '@/domain/region'
 import { useLocalidade, useTextos } from '@/features/localidade/LocalidadeProvider'

@@ -2,9 +2,9 @@ import { useRouter } from 'expo-router'
 import Download from 'lucide-react-native/icons/download'
 import FileDown from 'lucide-react-native/icons/file-down'
 
-import { Botao } from '@/design-system/Botao'
-import { Cartao } from '@/design-system/Cartao'
-import { Texto } from '@/design-system/Texto'
+import { Botao } from '@/design-system/Button'
+import { Cartao } from '@/design-system/Card'
+import { Texto } from '@/design-system/AppText'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** A entrada da cópia em Ajustes. */

@@ -1,10 +1,10 @@
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react'
 import type { TextInput } from 'react-native'
 
-import { Botao } from '@/design-system/Botao'
-import { Campo } from '@/design-system/Campo'
-import { FolhaInferior } from '@/design-system/FolhaInferior'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
+import { Botao } from '@/design-system/Button'
+import { Campo } from '@/design-system/TextField'
+import { FolhaInferior } from '@/design-system/Sheet'
+import { MensagemDeErro } from '@/design-system/ErrorMessage'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { usePerguntaAntesDeSair } from '@/features/navegacao/useConfirmarSaida'
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { FolhaInferior } from '@/design-system/FolhaInferior'
+import { FolhaInferior } from '@/design-system/Sheet'
 import type { ProfileData } from '@/domain/profile'
 import { TelaBoasVindas } from '@/features/boas-vindas/TelaBoasVindas'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'

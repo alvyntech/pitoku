@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
-import { Cartao } from '@/design-system/Cartao'
-import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
-import { Texto } from '@/design-system/Texto'
+import { Cartao } from '@/design-system/Card'
+import { ListaDeOpcoes } from '@/design-system/OptionList'
+import { MensagemDeErro } from '@/design-system/ErrorMessage'
+import { Texto } from '@/design-system/AppText'
 import { MOTIONS, THEMES, type AppearancePreference } from '@/domain/appearance'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { useAparencia } from './AparenciaProvider'

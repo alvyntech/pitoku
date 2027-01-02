@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Text, type StyleProp, type TextStyle } from 'react-native'
 
 import { TEXTO, type Cor, type VarianteDeTexto } from './tokens'
-import { useCores } from './useCores'
+import { useCores } from './useColors'
 
 type Props = {
   children: ReactNode

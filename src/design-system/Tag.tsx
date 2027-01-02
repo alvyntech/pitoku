@@ -1,10 +1,10 @@
 import type { LucideIcon } from 'lucide-react-native'
 import { StyleSheet, View } from 'react-native'
 
-import { Icone } from './Icone'
-import { Texto } from './Texto'
+import { Icone } from './Icon'
+import { Texto } from './AppText'
 import { ESPACO, RAIO, type Cor } from './tokens'
-import { useCores } from './useCores'
+import { useCores } from './useColors'
 
 const TONS = {
   neutro: { fundo: 'destaqueSuave', texto: 'destaque' },

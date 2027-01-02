@@ -1,7 +1,7 @@
 import type { ComponentRef, Ref } from 'react'
 import type { TextInput } from 'react-native'
 
-import { Campo } from '@/design-system/Campo'
+import { Campo } from '@/design-system/TextField'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 type Props = {

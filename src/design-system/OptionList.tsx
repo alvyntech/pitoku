@@ -4,10 +4,10 @@ import Square from 'lucide-react-native/icons/square'
 import SquareCheck from 'lucide-react-native/icons/square-check'
 import { Platform, Pressable, StyleSheet, View, type AccessibilityProps } from 'react-native'
 
-import { Icone } from './Icone'
-import { Texto } from './Texto'
+import { Icone } from './Icon'
+import { Texto } from './AppText'
 import { ESPACO, RAIO, TOQUE_MINIMO } from './tokens'
-import { useCores } from './useCores'
+import { useCores } from './useColors'
 
 type Opcao<Valor> = { valor: Valor; rotulo: string; ajuda?: string }
 

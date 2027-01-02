@@ -2,7 +2,7 @@ import { createContext, use, useLayoutEffect, useState, type ReactNode } from 'r
 import { Appearance } from 'react-native'
 
 import { saveAppearance, loadAppearance } from '@/data/appearance/file'
-import { SemMovimento } from '@/design-system/useReduzirMovimento'
+import { SemMovimento } from '@/design-system/useReduceMotion'
 import type { AppearancePreference } from '@/domain/appearance'
 
 type Valor = {

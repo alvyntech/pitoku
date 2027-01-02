@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
 
-import { Botao } from '@/design-system/Botao'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
-import { Texto } from '@/design-system/Texto'
+import { Botao } from '@/design-system/Button'
+import { MensagemDeErro } from '@/design-system/ErrorMessage'
+import { Texto } from '@/design-system/AppText'
 import { dateOf } from '@/domain/date'
 import { editFromEntry, editChanged } from '@/domain/entry-edit'
 import type { EntryType } from '@/domain/entry'

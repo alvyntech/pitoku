@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Texto } from '@/design-system/Texto'
+import { Texto } from '@/design-system/AppText'
 import { ESPACO, RAIO, TOQUE_MINIMO } from '@/design-system/tokens'
-import { useCores } from '@/design-system/useCores'
+import { useCores } from '@/design-system/useColors'
 import { ENTRY_TYPES, type EntryType } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { DesenhoDoTipo } from './DesenhoDoTipo'

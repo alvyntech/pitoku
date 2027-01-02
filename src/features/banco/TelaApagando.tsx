@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native'
 
-import { Texto } from '@/design-system/Texto'
+import { Texto } from '@/design-system/AppText'
 import { ESPACO } from '@/design-system/tokens'
-import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
-import { useCores } from '@/design-system/useCores'
+import { useAnuncioNoIOS } from '@/design-system/useIosAnnouncement'
+import { useCores } from '@/design-system/useColors'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** Fica no lugar de todas as telas enquanto o diário sai: nenhuma pode ler ou guardar nada. */

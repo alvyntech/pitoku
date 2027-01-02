@@ -1,8 +1,8 @@
 import MessageCircleMore from 'lucide-react-native/icons/message-circle-more'
 import { StyleSheet, View } from 'react-native'
 
-import { Etiqueta } from '@/design-system/Etiqueta'
-import { Texto } from '@/design-system/Texto'
+import { Etiqueta } from '@/design-system/Tag'
+import { Texto } from '@/design-system/AppText'
 import { ESPACO } from '@/design-system/tokens'
 import { goalQuestion, type Goal } from '@/domain/plan'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'

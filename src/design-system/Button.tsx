@@ -1,10 +1,10 @@
 import type { LucideIcon } from 'lucide-react-native'
 import { Platform, Pressable, StyleSheet } from 'react-native'
 
-import { Icone } from './Icone'
-import { Texto } from './Texto'
+import { Icone } from './Icon'
+import { Texto } from './AppText'
 import { ESPACO, RAIO, TOQUE_MINIMO, type Cor } from './tokens'
-import { useCores } from './useCores'
+import { useCores } from './useColors'
 
 type Aparencia = { fundo?: Cor; pressionado: Cor; texto: Cor; borda?: Cor }
 

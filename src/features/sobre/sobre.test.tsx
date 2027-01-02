@@ -8,7 +8,7 @@ import { medir } from '../../../tests/apoio/medir'
 import { Platform, sistema } from '../../../tests/apoio/react-native'
 import { margens } from '../../../tests/apoio/react-native-safe-area-context'
 import { achar, estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
-import { FolhaInferior } from '@/design-system/FolhaInferior'
+import { FolhaInferior } from '@/design-system/Sheet'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { CartaoSobre } from './CartaoSobre'
 import { EMAIL, POLITICA } from './enderecos'
@@ -18,7 +18,7 @@ import { TelaSobre } from './TelaSobre'
 
 const app = vi.hoisted(() => ({ navigate: vi.fn(), expoConfig: { version: '7.8.9' } }))
 vi.mock('expo-router', () => ({ useRouter: () => app }))
-vi.mock('@/design-system/FolhaInferior', { spy: true })
+vi.mock('@/design-system/Sheet', { spy: true })
 vi.mock('expo-constants', () => ({ default: app }))
 
 const raiz = fileURLToPath(new URL('../../..', import.meta.url))

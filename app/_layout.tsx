@@ -2,7 +2,7 @@ import { Stack, ThemeProvider } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 
-import { useReduzirMovimento } from '@/design-system/useReduzirMovimento'
+import { useReduzirMovimento } from '@/design-system/useReduceMotion'
 import { useTemaDoFundo } from '@/features/abertura/useTemaDoFundo'
 import { AparenciaProvider, useAparencia } from '@/features/aparencia/AparenciaProvider'
 import { PortaDoBanco } from '@/features/banco/PortaDoBanco'

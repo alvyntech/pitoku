@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
+import { ListaDeOpcoes } from '@/design-system/OptionList'
 import type { SupportData } from '@/domain/plan'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { FolhaDoPlano } from './FolhaDoPlano'

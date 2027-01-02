@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react-native'
 import ExternalLink from 'lucide-react-native/icons/external-link'
 import { Alert, Linking } from 'react-native'
 
-import { Botao } from '@/design-system/Botao'
+import { Botao } from '@/design-system/Button'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 type Props = {

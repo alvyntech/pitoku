@@ -5,10 +5,10 @@ import type { ReactNode } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { BotaoDeIcone } from '@/design-system/BotaoDeIcone'
-import { Texto } from '@/design-system/Texto'
+import { BotaoDeIcone } from '@/design-system/IconButton'
+import { Texto } from '@/design-system/AppText'
 import { ESPACO } from '@/design-system/tokens'
-import { useCores } from '@/design-system/useCores'
+import { useCores } from '@/design-system/useColors'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { Rodape } from './Rodape'
 

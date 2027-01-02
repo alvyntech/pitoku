@@ -12,11 +12,11 @@ import {
   tocar,
   todos,
 } from '../../tests/apoio/renderizar'
-import { AvisoComDesfazer } from './AvisoComDesfazer'
-import { Botao } from './Botao'
-import { Campo } from './Campo'
-import { FolhaInferior } from './FolhaInferior'
-import { ListaDeOpcoes } from './ListaDeOpcoes'
+import { AvisoComDesfazer } from './UndoNotice'
+import { Botao } from './Button'
+import { Campo } from './TextField'
+import { FolhaInferior } from './Sheet'
+import { ListaDeOpcoes } from './OptionList'
 import { CORES } from './tokens'
 
 beforeEach(() => {

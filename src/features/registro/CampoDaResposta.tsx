@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native'
 
-import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
-import { SeletorDeData } from '@/design-system/SeletorDeData'
-import { Texto } from '@/design-system/Texto'
+import { ListaDeOpcoes } from '@/design-system/OptionList'
+import { SeletorDeData } from '@/design-system/DatePicker'
+import { Texto } from '@/design-system/AppText'
 import { ESPACO } from '@/design-system/tokens'
 import type { IsoDate } from '@/domain/date'
 import { replyStatus, type EntryEdit, type ReplyStatus } from '@/domain/entry-edit'

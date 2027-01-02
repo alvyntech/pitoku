@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { Botao } from '@/design-system/Botao'
-import { Cartao } from '@/design-system/Cartao'
-import { Texto } from '@/design-system/Texto'
+import { Botao } from '@/design-system/Button'
+import { Cartao } from '@/design-system/Card'
+import { Texto } from '@/design-system/AppText'
 import { ESPACO } from '@/design-system/tokens'
 import type { IsoDate } from '@/domain/date'
 import type { HistoryWeek } from '@/domain/review'

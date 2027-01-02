@@ -1,9 +1,9 @@
 import { useRef, useState, type ComponentRef } from 'react'
 import type { TextInput } from 'react-native'
 
-import { Botao } from '@/design-system/Botao'
-import { FolhaInferior } from '@/design-system/FolhaInferior'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
+import { Botao } from '@/design-system/Button'
+import { FolhaInferior } from '@/design-system/Sheet'
+import { MensagemDeErro } from '@/design-system/ErrorMessage'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { usePerguntaAntesDeSair } from '@/features/navegacao/useConfirmarSaida'
 import { CampoDoApelido } from './CampoDoApelido'

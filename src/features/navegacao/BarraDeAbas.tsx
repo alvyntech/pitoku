@@ -12,10 +12,10 @@ import {
 } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Icone } from '@/design-system/Icone'
-import { Texto } from '@/design-system/Texto'
+import { Icone } from '@/design-system/Icon'
+import { Texto } from '@/design-system/AppText'
 import { ESPACO, RAIO, TOQUE_MINIMO, type Cor } from '@/design-system/tokens'
-import { useCores } from '@/design-system/useCores'
+import { useCores } from '@/design-system/useColors'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { ABAS } from './abas'
 

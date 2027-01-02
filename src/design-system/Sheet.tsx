@@ -3,11 +3,11 @@ import type { ReactNode } from 'react'
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { BotaoDeIcone } from './BotaoDeIcone'
-import { Texto } from './Texto'
+import { BotaoDeIcone } from './IconButton'
+import { Texto } from './AppText'
 import { ESPACO, RAIO } from './tokens'
-import { useCores } from './useCores'
-import { useReduzirMovimento } from './useReduzirMovimento'
+import { useCores } from './useColors'
+import { useReduzirMovimento } from './useReduceMotion'
 
 type Props = {
   visivel: boolean

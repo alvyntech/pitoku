@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { AvisoComDesfazer } from '@/design-system/AvisoComDesfazer'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
+import { AvisoComDesfazer } from '@/design-system/UndoNotice'
+import { MensagemDeErro } from '@/design-system/ErrorMessage'
 import { ESPACO } from '@/design-system/tokens'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 

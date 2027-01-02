@@ -1,4 +1,4 @@
-import { Texto } from '@/design-system/Texto'
+import { Texto } from '@/design-system/AppText'
 import { ENTRY_TYPES, type EntryType } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { BotoesDeRegistro } from './BotoesDeRegistro'

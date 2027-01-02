@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import { ESPACO, RAIO } from './tokens'
-import { useCores } from './useCores'
+import { useCores } from './useColors'
 
 export function Cartao({ children }: { children: ReactNode }) {
   const cores = useCores()

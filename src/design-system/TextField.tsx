@@ -1,10 +1,10 @@
 import { useId, useState, type ComponentRef, type Ref } from 'react'
 import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
 
-import { MensagemDeErro } from './MensagemDeErro'
-import { Texto } from './Texto'
+import { MensagemDeErro } from './ErrorMessage'
+import { Texto } from './AppText'
 import { ESPACO, RAIO, TEXTO, TOQUE_MINIMO } from './tokens'
-import { useCores } from './useCores'
+import { useCores } from './useColors'
 
 type Props = {
   /** Para levar o foco ao campo, com `focus()`. */

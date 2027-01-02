@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native'
 
-import { Texto } from '@/design-system/Texto'
+import { Texto } from '@/design-system/AppText'
 import { ESPACO } from '@/design-system/tokens'
 import type { IsoDate } from '@/domain/date'
 import { formatHours } from '@/domain/draft'

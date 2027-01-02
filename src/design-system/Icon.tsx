@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react-native'
 import { useWindowDimensions } from 'react-native'
 
 import type { Cor } from './tokens'
-import { useCores } from './useCores'
+import { useCores } from './useColors'
 
 type Props = {
   /** Importe de `lucide-react-native/icons/<nome>`, para não levar os outros ícones ao app. */

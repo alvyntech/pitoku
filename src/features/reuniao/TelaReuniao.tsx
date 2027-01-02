@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
-import { Botao } from '@/design-system/Botao'
-import { Cartao } from '@/design-system/Cartao'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
-import { Texto } from '@/design-system/Texto'
+import { Botao } from '@/design-system/Button'
+import { Cartao } from '@/design-system/Card'
+import { MensagemDeErro } from '@/design-system/ErrorMessage'
+import { Texto } from '@/design-system/AppText'
 import type { AdjustedItem } from '@/domain/summary-adjustments'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TelaDeAba } from '@/features/navegacao/TelaDeAba'

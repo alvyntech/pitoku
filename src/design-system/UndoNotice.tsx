@@ -2,12 +2,12 @@ import CircleCheck from 'lucide-react-native/icons/circle-check'
 import X from 'lucide-react-native/icons/x'
 import { Pressable, StyleSheet, View } from 'react-native'
 
-import { BotaoDeIcone } from './BotaoDeIcone'
-import { Icone } from './Icone'
-import { Texto } from './Texto'
+import { BotaoDeIcone } from './IconButton'
+import { Icone } from './Icon'
+import { Texto } from './AppText'
 import { ESPACO, RAIO, TOQUE_MINIMO } from './tokens'
-import { useAnuncioNoIOS } from './useAnuncioNoIOS'
-import { useCores } from './useCores'
+import { useAnuncioNoIOS } from './useIosAnnouncement'
+import { useCores } from './useColors'
 
 type Props = {
   mensagem: string

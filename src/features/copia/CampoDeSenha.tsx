@@ -1,4 +1,4 @@
-import { Campo } from '@/design-system/Campo'
+import { Campo } from '@/design-system/TextField'
 
 type Props = {
   rotulo: string

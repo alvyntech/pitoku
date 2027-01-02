@@ -2,9 +2,9 @@ import Trash from 'lucide-react-native/icons/trash-2'
 import { useState } from 'react'
 import { Alert } from 'react-native'
 
-import { Botao } from '@/design-system/Botao'
-import { MensagemDeErro } from '@/design-system/MensagemDeErro'
-import { Texto } from '@/design-system/Texto'
+import { Botao } from '@/design-system/Button'
+import { MensagemDeErro } from '@/design-system/ErrorMessage'
+import { Texto } from '@/design-system/AppText'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** Explica o que se perde. O diário só sai depois de dois toques: este botão e o da pergunta do sistema. */

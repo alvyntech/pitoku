@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router'
 import Trash from 'lucide-react-native/icons/trash-2'
 
-import { Botao } from '@/design-system/Botao'
-import { Cartao } from '@/design-system/Cartao'
-import { Texto } from '@/design-system/Texto'
+import { Botao } from '@/design-system/Button'
+import { Cartao } from '@/design-system/Card'
+import { Texto } from '@/design-system/AppText'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** A entrada em Ajustes. Só abre a tela: um toque aqui não apaga nada. */

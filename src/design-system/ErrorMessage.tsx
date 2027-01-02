@@ -1,10 +1,10 @@
 import CircleAlert from 'lucide-react-native/icons/circle-alert'
 import { StyleSheet, View } from 'react-native'
 
-import { Icone } from './Icone'
-import { Texto } from './Texto'
+import { Icone } from './Icon'
+import { Texto } from './AppText'
 import { ESPACO } from './tokens'
-import { useAnuncioNoIOS } from './useAnuncioNoIOS'
+import { useAnuncioNoIOS } from './useIosAnnouncement'
 
 /** Um erro por escrito, com ícone. Os dois leitores de tela o leem quando surge ou muda. */
 export function MensagemDeErro({ texto }: { texto: string }) {

@@ -4,9 +4,9 @@ import { useState } from 'react'
 import { Platform, useColorScheme } from 'react-native'
 
 import { dateOf, instantOf, type IsoDate } from '@/domain/date'
-import { Botao } from './Botao'
-import { FolhaInferior } from './FolhaInferior'
-import { useCores } from './useCores'
+import { Botao } from './Button'
+import { FolhaInferior } from './Sheet'
+import { useCores } from './useColors'
 
 type Props = {
   data: IsoDate
