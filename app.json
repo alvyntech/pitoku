@@ -7,14 +7,14 @@
     "platforms": ["ios", "android"],
     "orientation": "default",
     "userInterfaceStyle": "automatic",
-    "icon": "./assets/marca/icone-ios-claro.png",
+    "icon": "./assets/brand/icon-ios-light.png",
     "ios": {
       "bundleIdentifier": "com.alvyntech.pitoku",
       "supportsTablet": true,
       "icon": {
-        "light": "./assets/marca/icone-ios-claro.png",
-        "dark": "./assets/marca/icone-ios-escuro.png",
-        "tinted": "./assets/marca/icone-ios-tingido.png"
+        "light": "./assets/brand/icon-ios-light.png",
+        "dark": "./assets/brand/icon-ios-dark.png",
+        "tinted": "./assets/brand/icon-ios-tinted.png"
       },
       "infoPlist": {
         "CFBundleDevelopmentRegion": "pt-BR",
@@ -25,8 +25,8 @@
       "package": "com.alvyntech.pitoku",
       "blockedPermissions": ["android.permission.POST_NOTIFICATIONS"],
       "adaptiveIcon": {
-        "foregroundImage": "./assets/marca/icone-android-frente.png",
-        "monochromeImage": "./assets/marca/icone-android-mono.png",
+        "foregroundImage": "./assets/brand/icon-android-foreground.png",
+        "monochromeImage": "./assets/brand/icon-android-mono.png",
         "backgroundColor": "#ffffff"
       }
     },
@@ -50,7 +50,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/marca/abertura.png",
+          "image": "./assets/brand/splash.png",
           "imageWidth": 160,
           "backgroundColor": "#f7f8fc",
           "dark": {
@@ -58,7 +58,7 @@
           }
         }
       ],
-      "./plugins/banco-fora-do-backup",
+      "./plugins/database-outside-backup",
       "react-native-quick-crypto",
       [
         "expo-font",

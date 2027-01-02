@@ -15,7 +15,7 @@ import { TabScreen } from '@/features/navigation/TabScreen'
 import { useProfile } from '@/features/profile/ProfileGate'
 import { EntryButtons } from '@/features/entry/EntryButtons'
 import { EntryRow } from '@/features/entry/EntryRow'
-import bird from '../../../assets/marca/passarinho.png'
+import bird from '../../../assets/brand/bird.png'
 import { useToday } from './useToday'
 
 /** Acima disto, o desenho apertaria a pergunta. */

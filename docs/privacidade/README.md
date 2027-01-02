@@ -11,5 +11,5 @@ O que o Pitoku faz com os dados da família e como conferimos isso.
 A tela **Sobre o Pitoku** resume a política dentro do app, em [`about.ts`](../../src/locales/pt-BR/about.ts). As duas só dizem o que o código já faz. Mudou o código, mudam os três documentos e a tela no mesmo pull request:
 
 - **Um dado novo, em uma tabela ou uma coluna:** o mapa da avaliação e a lista da política. Um teste confere cada coluna nas duas.
-- **Uma biblioteca nova:** a lista de bibliotecas. Um teste acusa a que faltar. Rode também `npm run licencas`. As [permissões do Android](bibliotecas.md#permissões-no-android) que o Gradle traz só aparecem no build, e nenhum teste as vê.
+- **Uma biblioteca nova:** a lista de bibliotecas. Um teste acusa a que faltar. Rode também `npm run licenses`. As [permissões do Android](bibliotecas.md#permissões-no-android) que o Gradle traz só aparecem no build, e nenhum teste as vê.
 - **Um jeito novo de um dado sair do aparelho:** a avaliação, a política e a tela Sobre. Se for para um servidor, reabre o [ADR 0001](../adr/0001-dados-so-no-aparelho.md).

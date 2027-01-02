@@ -138,7 +138,7 @@ describe('licenses', () => {
     }
     const names = libraries.map(({ name }) => name)
     const missing = Object.keys(dependencies).filter((name) => !names.includes(name))
-    // Só serve para a web. Outra aqui? Rode npm run licencas.
+    // Só serve para a web. Outra aqui? Rode npm run licenses.
     expect(missing).toEqual(['react-dom'])
   })
 

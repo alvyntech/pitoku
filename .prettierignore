@@ -4,7 +4,7 @@
 .claude/
 docs/
 site/
-scripts/conferir-site.mjs
+scripts/check-site.mjs
 
 .expo/
 dist/

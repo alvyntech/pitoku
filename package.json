@@ -12,9 +12,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "icones": "node docs/design/branding/exportar-icones.mjs",
-    "letras": "node scripts/letras.mjs",
-    "licencas": "expo export --platform ios --platform android --source-maps --output-dir .expo/licencas && node scripts/licencas.mjs .expo/licencas",
+    "icons": "node docs/design/branding/export-icons.mjs",
+    "pdf-glyphs": "node scripts/pdf-glyphs.mjs",
+    "licenses": "expo export --platform ios --platform android --source-maps --output-dir .expo/licenses && node scripts/licenses.mjs .expo/licenses",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
     "prebuild:ios": "expo prebuild --platform ios"
   },

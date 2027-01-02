@@ -204,7 +204,7 @@ Fica na aba Reunião, com as escolhas, a prévia e os itens, nesta ordem. **Deci
 - `pageHtml` recebe a mesma página que a prévia desenha, já com as edições e sem os itens escondidos. O teste compara as linhas das duas.
 - A folha é um SVG que ocupa a largura do papel, dentro do HTML. Cada linha tem o lugar marcado, e por isso nenhuma quebra de novo. Também não importa quantos pontos cada sistema põe em uma página.
 - O desenho acaba 10 pontos antes do fim do papel, dentro da margem branca. É a folga para um arredondamento não criar uma segunda página.
-- Todo texto é escapado. A página não tem script nem endereço, e a política de segurança dela barra os dois. A Inter vai junto, em `pdfGlyphs.json`: `npm run letras` separa as letras latinas nos dois pesos usados. Um emoji ou outro alfabeto sai com uma fonte do aparelho.
+- Todo texto é escapado. A página não tem script nem endereço, e a política de segurança dela barra os dois. A Inter vai junto, em `pdfGlyphs.json`: `npm run pdf-glyphs` separa as letras latinas nos dois pesos usados. Um emoji ou outro alfabeto sai com uma fonte do aparelho.
 - O texto e o traço são em preto puro, porque o cinza sai pontilhado em uma impressora sem cor.
 - O `textZoom` fica em 100. Sem ele, o Android aumentaria a letra do papel junto com a do aparelho.
 - O arquivo se chama `resumo-da-reuniao-AAAA-MM-DD.pdf`, sem o apelido.
@@ -250,7 +250,7 @@ Sai de Ajustes. Conta onde os dados ficam, o que acontece ao apagar o app e o qu
 - Essa explicação cabe em uma tela de 390 × 844, pela conta do Yoga. A política, o contato, a versão e as licenças vêm depois, com rolagem.
 - Tudo vem no app. Só a política e o e-mail saem dele, com um toque. O e-mail abre sem versão, aparelho nem nada do diário preenchido.
 - A versão é a do `app.json`, lida com `expo-constants`. O `expo prebuild` põe a mesma no projeto nativo, e é essa que a loja mostra. O número do build, que fica no EAS, não aparece.
-- As licenças são geradas por [`licencas.mjs`](../../scripts/licencas.mjs), e não escritas à mão. Ele junta o que o Metro põe no bundle, o que o Expo liga ao código nativo e o que vem dentro desses pacotes, como o SQLCipher e o OpenSSL. O `package.json` sozinho deixaria de fora mais da metade.
+- As licenças são geradas por [`licenses.mjs`](../../scripts/licenses.mjs), e não escritas à mão. Ele junta o que o Metro põe no bundle, o que o Expo liga ao código nativo e o que vem dentro desses pacotes, como o SQLCipher e o OpenSSL. O `package.json` sozinho deixaria de fora mais da metade.
 - A lista não traz versões, para uma atualização sem mudança de licença não mexer no arquivo. O CI falha se ela ficar velha.
 
 ## Regras que os testes precisam cobrir

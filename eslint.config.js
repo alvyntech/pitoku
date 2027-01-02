@@ -2,14 +2,14 @@ const { defineConfig, globalIgnores } = require('eslint/config')
 const expoConfig = require('eslint-config-expo/flat')
 const prettierConfig = require('eslint-config-prettier/flat')
 
-const SO_O_DOMINIO =
+const DOMAIN_ONLY =
   'src/domain/ só importa de src/domain/. Receba por parâmetro o que vier de fora.'
 
 // Fora do domínio não se importa nada, em vez de listar o que é proibido: assim uma biblioteca
 // nova já nasce barrada.
-const pacotesProibidos = (permitidos) => [
+const forbiddenPackages = (allowed) => [
   'error',
-  { patterns: [{ regex: `^(?!\\.{1,2}(/|$)|@/domain/${permitidos})`, message: SO_O_DOMINIO }] },
+  { patterns: [{ regex: `^(?!\\.{1,2}(/|$)|@/domain/${allowed})`, message: DOMAIN_ONLY }] },
 ]
 
 module.exports = defineConfig([
@@ -31,7 +31,7 @@ module.exports = defineConfig([
   {
     files: ['src/domain/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
     rules: {
-      'no-restricted-imports': pacotesProibidos(''),
+      'no-restricted-imports': forbiddenPackages(''),
       // Pega os caminhos relativos que saem da pasta. Os pacotes ficam com a regra de cima.
       'import/no-restricted-paths': [
         'error',
@@ -42,7 +42,7 @@ module.exports = defineConfig([
               target: './src/domain',
               from: '.',
               except: ['./src/domain', './node_modules'],
-              message: SO_O_DOMINIO,
+              message: DOMAIN_ONLY,
             },
           ],
         },
@@ -57,14 +57,14 @@ module.exports = defineConfig([
           "CallExpression[callee.name='require']",
           'JSXElement',
           'JSXFragment',
-        ].map((selector) => ({ selector, message: SO_O_DOMINIO })),
+        ].map((selector) => ({ selector, message: DOMAIN_ONLY })),
       ],
     },
   },
   {
     files: ['src/domain/**/*.test.ts'],
     rules: {
-      'no-restricted-imports': pacotesProibidos('|vitest$'),
+      'no-restricted-imports': forbiddenPackages('|vitest$'),
     },
   },
   prettierConfig,
