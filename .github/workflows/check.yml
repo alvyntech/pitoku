@@ -8,15 +8,16 @@ on:
 permissions:
   contents: read
 
-# Um push novo no pull request cancela a verificação do anterior. Na main, cada uma vai até o fim.
+# A new push to a pull request cancels the previous check. On main, each one runs to the end.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # A proteção da main usa este nome. Se ele mudar, mude lá também.
-  verificar:
-    name: verificar
+  # The protection of main, planned in https://github.com/alvyntech/pitoku/issues/9, must require this
+  # job name. If the name changes, change it there too.
+  check:
+    name: check
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -24,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # para achar o que mudou em site/
+          fetch-depth: 0 # to find what changed in site/
           persist-credentials: false
 
       - uses: actions/setup-node@v7
@@ -34,29 +35,29 @@ jobs:
 
       - run: npm ci
 
-      # Sem isto, um link para uma rota que não existe passa na checagem de tipos.
-      - name: Gerar os tipos das rotas
+      # Without this, a link to a route that does not exist passes the type check.
+      - name: Generate the route types
         run: npx expo customize tsconfig.json
 
-      - name: Tipos, lint, formatação e testes
+      - name: Types, lint, formatting and tests
         run: npm run check
 
-      - name: Bundle de iOS e Android, sem publicar
+      - name: iOS and Android bundle, without publishing
         run: npx expo export --platform ios --platform android --source-maps
 
-      # Uma biblioteca que entra por meio de outra só aparece no bundle.
-      - name: Lista de licenças em dia
+      # A library brought in by another one only shows up in the bundle.
+      - name: License list is up to date
         run: node scripts/licenses.mjs dist --check
 
-      # É um passo, e não um workflow com `paths`: um workflow pulado deixaria a verificação
-      # obrigatória esperando para sempre. Se a comparação falhar, o site é conferido.
-      - name: Site, se mudou
+      # This is a step, not a workflow with `paths`: a skipped workflow would leave a required check
+      # waiting forever. If the comparison fails, the site is checked.
+      - name: Site, if it changed
         env:
-          # No pull request, HEAD é a mescla com a main, e HEAD^1 é a main.
+          # In a pull request, HEAD is the merge with main, and HEAD^1 is main.
           BASE_REF: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
         run: |
           if git diff --quiet "$BASE_REF" HEAD -- site scripts/check-site.mjs docs/design/branding/simbolo.svg; then
-            echo "O site não mudou."
+            echo "The site did not change."
           else
             node scripts/check-site.mjs
           fi
