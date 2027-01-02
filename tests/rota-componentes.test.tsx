@@ -16,7 +16,7 @@ async function abrirRota(desenvolvimento: boolean) {
   vi.stubGlobal('__DEV__', desenvolvimento)
   const { default: Componentes } = await import('../app/componentes')
   // Importado aqui, para vir da mesma leva de módulos que a tela.
-  const { AparenciaProvider } = await import('@/features/aparencia/AparenciaProvider')
+  const { AparenciaProvider } = await import('@/features/appearance/AppearanceProvider')
   return renderizar(
     <AparenciaProvider>
       <Componentes />

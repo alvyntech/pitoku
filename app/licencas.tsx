@@ -1,1 +1,1 @@
-export { TelaLicencas as default } from '@/features/sobre/TelaLicencas'
+export { TelaLicencas as default } from '@/features/about/LicensesScreen'

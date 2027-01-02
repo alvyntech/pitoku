@@ -1,1 +1,1 @@
-export { TelaSobre as default } from '@/features/sobre/TelaSobre'
+export { TelaSobre as default } from '@/features/about/AboutScreen'

@@ -3,13 +3,13 @@ import { fileURLToPath } from 'node:url'
 import { createElement, useEffect } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
 
-import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
-import { ABAS } from '@/features/navegacao/abas'
-import { TelaAjuda } from '@/features/ajuda/TelaAjuda'
-import { TelaDiario } from '@/features/diario/TelaDiario'
-import { TelaHoje } from '@/features/hoje/TelaHoje'
-import { TelaPlano } from '@/features/plano/TelaPlano'
-import { TelaReuniao } from '@/features/reuniao/TelaReuniao'
+import { LocalidadeProvider } from '@/features/region/RegionProvider'
+import { ABAS } from '@/features/navigation/tabs'
+import { TelaAjuda } from '@/features/help/HelpScreen'
+import { TelaDiario } from '@/features/diary/DiaryScreen'
+import { TelaHoje } from '@/features/today/TodayScreen'
+import { TelaPlano } from '@/features/plan/PlanScreen'
+import { TelaReuniao } from '@/features/meeting/MeetingScreen'
 import { renderizar, textoDe, tocar, todos } from './apoio/renderizar'
 import NaoEncontrada from '../app/+not-found'
 
@@ -33,8 +33,8 @@ const repositorios = vi.hoisted(() => ({
   supports: { list: async () => [] },
   reviews: { list: async () => [] },
 }))
-vi.mock('@/features/banco/useRepositorios', () => ({ useRepositorios: () => repositorios }))
-vi.mock('@/features/perfil/PortaDoPerfil', () => ({
+vi.mock('@/features/database/useRepositories', () => ({ useRepositorios: () => repositorios }))
+vi.mock('@/features/profile/ProfileGate', () => ({
   usePerfil: () => ({ id: 'p1', nickname: 'Léo', grade: 8 }),
 }))
 

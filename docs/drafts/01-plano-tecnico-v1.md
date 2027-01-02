@@ -16,7 +16,7 @@ RF-01 a RF-09: um perfil, plano, registros, revisão semanal, linha do tempo, re
 | Migrações e consultas | SQL direto sobre o `expo-sqlite`, sem ORM ([ADR 0007](../adr/0007-migracoes-em-sql.md)) | **Decided** |
 | Cópia cifrada | scrypt e AES-256-GCM, pelo `react-native-quick-crypto`, em um [formato versionado](../adr/0008-formato-da-copia-cifrada.md). `expo-file-system` escolhe e salva o arquivo, e `expo-sharing` compartilha | **Decided** |
 | Interface | [Componentes próprios](../../src/design-system/README.md) com `StyleSheet` e os tokens do Pitoku ([ADR 0006](../adr/0006-estilos-sem-biblioteca.md)) | **Decided** |
-| Navegação | Expo Router, com abas em JavaScript e [barra própria](../../src/features/navegacao/BarraDeAbas.tsx). A barra pronta trava o tamanho da letra no iPhone e tem altura fixa | **Decided** |
+| Navegação | Expo Router, com abas em JavaScript e [barra própria](../../src/features/navigation/TabBar.tsx). A barra pronta trava o tamanho da letra no iPhone e tem altura fixa | **Decided** |
 | Escolher data | Calendário do sistema, com `@react-native-community/datetimepicker`: diálogo no Android, folha no iPhone. Já vem com o tamanho de letra, o idioma e o leitor de tela do aparelho | **Decided** |
 | PDF | HTML em `expo-print` (`printToFileAsync`) e `expo-sharing` | **Decided** |
 | Textos | [Arquivos por idioma](../../src/locales/README.md), separados dos [pacotes de localidade](../../src/regions/README.md), em TypeScript e sem biblioteca | **Decided** |
@@ -59,7 +59,7 @@ Segue a variante A do protótipo, com os seis tipos à vista. **Decided**
 
 ### Os seis tipos em 390 × 844
 
-O teste de [`TelaHoje`](../../src/features/hoje/TelaHoje.test.tsx) monta a tela com a barra de abas e calcula o layout com o Yoga e as larguras da fonte Inter. Com as margens de um iPhone, 47 em cima e 34 embaixo:
+O teste de [`TelaHoje`](../../src/features/today/TodayScreen.test.tsx) monta a tela com a barra de abas e calcula o layout com o Yoga e as larguras da fonte Inter. Com as margens de um iPhone, 47 em cima e 34 embaixo:
 
 | Trecho | Vai até |
 |---|---|

@@ -14,7 +14,7 @@ vi.mock('@/data/database/database', () => ({
   openDatabase: async () => ({ type: 'open', database: banco }),
 }))
 const apagarPdfs = vi.hoisted(() => vi.fn())
-vi.mock('@/features/reuniao/pdf', () => ({ apagarPdfs }))
+vi.mock('@/features/meeting/pdf', () => ({ apagarPdfs }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
 vi.mock('expo-router', () => ({

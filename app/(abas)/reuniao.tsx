@@ -1,1 +1,1 @@
-export { TelaReuniao as default } from '@/features/reuniao/TelaReuniao'
+export { TelaReuniao as default } from '@/features/meeting/MeetingScreen'

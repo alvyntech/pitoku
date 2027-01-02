@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url))
-const DESTINO = join(RAIZ, 'src/features/sobre/licencas.json')
+const DESTINO = join(RAIZ, 'src/features/about/licenses.json')
 const ler = (caminho) => readFileSync(join(RAIZ, caminho), 'utf8')
 
 // Pacotes publicados sem o arquivo da licença. O texto vem do repositório de cada um.

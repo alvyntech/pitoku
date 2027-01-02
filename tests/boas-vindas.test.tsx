@@ -6,7 +6,7 @@ import Layout from '../app/_layout'
 import type { Connection } from '@/data/database/connection'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
-import { usePerfil } from '@/features/perfil/PortaDoPerfil'
+import { usePerfil } from '@/features/profile/ProfileGate'
 import { sistema } from './apoio/react-native'
 import { achar, opcoesDe, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
 

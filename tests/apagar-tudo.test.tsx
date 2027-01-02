@@ -41,7 +41,7 @@ const APARENCIA = `${PASTA}/pitoku.appearance.json`
 const MARCA = `${PASTA}/pitoku.erasing`
 const CACHE = `${CASA}/Library/Caches`
 
-vi.mock('@/features/copia/arquivos', () => ({ escolherArquivo }))
+vi.mock('@/features/backup/files', () => ({ escolherArquivo }))
 vi.mock('@/data/backup/memory', async () => {
   const { testConnection: conexaoDeTeste } = await import('@/data/database/test-connection')
   return { openMemory: async () => conexaoDeTeste() }
@@ -227,7 +227,7 @@ async function abrirApp(espera: string) {
   aparelho.abertas = 0
   ;({ sistema } = await import('./apoio/react-native'))
   const { default: Layout } = await import('../app/_layout')
-  const { TelaApagarTudo } = await import('@/features/apagar/TelaApagarTudo')
+  const { TelaApagarTudo } = await import('@/features/erase/EraseAllScreen')
   aparelho.Telas = TelaApagarTudo
   const app = await renderizar(<Layout />)
   await ate(app, espera)
@@ -299,7 +299,7 @@ it('explica, oferece a cópia antes e só apaga depois de dois toques', async ()
 it('em Ajustes, o toque só abre a tela', async () => {
   await appComDiario()
   const antes = guardado()
-  const { TelaAjustes } = await import('@/features/ajustes/TelaAjustes')
+  const { TelaAjustes } = await import('@/features/settings/SettingsScreen')
   const { default: Layout } = await import('../app/_layout')
   aparelho.Telas = TelaAjustes
   const ajustes = await renderizar(<Layout />)

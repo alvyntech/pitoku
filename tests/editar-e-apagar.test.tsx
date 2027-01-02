@@ -10,7 +10,7 @@ import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
 import { createRepositories, type Repositories } from '@/data/repositories'
 import type { NewEntry } from '@/domain/entry'
-import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
+import { LocalidadeProvider } from '@/features/region/RegionProvider'
 import TelaRegistro from '../app/registro/[id]'
 import TelaEditarRegistro from '../app/registro/[id]/editar'
 import { contraste } from './apoio/contraste'
@@ -69,8 +69,8 @@ vi.mock('expo-router', () => {
     },
   }
 })
-vi.mock('@/features/banco/useRepositorios', () => ({ useRepositorios: () => app.repositorios }))
-vi.mock('@/features/perfil/PortaDoPerfil', () => ({ usePerfil: () => ({ id: 'id-1' }) }))
+vi.mock('@/features/database/useRepositories', () => ({ useRepositorios: () => app.repositorios }))
+vi.mock('@/features/profile/ProfileGate', () => ({ usePerfil: () => ({ id: 'id-1' }) }))
 
 const ouvir = (aoIr: () => void) => {
   app.aoIr = aoIr

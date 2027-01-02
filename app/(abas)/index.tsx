@@ -1,1 +1,1 @@
-export { TelaHoje as default } from '@/features/hoje/TelaHoje'
+export { TelaHoje as default } from '@/features/today/TodayScreen'

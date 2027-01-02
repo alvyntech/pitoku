@@ -1,1 +1,1 @@
-export { TelaApagarTudo as default } from '@/features/apagar/TelaApagarTudo'
+export { TelaApagarTudo as default } from '@/features/erase/EraseAllScreen'

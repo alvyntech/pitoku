@@ -3,7 +3,7 @@
 Uma pasta por funcionalidade, com as telas, os componentes e os hooks só dela. A rota em `app/` apenas exporta a tela:
 
 ```tsx
-export { TelaHoje as default } from '@/features/hoje/TelaHoje'
+export { TelaHoje as default } from '@/features/today/TodayScreen'
 ```
 
 A moldura das telas vem pronta de [`navegacao/`](navegacao):

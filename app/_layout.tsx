@@ -3,12 +3,12 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 
 import { useReduceMotion } from '@/design-system/useReduceMotion'
-import { useTemaDoFundo } from '@/features/abertura/useTemaDoFundo'
-import { AparenciaProvider, useAparencia } from '@/features/aparencia/AparenciaProvider'
-import { PortaDoBanco } from '@/features/banco/PortaDoBanco'
-import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
-import { PortaDoPerfil } from '@/features/perfil/PortaDoPerfil'
-import { apagarPdfs } from '@/features/reuniao/pdf'
+import { useTemaDoFundo } from '@/features/splash/useBackgroundTheme'
+import { AparenciaProvider, useAparencia } from '@/features/appearance/AppearanceProvider'
+import { PortaDoBanco } from '@/features/database/DatabaseGate'
+import { LocalidadeProvider } from '@/features/region/RegionProvider'
+import { PortaDoPerfil } from '@/features/profile/ProfileGate'
+import { apagarPdfs } from '@/features/meeting/pdf'
 
 // Quem chega por um link direto, como pitoku://ajuda, também encontra as abas ao voltar.
 export const unstable_settings = { anchor: '(abas)' }

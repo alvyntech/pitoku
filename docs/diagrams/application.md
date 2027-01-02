@@ -58,7 +58,7 @@ flowchart LR
 
 **Dia completo** não abre outra tela: Hoje guarda na hora e mostra o Desfazer.
 
-As boas-vindas aparecem só quando não há perfil. Elas não têm rota: ficam na [porta](../../src/features/perfil/PortaDoPerfil.tsx) em volta de todas as telas, então nenhum link passa na frente delas.
+As boas-vindas aparecem só quando não há perfil. Elas não têm rota: ficam na [porta](../../src/features/profile/ProfileGate.tsx) em volta de todas as telas, então nenhum link passa na frente delas.
 
 A tela **O diário não abre** também não tem rota. Os dois caminhos dela só aparecem em algumas falhas e pedem duas confirmações ([ADR 0005](../adr/0005-chave-e-backup-do-banco.md)).
 

@@ -9,10 +9,10 @@ import { migrate } from '@/data/database/migrate'
 import { createBackup } from '@/data/backup/backup'
 import { summarizeDiary } from '@/data/backup/diary'
 import { createRepositories } from '@/data/repositories'
-import { TelaAjustes } from '@/features/ajustes/TelaAjustes'
-import { TelaGuardarCopia } from '@/features/copia/TelaGuardarCopia'
-import { TelaTrazerCopia } from '@/features/copia/TelaTrazerCopia'
-import { usePerfil } from '@/features/perfil/PortaDoPerfil'
+import { TelaAjustes } from '@/features/settings/SettingsScreen'
+import { TelaGuardarCopia } from '@/features/backup/SaveBackupScreen'
+import { TelaTrazerCopia } from '@/features/backup/RestoreBackupScreen'
+import { usePerfil } from '@/features/profile/ProfileGate'
 import { Platform, sistema } from './apoio/react-native'
 import { achar, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
 
@@ -28,7 +28,7 @@ const arquivos = vi.hoisted(() => ({
   salvarEmPasta: vi.fn(),
 }))
 const router = vi.hoisted(() => ({ navigate: vi.fn(), dismissTo: vi.fn() }))
-vi.mock('@/features/copia/arquivos', () => arquivos)
+vi.mock('@/features/backup/files', () => arquivos)
 vi.mock('@/data/backup/memory', () => ({ openMemory: async () => testConnection() }))
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' }))
 vi.mock('@/data/database/database', () => ({

@@ -1,1 +1,1 @@
-export { TelaTrazerCopia as default } from '@/features/copia/TelaTrazerCopia'
+export { TelaTrazerCopia as default } from '@/features/backup/RestoreBackupScreen'

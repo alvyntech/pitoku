@@ -1,1 +1,1 @@
-export { TelaEditarRegistro as default } from '@/features/registro/TelaEditarRegistro'
+export { TelaEditarRegistro as default } from '@/features/entry/EditEntryScreen'

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { Resvg } from '@resvg/resvg-js'
 import { describe, expect, it } from 'vitest'
 
-import { FUNDO } from '@/features/abertura/fundo'
+import { FUNDO } from '@/features/splash/background'
 
 const LADO = 1024
 const raiz = fileURLToPath(new URL('..', import.meta.url))

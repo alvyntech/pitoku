@@ -1,1 +1,1 @@
-export { TelaNovoRegistro as default } from '@/features/registro/TelaNovoRegistro'
+export { TelaNovoRegistro as default } from '@/features/entry/NewEntryScreen'
