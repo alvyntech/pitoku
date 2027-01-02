@@ -98,7 +98,7 @@ O `eas.json` tem os perfis `development` (aparelho e emulador Android), `develop
 |---|---|
 | [PRD](docs/prd-pitoku.md) | Problema, requisitos por fase, privacidade, negócio e validação |
 | [Glossário](docs/GLOSSARY.md) | Os termos do produto, os que evitamos e os nomes deles no código |
-| [Decisões](docs/adr) | Dados só no aparelho, banco cifrado, registrar sem interpretar, Expo SDK 58, chave e backup, estilos sem biblioteca, migrações em SQL, formato da cópia, apagar tudo, código em inglês |
+| [Decisões](docs/adr) | Dados só no aparelho, banco cifrado, registrar sem interpretar, Expo SDK 58, chave e backup, estilos sem biblioteca, migrações em SQL, formato da cópia, apagar tudo, código em inglês, escolha de claro ou escuro |
 | [Plano técnico da v1](docs/drafts/01-plano-tecnico-v1.md) | Stack, testes e o que está em aberto |
 | [Caminho até o beta](docs/drafts/02-caminho-ate-o-beta.md) | Nome, contas das lojas, entrevistas, revisões e beta fechado |
 | [Privacidade](docs/privacidade/README.md) | A avaliação de impacto, o que cada biblioteca faz com a rede e a política para as famílias |

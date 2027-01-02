@@ -5,17 +5,27 @@ Regras para quem desenha ou programa as telas. As que têm número vêm do [PRD,
 ## Toque, cor e movimento
 
 - Alvo de toque de pelo menos **48 px** (44 pt no iPhone). Em caixas de seleção, a linha inteira é o alvo.
-- Contraste WCAG 2.2 AA nos dois temas. O tema segue o sistema por padrão, e a pessoa pode fixar um em Ajustes.
+- Contraste WCAG 2.2 AA nos dois temas. O tema segue o sistema por padrão, e a pessoa pode fixar um em Ajustes ([por quê](../../adr/0011-escolha-de-claro-ou-escuro.md)).
+- O violeta fica para a ação principal, o que dá para tocar, o que está escolhido e o ícone das linhas. Texto comum não leva violeta.
+- O vidro do iOS aparece **só nas barras**: abas, cabeçalho e os botões deles. Cartão, linha, campo e o conteúdo das folhas têm fundo opaco. Com vidro atrás do texto, o contraste mudaria conforme o que passa por baixo. Não use `expo-glass-effect` nem desfoque no conteúdo.
+- Cartão e grupo de linhas não têm borda. O fundo os separa da tela.
 - Cor nunca é o único sinal: “Aguardando resposta” tem ícone e texto.
 - Animação curta, que não segura o avanço. Com movimento reduzido, no sistema ou em Ajustes, nenhuma. Use `useReduceMotion`.
 - Sem som.
 - Nada de sequência de dias, contagem regressiva, selo ou lembrete ligado por padrão. Passar semanas sem abrir o app é uso normal.
 
-## Letra grande
+## Letra
+
+- No iPhone, a letra é a do sistema, a San Francisco, com corpo de 17. No Android, é a Inter.
+- O nome Pitoku fica em Montserrat nos dois. O PDF da reunião e a prévia dele ficam em Inter nos dois.
+- Use as variantes do `AppText`. Os tamanhos do iPhone seguem os [estilos de texto da Apple](https://developer.apple.com/design/human-interface-guidelines/typography).
+
+### Letra grande
 
 - O texto acompanha o tamanho escolhido no sistema, sem limite. Nada de `numberOfLines`, `maxFontSizeMultiplier` ou altura fixa em volta de um texto.
 - A exceção é a folha da prévia do resumo, que é o desenho de um A4. Ela sempre oferece **Ampliar a folha** e **Ver o texto completo**, que seguem o tamanho do sistema.
 - Texto ao lado de ícone ou botão quebra em várias linhas (`flexShrink: 1`).
+- Em uma linha de grupo, o que não cabe ao lado do nome vai para baixo dele.
 - Toda tela rola. O aviso com Desfazer fica depois da área que rola, e não por cima do conteúdo. Ele ocupa no máximo metade da altura e, se não couber, rola por dentro.
 - A partir de 1,5 vez o tamanho normal, o menu do topo das abas rola com a tela, para sobrar espaço para o conteúdo.
 

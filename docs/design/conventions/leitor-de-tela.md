@@ -58,6 +58,7 @@ Faça cada um só pelo leitor de tela, com a cortina de tela ligada ou sem olhar
 - **Avisos no Android:** o TalkBack lê a mensagem que já nasce escrita, como “Dia completo guardado.”?
 - **Grupos no Android:** o nome de uma lista de opções é lido uma vez, e não duas?
 - **Interruptor no iPhone:** as opções de marcar são lidas como botão de alternância, com ativado ou desativado?
+- **Linhas de grupo:** a linha é lida uma vez, com o nome e o valor? Na de ligar e desligar, o leitor para só na linha, e não também no interruptor?
 - **Calendário:** dá para escolher um dia? No iPhone em modo escuro, o dia escolhido tem contraste?
 - **Teclado:** com o teclado aberto, o campo e o botão de guardar continuam ao alcance?
 
