@@ -59,6 +59,8 @@ Faça cada um só pelo leitor de tela, com a cortina de tela ligada ou sem olhar
 - **Grupos no Android:** o nome de uma lista de opções é lido uma vez, e não duas?
 - **Interruptor no iPhone:** as opções de marcar são lidas como botão de alternância, com ativado ou desativado?
 - **Linhas de grupo:** a linha é lida uma vez, com o nome e o valor? Na de ligar e desligar, o leitor para só na linha, e não também no interruptor?
+- **Linhas com teclado físico no Android:** o foco para uma vez em cada linha de ligar e desligar, ou também no interruptor?
+- **Interruptor com movimento reduzido:** com **Reduzido** só em Ajustes, o interruptor do sistema ainda desliza? Se sim, anote a exceção nas [convenções](interface.md).
 - **Calendário:** dá para escolher um dia? No iPhone em modo escuro, o dia escolhido tem contraste?
 - **Teclado:** com o teclado aberto, o campo e o botão de guardar continuam ao alcance?
 

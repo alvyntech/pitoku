@@ -95,8 +95,8 @@ function font(name: string) {
 export const widthInFont = (name: string, text: string) => font(name).width(text)
 
 /**
- * San Francisco, the iPhone font, cannot be in the repository. Inter takes its place: it is a little wider, so
- * what fits here also fits there.
+ * San Francisco, the iPhone font, cannot be in the repository. Inter takes its place. We assume
+ * that it is a little wider, and that what fits here also fits there: only a device can confirm it.
  */
 function fontOf(node: TestInstance) {
   const { fontFamily = 'Inter', fontWeight } = styleOf(node)

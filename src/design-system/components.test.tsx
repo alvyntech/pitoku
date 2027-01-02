@@ -1,3 +1,4 @@
+import Trash2 from 'lucide-react-native/icons/trash-2'
 import { act, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -22,7 +23,7 @@ import { Row } from './Row'
 import { TextField } from './TextField'
 import { Sheet } from './Sheet'
 import { OptionList } from './OptionList'
-import { COLORS } from './tokens'
+import { COLORS, MIN_TOUCH_SIZE } from './tokens'
 
 beforeEach(() => {
   fakeSystem.scheme = 'light'
@@ -76,14 +77,62 @@ describe('Row', () => {
     expect(row.props.accessible).toBe(true)
   })
 
-  it('turns on and off from anywhere in the row', async () => {
-    const onChange = vi.fn()
-    const screen = await render(<Row name="Aguardando resposta" checked onChange={onChange} />)
-    const row = find(screen, 'Pressable', 'Aguardando resposta')
-    expect(row.props.accessibilityRole).toBe('switch')
-    expect(row.props.accessibilityState).toEqual({ checked: true })
-    await press(screen, 'Pressable', 'Aguardando resposta')
-    expect(onChange).toHaveBeenCalledWith(false)
+  it.each([true, false])(
+    'changes from anywhere in the row and says if it is on: %s',
+    async (checked) => {
+      const onChange = vi.fn()
+      const screen = await render(
+        <Row name="Aguardando resposta" checked={checked} onChange={onChange} />,
+      )
+      const row = find(screen, 'Pressable', 'Aguardando resposta')
+      expect(row.props.accessibilityRole).toBe('switch')
+      expect(row.props.accessibilityState).toEqual({ checked })
+      await press(screen, 'Pressable', 'Aguardando resposta')
+      expect(onChange).toHaveBeenLastCalledWith(!checked)
+
+      // What a physical keyboard reaches on Android.
+      const toggle = findAll(screen, 'Switch')[0]!
+      expect(toggle.props.value).toBe(checked)
+      await act(async () => (toggle.props.onValueChange as (on: boolean) => void)(!checked))
+      expect(onChange).toHaveBeenCalledTimes(2)
+      expect(onChange).toHaveBeenLastCalledWith(!checked)
+    },
+  )
+
+  it.each([
+    ['ios', undefined],
+    ['android', COLORS.light.textOnAction],
+  ] as const)('on %s, the switch has the colors that were measured', async (os, thumb) => {
+    Platform.OS = os
+    const screen = await render(<Row name="Aguardando resposta" checked onChange={() => {}} />)
+    const { toggle, outline } = COLORS.light
+    expect(findAll(screen, 'Switch')[0]!.props).toMatchObject({
+      trackColor: { true: toggle, false: outline },
+      ios_backgroundColor: outline,
+      thumbColor: thumb,
+    })
+  })
+
+  it('paints in red what erases', async () => {
+    const screen = await render(<Row danger icon={Trash2} name="Apagar tudo" onPress={() => {}} />)
+    expect(styleOf(find(screen, 'Text', 'Apagar tudo')).color).toBe(COLORS.light.danger)
+    expect(findAll(screen, 'Svg')[0]!.props.stroke).toBe(COLORS.light.danger)
+  })
+
+  it('the group hides the line above the first row, which keeps the touch size', async () => {
+    const screen = await render(
+      <Group>
+        <Row name="Modo" onPress={() => {}} />
+        <Row name="Movimento" onPress={() => {}} />
+      </Group>,
+    )
+    const group = screen.children[0] as typeof screen
+    const box = measure(group, { width: 390, height: 900 })
+    const [first, second] = findAll(screen, 'Pressable').map(box)
+    const { top } = box(group)
+    expect(first!.top).toBe(top - 1)
+    expect(first!.bottom - top).toBeGreaterThanOrEqual(MIN_TOUCH_SIZE)
+    expect(second!.top).toBe(first!.bottom)
   })
 
   it('leaves the switch out of the touch and of the screen reader, so that it is not read twice', async () => {

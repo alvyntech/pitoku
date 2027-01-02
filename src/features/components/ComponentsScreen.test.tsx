@@ -68,13 +68,19 @@ describe.each(['light', 'dark'] as const)('%s mode', (scheme) => {
       expect(contrast(color, backgroundOf(icon, pressed)), 'icon').toBeGreaterThanOrEqual(3)
     }
     for (const toggle of findAll(screen, 'Switch')) {
-      const { value, trackColor } = toggle.props as {
+      // Without a color, the system paints the thumb white.
+      const {
+        value,
+        trackColor,
+        thumbColor = '#ffffff',
+      } = toggle.props as {
         value: boolean
+        thumbColor?: string
         trackColor: Record<string, string>
       }
       const track = trackColor[String(value)]!
       expect(contrast(track, backgroundOf(toggle, pressed)), 'track').toBeGreaterThanOrEqual(3)
-      expect(contrast('#ffffff', track), 'thumb').toBeGreaterThanOrEqual(3)
+      expect(contrast(thumbColor, track), 'thumb').toBeGreaterThanOrEqual(3)
     }
     for (const field of findAll(screen, 'TextInput')) {
       const { color, backgroundColor, borderColor } = styleOf(field) as Record<string, string>

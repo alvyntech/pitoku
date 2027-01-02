@@ -13,5 +13,5 @@ O [PRD](../prd-pitoku.md#62-design-neuroinclusivo) pede um design neuroinclusivo
 
 - **Como no aparelho** continua sendo o padrão, também depois de **Apagar tudo** e quando a escolha guardada não pode ser lida.
 - Toda cor nova precisa de um valor para cada modo, com o contraste conferido nos dois.
-- A escolha é uma linha em Ajustes, e não uma pergunta nas boas-vindas.
-- Nas lojas ou com as famílias, se ninguém usar os modos fixos, dá para reabrir esta decisão. O app não mede uso, então a resposta vem das entrevistas.
+- A escolha fica em Ajustes, e não em uma pergunta das boas-vindas.
+- O app não mede uso. Se as entrevistas mostrarem que nenhuma família deixa o Pitoku sempre claro ou sempre escuro, esta decisão pode ser revista.
