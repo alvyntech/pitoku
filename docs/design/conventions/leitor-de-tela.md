@@ -56,6 +56,8 @@ Faça cada um só pelo leitor de tela, com a cortina de tela ligada ou sem olhar
 - **Primeira leitura:** ao abrir uma tela, o que é lido antes, o título ou **Voltar**?
 - **Cabeçalho:** **Ajustes**, **Registrar**, **Filtrar registros** e **Compartilhar** são lidos como botões, com o nome em português? E **Voltar**, nos dois sistemas?
 - **Título grande no iPhone:** ele encolhe ao rolar nas quatro abas, também no Diário, que é uma lista longa?
+- **iPhone antes do iOS 26:** ao rolar, o título e os botões do alto continuam fáceis de ler, no modo claro e no escuro?
+- **Título no Android:** o TalkBack lê o título do cabeçalho como título, e dá para chegar a ele pela navegação por títulos?
 - **Gesto da borda no iPhone:** ele volta de Ajustes, de Ajuda e de um registro?
 - **Link direto:** com o app fechado, `pitoku://settings` e `pitoku://new-entry` abrem com a aba embaixo?
 - **Compartilhar:** pelo botão do alto, o compartilhamento do sistema abre por cima da folha com o aviso?

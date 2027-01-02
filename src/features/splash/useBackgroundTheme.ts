@@ -16,7 +16,7 @@ const themeOf = (mode: 'light' | 'dark') => {
       ...DefaultTheme.colors,
       background,
       primary: accent,
-      // The header on Android. On iPhone, the system draws its own.
+      // The header on Android. For the one on iPhone, see `useStackOptions`.
       card: background,
       text,
       border: separator,

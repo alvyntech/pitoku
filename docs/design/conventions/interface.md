@@ -27,7 +27,7 @@ Regras para quem desenha ou programa as telas. As que têm número vêm do [PRD,
 - Texto ao lado de ícone ou botão quebra em várias linhas (`flexShrink: 1`).
 - Em uma linha de grupo, o que não cabe ao lado do nome vai para baixo dele.
 - Toda tela rola. O aviso com Desfazer fica depois da área que rola, e não por cima do conteúdo. Ele ocupa no máximo um terço da altura e, se não couber, rola por dentro.
-- O título do cabeçalho é a outra exceção. Quem o desenha é o sistema, em uma linha só. Use um nome curto, e não ponha ali nada que a pessoa precise ler inteiro.
+- O título do cabeçalho é a outra exceção. Quem o desenha é o sistema, em uma linha só. Antes do iOS 26, ele também não cresce com a letra do aparelho. Use um nome curto, e não ponha só ali nada que a pessoa precise ler inteiro: o tipo de um registro, por exemplo, fica no conteúdo.
 
 Os [componentes](../../../src/design-system/README.md) já seguem estas regras.
 
@@ -44,7 +44,7 @@ O [roteiro para conferir em aparelho](leitor-de-tela.md) tem os percursos e o qu
 
 ## Navegar
 
-- O cabeçalho é o do sistema. No iPhone, o título é grande e encolhe ao rolar. No Android, ele é sempre o pequeno.
+- O cabeçalho é o do sistema. No iPhone, o título é grande e encolhe ao rolar. No Android, ele é sempre o pequeno. Antes do iOS 26 não há vidro: o cabeçalho tem a cor de fundo da tela, para o texto não passar por trás do título.
 - No alto das quatro abas, à direita, ficam sempre **Ajustes** e **Registrar**, nesta ordem. Registrar fica na ponta, em destaque. A ação que só uma tela tem vem antes: **Filtrar** no Diário e **Compartilhar** na Reunião.
 - Botão do cabeçalho só tem ícone, então precisa de um nome para o leitor de tela. Se algo está ligado, o nome diz: “Filtrar registros, filtro ligado”.
 - A Ajuda fica em Ajustes, e o Plano tem um atalho para ela.

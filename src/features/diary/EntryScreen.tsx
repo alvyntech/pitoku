@@ -45,7 +45,7 @@ export function EntryScreen() {
   return (
     <Screen
       overTabs
-      title={entry ? entryTexts.types[entry.type].title : texts.title}
+      title={texts.title}
       footer={
         (notice || writeError) && (
           <View style={styles.footer}>
@@ -74,6 +74,10 @@ export function EntryScreen() {
         <>
           <Card>
             <TypeImage type={entry.type} size={40} />
+            {/* Not in the header, which cuts what does not fit in one line. */}
+            <AppText variant="section" header>
+              {entryTexts.types[entry.type].title}
+            </AppText>
             <EntryFacts data={entry} support={supportOf(entry.supportId)} today={today} />
           </Card>
           {entry.waiting && (

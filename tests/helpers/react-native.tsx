@@ -84,7 +84,7 @@ export const fakeSystem = {
   noBrowser: false,
 }
 
-export const Platform = { OS: 'ios' as 'ios' | 'android' }
+export const Platform = { OS: 'ios' as 'ios' | 'android', Version: '26.0' }
 const schemeListeners = new Set<() => void>()
 export const Appearance = {
   setColorScheme: (scheme: typeof fakeSystem.forcedScheme) => {

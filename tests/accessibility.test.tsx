@@ -30,6 +30,7 @@ import { AboutScreen } from '@/features/about/AboutScreen'
 import { contrast } from './helpers/contrast'
 import { ancestors, isVeil, backgroundOf } from './helpers/background'
 import { measure } from './helpers/measure'
+import { useHeaderHeight } from './helpers/react-navigation'
 import { Platform, fakeSystem } from './helpers/react-native'
 import { insets } from './helpers/react-native-safe-area-context'
 import { find, unmountAll, styleOf, nameOf, render, textOf, press, findAll } from './helpers/render'
@@ -386,6 +387,13 @@ describe('leaving with the VoiceOver gesture', () => {
     await act(async () => (frame!.props.onAccessibilityEscape as () => void)())
     expect(device.back).toHaveBeenCalledOnce()
   })
+})
+
+it('on Android, the keyboard does not cover the end of a form: the header counts', async () => {
+  await saveExamples()
+  Platform.OS = 'android'
+  const [frame] = findAll(await mount(<NewEntryScreen />), 'KeyboardAvoidingView')
+  expect(frame!.props).toMatchObject({ enabled: true, keyboardVerticalOffset: useHeaderHeight() })
 })
 
 it('the date button says what it is for, even without the screen reader hints', async () => {

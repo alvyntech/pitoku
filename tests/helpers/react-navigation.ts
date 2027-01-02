@@ -1,2 +1,2 @@
-/** Only what the screens read. The tests do not open the keyboard, which is what this is for. */
+/** Only what the screens read. */
 export const useHeaderHeight = () => 56

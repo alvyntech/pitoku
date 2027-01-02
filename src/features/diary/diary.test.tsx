@@ -272,6 +272,21 @@ it('a replied chat leaves the waiting list and stays in the diary', async () => 
 })
 
 describe('the details', () => {
+  // The header has one line and cuts the rest. In the content, the name can wrap.
+  it.each([
+    ['full_day', 'Dia completo'],
+    ['short_day', 'Dia encurtado'],
+    ['stay_home', 'Pedido para ficar em casa'],
+    ['incident', 'Incidente'],
+    ['chat', 'Conversa com a escola'],
+    ['worked', 'Algo que funcionou'],
+  ] as const)('the type %s is in the content, and not only in the header', async (type, name) => {
+    const { id } = await create({ type, date: '2026-12-10' })
+    const screen = await openEntry(id)
+    expect(findAll(screen, 'Header').map(textOf)).toEqual(['Registro'])
+    expect(find(screen, 'Text', name).props.accessibilityRole).toBe('header')
+  })
+
   it('shows everything that was given, and only that', async () => {
     const short = await create({
       type: 'short_day',
