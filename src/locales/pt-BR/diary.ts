@@ -13,6 +13,8 @@ export const diary = () => ({
   title: 'Diário',
   day: capitalize,
   filter: 'Filtrar',
+  filterEntries: 'Filtrar registros',
+  filterOn: 'Filtrar registros, filtro ligado',
   allTypes: 'Todos os tipos',
   type: 'Tipo de registro',
   clear: 'Limpar filtros',

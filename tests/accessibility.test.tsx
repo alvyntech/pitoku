@@ -158,6 +158,13 @@ const SCENARIOS: Scenario[] = [
     [pressButton('Todos os tipos. Tipo de registro')],
   ],
   [
+    'Diary, with a filter on',
+    <InTab key="z" index={1}>
+      <DiaryScreen />
+    </InTab>,
+    [pressButton('Aguardando resposta')],
+  ],
+  [
     'Plan',
     <InTab key="e" index={2}>
       <PlanScreen />
@@ -192,6 +199,7 @@ const SCENARIOS: Scenario[] = [
     <MeetingScreen key="k" />,
     [pressButton('Todas as seções. O que incluir')],
   ],
+  ['Meeting, sharing from the header', <MeetingScreen key="aa" />, [pressButton('Compartilhar')]],
   ['Meeting, full text', <MeetingScreen key="l" />, [pressButton('Ver o texto completo')]],
   ['Entry', <EntryScreen key="m" />],
   ['Entry, with the notice', <EntryScreen key="n" />, [pressButton('Marcar como respondida')]],

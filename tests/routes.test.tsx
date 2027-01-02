@@ -82,9 +82,9 @@ it('an address that does not exist goes back to the start', async () => {
 
 describe.each([
   ['Hoje', TodayScreen, []],
-  ['Diário', DiaryScreen, []],
+  ['Diário', DiaryScreen, ['Filtrar registros']],
   ['Plano escolar', PlanScreen, []],
-  ['Reunião', MeetingScreen, []],
+  ['Reunião', MeetingScreen, ['Compartilhar']],
 ] as const)('%s', (title, TestedScreen, actions) => {
   it('has its name as the title, and nothing else about the app above the content', async () => {
     const screen = await open(TestedScreen)

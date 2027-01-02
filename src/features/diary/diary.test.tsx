@@ -163,6 +163,20 @@ describe('the list', () => {
 })
 
 describe('the filters', () => {
+  it('open from the header, which says when one is on', async () => {
+    await createExamples()
+    const screen = await openDiary()
+    const button = (name: string) => find(screen, 'Pressable', name).props
+    expect(button('Filtrar registros').selected).toBe(false)
+    await pressOn(screen, 'Filtrar registros')
+    await press(findAll(screen, 'Modal')[0]!, 'Pressable', 'Incidente')
+    await wait()
+    expect(notes(screen)).toEqual(['O sinal tocou.'])
+    expect(button('Filtrar registros, filtro ligado').selected).toBe(true)
+    await pressOn(screen, 'Limpar filtros')
+    expect(button('Filtrar registros').selected).toBe(false)
+  })
+
   it('work together and clear with one press', async () => {
     await createExamples()
     const screen = await openDiary()

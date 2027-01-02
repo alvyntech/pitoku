@@ -53,6 +53,7 @@ export const meeting = () => ({
     fullText: 'Texto completo',
   },
   pdf: {
+    open: 'Compartilhar',
     before:
       'O PDF é esta folha, em A4 e preto e branco. Ele não tem senha: quem receber consegue ler e repassar. Antes de mandar, releia o texto e confira se não ficou o nome de alguém.',
     share: 'Compartilhar em PDF',

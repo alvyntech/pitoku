@@ -367,6 +367,23 @@ describe('share as PDF', () => {
     expect(sharePdf.mock.lastCall![1]).toBe('resumo-da-reuniao-2026-12-21.pdf')
   })
 
+  it('from the header, first says that there is no password and asks to read it again', async () => {
+    await createExamples()
+    const screen = await open()
+    await pressOn(screen, 'Compartilhar')
+    expect(sharePdf).not.toHaveBeenCalled()
+    const sheet = findAll(screen, 'Modal')[0]!
+    expect(textOf(sheet)).toContain('Ele não tem senha')
+    expect(textOf(sheet)).toContain('Antes de mandar, releia o texto')
+    await pressOn(sheet, 'Compartilhar em PDF')
+    expect(fromPdf()).toEqual(fromPreview(screen))
+  })
+
+  it('without a summary, the header has nothing to share', async () => {
+    vi.spyOn(repositories.goals, 'list').mockRejectedValueOnce(new Error('unreadable'))
+    expect(hasButton(await open(), 'Compartilhar')).toBe(false)
+  })
+
   it('with too many entries, the PDF is still equal to the preview, with the notice', async () => {
     for (let i = 0; i < 60; i++)
       await create({ type: 'incident', date: '2026-12-10', note: `Fato ${i}. `.repeat(30) })

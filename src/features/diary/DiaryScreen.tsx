@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router'
-import { memo, useCallback } from 'react'
+import ListFilter from 'lucide-react-native/icons/list-filter'
+import { memo, useCallback, useState } from 'react'
 import { SectionList, StyleSheet, View } from 'react-native'
 
 import { Button } from '@/design-system/Button'
@@ -21,6 +22,8 @@ export function DiaryScreen() {
   const router = useRouter()
   const { diary: texts, dates } = useTexts()
   const { filter, applyFilter, clear, loaded, days, loadFailed, load } = useDiary()
+  const [choosingType, setChoosingType] = useState(false)
+  const filtered = filter.type !== null || filter.waiting
 
   const open = useCallback(
     (id: string) => router.navigate({ pathname: '/entry/[id]', params: { id } }),
@@ -30,7 +33,19 @@ export function DiaryScreen() {
   return (
     <Screen
       title={texts.title}
-      header={<TabActions />}
+      header={
+        <TabActions
+          action={{
+            label: filtered ? texts.filterOn : texts.filterEntries,
+            symbol: filtered
+              ? 'line.3.horizontal.decrease.circle.fill'
+              : 'line.3.horizontal.decrease',
+            icon: ListFilter,
+            look: filtered ? 'on' : undefined,
+            onPress: () => setChoosingType(true),
+          }}
+        />
+      }
       list={(scroll) => (
         <SectionList
           {...scroll}
@@ -49,7 +64,13 @@ export function DiaryScreen() {
           contentContainerStyle={styles.content}
           ListHeaderComponent={
             <View style={styles.top}>
-              <DiaryFilters filter={filter} onFilter={applyFilter} onClear={clear} />
+              <DiaryFilters
+                filter={filter}
+                onFilter={applyFilter}
+                onClear={clear}
+                choosingType={choosingType}
+                onChooseType={setChoosingType}
+              />
               {loadFailed && (
                 <Card>
                   <ErrorMessage text={texts.loadFailed} />
