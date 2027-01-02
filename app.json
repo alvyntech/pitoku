@@ -57,6 +57,7 @@
       }
     },
     "plugins": [
+      "./plugins/store-info-plist",
       ["expo-router", { "sitemap": false }],
       "expo-status-bar",
       "expo-system-ui",

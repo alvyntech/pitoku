@@ -82,7 +82,18 @@ O `expo-dev-launcher` procura o computador na rede local, permite entrar na cont
 - **iPhone:** `expo-dev-launcher` e `expo-dev-menu` são marcados como `debugOnly`.
 - **Android:** o build de lançamento compila uma versão vazia, em `src/disableInRelease`.
 
-Isso foi lido no código deles. **Falta abrir um build de lançamento e conferir.** Uma família do beta nunca deve receber o build de desenvolvimento.
+No `Info.plist` do iPhone, o desenvolvimento também deixa quatro coisas:
+
+| Chave | Para que serve | Quem tira do app das lojas |
+|---|---|---|
+| NSLocalNetworkUsageDescription | Aviso de rede local | O `expo-dev-launcher`, ao compilar para lançamento, e o nosso plugin |
+| NSBonjourServices | Procurar o computador na rede | Os mesmos dois |
+| NSAllowsLocalNetworking | Conexão sem cifra na rede local | Só o nosso plugin |
+| `exp+pitoku` em CFBundleURLTypes | Abrir o build pelo computador | Só o nosso plugin |
+
+O plugin é o [`store-info-plist.js`](../../plugins/store-info-plist.js). Ele só age com `PITOKU_STORE_BUILD=1`, que o `eas.json` liga em `preview` e `production`. **Nunca envie à loja um build feito sem essa variável**, como o de `npx expo run:ios --configuration Release`: ele leva as duas últimas. No Android, o `exp+pitoku` continua no manifesto.
+
+Tudo isso foi lido no código e no projeto gerado. **Falta abrir um build de lançamento e [conferir](#o-arquivo-final-do-iphone).** Uma família do beta nunca deve receber o build de desenvolvimento.
 
 ## Um identificador que não é criado
 
@@ -138,7 +149,7 @@ As de biometria deixam mostrar o pedido de digital ou rosto do sistema. O app n�
 
 ### O que fazer com elas
 
-O app não pede câmera, microfone, localização, contatos, fotos nem notificações. A de notificações é barrada no `app.json`, mesmo se uma biblioteca pedir. No iPhone, o build de lançamento tira o aviso de rede local, que é do desenvolvimento.
+O app não pede câmera, microfone, localização, contatos, fotos nem notificações. A de notificações é barrada no `app.json`, mesmo se uma biblioteca pedir. No iPhone, o build de lançamento tira o aviso de rede local, que é [do desenvolvimento](#o-que-é-só-de-desenvolvimento).
 
 **Recomendação:** tirar do build de lançamento as que não são usadas, a começar por `SYSTEM_ALERT_WINDOW` e `INTERNET`. As duas de biometria podem sair com `android.blockedPermissions`: no código do `expo-secure-store`, só o que pede autenticação chega à biometria, e o Pitoku não pede. Sem `INTERNET`, o próprio Android impediria qualquer envio, e o link da Ajuda continuaria abrindo no navegador. O build de desenvolvimento precisa manter `INTERNET` e `SYSTEM_ALERT_WINDOW`. Toda essa mudança pede um teste em aparelho.
 
@@ -149,6 +160,34 @@ O app não pede câmera, microfone, localização, contatos, fotos nem notifica�
 - O código das bibliotecas do Gradle e do CocoaPods que cada pacote baixa ao compilar não foi lido. Das do Gradle, só os manifestos foram abertos. Os arquivos de build dos pacotes não pedem nenhuma de medição, fora o leitor de QR do desenvolvimento.
 - O PDF é desenhado pelo motor de páginas do sistema: o WebView no Android e o WebKit no iPhone. O WebView pode mandar ao Google dados de uso e falhas dele, conforme as opções do aparelho. O Pitoku não configura isso, e a captura de rede precisa olhar.
 - Google, Apple e o teclado do aparelho estão fora do app. Veja a [avaliação de impacto](avaliacao-de-impacto.md#o-que-o-pitoku-não-controla).
+
+## O arquivo final do iPhone
+
+Os testes leem o projeto gerado, e não o app compilado. Ainda não houve um build para conferir. Com o `.ipa` de `production`, em qualquer computador com Python:
+
+```bash
+unzip -q Pitoku.ipa -d ipa
+python3 -c 'import plistlib, pprint, sys; [pprint.pp(plistlib.load(open(f, "rb"))) for f in sys.argv[1:]]' \
+  ipa/Payload/Pitoku.app/Info.plist ipa/Payload/Pitoku.app/PrivacyInfo.xcprivacy
+find ipa/Payload -iname '*dev*launcher*' -o -iname '*dev*menu*'
+find ipa/Payload -name '*.xcprivacy'
+```
+
+- [ ] No `Info.plist`, `ITSAppUsesNonExemptEncryption` é `False`
+- [ ] `DTXcode` é `2640` ou maior, e o registro do EAS, em “Spin up build environment”, mostra a imagem do `eas.json`
+- [ ] Não há nenhuma das [quatro chaves de desenvolvimento](#o-que-é-só-de-desenvolvimento)
+- [ ] Cada chave que termina em `UsageDescription` tem um recurso que precisa dela. Hoje o esperado é nenhuma
+- [ ] O `PrivacyInfo.xcprivacy` tem os sete [motivos](#motivos-declarados-no-iphone)
+- [ ] O primeiro `find` não acha nada. O segundo lista os arquivos das bibliotecas: um motivo que não está na tabela entra nela e no `app.json`
+
+Depois, com o app instalado pelo TestFlight, em um iPhone e em um iPad, com dados fictícios:
+
+- [ ] O envio não trouxe pergunta de criptografia nem e-mail da Apple sobre privacidade
+- [ ] `pitoku://components` volta ao início
+- [ ] Nenhum pedido de permissão aparece em um uso completo
+- [ ] Todos os links abrem: a política, o e-mail de contato e os canais e fontes da Ajuda
+- [ ] O app cria o diário, registra e compartilha o PDF. No iPad, confira também o menu de compartilhar, as duas orientações e a tela dividida
+- [ ] A [captura de rede](#a-captura-de-rede) está feita
 
 ## A captura de rede
 

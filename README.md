@@ -90,7 +90,7 @@ Para instalar uma biblioteca nativa, use `npx expo install <pacote>`. Depois, ro
 
 ### Builds no EAS
 
-O `eas.json` tem os perfis `development` (aparelho e emulador Android), `development-simulator` (simulador iOS), `preview` (teste interno) e `production` (lojas). O número do build fica no EAS. Eles ainda não rodam: falta [ligar o projeto a uma conta Expo](docs/drafts/01-plano-tecnico-v1.md#em-aberto).
+O `eas.json` tem os perfis `development` (aparelho e emulador Android), `development-simulator` (simulador iOS), `preview` (teste interno) e `production` (lojas). O número do build fica no EAS. Os dois últimos fixam a imagem com o Xcode e tiram do iPhone as [chaves de desenvolvimento](docs/privacidade/bibliotecas.md#o-que-é-só-de-desenvolvimento). Eles ainda não rodam: falta [ligar o projeto a uma conta Expo](docs/drafts/01-plano-tecnico-v1.md#em-aberto).
 
 ## Documentação
 

@@ -19,6 +19,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 const root = fileURLToPath(new URL('..', import.meta.url))
 const DO_NOT_COPY = ['.git', '.claude', '.expo', 'node_modules', 'android', 'ios', 'dist']
 let project: string
+/** The same project, generated with the environment of a store build. iOS only. */
+let storeProject: string
 /** O que cada comando respondeu. Eles rodam na preparação: cada um abre um Node, que demora com a máquina ocupada. */
 let fromExpo: Record<'android' | 'ios', Linked>
 let fromReactNative: Record<'android' | 'ios', LinkedToReactNative>
@@ -60,18 +62,38 @@ function readVersion() {
   }
 }
 
-beforeAll(() => {
-  project = mkdtempSync(join(tmpdir(), 'pitoku-native-'))
+const { build: profiles } = JSON.parse(readFileSync(join(root, 'eas.json'), 'utf8')) as {
+  build: Record<
+    'preview' | 'production',
+    { developmentClient?: boolean; env?: Record<string, string>; ios?: { image?: string } }
+  >
+}
+
+function generate(platform: 'all' | 'ios', env: Record<string, string> = {}) {
+  const folder = mkdtempSync(join(tmpdir(), 'pitoku-native-'))
   for (const item of readdirSync(root)) {
     if (DO_NOT_COPY.includes(item)) continue
-    cpSync(join(root, item), join(project, item), { recursive: true })
+    cpSync(join(root, item), join(folder, item), { recursive: true })
   }
-  symlinkSync(join(root, 'node_modules'), join(project, 'node_modules'))
+  symlinkSync(join(root, 'node_modules'), join(folder, 'node_modules'))
   execFileSync(
     process.execPath,
-    [join(root, 'node_modules/expo/bin/cli'), 'prebuild', '--no-install'],
-    { cwd: project, env: { ...process.env, CI: '1', EXPO_NO_TELEMETRY: '1' }, stdio: 'pipe' },
+    [
+      join(root, 'node_modules/expo/bin/cli'),
+      ...['prebuild', '--no-install', '--platform', platform],
+    ],
+    {
+      cwd: folder,
+      env: { ...process.env, CI: '1', EXPO_NO_TELEMETRY: '1', PITOKU_STORE_BUILD: '', ...env },
+      stdio: 'pipe',
+    },
   )
+  return folder
+}
+
+beforeAll(() => {
+  project = generate('all')
+  storeProject = generate('ios', profiles.production.env)
   fromExpo = { android: linked('resolve', 'android'), ios: linked('resolve', 'ios') }
   fromReactNative = {
     android: linked('react-native-config', 'android'),
@@ -80,7 +102,12 @@ beforeAll(() => {
   loadedVersion = readVersion()
 }, 180_000)
 
-afterAll(() => rmSync(project, { recursive: true, force: true }))
+afterAll(() => {
+  for (const folder of [project, storeProject]) {
+    // Empty when the setup failed before it.
+    if (folder) rmSync(folder, { recursive: true, force: true })
+  }
+})
 
 describe('SQLCipher', () => {
   it('is turned on for Android', () => {
@@ -201,6 +228,48 @@ describe('App Store declarations', () => {
       'PrivacyInfo.xcprivacy in Resources',
     )
   })
+})
+
+describe('store build', () => {
+  const DEVELOPMENT_ONLY = [
+    'NSLocalNetworkUsageDescription',
+    'NSBonjourServices',
+    'NSAllowsLocalNetworking',
+    'exp+pitoku',
+  ]
+  const developmentKeysIn = (folder: string) => {
+    const infoPlist = readFileSync(join(folder, 'ios/Pitoku/Info.plist'), 'utf8')
+    return DEVELOPMENT_ONLY.filter((key) => infoPlist.includes(key))
+  }
+
+  it('has none of the development keys, and the development build keeps them all', () => {
+    expect(developmentKeysIn(storeProject)).toEqual([])
+    expect(developmentKeysIn(project)).toEqual(DEVELOPMENT_ONLY)
+  })
+
+  it('keeps the address of the app and the block on plain HTTP', () => {
+    const infoPlist = plist.parse(readFileSync(join(storeProject, 'ios/Pitoku/Info.plist'), 'utf8'))
+    expect(infoPlist).toMatchObject({
+      CFBundleURLTypes: [{ CFBundleURLSchemes: ['pitoku', 'com.alvyntech.pitoku'] }],
+      NSAppTransportSecurity: { NSAllowsArbitraryLoads: false },
+      ITSAppUsesNonExemptEncryption: false,
+    })
+  })
+
+  // preview is what the network capture uses, so it has to match what the store receives.
+  it.each(['preview', 'production'] as const)('%s is built as a store build', (name) => {
+    expect(profiles[name].env).toMatchObject({ PITOKU_STORE_BUILD: '1' })
+    expect(profiles[name].developmentClient).toBeUndefined()
+  })
+
+  // The minimum of Expo SDK 58. The App Store asks for Xcode 26. An alias such as "latest" moves.
+  it.each(['preview', 'production'] as const)(
+    '%s pins an image with Xcode 26.4 or newer',
+    (name) => {
+      const [, major, minor] = /-xcode-(\d+)\.(\d+)$/.exec(profiles[name].ios?.image ?? '') ?? []
+      expect(Number(major) * 100 + Number(minor)).toBeGreaterThanOrEqual(2604)
+    },
+  )
 })
 
 // Mudou? Reveja docs/privacidade/bibliotecas.md. Isto lê o projeto gerado e os pacotes ligados a ele.
