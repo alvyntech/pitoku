@@ -17,7 +17,7 @@ it.each(['.claude/worktrees/outro/package.json', 'docs/prototype/src/telas.js', 
 
 // Falharia dentro de .claude/worktrees se a expressão não começasse na raiz do projeto.
 it.each([
-  'app/(abas)/index.tsx',
+  'app/(tabs)/index.tsx',
   'src/features/today/TodayScreen.tsx',
   'node_modules/expo/package.json',
 ])('o Metro lê %s', (arquivo) => expect(ignora(arquivo)).toBe(false))

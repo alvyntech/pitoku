@@ -137,7 +137,7 @@ describe('the list', () => {
     const screen = await openDiary()
     await pressOn(screen, 'IncidenteO sinal tocou.')
     expect(app.navigate).toHaveBeenCalledExactlyOnceWith({
-      pathname: '/registro/[id]',
+      pathname: '/entry/[id]',
       params: { id: incident.id },
     })
   })
@@ -147,7 +147,7 @@ describe('the list', () => {
     expect(has(screen, 'Nenhum registro ainda')).toBe(true)
     expect(hasButton(screen, 'Limpar filtros')).toBe(false)
     await pressOn(screen, 'Novo registro')
-    expect(app.navigate).toHaveBeenCalledExactlyOnceWith('/novo-registro')
+    expect(app.navigate).toHaveBeenCalledExactlyOnceWith('/new-entry')
   })
 
   it('if it cannot load, says so instead of looking empty, and allows a retry', async () => {

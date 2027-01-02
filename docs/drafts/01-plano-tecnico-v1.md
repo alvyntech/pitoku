@@ -52,7 +52,7 @@ Uma tela só, em vez das três do protótipo, para chegar ao primeiro registro e
 Segue a variante A do protótipo, com os seis tipos à vista. **Decided**
 
 - **Dia completo** é guardado no toque, com Desfazer. Depois de desfazer, **Trazer de volta** devolve o registro igual, até fechar o aviso, guardar outro registro ou sair da tela. Um dia que já está como completo não é guardado de novo: a tela avisa.
-- Os outros cinco tipos abrem `/novo-registro` com `tipo` e `data` no endereço.
+- Os outros cinco tipos abrem `/new-entry` com `type` e `date` no endereço.
 - A data vai só até hoje. Quando o dia vira, mesmo com a tela aberta, a data passa para a nova.
 - “Aguardando resposta” lista todas as conversas pendentes, sem contar há quantos dias. “Últimos registros” mostra três.
 - O passarinho aparece menor que no protótipo, ao lado da pergunta. Assim o texto não fica sobre o desenho e sobra altura para os botões.
@@ -74,7 +74,7 @@ O teste repete a conta com as margens de um Android com três botões e com o ap
 
 ## Novo registro
 
-Um formulário só, em `/novo-registro`, que mostra os campos de `FIELDS_BY_TYPE`. **Decided**
+Um formulário só, em `/new-entry`, que mostra os campos de `FIELDS_BY_TYPE`. **Decided**
 
 - São três passos: **Registrar**, o tipo e **Guardar no diário**. De Hoje são dois, porque o botão já é o tipo. O que se escreve no meio é opcional.
 - Quem participou, o meio e o apoio são listas que abrem em uma folha e podem voltar a “Não informado”. O apoio só aparece se houver algum no plano.
@@ -102,13 +102,13 @@ A linha do tempo do RF-06, do mais recente ao mais antigo, com um título por di
 - São dois filtros: **Aguardando resposta** e um tipo por vez. Eles valem juntos, e **Limpar filtros** tira os dois com um toque. A busca por texto do protótipo ficou fora, porque o PRD não a pede.
 - Só conversas aguardam resposta. Se os dois filtros não combinam, a lista vazia explica isso.
 - A tela lê todos os registros que passam pelos filtros, e uma `SectionList` monta só os que estão perto da tela. O título do dia não fica preso no topo, porque com letra grande cobriria os registros.
-- Tocar em um registro, aqui ou em Hoje, abre `/registro/[id]`, com tudo o que foi informado.
+- Tocar em um registro, aqui ou em Hoje, abre `/entry/[id]`, com tudo o que foi informado.
 - **Marcar como respondida** fica no detalhe. O dia já vem como hoje e pode ser outro, desde o dia da conversa. A conversa sai das pendências, continua no diário e a tela oferece **Desfazer**.
 - Marcar e desfazer são edições: cada uma guarda a versão anterior.
 
 ### Editar
 
-Abre em `/registro/[id]/editar`, com o formulário do novo registro já preenchido. **Decided**
+Abre em `/entry/[id]/edit`, com o formulário do novo registro já preenchido. **Decided**
 
 - Dá para mudar tudo, também o tipo e a data. Em uma conversa, a resposta pode ser “Não informado”, “Aguardando resposta” ou “Respondida”, com o dia.
 - Se a data da conversa passar do dia da resposta, a tela avisa e não guarda. O app não corrige uma das duas sozinho.
@@ -147,7 +147,7 @@ Dividem a aba com as metas e usam a mesma seção e a mesma folha, com os textos
 
 ## Revisão semanal
 
-Abre em `/apoios-da-semana`, por um cartão na aba Plano escolar que aparece quando há algum apoio. **Decided**
+Abre em `/weekly-review`, por um cartão na aba Plano escolar que aparece quando há algum apoio. **Decided**
 
 - A semana vai de segunda a domingo, no calendário do aparelho, e é guardada pela segunda-feira. Se ela vira com a tela aberta, a tela passa para a nova. Quem está vendo uma semana antiga continua nela.
 - Cada resposta é guardada no toque. Outro toque troca, e **Tirar resposta** deixa o apoio como estava. A resposta de um apoio arquivado pode ser trocada, mas não tirada: sem ela, o apoio sairia da semana.

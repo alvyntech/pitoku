@@ -14,7 +14,7 @@ afterEach(() => {
 
 async function abrirRota(desenvolvimento: boolean) {
   vi.stubGlobal('__DEV__', desenvolvimento)
-  const { default: Componentes } = await import('../app/componentes')
+  const { default: Componentes } = await import('../app/components')
   // Importado aqui, para vir da mesma leva de módulos que a tela.
   const { AppearanceProvider: AparenciaProvider } =
     await import('@/features/appearance/AppearanceProvider')

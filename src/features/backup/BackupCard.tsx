@@ -22,13 +22,13 @@ export function BackupCard() {
         variant="secondary"
         icon={Download}
         label={backup.openSave}
-        onPress={() => router.navigate('/guardar-copia')}
+        onPress={() => router.navigate('/save-backup')}
       />
       <Button
         variant="secondary"
         icon={FileDown}
         label={backup.openRestore}
-        onPress={() => router.navigate('/trazer-copia')}
+        onPress={() => router.navigate('/restore-backup')}
       />
     </Card>
   )

@@ -21,7 +21,7 @@ export function EraseCard() {
         variant="secondary"
         icon={Trash}
         label={erase.open}
-        onPress={() => router.navigate('/apagar-tudo')}
+        onPress={() => router.navigate('/erase-all')}
       />
     </Card>
   )

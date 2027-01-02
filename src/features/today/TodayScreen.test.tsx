@@ -198,7 +198,7 @@ it('the other five types open the form with the type and the date, without savin
   for (const [i, type] of types.entries()) {
     await pressOn(screen, NAMES[i + 1]!)
     expect(app.navigate).toHaveBeenLastCalledWith({
-      pathname: '/novo-registro',
+      pathname: '/new-entry',
       params: { type, date: '2026-12-25' },
     })
   }
@@ -384,7 +384,7 @@ describe('the entries on the screen', () => {
     expect(has(screen, 'O diário está pronto')).toBe(false)
 
     await pressOn(screen, 'Ver diário')
-    expect(app.navigate).toHaveBeenCalledWith('/diario')
+    expect(app.navigate).toHaveBeenCalledWith('/diary')
   })
 
   it('pressing an entry opens its details', async () => {
@@ -395,7 +395,7 @@ describe('the entries on the screen', () => {
     const screen = await open()
     await pressOn(screen, 'IncidenteOntem')
     expect(app.navigate).toHaveBeenCalledExactlyOnceWith({
-      pathname: '/registro/[id]',
+      pathname: '/entry/[id]',
       params: { id },
     })
   })

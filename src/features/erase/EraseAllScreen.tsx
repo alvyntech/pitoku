@@ -61,7 +61,7 @@ export function EraseAllScreen() {
           icon={Download}
           label={erase.saveBackup}
           disabled={erasing}
-          onPress={() => router.navigate('/guardar-copia')}
+          onPress={() => router.navigate('/save-backup')}
         />
       </Card>
       {startFailed && <ErrorMessage text={erase.startFailed} />}

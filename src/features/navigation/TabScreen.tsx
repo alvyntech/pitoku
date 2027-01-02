@@ -36,7 +36,7 @@ export function TabScreen({ title, children, list, footer }: Props) {
   const topScrolls = useWindowDimensions().fontScale >= LARGE_TEXT
   const [menuOpen, setMenuOpen] = useState(false)
 
-  const open = (route: '/ajuda' | '/ajustes') => {
+  const open = (route: '/help' | '/settings') => {
     setMenuOpen(false)
     router.navigate(route)
   }
@@ -84,13 +84,13 @@ export function TabScreen({ title, children, list, footer }: Props) {
           variant="secondary"
           icon={CircleQuestionMark}
           label={navigation.help}
-          onPress={() => open('/ajuda')}
+          onPress={() => open('/help')}
         />
         <Button
           variant="secondary"
           icon={Settings}
           label={navigation.settings}
-          onPress={() => open('/ajustes')}
+          onPress={() => open('/settings')}
         />
       </Sheet>
     </SafeAreaView>

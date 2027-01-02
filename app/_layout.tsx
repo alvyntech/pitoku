@@ -10,8 +10,8 @@ import { RegionProvider } from '@/features/region/RegionProvider'
 import { ProfileGate } from '@/features/profile/ProfileGate'
 import { erasePdfs } from '@/features/meeting/pdf'
 
-// Quem chega por um link direto, como pitoku://ajuda, também encontra as abas ao voltar.
-export const unstable_settings = { anchor: '(abas)' }
+// Quem chega por um link direto, como pitoku://help, também encontra as abas ao voltar.
+export const unstable_settings = { anchor: '(tabs)' }
 
 export default function Layout() {
   return (
@@ -22,8 +22,8 @@ export default function Layout() {
 }
 
 function App() {
-  const { reloadAppearance: relerAparencia } = useAppearance()
-  const reduzirMovimento = useReduceMotion()
+  const { reloadAppearance } = useAppearance()
+  const reduceMotion = useReduceMotion()
   // O app pode ter fechado logo depois de compartilhar um resumo.
   useEffect(erasePdfs, [])
 
@@ -31,17 +31,17 @@ function App() {
     <ThemeProvider value={useBackgroundTheme()}>
       <RegionProvider>
         <StatusBar style="auto" />
-        <DatabaseGate onOpen={relerAparencia}>
+        <DatabaseGate onOpen={reloadAppearance}>
           <ProfileGate>
             <Stack
               screenOptions={{
                 headerShown: false,
                 // A pilha nativa não consulta “reduzir movimento” por conta própria.
-                animation: reduzirMovimento ? 'none' : undefined,
+                animation: reduceMotion ? 'none' : undefined,
               }}
             >
-              <Stack.Screen name="novo-registro" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="registro/[id]/editar" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="new-entry" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="entry/[id]/edit" options={{ presentation: 'modal' }} />
             </Stack>
           </ProfileGate>
         </DatabaseGate>

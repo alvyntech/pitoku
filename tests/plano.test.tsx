@@ -351,7 +351,7 @@ it('com algum apoio, mesmo arquivado, abre a revisão da semana', async () => {
   expect(() => achar(tela, 'Pressable', 'Revisar apoios')).toThrow()
   await adicionarApoio(tela, 'Tempo extra')
   await botao(tela, 'Revisar apoios')
-  expect(navigate).toHaveBeenLastCalledWith('/apoios-da-semana')
+  expect(navigate).toHaveBeenLastCalledWith('/weekly-review')
   await botao(tela, 'Arquivar: Tempo extra')
   achar(tela, 'Pressable', 'Revisar apoios')
 })

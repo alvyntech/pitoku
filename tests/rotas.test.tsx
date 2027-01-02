@@ -56,12 +56,12 @@ it('o app só tem as rotas da v1', () => {
     .map((arquivo) => arquivo.replaceAll('\\', '/').replace('.tsx', ''))
   expect(rotas.sort()).toEqual(
     [
-      ...['_layout', '+not-found', '(abas)/_layout'],
-      ...TABS.map(({ route: rota }) => `(abas)/${rota}`),
-      ...['ajuda', 'ajustes', 'apagar-tudo', 'apoios-da-semana', 'guardar-copia'],
-      ...['licencas', 'novo-registro', 'sobre', 'trazer-copia'],
-      ...['registro/[id]', 'registro/[id]/editar'],
-      'componentes', // Só em desenvolvimento.
+      ...['_layout', '+not-found', '(tabs)/_layout'],
+      ...TABS.map(({ route: rota }) => `(tabs)/${rota}`),
+      ...['help', 'settings', 'erase-all', 'weekly-review', 'save-backup'],
+      ...['licenses', 'new-entry', 'about', 'restore-backup'],
+      ...['entry/[id]', 'entry/[id]/edit'],
+      'components', // Só em desenvolvimento.
     ].sort(),
   )
 })
@@ -90,8 +90,8 @@ it.each([
   expect(textoDe(titulos[0]!)).toBe(titulo)
 
   for (const [nome, rota] of [
-    ['Ajuda', '/ajuda'],
-    ['Ajustes', '/ajustes'],
+    ['Ajuda', '/help'],
+    ['Ajustes', '/settings'],
   ] as const) {
     await tocar(tela, 'Pressable', 'Abrir menu')
     const [menu] = todos(tela, 'Modal')

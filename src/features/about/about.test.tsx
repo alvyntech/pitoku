@@ -38,7 +38,7 @@ beforeEach(() => {
 
 it('the card in Settings opens the screen', async () => {
   await tocar(await open(AboutCard), 'Pressable', 'Ver sobre o Pitoku')
-  expect(app.navigate).toHaveBeenCalledExactlyOnceWith('/sobre')
+  expect(app.navigate).toHaveBeenCalledExactlyOnceWith('/about')
 })
 
 it('offline, tells where the data stays, what happens when it is erased and what the app does not do', async () => {
@@ -102,7 +102,7 @@ describe('policy and contact', () => {
 describe('licenses', () => {
   it('open from the About screen', async () => {
     await tocar(await open(AboutScreen), 'Pressable', 'Ver as licenças')
-    expect(app.navigate).toHaveBeenCalledExactlyOnceWith('/licencas')
+    expect(app.navigate).toHaveBeenCalledExactlyOnceWith('/licenses')
   })
 
   it('pressing a name shows its license', async () => {

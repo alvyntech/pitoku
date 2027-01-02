@@ -104,9 +104,9 @@ const apelidoGuardado = async () => (await summarizeDiary(conexao))?.nickname
 it('Ajustes leva a guardar e a trazer uma cópia', async () => {
   const app = await abrirApp(SettingsScreen, 'Cópia do diário')
   await tocar(app, 'Pressable', 'Guardar uma cópia')
-  expect(router.navigate).toHaveBeenLastCalledWith('/guardar-copia')
+  expect(router.navigate).toHaveBeenLastCalledWith('/save-backup')
   await tocar(app, 'Pressable', 'Trazer uma cópia')
-  expect(router.navigate).toHaveBeenLastCalledWith('/trazer-copia')
+  expect(router.navigate).toHaveBeenLastCalledWith('/restore-backup')
 })
 
 describe('guardar uma cópia', () => {

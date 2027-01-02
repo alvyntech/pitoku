@@ -28,7 +28,7 @@ Cores, espaços, raios, textos e os componentes que todas as telas usam. Seguem 
 Mostra cada componente em cada estado. Com o build de desenvolvimento aberto:
 
 ```bash
-npx uri-scheme open pitoku://componentes --android   # ou: --ios
+npx uri-scheme open pitoku://components --android   # ou: --ios
 ```
 
 Ela não existe na versão de produção: a rota volta ao início, e o código nem entra no bundle.
