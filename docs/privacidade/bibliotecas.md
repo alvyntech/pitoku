@@ -91,6 +91,7 @@ No iPhone, o `expo-constants` ainda traz uma classe antiga que criaria um númer
 ## Motivos declarados no iPhone
 
 A Apple pede um motivo para cada uso de certas funções do sistema, como ler a data de um arquivo. O app declara os das bibliotecas em `ios.privacyManifests`, no `app.json`, porque a Apple [nem sempre lê o arquivo de cada uma](https://docs.expo.dev/guides/apple-privacy/).
+
 | Motivo | Para quê | Quem declara |
 |---|---|---|
 | `C617.1` | Ler a data e o tamanho de arquivos do próprio app | `react-native` |
