@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import subsetFont from 'subset-font'
 
 const RAIZ = new URL('..', import.meta.url)
-const DESTINO = new URL('src/features/reuniao/letras.json', RAIZ)
+const DESTINO = new URL('src/features/meeting/pdfGlyphs.json', RAIZ)
 
 // O português e os outros idiomas de alfabeto latino, com a pontuação. O que faltar, como um emoji,
 // sai com uma fonte do aparelho.

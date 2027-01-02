@@ -1,1 +1,1 @@
-export { TelaAjuda as default } from '@/features/ajuda/TelaAjuda'
+export { HelpScreen as default } from '@/features/help/HelpScreen'

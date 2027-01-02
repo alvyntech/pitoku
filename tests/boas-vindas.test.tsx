@@ -6,7 +6,7 @@ import Layout from '../app/_layout'
 import type { Connection } from '@/data/database/connection'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
-import { usePerfil } from '@/features/perfil/PortaDoPerfil'
+import { useProfile } from '@/features/profile/ProfileGate'
 import { sistema } from './apoio/react-native'
 import { achar, opcoesDe, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
 
@@ -31,7 +31,7 @@ vi.mock('expo-router', () => ({
 let conexao: Connection
 
 function Hoje() {
-  const { nickname: apelido, grade: anoEscolar } = usePerfil()
+  const { nickname: apelido, grade: anoEscolar } = useProfile()
   return createElement('Hoje', { apelido, anoEscolar })
 }
 

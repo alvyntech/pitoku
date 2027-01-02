@@ -3,13 +3,13 @@ import { fileURLToPath } from 'node:url'
 import { createElement, useEffect } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
 
-import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
-import { ABAS } from '@/features/navegacao/abas'
-import { TelaAjuda } from '@/features/ajuda/TelaAjuda'
-import { TelaDiario } from '@/features/diario/TelaDiario'
-import { TelaHoje } from '@/features/hoje/TelaHoje'
-import { TelaPlano } from '@/features/plano/TelaPlano'
-import { TelaReuniao } from '@/features/reuniao/TelaReuniao'
+import { RegionProvider } from '@/features/region/RegionProvider'
+import { TABS } from '@/features/navigation/tabs'
+import { HelpScreen } from '@/features/help/HelpScreen'
+import { DiaryScreen } from '@/features/diary/DiaryScreen'
+import { TodayScreen } from '@/features/today/TodayScreen'
+import { PlanScreen } from '@/features/plan/PlanScreen'
+import { MeetingScreen } from '@/features/meeting/MeetingScreen'
 import { renderizar, textoDe, tocar, todos } from './apoio/renderizar'
 import NaoEncontrada from '../app/+not-found'
 
@@ -33,9 +33,9 @@ const repositorios = vi.hoisted(() => ({
   supports: { list: async () => [] },
   reviews: { list: async () => [] },
 }))
-vi.mock('@/features/banco/useRepositorios', () => ({ useRepositorios: () => repositorios }))
-vi.mock('@/features/perfil/PortaDoPerfil', () => ({
-  usePerfil: () => ({ id: 'p1', nickname: 'Léo', grade: 8 }),
+vi.mock('@/features/database/useRepositories', () => ({ useRepositories: () => repositorios }))
+vi.mock('@/features/profile/ProfileGate', () => ({
+  useProfile: () => ({ id: 'p1', nickname: 'Léo', grade: 8 }),
 }))
 
 beforeEach(() => vi.clearAllMocks())
@@ -43,9 +43,9 @@ beforeEach(() => vi.clearAllMocks())
 const raiz = fileURLToPath(new URL('..', import.meta.url))
 const abrir = (Tela: () => React.ReactNode) =>
   renderizar(
-    <LocalidadeProvider>
+    <RegionProvider>
       <Tela />
-    </LocalidadeProvider>,
+    </RegionProvider>,
   )
 
 // Cada arquivo em app/ vira um endereço que um link abre. Voz do jovem, Perfis da família e Preparar
@@ -57,7 +57,7 @@ it('o app só tem as rotas da v1', () => {
   expect(rotas.sort()).toEqual(
     [
       ...['_layout', '+not-found', '(abas)/_layout'],
-      ...ABAS.map(({ rota }) => `(abas)/${rota}`),
+      ...TABS.map(({ route: rota }) => `(abas)/${rota}`),
       ...['ajuda', 'ajustes', 'apagar-tudo', 'apoios-da-semana', 'guardar-copia'],
       ...['licencas', 'novo-registro', 'sobre', 'trazer-copia'],
       ...['registro/[id]', 'registro/[id]/editar'],
@@ -79,10 +79,10 @@ it('um endereço que não existe volta ao início', async () => {
 })
 
 it.each([
-  ['Hoje', TelaHoje],
-  ['Diário', TelaDiario],
-  ['Plano escolar', TelaPlano],
-  ['Reunião', TelaReuniao],
+  ['Hoje', TodayScreen],
+  ['Diário', DiaryScreen],
+  ['Plano escolar', PlanScreen],
+  ['Reunião', MeetingScreen],
 ])('%s tem o nome como título e abre Ajuda e Ajustes pelo menu', async (titulo, Tela) => {
   const tela = await abrir(Tela)
   const titulos = todos(tela, 'Text').filter((no) => no.props.accessibilityRole === 'header')
@@ -107,6 +107,6 @@ it.each([
   [false, 'replace'],
 ] as const)('o botão de voltar sempre tem para onde ir (há histórico: %s)', async (ha, acao) => {
   router.canGoBack.mockReturnValue(ha)
-  await tocar(await abrir(TelaAjuda), 'Pressable', 'Voltar')
+  await tocar(await abrir(HelpScreen), 'Pressable', 'Voltar')
   expect(router[acao]).toHaveBeenCalledOnce()
 })

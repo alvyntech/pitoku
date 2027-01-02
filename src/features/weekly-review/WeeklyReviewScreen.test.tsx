@@ -1,0 +1,339 @@
+import { act, useEffect } from 'react'
+import type { TestInstance } from 'test-renderer'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+
+import { mudarEstadoDoApp, Platform, sistema } from '../../../tests/apoio/react-native'
+import { medir } from '../../../tests/apoio/medir'
+import {
+  achar,
+  estaMarcada,
+  renderizar,
+  textoDe,
+  tocar,
+  todos,
+} from '../../../tests/apoio/renderizar'
+import type { Connection } from '@/data/database/connection'
+import { testConnection } from '@/data/database/test-connection'
+import { migrate } from '@/data/database/migrate'
+import { createRepositories, type Repositories } from '@/data/repositories'
+import { RegionProvider } from '@/features/region/RegionProvider'
+import { WeeklyReviewScreen } from './WeeklyReviewScreen'
+
+// A tela sobre um SQLite de verdade. Só a navegação é de mentira.
+const app = vi.hoisted(() => ({
+  repositories: undefined as unknown,
+  profile: { id: '', nickname: 'Léo' },
+}))
+vi.mock('expo-router', () => ({
+  useRouter: () => ({}),
+  useFocusEffect: (effect: () => () => void) => useEffect(effect, [effect]),
+}))
+vi.mock('@/features/database/useRepositories', () => ({ useRepositories: () => app.repositories }))
+vi.mock('@/features/profile/ProfileGate', () => ({ useProfile: () => app.profile }))
+
+const SAVE_FAILED = 'Não foi possível guardar agora. Tente de novo.'
+const THIS_WEEK = '28 de dezembro de 2026 a 3 de janeiro de 2027'
+let connection: Connection
+let repositories: Repositories
+let extraTime: string
+let pause: string
+
+beforeEach(async () => {
+  // Uma sexta-feira, em uma semana que começou no ano anterior.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 1, 15) })
+  connection = testConnection()
+  await migrate(connection)
+  let lastId = 0
+  repositories = createRepositories(connection, {
+    newId: () => `id-${++lastId}`,
+    now: () => new Date(),
+  })
+  const profile = { nickname: 'Léo', grade: 8, region: 'br' }
+  const { id } = await repositories.profiles.create(profile)
+  app.profile = { id, nickname: 'Léo' }
+  app.repositories = repositories
+  extraTime = (await repositories.supports.create(id, { text: 'Tempo extra' })).id
+  pause = (await repositories.supports.create(id, { text: 'Pausa' })).id
+  Object.assign(sistema, { anuncios: [] })
+  Platform.OS = 'ios'
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+})
+
+// O banco de teste responde em outra volta do laço de eventos.
+const wait = (ms = 20) => act(async () => new Promise<void>((resolve) => setTimeout(resolve, ms)))
+
+async function open() {
+  const screen = await renderizar(
+    <RegionProvider>
+      <WeeklyReviewScreen />
+    </RegionProvider>,
+  )
+  await wait()
+  return screen
+}
+const button = async (screen: TestInstance, name: string) => {
+  await tocar(screen, 'Pressable', name)
+  await wait()
+}
+const group = (screen: TestInstance, support: string) =>
+  todos(screen, 'View').find(
+    (node) =>
+      node.props.accessibilityRole === 'radiogroup' && node.props.accessibilityLabel === support,
+  )!
+const answer = async (screen: TestInstance, support: string, label: string) => {
+  await tocar(group(screen, support), 'Pressable', label)
+  await wait()
+}
+const checked = (screen: TestInstance, support: string) =>
+  todos(group(screen, support), 'Pressable').filter(estaMarcada).map(textoDe)
+const saved = () =>
+  connection.getAllAsync(
+    'SELECT support_id AS id, week, answer FROM weekly_review ORDER BY week, support_id',
+    [],
+  )
+const has = (screen: TestInstance, text: string) =>
+  todos(screen, 'Text').some((node) => textoDe(node) === text)
+/** O cartão de uma semana do histórico. */
+const card = (screen: TestInstance, period: string) =>
+  textoDe(achar(screen, 'Pressable', `Rever ou corrigir: ${period}`).parent!)
+
+it('lists the active supports and saves each answer with one press, on Monday', async () => {
+  const old = await repositories.supports.create(app.profile.id, { text: 'Lugar na frente' })
+  await repositories.supports.archive(old.id)
+  const screen = await open()
+  expect(has(screen, THIS_WEEK)).toBe(true)
+  expect(has(screen, 'Esta semana')).toBe(true)
+  expect(textoDe(screen)).not.toContain('Lugar na frente')
+  expect(todos(group(screen, 'Pausa'), 'Pressable').map(textoDe)).toEqual([
+    'Sim',
+    'Em parte',
+    'Não',
+    'Não sei',
+  ])
+  expect(checked(screen, 'Pausa')).toEqual([])
+
+  await answer(screen, 'Tempo extra', 'Em parte')
+  await answer(screen, 'Pausa', 'Não sei')
+  expect(await saved()).toEqual([
+    { id: extraTime, week: '2026-12-28', answer: 'partly' },
+    { id: pause, week: '2026-12-28', answer: 'not_sure' },
+  ])
+  expect(checked(screen, 'Tempo extra')).toEqual(['Em parte'])
+  expect(checked(await open(), 'Pausa')).toEqual(['Não sei'])
+})
+
+it('another press replaces the answer, and it can be cleared', async () => {
+  const screen = await open()
+  await answer(screen, 'Pausa', 'Sim')
+  await answer(screen, 'Pausa', 'Não')
+  expect(checked(screen, 'Pausa')).toEqual(['Não'])
+  expect(await saved()).toMatchObject([{ answer: 'no' }])
+
+  await button(screen, 'Tirar resposta: Pausa')
+  expect(checked(screen, 'Pausa')).toEqual([])
+  expect(await saved()).toEqual([])
+})
+
+it('quick presses, without waiting, are all saved', async () => {
+  const screen = await open()
+  const pressAnswer = (support: string, label: string) =>
+    (achar(group(screen, support), 'Pressable', label).props.onPress as () => void)()
+  await act(async () => {
+    pressAnswer('Tempo extra', 'Sim')
+    pressAnswer('Pausa', 'Não')
+    pressAnswer('Pausa', 'Em parte')
+  })
+  // São três escritas seguidas: com a máquina ocupada, uma espera fixa pode não bastar.
+  await vi.waitFor(
+    async () => {
+      await wait(0)
+      expect(await saved()).toMatchObject([
+        { id: extraTime, answer: 'yes' },
+        { id: pause, answer: 'partly' },
+      ])
+      expect(checked(screen, 'Pausa')).toEqual(['Em parte'])
+    },
+    { timeout: 4000 },
+  )
+})
+
+it.each([1, 2])(
+  'with %s× text, answering does not move the next support from under the finger',
+  async (fontScale) => {
+    const screen = await open()
+    const top = () => {
+      const box = medir(screen, { width: 390, height: 844, fontScale })
+      return box(group(screen, 'Pausa')).topo
+    }
+    const before = top()
+    await answer(screen, 'Tempo extra', 'Sim')
+    // Com letra grande, a opção marcada encolhe 2 pontos: a letra dela é a de rótulo.
+    expect(Math.abs(top() - before)).toBeLessThanOrEqual(2)
+  },
+)
+
+it('goes back and corrects another week, and does not go past the current one', async () => {
+  await repositories.reviews.answer(pause, '2026-12-23', 'yes')
+  const screen = await open()
+  expect(achar(screen, 'Pressable', 'Semana seguinte').props.disabled).toBe(true)
+
+  await button(screen, 'Semana anterior')
+  expect(has(screen, '21 a 27 de dezembro de 2026')).toBe(true)
+  expect(has(screen, 'Esta semana')).toBe(false)
+  expect(checked(screen, 'Pausa')).toEqual(['Sim'])
+  await answer(screen, 'Pausa', 'Em parte')
+  expect(await saved()).toEqual([{ id: pause, week: '2026-12-21', answer: 'partly' }])
+  expect(card(screen, '21 a 27 de dezembro de 2026')).toContain('Pausa: Em parte')
+
+  await button(screen, 'Semana seguinte')
+  expect(checked(screen, 'Pausa')).toEqual([])
+  expect(has(screen, 'Esta semana')).toBe(true)
+  // O VoiceOver ouve cada troca, e nada ao abrir a tela.
+  expect(sistema.anuncios).toEqual(['21 a 27 de dezembro de 2026', THIS_WEEK])
+
+  await button(screen, 'Semana anterior')
+  await button(screen, 'Semana anterior')
+  await button(screen, 'Voltar para esta semana')
+  expect(has(screen, 'Esta semana')).toBe(true)
+})
+
+it('opening a week from the history is also announced in VoiceOver', async () => {
+  await repositories.reviews.answer(extraTime, '2026-12-07', 'yes')
+  const screen = await open()
+  await button(screen, 'Rever ou corrigir: 7 a 13 de dezembro de 2026')
+  expect(checked(screen, 'Tempo extra')).toEqual(['Sim'])
+  expect(sistema.anuncios).toEqual(['7 a 13 de dezembro de 2026'])
+  await button(screen, 'Rever ou corrigir: 14 a 20 de dezembro de 2026')
+  await button(screen, 'Voltar para esta semana')
+  expect(sistema.anuncios.slice(1)).toEqual(['14 a 20 de dezembro de 2026', THIS_WEEK])
+})
+
+it('the history counts in words, and an empty week appears as not answered', async () => {
+  await repositories.reviews.answer(extraTime, '2026-12-07', 'yes')
+  await repositories.reviews.answer(pause, '2026-12-23', 'not_sure')
+  const screen = await open()
+  const weeks = todos(screen, 'Pressable').flatMap(
+    (node) => /^Rever ou corrigir: (.+)/.exec(String(node.props.accessibilityLabel))?.[1] ?? [],
+  )
+  expect(weeks).toEqual([
+    '21 a 27 de dezembro de 2026',
+    '14 a 20 de dezembro de 2026',
+    '7 a 13 de dezembro de 2026',
+  ])
+  expect(card(screen, weeks[0]!)).toBe(`${weeks[0]}Pausa: Não seiRever ou corrigir`)
+  expect(card(screen, weeks[1]!)).toBe(`${weeks[1]}Não respondidaRever ou corrigir`)
+
+  await button(screen, `Rever ou corrigir: ${weeks[1]}`)
+  await answer(screen, 'Pausa', 'Sim')
+  expect(card(screen, weeks[1]!)).toContain('Pausa: Sim')
+})
+
+it('shows eight weeks at a time', async () => {
+  await repositories.reviews.answer(extraTime, '2026-10-05', 'yes')
+  const screen = await open()
+  const count = () =>
+    todos(screen, 'Pressable').filter((node) => textoDe(node) === 'Rever ou corrigir').length
+  expect(count()).toBe(8)
+  await button(screen, 'Ver semanas mais antigas')
+  expect(count()).toBe(12)
+  expect(() => achar(screen, 'Pressable', 'Ver semanas mais antigas')).toThrow()
+})
+
+// Meses sem responder: é aqui que uma cobrança ou uma nota apareceria.
+it('does not pressure, does not add up and does not give a grade', async () => {
+  await repositories.reviews.answer(extraTime, '2026-10-05', 'yes')
+  await repositories.reviews.answer(pause, '2026-10-05', 'no')
+  const text = textoDe(await open())
+  expect(text).not.toMatch(
+    /%|por cento|\d+ de \d+|\d+\/\d+|nota\b|pontu|média|faltam?\b|pendente|atrasad|esquec|cumpri|lembrete/i,
+  )
+})
+
+it('an archived support stays in the answered week and can only be corrected', async () => {
+  await repositories.reviews.answer(pause, '2026-12-23', 'yes')
+  await repositories.supports.archive(pause)
+  const screen = await open()
+  expect(group(screen, 'Pausa')).toBeUndefined()
+
+  await button(screen, 'Semana anterior')
+  expect(has(screen, 'Apoio arquivado')).toBe(true)
+  expect(() => achar(screen, 'Pressable', 'Tirar resposta: Pausa')).toThrow()
+  await answer(screen, 'Pausa', 'Em parte')
+  expect(await saved()).toMatchObject([{ answer: 'partly' }])
+})
+
+it('without supports, explains where they come from', async () => {
+  await repositories.supports.archive(extraTime)
+  await repositories.supports.archive(pause)
+  const screen = await open()
+  expect(textoDe(screen)).toContain('Nenhum apoio no plano agora.')
+  expect(has(screen, 'Semanas anteriores')).toBe(false)
+})
+
+it('if it cannot save, says so on the support, does not mark it, and another press tries again', async () => {
+  const screen = await open()
+  vi.spyOn(repositories.reviews, 'answer').mockRejectedValueOnce(new Error('full'))
+  await answer(screen, 'Pausa', 'Sim')
+  expect(checked(screen, 'Pausa')).toEqual([])
+  expect(textoDe(group(screen, 'Pausa').parent!)).toContain(SAVE_FAILED)
+
+  // Responder outro apoio não esconde a falha deste.
+  await answer(screen, 'Tempo extra', 'Sim')
+  expect(has(screen, SAVE_FAILED)).toBe(true)
+  await answer(screen, 'Pausa', 'Sim')
+  expect(has(screen, SAVE_FAILED)).toBe(false)
+  expect(checked(screen, 'Pausa')).toEqual(['Sim'])
+})
+
+it('with quick presses, the notice goes away if only the first one was not saved', async () => {
+  const screen = await open()
+  vi.spyOn(repositories.reviews, 'answer').mockRejectedValueOnce(new Error('full'))
+  await act(async () => {
+    for (const label of ['Sim', 'Não']) {
+      const { onPress } = achar(group(screen, 'Pausa'), 'Pressable', label).props
+      ;(onPress as () => void)()
+    }
+  })
+  await wait()
+  expect(checked(screen, 'Pausa')).toEqual(['Não'])
+  expect(await saved()).toMatchObject([{ answer: 'no' }])
+  expect(has(screen, SAVE_FAILED)).toBe(false)
+})
+
+it('if it cannot load, says so instead of looking empty, and allows a retry', async () => {
+  vi.spyOn(repositories.reviews, 'list').mockRejectedValueOnce(new Error('ilegível'))
+  const screen = await open()
+  expect(textoDe(screen)).toContain('Não foi possível mostrar as semanas agora.')
+  expect(textoDe(screen)).not.toContain('Nenhum apoio no plano')
+  await button(screen, 'Tentar de novo')
+  expect(textoDe(screen)).not.toContain('Não foi possível mostrar')
+  expect(group(screen, 'Pausa')).toBeDefined()
+})
+
+it('when Sunday turns into Monday with the screen open, moves to the new week', async () => {
+  // Só a data é de mentira: o temporizador da tela corre no relógio de verdade.
+  vi.setSystemTime(new Date(2027, 0, 3, 23, 59, 59, 800))
+  const screen = await open()
+  await answer(screen, 'Pausa', 'Sim')
+  vi.setSystemTime(new Date(2027, 0, 4))
+  await wait(300)
+  expect(has(screen, '4 a 10 de janeiro')).toBe(true)
+  expect(checked(screen, 'Pausa')).toEqual([])
+  expect(card(screen, THIS_WEEK)).toContain('Pausa: Sim')
+  await answer(screen, 'Pausa', 'Não')
+  expect(await saved()).toMatchObject([{ week: '2026-12-28' }, { week: '2027-01-04' }])
+})
+
+it('when coming back to the app in another week, keeps the older week that the person was viewing', async () => {
+  const screen = await open()
+  await button(screen, 'Semana anterior')
+  vi.setSystemTime(new Date(2027, 0, 5, 8))
+  await act(async () => mudarEstadoDoApp('active'))
+  await wait()
+  expect(has(screen, '21 a 27 de dezembro de 2026')).toBe(true)
+  await button(screen, 'Voltar para esta semana')
+  expect(has(screen, '4 a 10 de janeiro')).toBe(true)
+})

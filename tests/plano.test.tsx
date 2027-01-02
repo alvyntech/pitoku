@@ -5,10 +5,10 @@ import type { TestInstance } from 'test-renderer'
 import type { Connection } from '@/data/database/connection'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
-import { PortaDoBanco } from '@/features/banco/PortaDoBanco'
-import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
-import { PortaDoPerfil } from '@/features/perfil/PortaDoPerfil'
-import { TelaPlano } from '@/features/plano/TelaPlano'
+import { DatabaseGate } from '@/features/database/DatabaseGate'
+import { RegionProvider } from '@/features/region/RegionProvider'
+import { ProfileGate } from '@/features/profile/ProfileGate'
+import { PlanScreen } from '@/features/plan/PlanScreen'
 import { sistema } from './apoio/react-native'
 import { achar, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
 
@@ -46,13 +46,13 @@ const esperar = () => act(async () => new Promise<void>((seguir) => setTimeout(s
 
 async function abrir() {
   const tela = await renderizar(
-    <LocalidadeProvider>
-      <PortaDoBanco>
-        <PortaDoPerfil>
-          <TelaPlano />
-        </PortaDoPerfil>
-      </PortaDoBanco>
-    </LocalidadeProvider>,
+    <RegionProvider>
+      <DatabaseGate>
+        <ProfileGate>
+          <PlanScreen />
+        </ProfileGate>
+      </DatabaseGate>
+    </RegionProvider>,
   )
   await esperar()
   return tela

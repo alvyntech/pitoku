@@ -7,9 +7,9 @@ import type { Connection } from '@/data/database/connection'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
 import { COLORS } from '@/design-system/tokens'
-import { TelaAjustes } from '@/features/ajustes/TelaAjustes'
-import { TelaDeComponentes } from '@/features/componentes/TelaDeComponentes'
-import { usePerfil } from '@/features/perfil/PortaDoPerfil'
+import { SettingsScreen } from '@/features/settings/SettingsScreen'
+import { ComponentsScreen } from '@/features/components/ComponentsScreen'
+import { useProfile } from '@/features/profile/ProfileGate'
 import { contraste } from './apoio/contraste'
 import { fundoDe } from './apoio/fundo'
 import { mudarModoDoAparelho, mudarMovimentoDoAparelho, sistema } from './apoio/react-native'
@@ -84,7 +84,7 @@ let conexao: Connection
 
 /** Uma tela que ficou aberta por baixo de Ajustes. */
 function OutraTela() {
-  const { nickname: apelido, grade: anoEscolar } = usePerfil()
+  const { nickname: apelido, grade: anoEscolar } = useProfile()
   return createElement('OutraTela', { apelido, anoEscolar, ref: contarMontagem })
 }
 const contarMontagem = (no: unknown) => void (no && aparelho.montagens++)
@@ -93,7 +93,7 @@ function Telas() {
   return (
     <>
       <OutraTela />
-      <TelaAjustes />
+      <SettingsScreen />
     </>
   )
 }
@@ -101,8 +101,8 @@ function Telas() {
 function AjustesEComponentes() {
   return (
     <>
-      <TelaAjustes />
-      <TelaDeComponentes />
+      <SettingsScreen />
+      <ComponentsScreen />
     </>
   )
 }
@@ -288,7 +288,7 @@ describe('perfil', () => {
     await tocar(app, 'Pressable', 'Mudar o apelido')
     await escrever(app, 'Bia')
     await tocar(app, 'Pressable', 'Fechar')
-    expect(sistema.alertas[0]?.titulo).toBe('Sair sem guardar?')
+    expect(sistema.alertas[0]?.title).toBe('Sair sem guardar?')
     expect(todos(app, 'Modal')).toHaveLength(1)
     await act(async () => sistema.alertas[0]!.botoes[1]!.onPress!())
     expect(todos(app, 'Modal')).toEqual([])

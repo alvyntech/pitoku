@@ -5,7 +5,7 @@ import { lazy, Suspense } from 'react'
 // tela nem entra no bundle.
 const TelaDeComponentes = __DEV__
   ? lazy(async () => ({
-      default: (await import('@/features/componentes/TelaDeComponentes')).TelaDeComponentes,
+      default: (await import('@/features/components/ComponentsScreen')).ComponentsScreen,
     }))
   : null
 

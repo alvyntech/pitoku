@@ -211,7 +211,11 @@ export type Caixa = { topo: number; base: number; esquerda: number; direita: num
 /** O retângulo de cada elemento em uma tela deste tamanho, com a rolagem no começo. */
 export function medir(
   raiz: TestInstance,
-  { largura, altura, fontScale = 1 }: { largura: number; altura: number; fontScale?: number },
+  {
+    width: largura,
+    height: altura,
+    fontScale = 1,
+  }: { width: number; height: number; fontScale?: number },
 ) {
   const nos = new Map<TestInstance, Node>()
 

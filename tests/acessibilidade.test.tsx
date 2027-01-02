@@ -7,26 +7,26 @@ import type { Connection } from '@/data/database/connection'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
 import { createRepositories } from '@/data/repositories'
-import { TelaAjuda } from '@/features/ajuda/TelaAjuda'
-import { TelaAjustes } from '@/features/ajustes/TelaAjustes'
-import { TelaApagarTudo } from '@/features/apagar/TelaApagarTudo'
-import { AparenciaProvider } from '@/features/aparencia/AparenciaProvider'
-import { PortaDoBanco } from '@/features/banco/PortaDoBanco'
-import { TelaGuardarCopia } from '@/features/copia/TelaGuardarCopia'
-import { TelaTrazerCopia } from '@/features/copia/TelaTrazerCopia'
-import { TelaDiario } from '@/features/diario/TelaDiario'
-import { TelaRegistro } from '@/features/diario/TelaRegistro'
-import { TelaHoje } from '@/features/hoje/TelaHoje'
-import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
-import { ABAS } from '@/features/navegacao/abas'
-import { BarraDeAbas } from '@/features/navegacao/BarraDeAbas'
-import { PortaDoPerfil } from '@/features/perfil/PortaDoPerfil'
-import { TelaPlano } from '@/features/plano/TelaPlano'
-import { TelaEditarRegistro } from '@/features/registro/TelaEditarRegistro'
-import { TelaNovoRegistro } from '@/features/registro/TelaNovoRegistro'
-import { TelaReuniao } from '@/features/reuniao/TelaReuniao'
-import { TelaSemana } from '@/features/semana/TelaSemana'
-import { TelaSobre } from '@/features/sobre/TelaSobre'
+import { HelpScreen } from '@/features/help/HelpScreen'
+import { SettingsScreen } from '@/features/settings/SettingsScreen'
+import { EraseAllScreen } from '@/features/erase/EraseAllScreen'
+import { AppearanceProvider } from '@/features/appearance/AppearanceProvider'
+import { DatabaseGate } from '@/features/database/DatabaseGate'
+import { SaveBackupScreen } from '@/features/backup/SaveBackupScreen'
+import { RestoreBackupScreen } from '@/features/backup/RestoreBackupScreen'
+import { DiaryScreen } from '@/features/diary/DiaryScreen'
+import { EntryScreen } from '@/features/diary/EntryScreen'
+import { TodayScreen } from '@/features/today/TodayScreen'
+import { RegionProvider } from '@/features/region/RegionProvider'
+import { TABS } from '@/features/navigation/tabs'
+import { TabBar } from '@/features/navigation/TabBar'
+import { ProfileGate } from '@/features/profile/ProfileGate'
+import { PlanScreen } from '@/features/plan/PlanScreen'
+import { EditEntryScreen } from '@/features/entry/EditEntryScreen'
+import { NewEntryScreen } from '@/features/entry/NewEntryScreen'
+import { MeetingScreen } from '@/features/meeting/MeetingScreen'
+import { WeeklyReviewScreen } from '@/features/weekly-review/WeeklyReviewScreen'
+import { AboutScreen } from '@/features/about/AboutScreen'
 import { contraste } from './apoio/contraste'
 import { ancestrais, ehVeu, fundoDe } from './apoio/fundo'
 import { medir } from './apoio/medir'
@@ -128,15 +128,11 @@ const botao = (nome: string) => async (tela: TestInstance) => {
 }
 
 function NaAba({ indice, children }: { indice: number; children: ReactElement }) {
-  const routes = ABAS.map(({ rota }) => ({ key: rota, name: rota }))
+  const routes = TABS.map(({ route: rota }) => ({ key: rota, name: rota }))
   return (
     <View style={{ flex: 1 }}>
       {children}
-      <BarraDeAbas
-        state={{ index: indice, routes }}
-        emitter={{} as never}
-        navigateToTab={() => {}}
-      />
+      <TabBar state={{ index: indice, routes }} emitter={{} as never} navigateToTab={() => {}} />
     </View>
   )
 }
@@ -148,83 +144,83 @@ const CENARIOS: Cenario[] = [
   [
     'Hoje',
     <NaAba key="a" indice={0}>
-      <TelaHoje />
+      <TodayScreen />
     </NaAba>,
   ],
   [
     'Hoje, com o aviso',
     <NaAba key="b" indice={0}>
-      <TelaHoje />
+      <TodayScreen />
     </NaAba>,
     [botao('Dia completo')],
   ],
   [
     'Diário',
     <NaAba key="c" indice={1}>
-      <TelaDiario />
+      <DiaryScreen />
     </NaAba>,
   ],
   [
     'Diário, escolhendo o tipo',
-    <TelaDiario key="d" />,
+    <DiaryScreen key="d" />,
     [botao('Todos os tipos. Tipo de registro')],
   ],
   [
     'Plano',
     <NaAba key="e" indice={2}>
-      <TelaPlano />
+      <PlanScreen />
     </NaAba>,
   ],
   [
     'Plano, com o aviso',
     <NaAba key="f" indice={2}>
-      <TelaPlano />
+      <PlanScreen />
     </NaAba>,
     [botao('Arquivar: Participar em grupo')],
   ],
   [
     'Plano, nova meta sem texto',
-    <TelaPlano key="g" />,
+    <PlanScreen key="g" />,
     [botao('Adicionar meta'), botao('Guardar meta')],
   ],
-  ['Plano, novo apoio', <TelaPlano key="h" />, [botao('Adicionar apoio')]],
+  ['Plano, novo apoio', <PlanScreen key="h" />, [botao('Adicionar apoio')]],
   [
     'Reunião',
     <NaAba key="i" indice={3}>
-      <TelaReuniao />
+      <MeetingScreen />
     </NaAba>,
   ],
-  ['Reunião, com os itens', <TelaReuniao key="j" />, [botao('Ver os itens: O que funcionou')]],
+  ['Reunião, com os itens', <MeetingScreen key="j" />, [botao('Ver os itens: O que funcionou')]],
   [
     'Reunião, escolhendo as seções',
-    <TelaReuniao key="k" />,
+    <MeetingScreen key="k" />,
     [botao('Todas as seções. O que incluir')],
   ],
-  ['Reunião, texto completo', <TelaReuniao key="l" />, [botao('Ver o texto completo')]],
-  ['Registro', <TelaRegistro key="m" />],
-  ['Registro, com o aviso', <TelaRegistro key="n" />, [botao('Marcar como respondida')]],
-  ['Registro apagado', <TelaRegistro key="o" />, [botao('Apagar registro')]],
-  ['Novo registro, escolhendo o tipo', <TelaNovoRegistro key="p" />],
-  ['Novo registro, formulário', <TelaNovoRegistro key="q" />, [botao('Conversa')]],
-  ['Editar registro', <TelaEditarRegistro key="r" />],
-  ['Apoios da semana', <TelaSemana key="s" />],
-  ['Ajustes', <TelaAjustes key="t" />],
-  ['Guardar cópia, sem senha', <TelaGuardarCopia key="u" />, [botao('Criar a cópia')]],
-  ['Trazer cópia', <TelaTrazerCopia key="v" />],
-  ['Apagar tudo', <TelaApagarTudo key="w" />],
-  ['Ajuda', <TelaAjuda key="x" />],
-  ['Sobre', <TelaSobre key="y" />],
+  ['Reunião, texto completo', <MeetingScreen key="l" />, [botao('Ver o texto completo')]],
+  ['Registro', <EntryScreen key="m" />],
+  ['Registro, com o aviso', <EntryScreen key="n" />, [botao('Marcar como respondida')]],
+  ['Registro apagado', <EntryScreen key="o" />, [botao('Apagar registro')]],
+  ['Novo registro, escolhendo o tipo', <NewEntryScreen key="p" />],
+  ['Novo registro, formulário', <NewEntryScreen key="q" />, [botao('Conversa')]],
+  ['Editar registro', <EditEntryScreen key="r" />],
+  ['Apoios da semana', <WeeklyReviewScreen key="s" />],
+  ['Ajustes', <SettingsScreen key="t" />],
+  ['Guardar cópia, sem senha', <SaveBackupScreen key="u" />, [botao('Criar a cópia')]],
+  ['Trazer cópia', <RestoreBackupScreen key="v" />],
+  ['Apagar tudo', <EraseAllScreen key="w" />],
+  ['Ajuda', <HelpScreen key="x" />],
+  ['Sobre', <AboutScreen key="y" />],
 ]
 
 const montar = async (tela: ReactElement, passos: Passo[] = []) => {
   const raiz = await renderizar(
-    <AparenciaProvider>
-      <LocalidadeProvider>
-        <PortaDoBanco>
-          <PortaDoPerfil>{tela}</PortaDoPerfil>
-        </PortaDoBanco>
-      </LocalidadeProvider>
-    </AparenciaProvider>,
+    <AppearanceProvider>
+      <RegionProvider>
+        <DatabaseGate>
+          <ProfileGate>{tela}</ProfileGate>
+        </DatabaseGate>
+      </RegionProvider>
+    </AppearanceProvider>,
   )
   await esperar()
   await esperar()
@@ -240,10 +236,10 @@ const alvos = (raiz: TestInstance) =>
 const doPapel = (no: TestInstance) => no.props.allowFontScaling === false
 
 const comAsBoasVindas: Cenario[] = [
-  ['Boas-vindas', <TelaHoje key="1" />],
-  ['Boas-vindas, sem apelido', <TelaHoje key="2" />, [botao('Abrir diário')]],
-  ['Boas-vindas, escolhendo o ano', <TelaHoje key="3" />, [botao('Escolher o ano escolar')]],
-  ['Boas-vindas, trazendo a cópia', <TelaHoje key="4" />, [botao('Já tenho uma cópia')]],
+  ['Boas-vindas', <TodayScreen key="1" />],
+  ['Boas-vindas, sem apelido', <TodayScreen key="2" />, [botao('Abrir diário')]],
+  ['Boas-vindas, escolhendo o ano', <TodayScreen key="3" />, [botao('Escolher o ano escolar')]],
+  ['Boas-vindas, trazendo a cópia', <TodayScreen key="4" />, [botao('Já tenho uma cópia')]],
 ]
 const TODOS = [
   ...comAsBoasVindas.map((cenario) => [cenario, false] as const),
@@ -288,7 +284,7 @@ describe.each(TODOS)('$nome', ({ tela, passos, comDados }) => {
     Object.assign(sistema, { largura, fontScale })
     const raiz = await abrir()
     const inicio = todos(raiz, 'Modal')[0]?.children[0] ?? raiz.children[0]
-    const caixa = medir(inicio as TestInstance, { largura, altura, fontScale })
+    const caixa = medir(inicio as TestInstance, { width: largura, height: altura, fontScale })
     const rolagens = todos(aVista(raiz), 'ScrollView', 'SectionList')
     for (const rolagem of rolagens) {
       const { topo, base } = caixa(rolagem)
@@ -327,8 +323,8 @@ describe.each(TODOS)('$nome', ({ tela, passos, comDados }) => {
 
 describe('sair pelo gesto do VoiceOver', () => {
   it.each([
-    ['uma tela por cima das abas', <TelaRegistro key="1" />],
-    ['o formulário', <TelaNovoRegistro key="2" />],
+    ['uma tela por cima das abas', <EntryScreen key="1" />],
+    ['o formulário', <NewEntryScreen key="2" />],
   ])('%s volta como pelo botão', async (_nome, tela) => {
     await guardarExemplos()
     const raiz = await montar(tela)
@@ -342,7 +338,7 @@ describe('sair pelo gesto do VoiceOver', () => {
 
 it('o botão da data diz para que ela serve, mesmo sem as dicas do leitor de tela', async () => {
   await guardarExemplos()
-  const raiz = await montar(<TelaHoje />)
+  const raiz = await montar(<TodayScreen />)
   const data = achar(raiz, 'Pressable', 'Sexta-feira, 25 de dezembro')
   expect(nomeDe(data)).toBe('Sexta-feira, 25 de dezembro. Dia do registro')
 })

@@ -32,7 +32,10 @@ describe('src/domain/', { timeout: 60_000 }, () => {
     ['tipo por import()', "export type X = import('react').ReactNode"],
     ['telas pelo atalho', "import { TelaHoje } from '@/features/hoje/TelaHoje'\nTelaHoje"],
     ['dados pelo atalho', "import { banco } from '@/data/banco'\nbanco"],
-    ['caminho relativo', "import { TelaHoje } from '../features/hoje/TelaHoje'\nTelaHoje"],
+    [
+      'caminho relativo',
+      "import { TodayScreen } from '../features/today/TodayScreen'\nTodayScreen",
+    ],
   ])('recusa %s', async (_caso, codigo) => {
     expect(await violacoes(codigo, 'src/domain/exemplo.ts')).not.toEqual([])
   })
@@ -62,7 +65,7 @@ describe('src/domain/', { timeout: 60_000 }, () => {
     ['telas pelo atalho', "import { TelaHoje } from '@/features/hoje/TelaHoje'\nTelaHoje"],
     [
       'telas pelo caminho relativo',
-      "import { TelaHoje } from '../features/hoje/TelaHoje'\nTelaHoje",
+      "import { TodayScreen } from '../features/today/TodayScreen'\nTodayScreen",
     ],
     ['dados pelo atalho', "import { banco } from '@/data/banco'\nbanco"],
   ])('recusa %s também nos testes', async (_caso, codigo) => {

@@ -41,7 +41,7 @@ const APARENCIA = `${PASTA}/pitoku.appearance.json`
 const MARCA = `${PASTA}/pitoku.erasing`
 const CACHE = `${CASA}/Library/Caches`
 
-vi.mock('@/features/copia/arquivos', () => ({ escolherArquivo }))
+vi.mock('@/features/backup/files', () => ({ pickFile: escolherArquivo }))
 vi.mock('@/data/backup/memory', async () => {
   const { testConnection: conexaoDeTeste } = await import('@/data/database/test-connection')
   return { openMemory: async () => conexaoDeTeste() }
@@ -227,7 +227,7 @@ async function abrirApp(espera: string) {
   aparelho.abertas = 0
   ;({ sistema } = await import('./apoio/react-native'))
   const { default: Layout } = await import('../app/_layout')
-  const { TelaApagarTudo } = await import('@/features/apagar/TelaApagarTudo')
+  const { EraseAllScreen: TelaApagarTudo } = await import('@/features/erase/EraseAllScreen')
   aparelho.Telas = TelaApagarTudo
   const app = await renderizar(<Layout />)
   await ate(app, espera)
@@ -286,7 +286,7 @@ it('explica, oferece a cópia antes e só apaga depois de dois toques', async ()
 
   await tocar(app, 'Pressable', 'Apagar tudo')
   const [pergunta] = sistema.alertas
-  expect(pergunta?.titulo).toBe('Apagar tudo agora?')
+  expect(pergunta?.title).toBe('Apagar tudo agora?')
   expect(pergunta?.botoes).toMatchObject([
     { text: 'Manter o diário', style: 'cancel' },
     { text: 'Apagar tudo', style: 'destructive' },
@@ -299,7 +299,7 @@ it('explica, oferece a cópia antes e só apaga depois de dois toques', async ()
 it('em Ajustes, o toque só abre a tela', async () => {
   await appComDiario()
   const antes = guardado()
-  const { TelaAjustes } = await import('@/features/ajustes/TelaAjustes')
+  const { SettingsScreen: TelaAjustes } = await import('@/features/settings/SettingsScreen')
   const { default: Layout } = await import('../app/_layout')
   aparelho.Telas = TelaAjustes
   const ajustes = await renderizar(<Layout />)
@@ -319,7 +319,7 @@ it('apaga banco, chave e temporários, volta às boas-vindas e deixa começar de
 
   await esperaAparelhoVazio(antiga)
   expect(router.dismissTo).toHaveBeenCalledWith('/')
-  expect(sistema.alertas.at(-1)?.titulo).toBe('Tudo foi apagado')
+  expect(sistema.alertas.at(-1)?.title).toBe('Tudo foi apagado')
 
   await comecarDiario(app, 'Bia')
   const reaberto = await abrirApp('O diário de Bia')
@@ -350,14 +350,14 @@ it.each([
   await ate(app, 'Falta terminar de apagar')
   expect(textoDe(app)).not.toContain('Nada foi apagado')
   expect(caminhos()).toContain(MARCA)
-  expect(sistema.alertas.at(-1)?.titulo).not.toBe('Tudo foi apagado')
+  expect(sistema.alertas.at(-1)?.title).not.toBe('Tudo foi apagado')
 
   aparelho.cofreFalha = false
   aparelho.presos.clear()
   await tocar(app, 'Pressable', 'Tentar de novo')
   await ate(app, 'Abrir diário')
   await esperaAparelhoVazio(antiga)
-  expect(sistema.alertas.at(-1)?.titulo).toBe('Tudo foi apagado')
+  expect(sistema.alertas.at(-1)?.title).toBe('Tudo foi apagado')
 })
 
 it('leva junto a aparência escolhida, e o app volta a seguir o aparelho na hora', async () => {
@@ -548,7 +548,7 @@ describe('quando o diário não abre', () => {
       await ate(app, 'Abrir diário')
       expect(caminhos()).toEqual([BANCO])
       expect(arquivo()).not.toBe(antigo)
-      expect(sistema.alertas.at(-1)?.titulo).toBe('Tudo foi apagado')
+      expect(sistema.alertas.at(-1)?.title).toBe('Tudo foi apagado')
       vi.restoreAllMocks()
 
       await comecarDiario(app, 'Caio')
@@ -570,7 +570,7 @@ describe('quando o diário não abre', () => {
     await responder('Apagar e trocar')
     await ate(app, 'O diário de Bia sai deste aparelho')
     vi.restoreAllMocks()
-    expect(sistema.alertas.at(-1)?.titulo).toBe('Diário restaurado')
+    expect(sistema.alertas.at(-1)?.title).toBe('Diário restaurado')
     expect(caminhos()).toEqual([BANCO])
     const reaberto = await abrirApp('O diário de Bia')
     expect(textoDe(reaberto)).not.toContain('Léo')
@@ -640,7 +640,7 @@ describe('quando o diário não abre', () => {
       arquivo().chave = certa
       await responder(saida === 'Começar de novo' ? 'Apagar e começar de novo' : 'Apagar e trocar')
       await ate(naoAbre, 'O diário de Léo')
-      expect(sistema.alertas.at(-1)?.titulo).toBe('O diário abriu')
+      expect(sistema.alertas.at(-1)?.title).toBe('O diário abriu')
       expect(chave()).toBe(antes)
       expect(caminhos()).not.toContain(MARCA)
     })
@@ -704,7 +704,7 @@ describe('quando o diário não abre', () => {
     })
     await ate(app, 'O diário de Bia')
     // Sem a trava, o segundo pedido ainda diria que tudo foi apagado.
-    expect(sistema.alertas.map(({ titulo }) => titulo)).toEqual([
+    expect(sistema.alertas.map(({ title: titulo }) => titulo)).toEqual([
       'Trocar o diário?',
       'Diário restaurado',
     ])
@@ -712,7 +712,7 @@ describe('quando o diário não abre', () => {
   })
 
   describe('uma segunda pergunta, respondida só depois', () => {
-    const titulos = () => sistema.alertas.map(({ titulo }) => titulo)
+    const titulos = () => sistema.alertas.map(({ title: titulo }) => titulo)
 
     it.each([FALHAS[0]!, FALHAS[3]!])(
       '%s, não apaga o diário novo nem diz que o antigo abriu',
@@ -806,7 +806,7 @@ describe('quando o diário não abre', () => {
       aparelho.cofreNaoGuarda = false
       await tocar(app, 'Pressable', 'Tentar de novo')
       await ate(app, 'O diário de Bia')
-      expect(sistema.alertas.at(-1)?.titulo).toBe('Diário restaurado')
+      expect(sistema.alertas.at(-1)?.title).toBe('Diário restaurado')
     })
 
     it('se o app fechar, termina de apagar e abre nas boas-vindas, que trazem a cópia', async () => {
@@ -838,7 +838,7 @@ describe('quando o diário não abre', () => {
       await responder('Apagar e trocar')
       await ate(app, 'Já tenho uma cópia')
       vi.restoreAllMocks()
-      expect(sistema.alertas.at(-1)?.titulo).toBe('A cópia não entrou')
+      expect(sistema.alertas.at(-1)?.title).toBe('A cópia não entrou')
       expect(await arquivo().conexao.getAllAsync('SELECT * FROM entry', [])).toEqual([])
     })
   })

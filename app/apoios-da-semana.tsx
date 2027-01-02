@@ -1,1 +1,1 @@
-export { TelaSemana as default } from '@/features/semana/TelaSemana'
+export { WeeklyReviewScreen as default } from '@/features/weekly-review/WeeklyReviewScreen'
