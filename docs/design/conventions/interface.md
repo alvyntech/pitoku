@@ -26,8 +26,8 @@ Regras para quem desenha ou programa as telas. As que têm número vêm do [PRD,
 - A exceção é a folha da prévia do resumo, que é o desenho de um A4. Ela sempre oferece **Ampliar a folha** e **Ver o texto completo**, que seguem o tamanho do sistema.
 - Texto ao lado de ícone ou botão quebra em várias linhas (`flexShrink: 1`).
 - Em uma linha de grupo, o que não cabe ao lado do nome vai para baixo dele.
-- Toda tela rola. O aviso com Desfazer fica depois da área que rola, e não por cima do conteúdo. Ele ocupa no máximo metade da altura e, se não couber, rola por dentro.
-- A partir de 1,5 vez o tamanho normal, o menu do topo das abas rola com a tela, para sobrar espaço para o conteúdo.
+- Toda tela rola. O aviso com Desfazer fica depois da área que rola, e não por cima do conteúdo. Ele ocupa no máximo um terço da altura e, se não couber, rola por dentro.
+- O título do cabeçalho é a outra exceção. Quem o desenha é o sistema, em uma linha só. Use um nome curto, e não ponha ali nada que a pessoa precise ler inteiro.
 
 Os [componentes](../../../src/design-system/README.md) já seguem estas regras.
 
@@ -44,9 +44,15 @@ O [roteiro para conferir em aparelho](leitor-de-tela.md) tem os percursos e o qu
 
 ## Navegar
 
-- As quatro abas e **Registrar** ficam sempre na barra de baixo. Ajuda e Ajustes ficam no menu.
+- O cabeçalho é o do sistema. No iPhone, o título é grande e encolhe ao rolar. No Android, ele é sempre o pequeno.
+- No alto das quatro abas, à direita, ficam sempre **Ajustes** e **Registrar**, nesta ordem. Registrar fica na ponta, em destaque. A ação que só uma tela tem vem antes: **Filtrar** no Diário e **Compartilhar** na Reunião.
+- Botão do cabeçalho só tem ícone, então precisa de um nome para o leitor de tela. Se algo está ligado, o nome diz: “Filtrar registros, filtro ligado”.
+- A Ajuda fica em Ajustes, e o Plano tem um atalho para ela.
+- Para voltar, use o botão e o gesto do sistema. Só um formulário tem **Fechar**.
+- Ajustes e Ajuda abrem dentro da aba, com a barra à vista. O que tem texto a guardar abre por cima das abas.
 - A aba atual tem cor, traço e estado “selecionada” para o leitor de tela. O título da tela repete o nome.
-- Com letra grande, a barra perde os ícones e quebra em linhas, para não partir as palavras.
+- **Registrar** também continua na barra de baixo até a chegada das abas nativas ([#85](https://github.com/alvyntech/pitoku/issues/85)).
+- Com letra grande, a barra perde os ícones e Registrar, e quebra em linhas, para não partir as palavras.
 - Voltar com texto ou outro campo preenchido e não guardado pergunta antes: **Continuar escrevendo** ou **Sair sem guardar**. Sem nada preenchido, não pergunta.
 
 ## Registrar
@@ -64,7 +70,7 @@ O [roteiro para conferir em aparelho](leitor-de-tela.md) tem os percursos e o qu
 
 - Nada sai do aparelho antes de a família ver a folha que a escola vai receber.
 - Mudar ou esconder um item vale só para o resumo. A tela diz que o diário continua como está.
-- Antes de compartilhar, diga que o PDF não tem senha e peça para reler o texto.
+- Antes de compartilhar, diga que o PDF não tem senha e peça para reler o texto. Isso vale também para o botão do alto da tela.
 - Quando algo fica fora da folha, diga quantos itens e mostre como ver todos.
 
 ## Tom

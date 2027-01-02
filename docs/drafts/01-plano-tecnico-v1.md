@@ -59,20 +59,20 @@ Segue a variante A do protótipo, com os seis tipos à vista. **Decided**
 
 ### Os seis tipos em 390 × 844
 
-O teste de [`TodayScreen`](../../src/features/today/TodayScreen.test.tsx) monta a tela com a barra de abas e calcula o layout com o Yoga. A letra é maior no iPhone, então cada sistema tem a sua conta. O iPhone tem margens de 47 em cima e 34 embaixo. O Android, com três botões, tem 24 e 48. O apelido é o mais longo que o campo aceita.
+O teste de [`TodayScreen`](../../src/features/today/TodayScreen.test.tsx) monta a tela com a barra de abas e calcula o layout com o Yoga. O cabeçalho é do sistema, e o teste usa uma altura estimada: 106 no iPhone, com o título grande, e 56 no Android. A letra é maior no iPhone, então cada sistema tem a sua conta. O iPhone tem margens de 47 em cima e 34 embaixo. O Android, com três botões, tem 24 e 48. O apelido é o mais longo que o campo aceita.
 
 | Trecho | Vai até, no iPhone | Vai até, no Android |
 |---|---|---|
-| Margem do sistema e barra com o menu | 103 | 80 |
-| Título, data e pergunta com o desenho | 333 | 311 |
-| Primeira linha de botões | 441 | 417 |
-| Segunda linha de botões | 541 | 514 |
+| Margem do sistema e cabeçalho com o título | 153 | 80 |
+| Data e pergunta com o desenho | 333 | 261 |
+| Primeira linha de botões | 441 | 367 |
+| Segunda linha de botões | 541 | 464 |
 | Fim da área que rola, com o aviso de Desfazer | 640 | 627 |
 | Fim da área que rola, sem o aviso | 724 | 715 |
 
 Com a data de hoje, os seis tipos cabem nos dois, com ou sem o aviso, e também em um iPhone com 59 em cima. Com outra data, a tela ganha “Voltar para hoje”, e os botões descem:
 
-- **No Android**, continuam cabendo. Vão até 578, e a área que rola vai até 603.
+- **No Android**, continuam cabendo. Vão até 528, e a área que rola vai até 603.
 - **No iPhone**, com uma data do mesmo ano, vão até 605, e a área que rola, até 614. Com 59 em cima, vão até 617, e faltam 3 depois de Desfazer.
 - **No iPhone, com uma data de outro ano**, a data ocupa duas linhas, e os botões vão até 627, ou 639 com 59 em cima. O fim da segunda linha fica fora da vista até a pessoa rolar a tela ou fechar o aviso. Aceitamos isso porque dura só enquanto o aviso está aberto. Os desenhos dos seis tipos continuam à vista, e o aviso não cobre nenhum botão. A semana no alto de Hoje ([#87](https://github.com/alvyntech/pitoku/issues/87)) vai trocar essa parte da tela, e a conta será refeita.
 

@@ -42,8 +42,8 @@ flowchart LR
     E -->|Editar| F["Editar registro"]
     F -->|guardado, com a versão anterior| E
     P -->|Revisar apoios| S["Apoios da semana"]
-    Abas -->|menu| A["Ajuda"]
-    Abas -->|menu| J["Ajustes"]
+    Abas -->|alto da tela| J["Ajustes"]
+    J & P --> A["Ajuda"]
     J --> G["Guardar uma cópia"]
     J --> C["Trazer uma cópia"]
     C -->|diário trocado| H
