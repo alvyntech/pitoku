@@ -6,7 +6,7 @@ import { AppText } from './AppText'
 import { SPACE } from './tokens'
 import { useIosAnnouncement } from './useIosAnnouncement'
 
-/** Um erro por escrito, com ícone. Os dois leitores de tela o leem quando surge ou muda. */
+/** An error in words, with an icon. Both screen readers read it when it appears or changes. */
 export function ErrorMessage({ text }: { text: string }) {
   useIosAnnouncement(text)
 

@@ -11,12 +11,12 @@ import type { AdjustedItem, AdjustedSummary } from '@/domain/summary-adjustments
 import type { PageSection } from '@/domain/summary-page'
 import { useTexts } from '@/features/region/RegionProvider'
 
-/** Um período longo pode ter centenas de itens. */
+/** A long period can have hundreds of items. */
 const PAGE_SIZE = 10
 
 type Props = {
   section: AdjustedSummary['sections'][number]
-  /** A mesma seção na folha. Não existe quando todos os itens foram escondidos. */
+  /** The same section on the page. Missing when all the items were hidden. */
   pageSection: PageSection | undefined
   onEdit: (item: AdjustedItem) => void
   onHide: (id: string) => void

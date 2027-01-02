@@ -1,6 +1,9 @@
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
-/** O nome do que foi filtrado muda o texto a cada filtro, e o leitor de tela só anuncia o que mudou. */
+/**
+ * The name of what was filtered changes the text on each filter, and the screen reader announces only what
+ * changed.
+ */
 const withFilters = (type: string | null, waiting: boolean, result: string) => {
   const filters = type && waiting ? `${type}, aguardando resposta` : (type ?? 'Aguardando resposta')
   return `${filters}: ${result}`
@@ -66,7 +69,7 @@ export const diary = () => ({
     showVersions: (n: number) =>
       n === 1 ? 'Ver a versão anterior' : `Ver as ${n} versões anteriores`,
     hideVersions: 'Esconder versões anteriores',
-    /** O dia e a hora da edição que mudou esta versão. */
+    /** The day and time of the edit that changed this version. */
     until: (when: string) => `Como estava até ${when}`,
   },
 })

@@ -5,7 +5,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 const hours = (n: number) => `${String(n).replace('.', ',')} h`
 const fullDate = (date: IsoDate) => date.split('-').reverse().join('/')
 
-/** O que está escrito no documento que a família leva à escola. */
+/** What is written in the document the family takes to the school. */
 export const summary = ({ planLabel }: Terms) => ({
   title: `Reunião escolar · ${planLabel}`,
   period: (start: IsoDate, end: IsoDate) => `${fullDate(start)} a ${fullDate(end)}`,
@@ -25,13 +25,13 @@ export const summary = ({ planLabel }: Terms) => ({
     supports: { title: 'Apoios nas semanas do período', empty: 'Nenhum apoio no plano.' },
     goals: { title: 'Metas e perguntas', empty: 'Nenhuma meta no plano.' },
   },
-  /** Quando a família escondeu todos os exemplos: dizer que não há registros seria falso. */
+  /** For when the family hid every example: saying that there are no entries would be false. */
   noExamples: 'Nenhum exemplo incluído neste resumo.',
   fullDays: (n: number) => count(n, 'dia completo', 'dias completos'),
   shortDays: (n: number) => count(n, 'dia encurtado', 'dias encurtados'),
   stayHomeRequests: (n: number) =>
     count(n, 'pedido para ficar em casa', 'pedidos para ficar em casa'),
-  /** A soma. “Informadas” porque nem todo dia encurtado tem as horas. */
+  /** The total. “Informadas” because not every short day has the hours. */
   reportedHours: (n: number) => `${hours(n)} informadas fora da escola`,
   hoursOut: (n: number) => `${hours(n)} fora da escola`,
   repliedOn: (day: string) => `Respondida em ${day}`,

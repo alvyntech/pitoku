@@ -5,7 +5,7 @@ import { PAGE, type SummaryPage } from '@/domain/summary-page'
 import { pageHtml } from './pageHtml'
 import { erasePdfs, sharePdf } from './pdf'
 
-/** Um disco de mentira, com só o que este arquivo usa do expo-file-system. */
+/** A fake disk, with only what this file uses from expo-file-system. */
 const disk = vi.hoisted(() => ({ files: new Set<string>(), locked: false }))
 const printToFileAsync = vi.hoisted(() => vi.fn())
 const shareAsync = vi.hoisted(() => vi.fn())
@@ -29,7 +29,7 @@ vi.mock('expo-file-system', () => {
       return [...disk.files].some((uri) => uri.startsWith(this.uri))
     }
     delete() {
-      if (disk.locked) throw new Error('não apagou')
+      if (disk.locked) throw new Error('not erased')
       for (const uri of disk.files) if (uri.startsWith(this.uri)) disk.files.delete(uri)
     }
   }
@@ -113,8 +113,8 @@ it.each(['ios', 'android'] as const)(
   'on %s, if sharing fails, the file is removed at once',
   async (os) => {
     Platform.OS = os
-    shareAsync.mockRejectedValue(new Error('sem app'))
-    await expect(share()).rejects.toThrow('sem app')
+    shareAsync.mockRejectedValue(new Error('no app'))
+    await expect(share()).rejects.toThrow('no app')
     expect(saved()).toEqual([])
   },
 )
@@ -122,9 +122,9 @@ it.each(['ios', 'android'] as const)(
 it('if generating fails midway, what was already written is removed too', async () => {
   printToFileAsync.mockImplementation(async () => {
     disk.files.add('cache/Print/pela-metade.pdf')
-    throw new Error('sem espaço')
+    throw new Error('no space')
   })
-  await expect(share()).rejects.toThrow('sem espaço')
+  await expect(share()).rejects.toThrow('no space')
   expect(shareAsync).not.toHaveBeenCalled()
   expect(saved()).toEqual([])
 })

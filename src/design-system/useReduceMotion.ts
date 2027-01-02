@@ -1,12 +1,12 @@
 import { createContext, use, useEffect, useState } from 'react'
 import { AccessibilityInfo } from 'react-native'
 
-/** `true` quando a pessoa pediu menos movimento só no Pitoku. */
+/** `true` when the person asked for less motion only in Pitoku. */
 export const ReducedMotionContext = createContext(false)
 
 /**
- * Vale o pedido do sistema ou o do app, o que vier. Começa em `true`: até o sistema responder, nada se
- * move.
+ * Follows the request of the system or of the app, either one. Starts as `true`: until the system answers,
+ * nothing moves.
  */
 export function useReduceMotion() {
   const reducedMotion = use(ReducedMotionContext)

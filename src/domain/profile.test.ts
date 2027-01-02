@@ -14,5 +14,5 @@ it.each([
   ['grade', { grade: 1.5 }],
   ['region', { region: '' }],
 ])('rejects %s in %j', (field, change) => {
-  expect(() => prepareProfile({ ...leo, ...change })).toThrow(`Dados inválidos: ${field}`)
+  expect(() => prepareProfile({ ...leo, ...change })).toThrow(`Invalid data: ${field}`)
 })

@@ -5,7 +5,7 @@ import { EntryButtons } from './EntryButtons'
 
 type Props = { question: string; onSelect: (type: EntryType) => void }
 
-/** Os seis tipos no lugar do formulário, com a explicação de cada um para o leitor de tela. */
+/** The six types in place of the form, with the explanation of each one for the screen reader. */
 export function TypePicker({ question, onSelect }: Props) {
   const { entry: texts } = useTexts()
 

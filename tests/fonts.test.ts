@@ -19,7 +19,7 @@ const { ios, android } = expo.plugins.find(
   (plugin): plugin is [string, Fonts] => plugin[0] === 'expo-font',
 )![1]
 
-/** Lê do arquivo a família e o peso, que é como o iOS encontra a fonte. */
+/** Reads the family and the weight from the file, which is how iOS finds the font. */
 function identity(file: string) {
   const data = readFileSync(root + file)
   const table = (name: string) => {

@@ -12,7 +12,7 @@ import { PlanScreen } from '@/features/plan/PlanScreen'
 import { fakeSystem } from './helpers/react-native'
 import { find, render, textOf, press, findAll } from './helpers/render'
 
-// A tela sobre um SQLite de verdade. Só a abertura cifrada e a navegação são de mentira.
+// The screen on a real SQLite. Only the encrypted opening and the navigation are fake.
 const device = vi.hoisted(() => ({ database: undefined as unknown }))
 let lastId = 0
 vi.mock('expo-crypto', () => ({ randomUUID: () => `id-${++lastId}` }))
@@ -41,7 +41,7 @@ beforeEach(async () => {
   fakeSystem.announcements = []
 })
 
-// O banco de teste responde em outra volta do laço de eventos.
+// The test database answers in a later turn of the event loop.
 const wait = () => act(async () => new Promise<void>((resolve) => setTimeout(resolve, 20)))
 
 async function open() {
@@ -81,7 +81,7 @@ const savedGoals = () =>
   connection.getAllAsync('SELECT text, criterion, archived FROM goal ORDER BY rowid', [])
 const failOn = (moment: string) =>
   connection.execAsync(
-    `CREATE TRIGGER failure BEFORE ${moment} ON goal BEGIN SELECT RAISE(ABORT, 'disco cheio'); END`,
+    `CREATE TRIGGER failure BEFORE ${moment} ON goal BEGIN SELECT RAISE(ABORT, 'disk full'); END`,
   )
 
 it('every active goal without a criterion shows the question, and the fourth goal is not blocked', async () => {

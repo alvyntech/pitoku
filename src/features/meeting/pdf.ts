@@ -6,31 +6,33 @@ import { Platform } from 'react-native'
 import { PAGE, type SummaryPage } from '@/domain/summary-page'
 import { pageHtml } from './pageHtml'
 
-/** O `expo-print` sempre escreve nesta pasta temporária, e só ele a usa. */
+/** `expo-print` always writes to this temporary folder, and nothing else uses it. */
 const folder = () => new Directory(Paths.cache, 'Print')
 
 /**
- * No Android, a folha de compartilhamento devolve o controle quando a pessoa volta ao Pitoku, e o outro
- * app ainda pode estar lendo o arquivo. O sistema também não conta se ela desistiu.
+ * On Android, the share sheet returns control when the person comes back to Pitoku, and the other
+ * app may still be reading the file. The system also does not say whether the person gave up.
  */
 const ANDROID_DELAY = 60_000
 
 let cleanup: ReturnType<typeof setTimeout> | undefined
 
 /**
- * Tira os PDFs que o app gerou. Roda depois de cada um, antes do próximo e quando o app abre, porque ele
- * pode ter sido fechado antes do prazo. Se falhar, a próxima vez tenta de novo.
+ * Removes the PDFs that the app generated. Runs after each one, before the next one and when the
+ * app opens, because it may have been closed before the time limit. If it fails, the next run tries
+ * again.
  */
 export function erasePdfs(): void {
   clearTimeout(cleanup)
   try {
     if (folder().exists) folder().delete()
   } catch {
-    // O PDF já foi entregue ou nem saiu. Um erro aqui não muda o que a pessoa precisa saber.
+    // The PDF was already handed over or never got out. An error here does not change what the
+    // person needs to know.
   }
 }
 
-/** Gera a folha que está na prévia e abre a folha de compartilhamento. O PDF não fica no app. */
+/** Generates the page in the preview and opens the share sheet. The PDF does not stay in the app. */
 export async function sharePdf(page: SummaryPage, name: string): Promise<void> {
   erasePdfs()
   try {
@@ -38,7 +40,8 @@ export async function sharePdf(page: SummaryPage, name: string): Promise<void> {
       html: pageHtml(page),
       width: PAGE.width,
       height: PAGE.height,
-      // Sem isto, o Android aumentaria a letra do papel junto com a do aparelho.
+      // Without this, Android would enlarge the text on the paper along with the text on the
+      // device.
       textZoom: 100,
     })
     const file = new File(uri)

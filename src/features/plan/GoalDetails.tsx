@@ -7,7 +7,7 @@ import { SPACE } from '@/design-system/tokens'
 import { goalQuestion, type Goal } from '@/domain/plan'
 import { useTexts } from '@/features/region/RegionProvider'
 
-/** O critério da meta, ou a pergunta de quando ele falta. */
+/** The criterion of the goal, or the question for when it is missing. */
 export function GoalDetails({ goal }: { goal: Goal }) {
   const texts = useTexts().plan.goals
   const question = goalQuestion(goal, texts.question)

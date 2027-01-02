@@ -3,7 +3,7 @@ import type { Entry } from './entry'
 
 export type DiaryDay = { date: IsoDate; entries: Entry[] }
 
-/** Junta os registros de cada dia. Mantém a ordem recebida, que já vem do mais recente. */
+/** Groups the entries of each day. Keeps the given order, which already starts with the most recent. */
 export function groupByDay(entries: readonly Entry[]): DiaryDay[] {
   const days: DiaryDay[] = []
   for (const entry of entries) {

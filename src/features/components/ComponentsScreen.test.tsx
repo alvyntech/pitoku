@@ -7,8 +7,9 @@ import { styleOf, render, textOf, press, findAll } from '../../../tests/helpers/
 import { AppearanceProvider } from '@/features/appearance/AppearanceProvider'
 import { ComponentsScreen } from './ComponentsScreen'
 
-// A tela interna tem todos os componentes e estados, então as regras de docs/design/conventions/interface.md
-// são conferidas aqui de uma vez. Componente novo entra na tela e já nasce coberto.
+// The internal screen has every component and state, so the rules in
+// docs/design/conventions/interface.md are checked here all at once. A new component is added to
+// the screen and is covered from the start.
 
 beforeEach(() => {
   fakeSystem.scheme = 'light'
@@ -63,7 +64,7 @@ describe.each(['light', 'dark'] as const)('%s mode', (scheme) => {
     }
     for (const icon of findAll(screen, 'Svg')) {
       const color = icon.props.stroke as string
-      expect(contrast(color, backgroundOf(icon, pressed)), 'ícone').toBeGreaterThanOrEqual(3)
+      expect(contrast(color, backgroundOf(icon, pressed)), 'icon').toBeGreaterThanOrEqual(3)
     }
     for (const field of findAll(screen, 'TextInput')) {
       const { color, backgroundColor, borderColor } = styleOf(field) as Record<string, string>
@@ -96,7 +97,7 @@ describe('large text', () => {
     }
   })
 
-  // Sem isto, o texto em uma linha com ícone empurra o resto para fora da tela.
+  // Without this, text on one line with an icon pushes the rest off the screen.
   it('every text beside another element can wrap', async () => {
     const screen = await openAll()
     for (const text of findAll(screen, 'Text')) {
@@ -107,7 +108,8 @@ describe('large text', () => {
     }
   })
 
-  // Com `alignSelf`, o elemento fica do tamanho do texto e passaria da borda da tela.
+  // With `alignSelf`, the element takes the size of the text and would go past the edge of the
+  // screen.
   it('what adjusts to the text does not go past the available width', async () => {
     const screen = await openAll()
     const adjusted = findAll(screen, 'View').filter(

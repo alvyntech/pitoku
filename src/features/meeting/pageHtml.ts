@@ -5,12 +5,12 @@ const { margin, indent, fontSize } = PAGE
 const USABLE_WIDTH = PAGE.width - 2 * margin
 
 /**
- * O desenho para antes do fim da folha, dentro da margem de baixo, que é branca. Sem essa folga, um
- * arredondamento do motor de impressão bastaria para criar uma segunda página em branco.
+ * The drawing stops before the end of the page, inside the bottom margin, which is blank. Without
+ * this slack, rounding in the print engine would be enough to create a blank second page.
  */
 const SLACK = 10
 
-/** Do meio da linha até a base das letras, para 1 de tamanho. É a medida da Inter. */
+/** From the middle of the line to the baseline of the text, for a size of 1. Measured from Inter. */
 const BASELINE_RATIO = 0.364
 
 const ESCAPES: Record<string, string> = {
@@ -22,8 +22,9 @@ const ESCAPES: Record<string, string> = {
 }
 const escape = (text: string) => text.replace(/[&<>"']/g, (letter) => ESCAPES[letter]!)
 
-// Preto puro, e não o tom da prévia: em uma impressora sem cor, o cinza sai pontilhado. Nada aqui é
-// buscado fora do arquivo, e a política barra scripts e endereços mesmo se um texto escapasse.
+// Pure black, not the tone of the preview: on a printer without color, gray comes out dotted.
+// Nothing here is fetched from outside the file, and the policy blocks scripts and addresses even
+// if some text slipped through.
 const HEAD = `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -43,9 +44,9 @@ svg { display: block; width: 100%; break-inside: avoid; font-family: Inter, Robo
 </style>`
 
 /**
- * A folha de `paginateSummary` para o `expo-print`, com as mesmas linhas da prévia, no mesmo lugar. É um
- * desenho que ocupa a largura do papel: a letra não quebra de novo, e tanto faz quantos pontos cada
- * sistema põe em uma página.
+ * The page from `paginateSummary` for `expo-print`, with the same lines as the preview, in the same
+ * place. It is a drawing that fills the width of the paper: the text does not wrap again, and it
+ * does not matter how many points each system puts on a page.
  */
 export function pageHtml(page: SummaryPage): string {
   const drawing: string[] = []

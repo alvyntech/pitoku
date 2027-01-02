@@ -3,7 +3,7 @@ import { requiredText, textOrNull } from './text'
 
 export type GoalData = {
   text: string
-  /** Como perceber que a meta foi alcançada. Nulo deixa a meta em aberto. */
+  /** How to tell that the goal was reached. Null leaves the goal open. */
   criterion: string | null
 }
 
@@ -16,10 +16,10 @@ export type Support = SupportData & { id: string; profileId: string; archived: b
 export const ANSWERS = ['yes', 'partly', 'no', 'not_sure'] as const
 export type Answer = (typeof ANSWERS)[number]
 
-/** A resposta sobre um apoio em uma semana. Semana sem resposta não tem revisão. */
+/** The answer about a support in one week. A week without an answer has no review. */
 export type WeeklyReview = {
   supportId: string
-  /** A segunda-feira da semana. */
+  /** The Monday of the week. */
   week: IsoDate
   answer: Answer
 }
@@ -36,8 +36,8 @@ export function prepareSupport({ text }: SupportData): SupportData {
 }
 
 /**
- * Os apoios que a revisão da semana de um dia mostra: os ativos e os arquivados que já têm resposta nela.
- * Por isso um apoio arquivado sai das próximas revisões e continua nas que a família respondeu.
+ * The supports that the weekly review of a day shows: the active ones, and the archived ones already answered
+ * in that week. So an archived support leaves the next reviews and stays in those the family answered.
  */
 export function supportsToReview(
   supports: readonly Support[],
@@ -56,8 +56,8 @@ export function isOpenGoal({ criterion }: Pick<Goal, 'criterion'>): boolean {
 }
 
 /**
- * A pergunta que a família leva à escola sobre uma meta em aberto, ou nulo. O texto vem pronto e é o
- * mesmo para toda meta: o app não avalia o que está escrito nela (ADR 0003).
+ * The question the family takes to the school about an open goal, or null. The text is ready-made and the
+ * same for every goal: the app does not judge what is written in it (ADR 0003).
  */
 export function goalQuestion(
   goal: Pick<Goal, 'criterion' | 'archived'>,

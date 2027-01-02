@@ -22,9 +22,9 @@ it('undoes everything when one part fails, and reports the first error', async (
   await expect(
     inTransaction(connection, async () => {
       await save(connection, 'a')
-      throw new Error('falhou no meio')
+      throw new Error('failed halfway')
     }),
-  ).rejects.toThrow('falhou no meio')
+  ).rejects.toThrow('failed halfway')
   expect(await texts(connection)).toEqual([])
 })
 
@@ -34,7 +34,7 @@ it('simultaneous writes do not mix: the one that fails does not take the other w
     inTransaction(connection, async () => {
       await save(connection, 'a')
       await save(connection, 'b')
-      throw new Error('falhou no meio')
+      throw new Error('failed halfway')
     }),
     inTransaction(connection, () => save(connection, 'c')),
   ])

@@ -18,10 +18,13 @@ import { EntryRow } from '@/features/entry/EntryRow'
 import bird from '../../../assets/brand/bird.png'
 import { useToday } from './useToday'
 
-/** Acima disto, o desenho apertaria a pergunta. */
+/** Above this, the drawing would squeeze the question. */
 const TEXT_WITH_IMAGE = 1.3
 
-/** A variante A do protótipo: os seis tipos à vista, depois o que espera resposta e os últimos. */
+/**
+ * Variant A of the prototype: the six types in view, then what is waiting for a reply and the
+ * latest entries.
+ */
 export function TodayScreen() {
   const router = useRouter()
   const { fontScale } = useWindowDimensions()
@@ -101,7 +104,7 @@ export function TodayScreen() {
             {texts.oneTap}
           </AppText>
         </View>
-        {/* Enfeite: o leitor de tela vai da pergunta aos botões. */}
+        {/* Decoration: the screen reader goes from the question to the buttons. */}
         {fontScale <= TEXT_WITH_IMAGE && (
           <View style={styles.crop}>
             <Image
@@ -180,7 +183,7 @@ function EntryList({ title, entries, today, onOpen, children }: ListProps) {
 const styles = StyleSheet.create({
   greeting: { flexDirection: 'row', alignItems: 'center', gap: SPACE.m },
   question: { flex: 1, gap: SPACE.xs },
-  // A cena é larga: aqui aparece só o passarinho, que fica entre 30% e 75% da largura.
+  // The scene is wide: only the bird appears here, between 30% and 75% of the width.
   crop: { width: 124, height: 100, borderRadius: RADIUS.card, overflow: 'hidden' },
   image: { position: 'absolute', left: -76, width: 262, height: 100 },
   footer: { gap: SPACE.s, paddingHorizontal: SPACE.l, paddingVertical: SPACE.s },

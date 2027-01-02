@@ -1,7 +1,7 @@
-// Junta as licenças de tudo o que vai dentro do app, para a tela Licenças. Lê o que o Metro pôs no
-// pacote de iOS e de Android, pelo source map, e o que o Expo liga ao código nativo.
-// Uso: npm run licenses
-// O CI roda com --check, que não grava e falha se a lista estiver velha.
+// Gathers the licenses of everything that ships in the app, for the licenses screen. Reads what Metro
+// put in the iOS and Android bundles, from the source maps, and what Expo links to the native code.
+// Usage: npm run licenses
+// CI runs it with --check, which does not write and fails if the list is out of date.
 import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -11,7 +11,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const DESTINATION = join(ROOT, 'src/features/about/licenses.json')
 const read = (path) => readFileSync(join(ROOT, path), 'utf8')
 
-// Pacotes publicados sem o arquivo da licença. O texto vem do repositório de cada um.
+// Packages published without the license file. The text comes from each repository.
 const WITHOUT_FILE = [
   [/^@react-native\//, 'node_modules/react-native/LICENSE'],
   [/^expo-router$/, 'node_modules/expo/LICENSE'],
@@ -20,7 +20,7 @@ const WITHOUT_FILE = [
   [/^standard-navigation$/, 'scripts/licenses/standard-navigation.txt'],
 ]
 
-// O que vem dentro de um pacote, ou é baixado por ele ao compilar, e tem licença própria.
+// What comes inside a package, or is downloaded by it at build time, and has its own license.
 const CIPHER = 'node_modules/react-native-quick-crypto/deps'
 const BUNDLED_IN_OTHERS = [
   ['BLAKE3', 'Apache-2.0', read(`${CIPHER}/blake3/LICENSE_A2`)],
@@ -30,13 +30,13 @@ const BUNDLED_IN_OTHERS = [
   ['Montserrat', 'OFL-1.1', read('node_modules/@expo-google-fonts/montserrat/LICENSE_FONT')],
   ['ncrypto', 'MIT', read(`${CIPHER}/ncrypto/LICENSE`)],
   ['OpenSSL', 'Apache-2.0', read('scripts/licenses/openssl.txt')],
-  // O simdutf traz um trecho dele.
+  // simdutf includes an excerpt of it.
   [
     'PyTorch',
     'BSD-3-Clause',
     comment(`${CIPHER}/simdutf/include/simdutf/internal/isadetection.h`, 'Adam Paszke'),
   ],
-  // Vai copiado dentro do expo-router, que não traz a licença dele.
+  // Copied inside expo-router, which does not include its license.
   ['React Navigation', 'MIT', read('scripts/licenses/react-navigation.txt')],
   ['simdutf', 'MIT', read(`${CIPHER}/simdutf/LICENSE-MIT`)],
   [
@@ -46,17 +46,17 @@ const BUNDLED_IN_OTHERS = [
   ],
 ]
 
-/** O comentário do código que tem este trecho, sem os asteriscos. */
+/** The code comment that has this excerpt, without the asterisks. */
 function comment(path, excerpt) {
   const code = read(path)
   const middle = code.indexOf(excerpt)
-  if (middle < 0) throw new Error(`${path} não tem mais “${excerpt}”`)
+  if (middle < 0) throw new Error(`${path} no longer has “${excerpt}”`)
   return code
     .slice(code.lastIndexOf('/*', middle) + 2, code.indexOf('*/', middle))
     .replace(/^[ \t]*\*+/gm, '')
 }
 
-/** As linhas cortadas em 80 letras quebrariam no meio na tela do celular. */
+/** Lines wrapped at 80 characters would break midway on a phone screen. */
 function toParagraphs(text) {
   return text
     .replaceAll('\r', '')
@@ -76,14 +76,14 @@ function toParagraphs(text) {
     .join('\n\n')
 }
 
-/** As pastas em node_modules que o Metro pôs no pacote. */
+/** The node_modules folders that Metro put in the bundle. */
 function fromPackage(folder) {
   const maps = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((file) =>
     file.endsWith('.map'),
   )
   for (const platform of ['android', 'ios']) {
     if (!maps.some((map) => map.includes(platform)))
-      throw new Error(`Falta o source map de ${platform} em ${folder}. Use npm run licenses.`)
+      throw new Error(`The ${platform} source map is missing in ${folder}. Use npm run licenses.`)
   }
   return maps.flatMap((map) =>
     JSON.parse(readFileSync(join(folder, map), 'utf8')).sources.flatMap((source) => {
@@ -120,25 +120,25 @@ function licenseOf(path) {
   const text = file ? `${path}/${file}` : WITHOUT_FILE.find(([pattern]) => pattern.test(name))?.[1]
   if (!text || !license)
     throw new Error(
-      `${name} não traz a licença. Ponha o texto em scripts/licenses/ e em WITHOUT_FILE.`,
+      `${name} does not include its license. Add the text to scripts/licenses/ and to WITHOUT_FILE.`,
     )
   return [name, license, read(text)]
 }
 
 const [folder, check] = process.argv.slice(2)
-if (!folder) throw new Error('Diga a pasta do expo export. O npm run licenses já faz isso.')
+if (!folder) throw new Error('Pass the expo export folder. npm run licenses already does that.')
 
 const paths = new Set([
   ...fromPackage(resolve(folder)),
   ...native().map((name) => `node_modules/${name}`),
-  // Só os arquivos das letras vão no app, e o Metro não os vê.
+  // Only the font files ship in the app, and Metro does not see them.
   ...['inter', 'montserrat'].map((font) => `node_modules/@expo-google-fonts/${font}`),
 ])
 const items = new Map()
 const texts = []
 for (const [name, license, original] of [...[...paths].map(licenseOf), ...BUNDLED_IN_OTHERS]) {
   const text = toParagraphs(original)
-  // Duas versões do mesmo pacote só aparecem duas vezes se a licença mudou de uma para a outra.
+  // Two versions of the same package only appear twice if the license changed between them.
   items.set(`${name}\n${text}`, { name, license, text })
 }
 const sorted = [...items.values()].sort((a, b) =>
@@ -152,7 +152,7 @@ const libraries = sorted.map(({ name, license, text }) => {
 const content = `${JSON.stringify({ libraries, texts }, null, 2)}\n`
 if (check !== '--check') writeFileSync(DESTINATION, content)
 else if (readFileSync(DESTINATION, 'utf8') !== content) {
-  console.error('A lista de licenças está velha. Rode npm run licenses e inclua o arquivo.')
+  console.error('The license list is out of date. Run npm run licenses and commit the file.')
   process.exit(1)
 }
-console.log(`Licenças: ${libraries.length} itens, ${texts.length} textos.`)
+console.log(`Licenses: ${libraries.length} items, ${texts.length} texts.`)

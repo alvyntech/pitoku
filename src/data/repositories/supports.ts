@@ -6,7 +6,7 @@ type Row = Omit<Support, 'archived'> & { archived: number }
 
 export function supportRepository(connection: Connection, { newId, now }: Runtime) {
   return {
-    /** Na ordem em que foram criados, com os arquivados. */
+    /** In creation order, including the archived ones. */
     async list(profileId: string): Promise<Support[]> {
       const rows = await connection.getAllAsync<Row>(
         `SELECT id, profile_id AS profileId, text, archived
@@ -36,7 +36,7 @@ export function supportRepository(connection: Connection, { newId, now }: Runtim
       await writeOne(connection, 'UPDATE support SET text = ? WHERE id = ?', [text, id])
     },
 
-    /** `false` devolve o apoio ao plano. As revisões e os registros dele não mudam. */
+    /** `false` returns the support to the plan. Its reviews and entries do not change. */
     archive: (id: string, archived = true): Promise<void> =>
       writeOne(connection, 'UPDATE support SET archived = ? WHERE id = ?', [archived ? 1 : 0, id]),
   }

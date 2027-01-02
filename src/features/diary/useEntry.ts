@@ -15,15 +15,16 @@ type Notice = 'checked' | 'undone' | 'edited' | 'removed' | 'restored'
 const MISSING: Loaded = { entry: null, versions: [], supports: [] }
 
 /**
- * Um registro, as versões anteriores e o que dá para fazer com ele.
+ * An entry, its previous versions and what can be done with it.
  *
- * Apagar tira tudo do banco na hora. O que saiu fica só aqui, na memória, até a pessoa sair da tela
- * ou fechar o aviso. Assim, se o app fechar antes disso, também não resta nada a apagar depois.
+ * Deleting removes everything from the database at once. What was removed stays only here, in
+ * memory, until the person leaves the screen or closes the notice. That way, if the app closes
+ * first, there is also nothing left to delete later.
  */
 export function useEntry(id: string) {
   const { entries, supports } = useRepositories()
   const router = useRouter()
-  // A tela de editar volta para cá com isto quando guardou uma mudança.
+  // The edit screen comes back here with this when it saved a change.
   const { edited } = useLocalSearchParams<{ edited?: string }>()
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [failure, setFailure] = useState<Failure | null>(null)
@@ -35,7 +36,7 @@ export function useEntry(id: string) {
 
   const load = useCallback(async () => {
     const loadId = ++lastLoad.current
-    // Uma leitura mais antiga que termine depois não pode trazer de volta o que já mudou.
+    // An older read that finishes later must not bring back what has already changed.
     const isCurrent = () => loadId === lastLoad.current
     try {
       const entry = await entries.byId(id)
@@ -43,7 +44,7 @@ export function useEntry(id: string) {
         ? {
             entry,
             versions: await entries.versions(id),
-            // Com os arquivados: mesmo assim, foram eles que ajudaram.
+            // Including the archived ones: even so, they were the ones that helped.
             supports: await supports.list(entry.profileId),
           }
         : MISSING
@@ -61,7 +62,8 @@ export function useEntry(id: string) {
     setFailure((current) => (current === 'loadFailed' ? current : null))
   }, [])
 
-  // Ao voltar da edição, o registro mudou. Ao sair, o aviso e o Desfazer perdem o sentido.
+  // When coming back from editing, the entry has changed. When leaving, the notice and Undo lose
+  // their meaning.
   useFocusEffect(
     useCallback(() => {
       void load()
@@ -73,11 +75,11 @@ export function useEntry(id: string) {
     if (!edited) return
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setNotice('edited')
-    // Sem isto, refazer a tela mais tarde confirmaria de novo.
+    // Without this, recreating the screen later would confirm again.
     router.setParams({ edited: undefined })
   }, [edited, router])
 
-  // Quem volta ao app no dia seguinte marca a resposta com o dia certo.
+  // Anyone who comes back to the app the next day marks the reply with the right day.
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') setToday(dateOf(new Date()))
@@ -85,14 +87,14 @@ export function useEntry(id: string) {
     return () => subscription.remove()
   }, [])
 
-  /** O registro saiu do banco. Nenhuma leitura pode dizer o contrário, nem a que está no meio. */
+  /** The entry is gone from the database. No read can say otherwise, not even one in progress. */
   function clearScreen() {
     lastLoad.current++
     setLoaded(MISSING)
     setFailure(null)
   }
 
-  /** Uma escrita por vez: dois toques seguidos não criam duas versões. */
+  /** One write at a time: two quick presses do not create two versions. */
   async function write(
     action: () => Promise<unknown>,
     done: Notice,
@@ -137,7 +139,7 @@ export function useEntry(id: string) {
           if (!removed) return
           await entries.restore(removed)
           setRemoved(null)
-          // Até a leitura terminar, a tela não sabe o que há no banco.
+          // Until the read finishes, the screen does not know what is in the database.
           setLoaded(null)
         },
         'restored',

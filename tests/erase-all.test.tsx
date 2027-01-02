@@ -10,25 +10,26 @@ import { createRepositories } from '@/data/repositories'
 import type { fakeSystem as FakeSystem } from './helpers/react-native'
 import { find, render, textOf, press, findAll } from './helpers/render'
 
-// O app inteiro, com a abertura e o apagamento de verdade, sobre um cofre e um disco de mentira. O que
-// está neles sobrevive quando o app reabre. O SQLite é o do Node, sem cifra: aqui importa o que sobra.
+// The whole app, with the real opening and erasing, on a fake secure store and a fake disk. What is in
+// them survives when the app reopens. SQLite is the one in Node, unencrypted: what matters here is what is
+// left behind.
 const device = vi.hoisted(() => ({
   Screens: (): React.ReactNode => null,
   secureStore: new Map<string, string>(),
-  /** Cada arquivo pelo caminho. O banco guarda a chave e os dados. */
+  /** Each file by its path. The database file holds the key and the data. */
   disk: new Map<string, unknown>(),
   openConnections: 0,
-  /** Caminhos que não deixam apagar, como em um erro do sistema. */
+  /** Paths that refuse to be deleted, as in a system error. */
   locked: new Set<string>(),
   secureStoreFails: false,
   diskFull: false,
-  /** Lê e apaga, mas não guarda uma chave nova. */
+  /** Reads and deletes, but does not save a new key. */
   secureStoreCannotSave: false,
   secureStoreCannotRead: false,
   databaseWontOpen: false,
-  /** O cofre só responde depois disto. */
+  /** The secure store only answers after this. */
   secureStoreWait: Promise.resolve(),
-  /** O arquivo do banco começa como um SQLite sem cifra. */
+  /** The database file starts as an unencrypted SQLite. */
   unencrypted: false,
 }))
 const pickFile = vi.hoisted(() => vi.fn<() => Promise<Uint8Array | null>>())
@@ -220,7 +221,7 @@ async function waitForText(app: TestInstance, text: string) {
   expect(textOf(app)).toContain(text)
 }
 
-/** Abre o app do zero, sem nada na memória, sobre o que estiver no aparelho. */
+/** Opens the app from scratch, with nothing in memory, on whatever is on the device. */
 async function openApp(expected: string) {
   vi.resetModules()
   device.openConnections = 0
@@ -246,7 +247,7 @@ async function startDiary(app: TestInstance, nickname: string) {
 async function appWithDiary() {
   const app = await openApp('Abrir diário')
   await startDiary(app, 'Léo')
-  // O que o uso deixa pelo caminho: a cópia compartilhada, o PDF da reunião e o arquivo escolhido.
+  // What use leaves behind: the shared backup, the meeting PDF and the picked file.
   for (const path of [
     `${CACHE}/copias/pitoku-2026-03-10.pitoku`,
     `${CACHE}/Print/resumo.pdf`,
@@ -268,7 +269,7 @@ const paths = () => [...device.disk.keys()].sort()
 const key = () => device.secureStore.get('pitoku.database-key')
 const saved = () => ({ paths: paths(), key: key() })
 
-/** Só o banco novo, com uma chave que não é a de antes, e sem nenhum perfil. */
+/** Only the new database, with a key that is not the old one, and without any profile. */
 async function expectEmptyDevice(oldKey: string | undefined) {
   expect(oldKey).toBeDefined()
   expect(paths()).toEqual([DATABASE])
@@ -305,7 +306,7 @@ it('in Settings, the press only opens the screen', async () => {
   await waitForText(settings, 'Ver como apagar tudo')
   await press(settings, 'Pressable', 'Ver como apagar tudo')
   expect(router.navigate).toHaveBeenLastCalledWith('/erase-all')
-  // Abrir o app de novo já tira o PDF que tinha sobrado, e só ele.
+  // Opening the app again already removes the PDF left behind, and nothing else.
   const withoutPdf = before.paths.filter((path) => !path.endsWith('.pdf'))
   expect(saved()).toEqual({ ...before, paths: withoutPdf })
 })
@@ -393,7 +394,7 @@ it('if the app closes midway, finishes before it opens the next diary', async ()
   device.locked.add(DATABASE)
   await confirm(app)
   await waitForText(app, 'Falta terminar de apagar')
-  // A chave já saiu, e o arquivo ficou. Sem a marca, o app diria que o diário está sem a chave.
+  // The key is gone, and the file stayed. Without the marker, the app would say the diary has no key.
   expect(key()).toBeUndefined()
 
   device.locked.clear()
@@ -404,7 +405,7 @@ it('if the app closes midway, finishes before it opens the next diary', async ()
 describe('if everything was erased and the new diary does not open', () => {
   const ALREADY_ERASED = 'Tudo foi apagado, como você pediu.'
 
-  /** Continua dizendo o mesmo ao tentar de novo, e o diário novo começa quando der. */
+  /** Keeps saying the same on retry, and the new diary starts when it can. */
   async function expectLaterStart(app: TestInstance, oldKey: string | undefined) {
     expect(textOf(app)).not.toContain('não apagou nada')
     await press(app, 'Pressable', 'Tentar de novo')
@@ -496,7 +497,7 @@ describe('when the diary does not open', () => {
     return openApp(title)
   }
 
-  /** Até a conferência, com tudo certo. Falta a primeira confirmação. */
+  /** Up to the check, with everything right. The first confirmation is still missing. */
   async function checkBackup(app: TestInstance, password = PASSWORD) {
     pickFile.mockResolvedValue(await biaBackup())
     await press(app, 'Pressable', 'Trazer uma cópia')
@@ -510,7 +511,7 @@ describe('when the diary does not open', () => {
     await press(app, 'Pressable', 'Abrir a cópia')
   }
 
-  /** O arquivo sem cifra continua legível até ser apagado. O que nasce depois já sai cifrado. */
+  /** The unencrypted file stays readable until it is deleted. What is created later is encrypted. */
   function encryptNewFile() {
     const remove = device.disk.delete.bind(device.disk)
     vi.spyOn(device.disk, 'delete').mockImplementation((path) => {
@@ -519,7 +520,7 @@ describe('when the diary does not open', () => {
     })
   }
 
-  /** O segundo toque, na pergunta do sistema. */
+  /** The second press, in the system alert. */
   const answerAlert = async (label: string) => {
     const { buttons: options } = fakeSystem.alerts.at(-1)!
     await act(async () => options.find(({ text }) => text === label)!.onPress!())
@@ -715,7 +716,7 @@ describe('when the diary does not open', () => {
       confirmReplace()
     })
     await waitForText(app, 'O diário de Bia')
-    // Sem a trava, o segundo pedido ainda diria que tudo foi apagado.
+    // Without the lock, the second request would also say that everything was erased.
     expect(fakeSystem.alerts.map(({ title }) => title)).toEqual([
       'Trocar o diário?',
       'Diário restaurado',
@@ -842,7 +843,7 @@ describe('when the diary does not open', () => {
       await checkBackup(app)
       await waitForText(app, 'Diário de Bia')
       await press(app, 'Pressable', 'Trocar pelo diário da cópia')
-      // O disco enche na hora de gravar o perfil da cópia no diário novo.
+      // The disk fills up just when the profile from the backup is written to the new diary.
       const save = device.disk.set.bind(device.disk)
       vi.spyOn(device.disk, 'set').mockImplementation((path, value) => {
         const newFile = value as FakeFile

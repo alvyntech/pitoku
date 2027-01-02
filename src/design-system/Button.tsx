@@ -24,7 +24,7 @@ const VARIANTS = {
   },
 } satisfies Record<string, Appearance>
 
-// Em vez de esmaecer o botão todo, que deixaria o texto difícil de ler.
+// Instead of fading the whole button, which would make the text hard to read.
 const DISABLED: Appearance = {
   background: 'subtle',
   pressedBackground: 'subtle',
@@ -33,15 +33,15 @@ const DISABLED: Appearance = {
 
 type Props = {
   label: string
-  /** O nome para o leitor de tela, quando o `label` se repete na tela. Comece pelo próprio `label`. */
+  /** The name for the screen reader, when the `label` is repeated on the screen. Start with the `label`. */
   a11yLabel?: string
   onPress: () => void
   variant?: keyof typeof VARIANTS
   icon?: LucideIcon
   disabled?: boolean
-  /** Esperando algo terminar. Também não responde ao toque; diga o que acontece no `label`. */
+  /** Waiting for something to finish. It does not respond to touch either; say what is happening in the `label`. */
   busy?: boolean
-  /** O que acontece ao tocar, quando o rótulo não basta para quem usa leitor de tela. */
+  /** What happens on tap, when the label is not enough for people who use a screen reader. */
   hint?: string
 }
 
@@ -68,7 +68,7 @@ export function Button({
       accessibilityHint={hint}
       accessibilityState={{
         disabled: idle,
-        // No iPhone, o React Native diria “busy”, em inglês. Lá, o `label` já conta o que acontece.
+        // On iPhone, React Native would say “busy”, in English. There, the `label` already tells what is happening.
         busy: Platform.OS === 'ios' ? undefined : busy,
       }}
       disabled={idle}
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   button: {
     minHeight: MIN_TOUCH_SIZE,
     minWidth: MIN_TOUCH_SIZE,
-    // Em uma linha que quebra, com letra grande, o botão passaria da borda da tela.
+    // In a row that wraps, with large text, the button would go past the edge of the screen.
     maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',

@@ -2,32 +2,32 @@ import { wrapLines } from './lines'
 import type { SummaryItem, Summary, SummarySection, SummarySectionId } from './summary'
 
 /**
- * As medidas da folha A4, em pontos. A prévia e o PDF usam estes valores e não quebram as linhas de
- * novo: é o que garante uma página só, com o mesmo conteúdo nos dois.
+ * The measures of the A4 sheet, in points. The preview and the PDF use these values and do not break the
+ * lines again: this is what guarantees a single page, with the same content in both.
  */
 export const PAGE = {
   width: 595,
   height: 842,
   margin: 40,
-  /** O título, até duas linhas de subtítulo e o respiro até a primeira seção. */
+  /** The title, up to two lines of subtitle and the space before the first section. */
   header: 72,
-  /** A altura da linha do título da folha e a do título de cada seção. */
+  /** The height of the title line of the sheet and of the title line of each section. */
   titleLine: 28,
   sectionLine: 18,
   sectionTitle: 24,
   line: 15,
   sectionGap: 12,
-  /** O espaço do marcador antes de cada item. */
+  /** The space for the bullet before each item. */
   indent: 12,
-  /** O respiro, a linha do aviso e a da assinatura. */
+  /** The space above, the notice line and the signature line. */
   footer: 40,
   fontSize: { title: 20, subtitle: 11, section: 13, body: 11, footer: 9.5 },
 } as const
 
-/** Vem antes da primeira linha de cada item. */
+/** Comes before the first line of each item. */
 export const BULLET = '•'
 
-/** Quando não cabe tudo, um texto começa com até 3 linhas. Os outros limites só servem a muitas metas em aberto. */
+/** When not everything fits, a text starts with up to 3 lines. The other limits are only for many open goals. */
 const LINE_LIMITS = [3, 2, 1]
 
 const CONTENT_WIDTH = PAGE.width - 2 * PAGE.margin
@@ -37,7 +37,7 @@ export type PageItem = {
   id: string
   lines: string[]
   question: string[]
-  /** O texto foi cortado, e a última linha termina em reticências. */
+  /** The text was cut, and the last line ends with an ellipsis. */
   truncated: boolean
 }
 
@@ -45,11 +45,11 @@ export type PageSection = {
   id: SummarySectionId
   title: string
   items: PageItem[]
-  /** Só tem linhas quando a seção não tem itens. */
+  /** Has lines only when the section has no items. */
   empty: string[]
-  /** Quantos itens desta seção ficaram fora da página. */
+  /** How many items of this section were left off the page. */
   omitted: number
-  /** O texto que diz isso no fim da seção. */
+  /** The text that says so at the end of the section. */
   more: string | null
 }
 
@@ -57,11 +57,11 @@ export type SummaryPage = {
   title: string
   subtitle: string[]
   sections: PageSection[]
-  /** Quantos itens ficaram fora, somando as seções. */
+  /** How many items were left off, across all sections. */
   omitted: number
-  /** Quantos itens aparecem só em parte. */
+  /** How many items are shown only in part. */
   truncated: number
-  /** Nulo quando a página traz o resumo inteiro. */
+  /** Null when the page has the whole summary. */
   notice: string | null
   signature: string
 }
@@ -88,11 +88,11 @@ type SectionFit = {
   section: SummarySection
   empty: string[]
   items: PageItem[]
-  /** O próximo item não coube. Nenhum outro da seção entra, para não pular itens no meio. */
+  /** The next item did not fit. No other item of the section goes in, so that none is skipped in the middle. */
   full: boolean
 }
 
-/** A linha que diz quantos ficaram fora também ocupa espaço. */
+/** The line that says how many were left off also takes up space. */
 const sectionLines = ({ section, empty, items }: SectionFit) =>
   empty.length + sum(items.map(itemLines)) + (items.length < section.items.length ? 1 : 0)
 
@@ -104,13 +104,13 @@ const emptyFits = (sections: readonly SummarySection[]): SectionFit[] =>
     full: false,
   }))
 
-/** Tudo, sem cortar nenhum texto. Nulo se não couber. */
+/** Everything, without cutting any text. Null if it does not fit. */
 function fitWhole(sections: readonly SummarySection[], space: number): SectionFit[] | null {
   const choices = emptyFits(sections)
   let lines = sum(choices.map(({ empty }) => empty.length))
   for (const choice of choices)
     for (const item of choice.section.items) {
-      // Para na primeira linha a mais, sem quebrar centenas de textos longos à toa.
+      // Stops at the first extra line, without breaking hundreds of long texts for nothing.
       const ready = fitItem(item, space + 1)
       lines += itemLines(ready)
       if (lines > space) return null
@@ -120,9 +120,9 @@ function fitWhole(sections: readonly SummarySection[], space: number): SectionFi
 }
 
 /**
- * Escolhe o que entra. Cada seção mantém a ordem e mostra ao menos quantos itens tem. Primeiro entram um
- * exemplo do que funcionou, a contagem dos dias e as metas em aberto. Depois, um item de cada seção por
- * vez, até a página encher.
+ * Chooses what goes in. Each section keeps its order and shows at least how many items it has. First go one
+ * example of what worked, the count of days and the open goals. Then one item from each section at a time,
+ * until the page is full.
  */
 function fitWithLimit(
   sections: readonly SummarySection[],
@@ -160,7 +160,7 @@ function fitWithLimit(
 const missesPriority = ({ section, items }: SectionFit) =>
   section.items.slice(items.length).some(({ priority }) => priority)
 
-/** Devolve as linhas que sobraram aos textos cortados, uma por vez para cada, na ordem da página. */
+/** Gives the spare lines to the texts that were cut, one at a time for each, in page order. */
 function fillSpareLines(choices: readonly SectionFit[], space: number): void {
   let spare = space - sum(choices.map(sectionLines))
   let grew = true
@@ -189,8 +189,8 @@ function fitSections(sections: readonly SummarySection[], space: number): Sectio
 }
 
 /**
- * A página que a prévia mostra e o PDF imprime. O mesmo resumo dá sempre a mesma página, em qualquer
- * aparelho, porque a conta não mede a letra na tela.
+ * The page that the preview shows and the PDF prints. The same summary always gives the same page, on any
+ * device, because the math does not measure the letters on the screen.
  */
 export function paginateSummary(summary: Summary, texts: PageTexts): SummaryPage {
   const height = PAGE.height - 2 * PAGE.margin - PAGE.header - PAGE.footer
@@ -219,7 +219,7 @@ export function paginateSummary(summary: Summary, texts: PageTexts): SummaryPage
   }
 }
 
-/** Quanto da folha a página ocupa, com as margens. Nunca passa de `PAGE.altura`. */
+/** How much of the sheet the page takes up, with the margins. Never more than `PAGE.height`. */
 export function pageHeight({ sections }: SummaryPage): number {
   const lines = sum(
     sections.map(

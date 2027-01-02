@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Publica site/ em pitoku.alvyntech.com. Exige `gcloud auth login`. Uso: bash scripts/publish-site.sh
-# O servidor é configurado em deploy/, no repositório alvyntech/site.
+# Publishes site/ to pitoku.alvyntech.com. Needs `gcloud auth login`. Usage: bash scripts/publish-site.sh
+# The server is configured in deploy/, in the alvyntech/site repository.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 if [ -n "$(git status --porcelain -- site)" ]; then
-  echo "Há mudanças em site/ sem commit. Faça o commit antes de publicar." >&2
+  echo "There are uncommitted changes in site/. Commit them before publishing." >&2
   exit 1
 fi
 
 node scripts/check-site.mjs
 SHA=$(git rev-parse HEAD)
-# As instruções são para quem mexe no código, não para quem visita.
+# The instructions are for people who work on the code, not for visitors.
 tar -cz -C site --exclude=./README.md . |
   gcloud --project "${GCP_PROJECT:-dermagenix}" --quiet compute ssh alvyntech-web \
     --zone southamerica-east1-a --tunnel-through-iap \
@@ -19,10 +19,10 @@ tar -cz -C site --exclude=./README.md . |
 
 for page in "" privacidade/; do
   response=$(curl -fsS -i "https://pitoku.alvyntech.com/$page")
-  grep -qi "^content-security-policy: default-src 'none'" <<<"$response" || { echo "/$page está sem a CSP." >&2; exit 1; }
+  grep -qi "^content-security-policy: default-src 'none'" <<<"$response" || { echo "/$page is missing the CSP." >&2; exit 1; }
   if grep -qiE '<script|^set-cookie:' <<<"$response"; then
-    echo "/$page tem script ou cookie, e o site diz que não." >&2
+    echo "/$page has a script or a cookie, and the site says it has none." >&2
     exit 1
   fi
 done
-echo "Publicado: $SHA"
+echo "Published: $SHA"

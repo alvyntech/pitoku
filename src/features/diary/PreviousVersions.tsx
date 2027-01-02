@@ -13,12 +13,12 @@ import { EntryFacts } from './EntryFacts'
 
 type Props = {
   versions: EntryVersion[]
-  /** O texto do apoio, pelo id. */
+  /** The text of the support, by id. */
   supportOf: (id: string | null) => string | null
   today: IsoDate
 }
 
-/** Como o registro estava antes de cada edição, da mais recente para a mais antiga. */
+/** How the entry was before each edit, from the newest to the oldest. */
 export function PreviousVersions({ versions, supportOf, today }: Props) {
   const { diary, entry, dates } = useTexts()
   const texts = diary.entry

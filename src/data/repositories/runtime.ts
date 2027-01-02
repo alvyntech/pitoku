@@ -1,22 +1,22 @@
 import { inTransaction, type Connection, type SqlValue } from '../database/connection'
 
-/** De onde vêm os ids e a hora. Entra por parâmetro para os testes terem valores fixos. */
+/** Where ids and the time come from. Passed as a parameter so that tests have fixed values. */
 export interface Runtime {
   newId(): string
   now(): Date
 }
 
-/** Um comando que precisa achar uma linha. Se não achar, nada muda e quem chamou fica sabendo. */
+/** A command that must match a row. If it does not, nothing changes and the caller finds out. */
 export function writeOne(
   connection: Connection,
   sql: string,
   values: SqlValue[],
-  /** O que precisa mudar junto, na mesma transação. */
+  /** What must change along with it, in the same transaction. */
   also?: () => Promise<unknown>,
 ): Promise<void> {
   return inTransaction(connection, async () => {
     const { changes } = await connection.runAsync(sql, values)
-    if (changes !== 1) throw new Error('Nada foi guardado: o item não existe mais')
+    if (changes !== 1) throw new Error('Nothing was saved: the item no longer exists')
     await also?.()
   })
 }

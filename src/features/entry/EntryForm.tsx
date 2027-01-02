@@ -20,19 +20,19 @@ import type { Problem } from './useDraft'
 type Props = {
   draft: Draft
   today: IsoDate
-  /** `replyBeforeChat` só acontece ao editar: um registro novo não tem o dia da resposta. */
+  /** `replyBeforeChat` only happens when editing: a new entry does not have the reply day. */
   problem: Problem | 'replyBeforeChat' | null
   saving: boolean
-  /** Sem ele, “Guardar no diário”. */
+  /** Without it, “Guardar no diário”. */
   saveText?: string
-  /** Entra no lugar de “Aguardando resposta”, quando dá para dizer mais que isso. */
+  /** Replaces “Aguardando resposta” when there is more to say than that. */
   reply?: ReactNode
   onChange: (changes: Partial<Draft>) => void
   onChangeType: () => void
   onSave: () => void
 }
 
-/** Os campos que o tipo pede, e só eles. Quem decide é `FIELDS_BY_TYPE`, no domínio. */
+/** The fields that the type asks for, and only those. `FIELDS_BY_TYPE`, in the domain, decides. */
 export function EntryForm({
   draft,
   today,

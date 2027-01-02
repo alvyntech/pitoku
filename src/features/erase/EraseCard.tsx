@@ -6,7 +6,7 @@ import { Card } from '@/design-system/Card'
 import { AppText } from '@/design-system/AppText'
 import { useTexts } from '@/features/region/RegionProvider'
 
-/** A entrada em Ajustes. Só abre a tela: um toque aqui não apaga nada. */
+/** The entry point in Settings. It only opens the screen: a press here erases nothing. */
 export function EraseCard() {
   const { erase } = useTexts()
   const router = useRouter()

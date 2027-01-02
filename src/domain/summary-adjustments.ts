@@ -1,16 +1,19 @@
 import { toSingleLine } from './lines'
 import type { SummaryItem, Summary, SummarySection } from './summary'
 
-// O que a família muda ou esconde vale só para o resumo. Nada aqui recebe nem devolve um registro, uma
-// meta ou um apoio: não há como o diário mudar por este caminho.
+// What the family changes or hides applies only to the summary. Nothing here receives or returns an entry, a
+// goal or a support: there is no way for the diary to change through this path.
 
 export type ItemEdit = {
   text: string
-  /** Os `facts` do item quando a família escreveu. */
+  /** The `facts` of the item when the family wrote the text. */
   facts: string
 }
 
-/** Por id do item. Um item que saiu do período ou de uma seção desligada mantém o ajuste para quando voltar. */
+/**
+ * By item id. An item that left the period, or is in a section turned off, keeps its adjustment for when it
+ * returns.
+ */
 export type SummaryAdjustments = {
   hiddenIds: readonly string[]
   edits: Readonly<Record<string, ItemEdit>>
@@ -21,19 +24,19 @@ export const NO_ADJUSTMENTS: SummaryAdjustments = { hiddenIds: [], edits: {} }
 export type AdjustedItem = SummaryItem & {
   hidden: boolean
   /**
-   * `stale`: os fatos mudaram depois da edição, como a contagem de outro período. O item volta ao texto
-   * original, para o resumo não dizer o que já não é verdade.
+   * `stale`: the facts changed after the edit, such as the count of another period. The item goes back to the
+   * original text, so that the summary does not say what is no longer true.
    */
   edit: 'none' | 'in_use' | 'stale'
 }
 
 export type AdjustedSummary = {
-  /** O que vai para a página e para o texto completo. */
+  /** What goes to the page and to the full text. */
   summary: Summary
-  /** Todos os itens, com os escondidos, para a família poder voltar atrás. */
+  /** Every item, including the hidden ones, so that the family can undo it. */
   sections: (Omit<SummarySection, 'items'> & { items: AdjustedItem[] })[]
   hiddenCount: number
-  /** Quantos itens à vista voltaram ao texto original. */
+  /** How many visible items went back to the original text. */
   staleCount: number
 }
 
@@ -52,7 +55,7 @@ export function clearEdit(adjustments: SummaryAdjustments, id: string): SummaryA
   return { ...adjustments, edits }
 }
 
-/** Escrever de novo o texto original é o mesmo que não editar. Um texto em branco não muda nada. */
+/** Writing the original text again is the same as not editing. A blank text changes nothing. */
 export function editItem(
   adjustments: SummaryAdjustments,
   item: Pick<SummaryItem, 'id' | 'facts'>,
@@ -66,9 +69,9 @@ export function editItem(
 }
 
 /**
- * Aplica os ajustes sobre o que `buildSummary` devolveu, sem mudar o original. A pergunta de uma meta em
- * aberto continua como está. `emptyText` é o que a primeira seção diz quando todos os exemplos foram
- * escondidos: “não há exemplos registrados” seria falso. As outras seções, nesse caso, saem da página.
+ * Applies the adjustments to what `buildSummary` returned, without changing the original. The question of an
+ * open goal stays as it is. `emptyText` is what the first section says when every example was hidden: “there
+ * are no recorded examples” would be false. The other sections, in that case, leave the page.
  */
 export function adjustSummary(
   original: Summary,

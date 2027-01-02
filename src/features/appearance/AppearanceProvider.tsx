@@ -7,9 +7,9 @@ import type { AppearancePreference } from '@/domain/appearance'
 
 type ContextValue = {
   appearance: AppearancePreference
-  /** Vale na hora. Devolve `false` se não deu para guardar para a próxima abertura. */
+  /** Applies at once. Returns `false` if it could not be saved for the next time the app opens. */
   changeAppearance: (change: Partial<AppearancePreference>) => boolean
-  /** Lê de novo o que está no aparelho. Depois de apagar tudo, volta ao padrão. */
+  /** Reads again what is on the device. After everything is erased, goes back to the default. */
   reloadAppearance: () => void
 }
 
@@ -21,7 +21,8 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   const [appearance, setAppearance] = useState(loadAppearance)
   const { theme, motion } = appearance
 
-  // Muda o modo do app inteiro: as nossas cores, o teclado, o calendário e as perguntas do sistema.
+  // Changes the mode of the whole app: our colors, the keyboard, the calendar and the system
+  // prompts.
   useLayoutEffect(() => Appearance.setColorScheme(SCHEMES[theme]), [theme])
 
   function changeAppearance(change: Partial<AppearancePreference>) {
@@ -45,6 +46,6 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
 
 export function useAppearance(): ContextValue {
   const value = use(Context)
-  if (!value) throw new Error('Falta o AparenciaProvider em volta da tela')
+  if (!value) throw new Error('AppearanceProvider is missing around the screen')
   return value
 }

@@ -3,7 +3,7 @@ import { Image, useWindowDimensions } from 'react-native'
 import type { EntryType } from '@/domain/entry'
 import { IMAGES } from './images'
 
-/** Cresce com a letra, até o dobro, como o `Icon`. É enfeite: o texto ao lado diz o mesmo. */
+/** Grows with the text, up to double, like `Icon`. It is decoration: the text beside it says the same. */
 export function TypeImage({ type, size }: { type: EntryType; size: number }) {
   const { fontScale } = useWindowDimensions()
   const side = size * Math.min(Math.max(fontScale, 1), 2)

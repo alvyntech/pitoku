@@ -15,13 +15,13 @@ import { Footer } from './Footer'
 type Props = {
   title: string
   children: ReactNode
-  /** Para a tela que sobe por cima das outras: troca a seta por um X. */
+  /** For the screen that slides up over the others: replaces the arrow with an X. */
   modal?: boolean
-  /** Fica depois da área que rola, como o aviso com Desfazer. */
+  /** Comes after the scrolling area, such as the notice with Undo. */
   footer?: ReactNode
 }
 
-/** A moldura das telas que abrem por cima das abas, com o botão de voltar. */
+/** The frame of the screens that open over the tabs, with the back button. */
 export function StackScreen({ title, children, modal = false, footer }: Props) {
   const colors = useColors()
   const router = useRouter()
@@ -31,13 +31,14 @@ export function StackScreen({ title, children, modal = false, footer }: Props) {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
-      {/* No iPhone, quem abre espaço para o teclado é a própria ScrollView. */}
+      {/* On iPhone, the ScrollView itself makes room for the keyboard. */}
       <KeyboardAvoidingView
         behavior="padding"
         enabled={Platform.OS === 'android'}
-        // O gesto de voltar do VoiceOver, um Z com dois dedos. A saída com texto não guardado pergunta antes.
+        // The VoiceOver back gesture, a Z with two fingers. Leaving with unsaved text asks first.
         onAccessibilityEscape={back}
-        // Sem fundo nem borda, o React Native descartaria esta view no iPhone, e o gesto junto.
+        // With no background or border, React Native would drop this view on iPhone, and the
+        // gesture with it.
         collapsable={false}
         style={styles.screen}
       >

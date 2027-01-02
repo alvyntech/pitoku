@@ -13,12 +13,12 @@ const USABLE_WIDTH = PAGE.width - 2 * PAGE.margin
 
 type Props = {
   page: SummaryPage
-  /** Quantos pontos da tela valem um ponto do papel. */
+  /** How many screen points one paper point is worth. */
   scale: number
 }
 
 const join = (lines: readonly (string | null)[]) => lines.filter(Boolean).join(' ')
-/** Uma pausa entre um item e o seguinte, sem repetir a pontuação da família. */
+/** A pause between one item and the next, without repeating the family’s punctuation. */
 const withPeriod = (text: string) => (/[.!?…]$/.test(text) ? text : `${text}.`)
 const spokenText = ({ title, items, empty, more }: PageSection) =>
   join([
@@ -29,11 +29,12 @@ const spokenText = ({ title, items, empty, more }: PageSection) =>
   ])
 
 /**
- * A folha A4 de `paginateSummary`, no tamanho pedido. É um desenho do papel: as linhas já vêm prontas e
- * não quebram de novo. Por isso a letra não segue o tamanho do sistema aqui, ao contrário do resto do app.
- * Quem precisa de letra maior amplia a folha inteira ou lê o texto completo.
+ * The A4 page from `paginateSummary`, at the given size. It is a drawing of the paper: the lines
+ * come ready and do not wrap again. That is why the text does not follow the system size here,
+ * unlike the rest of the app. Anyone who needs larger text enlarges the whole page or reads the
+ * full text.
  *
- * O leitor de tela lê o cabeçalho, cada seção e o rodapé de uma vez, e não linha por linha.
+ * The screen reader reads the header, each section and the footer at once, not line by line.
  */
 export function PreviewPage({ page, scale }: Props) {
   const line = (text: string, size: number, height: number, strong = false) => (
@@ -45,7 +46,7 @@ export function PreviewPage({ page, scale }: Props) {
         fontSize: size * scale,
         lineHeight: height * scale,
         color: PAPER.text,
-        // Mais larga que a folha: um arredondamento do aparelho não pode quebrar a linha.
+        // Wider than the page: rounding on the device must not wrap the line.
         width: 2 * PAGE.width * scale,
       }}
     >

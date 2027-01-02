@@ -3,11 +3,11 @@ import { File } from 'expo-file-system'
 import { parseAppearance, DEFAULT_APPEARANCE, type AppearancePreference } from '@/domain/appearance'
 import { databaseFolder } from '../erase/files'
 
-// Fora do banco cifrado, porque a aparência vale antes de ele abrir. Na mesma pasta, para o apagar tudo
-// levar junto e o backup do sistema não levar. Aqui não entra nada do diário.
+// Outside the encrypted database, because the appearance applies before it opens. In the same folder, so
+// that erasing everything takes it too and the system backup does not. Nothing from the diary goes here.
 const file = () => new File(databaseFolder(), 'pitoku.appearance.json')
 
-/** Lê na hora, para o primeiro desenho já sair certo. Sem um arquivo que dê para ler, segue o aparelho. */
+/** Reads synchronously, so the first render is already right. Without a readable file, follows the device. */
 export function loadAppearance(): AppearancePreference {
   try {
     return parseAppearance(JSON.parse(file().textSync()))
@@ -16,7 +16,7 @@ export function loadAppearance(): AppearancePreference {
   }
 }
 
-/** `false` se não deu para guardar. */
+/** `false` if it could not be saved. */
 export function saveAppearance(appearance: AppearancePreference): boolean {
   try {
     const destination = file()

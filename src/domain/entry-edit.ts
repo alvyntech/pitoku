@@ -2,7 +2,7 @@ import type { IsoDate } from './date'
 import { formatHours, usesField, entryFromDraft, type Draft } from './draft'
 import type { EntryData } from './entry'
 
-/** Um registro do diário enquanto a pessoa o corrige. Além do rascunho, tem o dia da resposta. */
+/** A diary entry while the person corrects it. Besides the draft, it has the day of the reply. */
 export type EntryEdit = Draft & { repliedOn: IsoDate | null }
 
 export const editFromEntry = (entry: EntryData): EntryEdit => ({
@@ -17,7 +17,7 @@ export const editFromEntry = (entry: EntryData): EntryEdit => ({
   repliedOn: entry.repliedOn,
 })
 
-/** Vai com todos os campos, também os que ficaram em branco: limpar um campo é uma mudança. */
+/** Carries every field, including the blank ones: clearing a field is a change. */
 export const dataFromEdit = (edit: EntryEdit): Partial<EntryData> => ({
   ...entryFromDraft(edit),
   repliedOn: edit.waiting ? null : edit.repliedOn,
@@ -33,6 +33,6 @@ export function replyStatus(edit: EntryEdit): ReplyStatus {
   return edit.repliedOn === null ? 'none' : 'replied'
 }
 
-/** Mudar a data da conversa pode deixar a resposta antes dela. Quem corrige é a pessoa, e não o app. */
+/** Changing the date of the chat can leave the reply before it. The person corrects that, not the app. */
 export const isReplyBeforeChat = (edit: EntryEdit): boolean =>
   usesField(edit, 'waiting') && replyStatus(edit) === 'replied' && edit.repliedOn! < edit.date

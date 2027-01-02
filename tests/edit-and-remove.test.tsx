@@ -19,7 +19,7 @@ import { isVeil, backgroundOf } from './helpers/background'
 import { changeAppState, Platform, fakeSystem } from './helpers/react-native'
 import { find, styleOf, render, textOf, press, findAll } from './helpers/render'
 
-// O registro e a edição, uma tela sobre a outra, com um SQLite em arquivo. A pilha é de mentira.
+// The entry and its edit screen, one over the other, with SQLite in a file. The stack is fake.
 type Route = { screen: 'entry' | 'edit' | 'outside'; id: string; edited?: string }
 type Blocker = (options: { repeat: () => void }) => void
 
@@ -58,7 +58,7 @@ vi.mock('expo-router', () => {
     useRouter: () => router,
     useLocalSearchParams: () => ({ id: route().id, edited: route().edited }),
     useFocusEffect: (effect: () => void | (() => void)) => {
-      // Só o registro usa: na pilha, ele perde o foco para a edição.
+      // Only the entry uses this: in the stack, it loses focus to the edit screen.
       const focused = route().screen === 'entry'
       useEffect(() => (focused ? effect() : undefined), [focused, effect])
     },
@@ -92,7 +92,7 @@ let connection: Connection
 let repositories: Repositories
 let lastId = 0
 
-/** Comandos que o banco ainda não respondeu. */
+/** Commands the database has not answered yet. */
 let pending = 0
 const counting = (database: Connection): Connection => {
   const count = async <T,>(result: Promise<T>) => {
@@ -107,10 +107,10 @@ const counting = (database: Connection): Connection => {
   }
 }
 
-/** Abre o arquivo de novo sem fechar a conexão anterior, como depois de o sistema matar o app. */
+/** Opens the file again without closing the previous connection, as after the system kills the app. */
 async function relaunchApp() {
   connection = counting(testConnection(join(folder, 'test.db')))
-  // O SQLCipher sempre liga isto: o que sai de uma tabela é coberto com zeros no arquivo.
+  // SQLCipher always turns this on: what leaves a table is overwritten with zeros in the file.
   await connection.execAsync('PRAGMA secure_delete = ON')
   await migrate(connection)
   repositories = createRepositories(connection, {
@@ -137,7 +137,7 @@ afterEach(() => {
   rmSync(folder, { recursive: true })
 })
 
-/** Até o banco ficar quieto por algumas voltas do laço de eventos. */
+/** Until the database stays quiet for a few turns of the event loop. */
 const wait = () =>
   act(async () => {
     for (let quietTurns = 0; quietTurns < 5; quietTurns = pending ? 0 : quietTurns + 1) {
@@ -404,7 +404,7 @@ describe('removing', () => {
     await connection.getAllAsync('SELECT * FROM entry', []),
     await connection.getAllAsync('SELECT * FROM entry_version', []),
   ]
-  /** Nem nas tabelas, nem em um pedaço livre do arquivo, nem em outro arquivo ao lado. */
+  /** Not in the tables, nor in a free part of the file, nor in another file next to it. */
   const checkNothingLeft = async () => {
     expect(await snapshot()).toEqual([[], []])
     for (const file of readdirSync(folder)) {

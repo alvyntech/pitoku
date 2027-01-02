@@ -10,7 +10,7 @@ import { useProfile } from '@/features/profile/ProfileGate'
 import { fakeSystem } from './helpers/react-native'
 import { find, optionsOf, render, textOf, press, findAll } from './helpers/render'
 
-// O app inteiro sobre um SQLite de verdade. Só a abertura cifrada e a navegação são de mentira.
+// The whole app on a real SQLite. Only the encrypted opening and the navigation are fake.
 const device = vi.hoisted(() => ({
   database: undefined as unknown,
   Screens: (): React.ReactNode => null,
@@ -44,7 +44,7 @@ beforeEach(async () => {
   fakeSystem.scrolls = []
 })
 
-// O banco de teste responde em outra volta do laço de eventos.
+// The test database answers in a later turn of the event loop.
 const wait = () => act(async () => new Promise<void>((resolve) => setTimeout(resolve, 20)))
 
 async function openApp() {
@@ -155,7 +155,7 @@ it('if it cannot save, says so, keeps what was written and lets the family try a
   await write(app, 'Léo')
   await selectGrade(app, '3º ano')
   await connection.execAsync(
-    "CREATE TRIGGER failure BEFORE INSERT ON profile BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
+    "CREATE TRIGGER failure BEFORE INSERT ON profile BEGIN SELECT RAISE(ABORT, 'disk full'); END",
   )
   await openDiary(app)
   expect(textOf(app)).toContain('Não foi possível guardar agora.')

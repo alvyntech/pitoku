@@ -2,8 +2,8 @@ import { useEffect } from 'react'
 import { AccessibilityInfo, Platform } from 'react-native'
 
 /**
- * Faz o VoiceOver ler a mensagem quando ela surge ou muda. O iOS ignora o accessibilityLiveRegion, que
- * cuida disso no Android: use os dois juntos. As mensagens entram em fila, para um erro não cortar o outro.
+ * Makes VoiceOver read the message when it appears or changes. iOS ignores accessibilityLiveRegion, which
+ * handles this on Android: use both together. Messages are queued, so that one error does not cut off another.
  */
 export function useIosAnnouncement(message: string | undefined) {
   useEffect(() => {

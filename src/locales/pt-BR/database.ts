@@ -5,7 +5,7 @@ interface FailureText {
   paragraphs: string[]
 }
 
-// Fala só da falha. Depois de Apagar tudo e reabrir o app, “Nada foi apagado” seria falso.
+// Speaks only of the failure. After Apagar tudo and reopening the app, “Nada foi apagado” would be false.
 const NOTHING_ERASED = 'Esta falha não apagou nada.'
 const ALREADY_ERASED = 'Tudo foi apagado, como você pediu. Falta só começar um diário novo.'
 

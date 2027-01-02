@@ -18,7 +18,7 @@ type Props = {
   onClear: () => void
 }
 
-/** Os dois filtros valem juntos. O tipo abre em uma folha, para a lista não ficar longe do topo. */
+/** Both filters apply together. The type opens in a sheet, so that the list stays close to the top. */
 export function DiaryFilters({ filter, onFilter, onClear }: Props) {
   const { diary, entry, navigation } = useTexts()
   const [open, setOpen] = useState(false)

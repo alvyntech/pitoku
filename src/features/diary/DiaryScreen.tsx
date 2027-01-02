@@ -15,7 +15,7 @@ import { EntryRow } from '@/features/entry/EntryRow'
 import { DiaryFilters } from './DiaryFilters'
 import { useDiary, type DiaryFilter } from './useDiary'
 
-/** O diário inteiro, por dia. A lista só monta o que está perto da tela. */
+/** The whole diary, by day. The list only mounts what is near the screen. */
 export function DiaryScreen() {
   const router = useRouter()
   const { diary: texts, dates } = useTexts()
@@ -41,7 +41,7 @@ export function DiaryScreen() {
               </AppText>
             </View>
           )}
-          // Preso no topo, o dia cobriria os registros com letra grande.
+          // Fixed at the top, the day would cover the entries with large text.
           stickySectionHeadersEnabled={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.content}
@@ -76,19 +76,20 @@ const Item = memo(function Item({ entry, onOpen }: ItemProps) {
   )
 })
 
-/** Quantos registros o filtro achou, ou o que fazer quando não há nenhum. */
+/** How many entries the filter found, or what to do when there are none. */
 function ResultCount({ count, filter }: { count: number; filter: DiaryFilter }) {
   const router = useRouter()
   const { diary: texts, entry } = useTexts()
   const { waiting } = filter
   const type = filter.type && entry.types[filter.type].title
   const filtered = type !== null || waiting
-  // Só conversas aguardam resposta: com esse tipo, o que falta são pendências, e não outro tipo.
+  // Only chats wait for a reply: with that type, what is missing is pending chats, not another
+  // type.
   const onlyWaiting = waiting && (filter.type === null || filter.type === 'chat')
   const empty =
     texts.empty[onlyWaiting ? 'waiting' : waiting ? 'together' : filter.type ? 'type' : 'diary']
   const message = count === 0 ? empty.title(type) : texts.found(count, type, waiting)
-  // Quem usa leitor de tela sabe o que o filtro fez sem percorrer a lista.
+  // Screen reader users learn what the filter did without going through the list.
   useIosAnnouncement(filtered ? message : undefined)
 
   if (count > 0) {
@@ -116,7 +117,7 @@ function ResultCount({ count, filter }: { count: number; filter: DiaryFilter }) 
   )
 }
 
-// Sem `gap` no conteúdo: a lista calcula a posição de cada item pela altura dele.
+// No `gap` in the content: the list calculates the position of each item from its height.
 const styles = StyleSheet.create({
   content: { padding: SPACE.l },
   top: { gap: SPACE.l },

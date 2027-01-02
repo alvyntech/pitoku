@@ -7,7 +7,7 @@ import { Card } from '@/design-system/Card'
 import { AppText } from '@/design-system/AppText'
 import { useTexts } from '@/features/region/RegionProvider'
 
-/** A entrada da cópia em Ajustes. */
+/** The entry point of the backup in Settings. */
 export function BackupCard() {
   const { backup } = useTexts()
   const router = useRouter()

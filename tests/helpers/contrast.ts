@@ -14,7 +14,7 @@ function luminance(color: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-/** Razão de contraste da WCAG 2.2, de 1 a 21. */
+/** WCAG 2.2 contrast ratio, from 1 to 21. */
 export function contrast(a: string, b: string) {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
   return (light + 0.05) / (dark + 0.05)

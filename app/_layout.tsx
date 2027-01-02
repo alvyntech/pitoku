@@ -10,7 +10,7 @@ import { RegionProvider } from '@/features/region/RegionProvider'
 import { ProfileGate } from '@/features/profile/ProfileGate'
 import { erasePdfs } from '@/features/meeting/pdf'
 
-// Quem chega por um link direto, como pitoku://help, também encontra as abas ao voltar.
+// Anyone who arrives by a direct link, such as pitoku://help, also finds the tabs when going back.
 export const unstable_settings = { anchor: '(tabs)' }
 
 export default function Layout() {
@@ -24,7 +24,7 @@ export default function Layout() {
 function App() {
   const { reloadAppearance } = useAppearance()
   const reduceMotion = useReduceMotion()
-  // O app pode ter fechado logo depois de compartilhar um resumo.
+  // The app may have closed right after sharing a summary.
   useEffect(erasePdfs, [])
 
   return (
@@ -36,7 +36,7 @@ function App() {
             <Stack
               screenOptions={{
                 headerShown: false,
-                // A pilha nativa não consulta “reduzir movimento” por conta própria.
+                // The native stack does not check “reduce motion” on its own.
                 animation: reduceMotion ? 'none' : undefined,
               }}
             >

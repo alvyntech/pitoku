@@ -1,5 +1,5 @@
-// A escala de letra do Android 14 em diante, que não é linear. Copiada de FontScaleConverterFactory.java,
-// da AOSP. Entre duas escalas o sistema interpola, então conferir as da tabela basta.
+// The font scale of Android 14 and later, which is not linear. Copied from FontScaleConverterFactory.java
+// in AOSP. Between two scales the system interpolates, so checking the ones in the table is enough.
 const SP = [8, 10, 12, 14, 18, 20, 24, 30, 100]
 const DP = {
   1.05: [8.4, 10.5, 12.6, 14.8, 18.6, 20.6, 24.4, 30, 100],
@@ -15,7 +15,7 @@ const DP = {
 export type AndroidScale = keyof typeof DP
 export const ANDROID_SCALES = Object.keys(DP).map(Number) as AndroidScale[]
 
-/** Quantos dp o Android dá a um valor em sp, de 8 a 100. */
+/** How many dp Android gives to a value in sp, from 8 to 100. */
 export function spToDp(sp: number, scale: AndroidScale) {
   const i = SP.findIndex((value) => value >= sp)
   if (i < 1) throw new Error(`Outside the table: ${sp}sp`)

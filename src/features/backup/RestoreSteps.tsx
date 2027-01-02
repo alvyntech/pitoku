@@ -18,7 +18,10 @@ import { useTexts } from '@/features/region/RegionProvider'
 import { pickFile } from './files'
 import { PasswordField } from './PasswordField'
 
-/** O que está no aparelho. Nulo se ainda não há diário, e `wont-open` se há um que o app não consegue ler. */
+/**
+ * What is on the device. Null if there is no diary yet, and `wont-open` if there is one that the
+ * app cannot read.
+ */
 type CurrentDiary = DiarySummary | 'wont-open' | null
 
 type Stage =
@@ -28,13 +31,14 @@ type Stage =
 
 type Props = {
   loadCurrent: () => Promise<CurrentDiary>
-  /** Põe a cópia no lugar do que está no aparelho. Se rejeitar, nada mudou. */
+  /** Puts the backup in place of what is on the device. If it rejects, nothing changed. */
   onReplace: (diary: CheckedDiary) => Promise<void>
 }
 
 /**
- * Traz uma cópia em três passos: escolher o arquivo, escrever a senha e conferir. O diário deste aparelho
- * só muda no último toque. Não usa o banco, porque a tela de falha também mostra estes passos.
+ * Brings a backup in three steps: pick the file, type the password and check. The diary on this
+ * device only changes on the last press. It does not use the database, because the failure screen
+ * also shows these steps.
  */
 export function RestoreSteps({ loadCurrent, onReplace }: Props) {
   const { backup: texts, dates } = useTexts()
@@ -61,7 +65,7 @@ export function RestoreSteps({ loadCurrent, onReplace }: Props) {
     attempt('load-failed', async () => {
       const file = await pickFile()
       if (!file) return
-      // Avisa já que o arquivo não serve, antes de pedir a senha.
+      // Says at once that the file is not valid, before asking for the password.
       parseHeader(file)
       setPassword('')
       setStage({ type: 'password', file })

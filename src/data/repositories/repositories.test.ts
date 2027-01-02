@@ -233,7 +233,7 @@ describe('entries', () => {
     const { id } = await entries.create(profileId, chat)
 
     await expect(entries.edit(id, { repliedOn: 'ontem' })).rejects.toThrow(
-      'Dados inválidos: repliedOn',
+      'Invalid data: repliedOn',
     )
     expect(await entries.versions(id)).toEqual([])
 
@@ -298,9 +298,9 @@ describe('entries', () => {
       const { entries } = repositories
       const entry = await entries.create(profileId, chat)
       await connection.execAsync(
-        `CREATE TRIGGER failure AFTER ${moment} BEGIN SELECT RAISE(ABORT, 'disco cheio'); END`,
+        `CREATE TRIGGER failure AFTER ${moment} BEGIN SELECT RAISE(ABORT, 'disk full'); END`,
       )
-      await expect(entries.edit(entry.id, { note: 'Outra' })).rejects.toThrow('disco cheio')
+      await expect(entries.edit(entry.id, { note: 'Outra' })).rejects.toThrow('disk full')
       expect(await entries.byId(entry.id)).toEqual(entry)
       expect(await entries.versions(entry.id)).toEqual([])
     },
@@ -333,7 +333,7 @@ describe('entries', () => {
     const support = await supports.create(profileId, { text: 'Roteiro visual' })
     await entries.create(profileId, { type: 'full_day', date: '2026-03-09' })
     const { id } = await entries.create(profileId, chat)
-    // As duas no mesmo instante: só a ordem no banco diz qual veio antes.
+    // Both at the same instant: only the order in the database tells which came first.
     await entries.edit(id, { repliedOn: '2026-03-07' })
     await entries.edit(id, { type: 'worked', supportId: support.id, note: "a'); --" })
     const before = await snapshot()
@@ -357,9 +357,9 @@ describe('entries', () => {
     const before = await snapshot()
     const removed = await entries.remove(id)
     await connection.execAsync(
-      "CREATE TRIGGER failure AFTER INSERT ON entry_version BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
+      "CREATE TRIGGER failure AFTER INSERT ON entry_version BEGIN SELECT RAISE(ABORT, 'disk full'); END",
     )
-    await expect(entries.restore(removed)).rejects.toThrow('disco cheio')
+    await expect(entries.restore(removed)).rejects.toThrow('disk full')
     expect(await entries.byId(id)).toBeNull()
 
     await connection.execAsync('DROP TRIGGER failure')
@@ -416,10 +416,10 @@ describe('draft', () => {
       const { drafts, entries } = repositories
       await drafts.save(profileId, draft)
       await connection.execAsync(
-        `CREATE TRIGGER failure AFTER ${moment} BEGIN SELECT RAISE(ABORT, 'disco cheio'); END`,
+        `CREATE TRIGGER failure AFTER ${moment} BEGIN SELECT RAISE(ABORT, 'disk full'); END`,
       )
       await expect(entries.create(profileId, next, { fromDraft: true })).rejects.toThrow(
-        'disco cheio',
+        'disk full',
       )
       expect(await drafts.load(profileId)).toEqual(draft)
       expect(await entries.list(profileId)).toEqual([])
@@ -436,10 +436,10 @@ describe('draft', () => {
 it('reports when the item does not exist, instead of pretending that it was saved', async () => {
   const { profiles, goals, supports, entries, reviews } = repositories
   const note = { note: 'Uma frase' }
-  await expect(profiles.edit('nenhum', leo)).rejects.toThrow('não existe mais')
-  await expect(goals.archive('none')).rejects.toThrow('não existe mais')
-  await expect(supports.archive('nenhum')).rejects.toThrow('não existe mais')
-  await expect(entries.edit('nenhum', note)).rejects.toThrow('não existe mais')
-  await expect(entries.remove('nenhum')).rejects.toThrow('não existe mais')
+  await expect(profiles.edit('nenhum', leo)).rejects.toThrow('no longer exists')
+  await expect(goals.archive('none')).rejects.toThrow('no longer exists')
+  await expect(supports.archive('nenhum')).rejects.toThrow('no longer exists')
+  await expect(entries.edit('nenhum', note)).rejects.toThrow('no longer exists')
+  await expect(entries.remove('nenhum')).rejects.toThrow('no longer exists')
   await expect(reviews.answer('nenhum', '2026-03-10', 'yes')).rejects.toThrow('FOREIGN KEY')
 })

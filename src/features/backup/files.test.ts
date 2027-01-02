@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 
 import { share, pickFile, saveToFolder } from './files'
 
-/** Um disco de mentira, com só o que o app usa do expo-file-system. */
+/** A fake disk, with only what the app uses from expo-file-system. */
 const disk = vi.hoisted(() => ({
   files: new Map<string, Uint8Array>(),
   selected: null as null | { size: number; bytes: () => Promise<Uint8Array> },
@@ -22,10 +22,10 @@ vi.mock('expo-file-system', () => {
     }
     write = async (bytes: Uint8Array) => {
       disk.files.set(this.uri, bytes.slice(0, disk.cutAt))
-      if (disk.noSpace) throw new Error('sem espaço')
+      if (disk.noSpace) throw new Error('no space')
     }
     delete = () => {
-      if (!disk.erases) throw new Error('não apagou')
+      if (!disk.erases) throw new Error('not erased')
       disk.files.delete(this.uri)
     }
     bytes = async () => disk.files.get(this.uri)!
@@ -33,7 +33,7 @@ vi.mock('expo-file-system', () => {
   class Directory {
     readonly uri: string
     static pickDirectoryAsync = async () => {
-      if (!disk.folder) throw new Error('cancelado')
+      if (!disk.folder) throw new Error('canceled')
       return new Directory(disk.folder)
     }
     constructor(...parts: string[]) {
@@ -91,11 +91,11 @@ it('saves to the folder, reports a file that was only half written and does not 
   expect(disk.files.get('card/a.pitoku')).toEqual(BACKUP)
 
   disk.cutAt = 2
-  await expect(saveToFolder(BACKUP, 'b.pitoku')).rejects.toThrow('incompleto')
+  await expect(saveToFolder(BACKUP, 'b.pitoku')).rejects.toThrow('incomplete')
   disk.noSpace = true
-  await expect(saveToFolder(BACKUP, 'c.pitoku')).rejects.toThrow('sem espaço')
+  await expect(saveToFolder(BACKUP, 'c.pitoku')).rejects.toThrow('no space')
   expect([...disk.files.keys()]).toEqual(['card/a.pitoku'])
 
   disk.erases = false
-  await expect(saveToFolder(BACKUP, 'd.pitoku')).rejects.toThrow('sem espaço')
+  await expect(saveToFolder(BACKUP, 'd.pitoku')).rejects.toThrow('no space')
 })

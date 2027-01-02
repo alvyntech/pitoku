@@ -9,6 +9,6 @@ it('delivers the key as bytes', () => {
 it.each(['', 'password', '0A'.repeat(32), `${'0a'.repeat(31)}'"`, '0a'.repeat(33)])(
   'rejects %j without showing the key in the error',
   (key) => {
-    expect(() => keyCommand(key)).toThrow('A chave do banco está fora do formato')
+    expect(() => keyCommand(key)).toThrow('The database key has the wrong format')
   },
 )

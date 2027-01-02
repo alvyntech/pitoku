@@ -19,14 +19,14 @@ import { useColors } from '@/design-system/useColors'
 import { useTexts } from '@/features/region/RegionProvider'
 import { TABS } from './tabs'
 
-/** Largura de “Registrar”, a palavra mais longa da barra, com a letra no tamanho normal. */
+/** Width of “Registrar”, the longest word in the bar, at the normal text size. */
 const LONGEST_WORD = 58
 const COLUMNS = TABS.length + 1
 const MAX_WIDTH = 640
 
 type Props = Pick<BottomTabBarProps, 'state' | 'emitter' | 'navigateToTab'>
 
-/** As abas e, ao lado delas, o botão que abre um novo registro. */
+/** The tabs and, beside them, the button that opens a new entry. */
 export function TabBar({ state, emitter, navigateToTab }: Props) {
   const colors = useColors()
   const router = useRouter()
@@ -35,8 +35,8 @@ export function TabBar({ state, emitter, navigateToTab }: Props) {
   const insets = useSafeAreaInsets()
   const availableWidth = Math.min(width - insets.left - insets.right, MAX_WIDTH)
 
-  // Quando a letra cresce, cinco colunas partiriam as palavras. Aí os itens ficam sem ícone e
-  // ocupam quantas linhas precisarem.
+  // When the text grows, five columns would break the words. Then the items lose the icon and take
+  // as many rows as they need.
   const inColumns = (availableWidth - 2 * SPACE.xs) / COLUMNS >= LONGEST_WORD * fontScale + SPACE.xs
 
   const pressTab = (key: string, current: boolean) => {
@@ -71,7 +71,7 @@ export function TabBar({ state, emitter, navigateToTab }: Props) {
                 inColumn={inColumns}
                 onPress={() => pressTab(key, current)}
                 accessibility={{
-                  // O VoiceOver não anuncia o papel “tab”, então a posição vai no rótulo.
+                  // VoiceOver does not announce the “tab” role, so the position goes in the label.
                   ...(Platform.OS === 'ios'
                     ? {
                         accessibilityRole: 'button',
@@ -108,7 +108,7 @@ type ItemProps = {
   color: Color
   background: Color
   pressedBackground?: Color
-  /** O traço que mostra a aba atual também para quem não distingue a cor. */
+  /** The line that shows the current tab, also for people who cannot tell the color apart. */
   indicator?: Color
   inColumn: boolean
   onPress: () => void
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   },
   inRows: { flexWrap: 'wrap' },
   tabsInColumns: { flex: TABS.length, flexDirection: 'row' },
-  // Sem o limite, as abas passariam da borda da tela em vez de quebrar a linha.
+  // Without the limit, the tabs would go past the edge of the screen instead of wrapping.
   tabsInRows: { flexGrow: 1, flexShrink: 1, maxWidth: '100%', flexDirection: 'row' },
   item: {
     minHeight: MIN_TOUCH_SIZE,

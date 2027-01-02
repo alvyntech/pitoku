@@ -1,6 +1,7 @@
 import { Redirect } from 'expo-router'
 
-// Um link para uma tela que não existe abre o app em Hoje, no lugar do aviso em inglês do Expo Router.
+// A link to a screen that does not exist opens the app on Today, instead of the English notice from
+// Expo Router.
 export default function NotFound() {
   return <Redirect href="/" />
 }

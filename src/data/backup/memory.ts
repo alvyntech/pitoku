@@ -2,6 +2,6 @@ import { openDatabaseAsync } from 'expo-sqlite'
 
 import type { OpenMemory } from './diary'
 
-/** Um banco só na memória, que nunca vai para o disco. Cada chamada abre um novo. */
+/** An in-memory database that never goes to disk. Each call opens a new one. */
 export const openMemory: OpenMemory = () =>
   openDatabaseAsync(':memory:', { useNewConnection: true })
