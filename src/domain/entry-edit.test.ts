@@ -40,7 +40,7 @@ it('the reply goes from replied to waiting and to not given', () => {
   const before = prepareEntry(EXAMPLES[5]!)
   expect(replyStatus(chat)).toBe('replied')
 
-  // O dia fica na tela, mas não vai para o diário.
+  // The day stays on the screen, but does not go to the diary.
   const waiting = { ...chat, waiting: true }
   expect(replyStatus(waiting)).toBe('waiting')
   expect(changeEntry(before, dataFromEdit(waiting))).toMatchObject({

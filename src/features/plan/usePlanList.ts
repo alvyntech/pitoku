@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react'
 import { useProfile } from '@/features/profile/ProfileGate'
 
 /**
- * A lista de metas ou de apoios do perfil. Quem usa guarda no banco e só então muda a lista, sem ler
- * tudo de novo: uma leitura que falhasse depois de guardar pareceria um erro ao guardar, e tentar de
- * novo duplicaria.
+ * The list of goals or supports of the profile. The caller saves to the database and only then
+ * changes the list, without reading everything again: a read that failed after saving would look
+ * like an error in saving, and trying again would create a duplicate.
  */
 export function usePlanList<Item extends { id: string }>(repository: {
   list: (profileId: string) => Promise<Item[]>
@@ -30,7 +30,7 @@ export function usePlanList<Item extends { id: string }>(repository: {
 
   return {
     profileId,
-    /** Nulo enquanto lê. */
+    /** Null while reading. */
     items,
     reload: () => setAttempt((previous) => previous + 1),
     add: (item: Item) => change((list) => [...list, item]),

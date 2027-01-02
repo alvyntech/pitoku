@@ -19,7 +19,7 @@ export const help = ({ plan }: Terms) => ({
     title: 'Fontes',
     description: 'Esta tela funciona sem internet. Só os links precisam de conexão.',
     open: 'Abrir a página',
-    /** Para o leitor de tela. */
+    /** For the screen reader. */
     hint: 'Abre no navegador e precisa de internet.',
   },
   source: (name: string, passage?: string) => `Fonte: ${passage ? `${name}, ${passage}` : name}.`,

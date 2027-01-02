@@ -9,7 +9,7 @@ type Props = {
   error?: string
 }
 
-/** Sem correção nem maiúscula automática: elas mudariam a senha sem a pessoa notar. */
+/** No autocorrect or automatic capitals: they would change the password without the person noticing. */
 export function PasswordField({ visible, ...field }: Props) {
   return (
     <TextField

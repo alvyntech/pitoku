@@ -7,16 +7,19 @@ import { useTexts } from '@/features/region/RegionProvider'
 
 type Props = {
   label: string
-  /** O nome do canal ou da fonte. Diferencia os botões no leitor de tela. */
+  /** The name of the channel or source. Tells the buttons apart in the screen reader. */
   destination: string
   url: string
   icon?: LucideIcon
-  /** O que o toque abre, para o leitor de tela. Sem ela, diz que abre no navegador. */
+  /** What the press opens, for the screen reader. Without it, says that it opens in the browser. */
   hint?: string
   ifItWontOpen?: { title: string; message: string }
 }
 
-/** Abre no navegador ou, com `mailto:`, no app de e-mail. Se nenhum app puder abrir, mostra o endereço por escrito. */
+/**
+ * Opens in the browser or, with `mailto:`, in the email app. If no app can open it, shows the
+ * address in writing.
+ */
 export function ExternalLink({
   label,
   destination,

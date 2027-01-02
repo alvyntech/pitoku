@@ -1,6 +1,6 @@
-// Separa da Inter só as letras que o PDF da reunião usa e as põe em um arquivo que vai dentro do app.
-// O PDF é desenhado por uma página HTML, que não alcança as fontes do app nem pode baixar uma.
-// Uso: npm run pdf-glyphs
+// Extracts from Inter only the glyphs that the meeting PDF uses, into a file that ships in the app.
+// The PDF is drawn by an HTML page, which can neither reach the app fonts nor download one.
+// Usage: npm run pdf-glyphs
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import subsetFont from 'subset-font'
@@ -8,8 +8,8 @@ import subsetFont from 'subset-font'
 const ROOT = new URL('..', import.meta.url)
 const DESTINATION = new URL('src/features/meeting/pdfGlyphs.json', ROOT)
 
-// O português e os outros idiomas de alfabeto latino, com a pontuação. O que faltar, como um emoji,
-// sai com uma fonte do aparelho.
+// Portuguese and the other Latin-script languages, with punctuation. Anything missing, such as an
+// emoji, is drawn with a device font.
 const UNICODE_RANGES = [
   [0x20, 0x7e],
   [0xa0, 0x17f],
@@ -32,7 +32,7 @@ const split = async (file) => {
   return separated.toString('base64')
 }
 
-/** O conteúdo de letras.json. */
+/** The content of pdfGlyphs.json. */
 export async function generatePdfGlyphs() {
   const glyphs = {
     400: await split('400Regular/Inter_400Regular.ttf'),

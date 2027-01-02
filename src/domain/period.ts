@@ -1,12 +1,12 @@
 import { addDays, type IsoDate } from './date'
 
-/** Os dois dias entram no período. */
+/** Both days are part of the period. */
 export type Period = { start: IsoDate; end: IsoDate }
 
 export const PERIOD_PRESETS = ['four_weeks', 'twelve_weeks', 'this_year'] as const
 export type PeriodPreset = (typeof PERIOD_PRESETS)[number]
 
-/** Todos acabam hoje e contam o dia de hoje. */
+/** They all end today and include today. */
 export function presetPeriod(which: PeriodPreset, today: IsoDate): Period {
   const starts: Record<PeriodPreset, IsoDate> = {
     four_weeks: addDays(today, -27),

@@ -24,7 +24,10 @@ import { useRepositories } from '@/features/database/useRepositories'
 import { useRegion } from '@/features/region/RegionProvider'
 import { useProfile } from '@/features/profile/ProfileGate'
 
-/** Antes de qualquer resposta possível: a tela lê tudo, e trocar o período não espera o banco. */
+/**
+ * Before any possible answer: the screen reads everything, and changing the period does not wait
+ * for the database.
+ */
 const SINCE_EVER: IsoDate = '1970-01-01'
 
 export const OPTIONAL_SECTIONS = SUMMARY_SECTIONS.filter(
@@ -36,8 +39,8 @@ export type PeriodChoice = PeriodPreset | 'dates'
 const currentDay = () => dateOf(new Date())
 
 /**
- * O resumo que a família está montando. As escolhas e os ajustes ficam só na memória: aqui o diário é
- * lido e nunca escrito.
+ * The summary that the family is putting together. The choices and the adjustments stay only in
+ * memory: here the diary is read and never written.
  */
 export function useMeeting() {
   const { id: profileId, nickname, grade } = useProfile()
@@ -73,7 +76,8 @@ export function useMeeting() {
       setLoadFailed(false)
     } catch {
       if (loadId !== lastLoad.current) return
-      // Uma prévia velha poderia levar à escola algo que a família já corrigiu no diário.
+      // An old preview could take to the school something that the family already corrected in the
+      // diary.
       setLoaded(null)
       setLoadFailed(true)
     }
@@ -85,7 +89,7 @@ export function useMeeting() {
     }, [load]),
   )
 
-  // O dia pode ter virado com o app em segundo plano.
+  // The day may have changed with the app in the background.
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void load()
@@ -116,7 +120,7 @@ export function useMeeting() {
     today,
     choice,
     period: { start, end },
-    /** As datas próprias começam pelo período que já estava à vista. */
+    /** The custom dates start from the period that was already showing. */
     selectPeriod(next: PeriodChoice) {
       if (next === 'dates') setDates({ start, end })
       setChoice(next)
@@ -124,7 +128,7 @@ export function useMeeting() {
     changeDates: (change: Partial<Period>) => setDates((current) => ({ ...current, ...change })),
     sections,
     selectSections: setSections,
-    /** Nulo enquanto lê, ou se não deu para ler. */
+    /** Null while reading, or if it could not be read. */
     built,
     loadFailed,
     load,
@@ -135,7 +139,8 @@ export function useMeeting() {
       const fromDiary = original?.sections
         .flatMap(({ items }) => items)
         .find(({ id }) => id === item.id)
-      // Os fatos são os que a família leu ao abrir a edição: o dia pode ter virado com a folha aberta.
+      // The facts are the ones the family read when opening the edit: the day may have changed with
+      // the sheet open.
       if (fromDiary) setAdjustments((current) => editItem(current, item, fromDiary.text, text))
     },
   }

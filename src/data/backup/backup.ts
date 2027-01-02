@@ -2,7 +2,7 @@ import type { Connection } from '../database/connection'
 import { open, close } from './cipher'
 import { checkDiary, dumpDiary, type OpenMemory, type CheckedDiary } from './diary'
 
-/** O arquivo .pitoku com o diário inteiro. */
+/** The .pitoku file with the whole diary. */
 export async function createBackup(
   connection: Connection,
   password: string,
@@ -13,8 +13,8 @@ export async function createBackup(
 }
 
 /**
- * Abre e confere a cópia inteira, sem tocar no diário guardado. Dá `InvalidBackupError` com o motivo quando
- * ela não serve. Para trocar o diário, passe o resultado a `replaceDiary()`.
+ * Opens and checks the whole backup, without touching the saved diary. Throws `InvalidBackupError` with
+ * the reason when it is no good. To replace the diary, pass the result to `replaceDiary()`.
  */
 export async function openBackup(
   file: Uint8Array,

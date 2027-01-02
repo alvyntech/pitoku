@@ -28,13 +28,13 @@ import { GradeSheet } from '@/features/profile/GradeSheet'
 import bird from '../../../assets/brand/bird.png'
 
 type Props = {
-  /** Guarda o perfil. Se rejeitar, a tela avisa e mantém o que foi escrito. */
+  /** Saves the profile. If it rejects, the screen says so and keeps what was written. */
   onCreate: (data: ProfileData) => Promise<void>
-  /** Para quem já tem um diário em outro aparelho. */
+  /** For people who already have a diary on another device. */
   onRestoreBackup: () => void
 }
 
-/** A primeira tela, uma só: pede o apelido e o ano escolar, e nada mais. */
+/** The first screen, and the only one: asks for the nickname and the school grade, and nothing else. */
 export function OnboardingScreen({ onCreate, onRestoreBackup }: Props) {
   const colors = useColors()
   const { region, texts } = useRegion()
@@ -57,13 +57,14 @@ export function OnboardingScreen({ onCreate, onRestoreBackup }: Props) {
   function requestNickname() {
     setNicknameMissing(true)
     nicknameField.current?.focus()
-    // O foco sozinho não basta: em um campo já focado ele não faz nada, e o erro fica fora da vista.
+    // Focus alone is not enough: on a field that already has it, it does nothing, and the error
+    // stays out of sight.
     scroll.current?.scrollTo({ y: nicknameTop.current, animated: false })
   }
 
   async function openDiary() {
     if (nickname.trim() === '') return requestNickname()
-    // Em vez de um erro, abre a lista com o que falta.
+    // Instead of an error, opens the list with what is missing.
     if (grade === null) return selectGrade()
 
     setStatus('saving')
@@ -76,7 +77,7 @@ export function OnboardingScreen({ onCreate, onRestoreBackup }: Props) {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
-      {/* No iPhone, quem abre espaço para o teclado é a própria ScrollView. */}
+      {/* On iPhone, the ScrollView itself makes room for the keyboard. */}
       <KeyboardAvoidingView
         behavior="padding"
         enabled={Platform.OS === 'android'}
@@ -88,7 +89,7 @@ export function OnboardingScreen({ onCreate, onRestoreBackup }: Props) {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.content}
         >
-          {/* Enfeite: o leitor de tela começa pelo título. */}
+          {/* Decoration: the screen reader starts at the title. */}
           <Image
             source={bird}
             accessible={false}

@@ -6,7 +6,7 @@ import type { Connection, SqlValue } from '../database/connection'
 import { testConnection } from '../database/test-connection'
 import { migrate } from '../database/migrate'
 
-// Uns três anos de registros fictícios, fora de ordem, com vários no mesmo dia.
+// About three years of fictional entries, out of order, with several on the same day.
 const COUNT = 1000
 const queries: { sql: string; values: SqlValue[] }[] = []
 let connection: Connection

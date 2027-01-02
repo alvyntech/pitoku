@@ -8,10 +8,10 @@ type Props = {
   children: ReactNode
   variant?: TextVariant
   color?: Color
-  /** Anunciado como título pelo leitor de tela. */
+  /** Announced as a heading by the screen reader. */
   header?: boolean
   style?: StyleProp<TextStyle>
-  /** Para o Android ligar este texto ao campo que ele nomeia. */
+  /** Lets Android link this text to the field it names. */
   id?: string
 }
 

@@ -27,6 +27,6 @@ it.each([
 )
 
 it('goal and support need a sentence', () => {
-  expect(() => prepareGoal({ text: ' ' })).toThrow('Dados inválidos: text')
-  expect(() => prepareSupport({ text: ' ' })).toThrow('Dados inválidos: text')
+  expect(() => prepareGoal({ text: ' ' })).toThrow('Invalid data: text')
+  expect(() => prepareSupport({ text: ' ' })).toThrow('Invalid data: text')
 })

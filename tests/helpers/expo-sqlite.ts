@@ -1,4 +1,4 @@
-// À parte de expo-arquivos.ts porque o vi.mock troca o arquivo, e não o nome do pacote.
+// Separate from expo-file-system.ts because vi.mock replaces the file, not the package name.
 export const openDatabaseAsync = (): never => {
   throw new Error('Only works on the device. Use vi.mock in this test.')
 }

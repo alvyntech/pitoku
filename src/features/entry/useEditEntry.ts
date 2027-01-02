@@ -6,12 +6,12 @@ import { sameData, type Entry } from '@/domain/entry'
 import { useRepositories } from '@/features/database/useRepositories'
 import type { Problem } from './useDraft'
 
-/** Nulo no `original` quando o registro não está mais no diário. */
+/** `original` is null when the entry is no longer in the diary. */
 type State = { original: Entry; edit: EntryEdit } | { original: null }
 
 /**
- * O registro que está sendo corrigido. O diário só muda ao guardar: se o app fechar antes, o registro
- * continua como estava.
+ * The entry being corrected. The diary only changes on save: if the app closes first, the entry
+ * stays as it was.
  */
 export function useEditEntry(id: string) {
   const { entries } = useRepositories()
@@ -45,9 +45,9 @@ export function useEditEntry(id: string) {
     )
   }
 
-  /** Diz se o registro mudou, ou nulo quando algo impediu. O motivo fica em `problem`. */
+  /** Says whether the entry changed, or null when something prevented it. The reason is in `problem`. */
   async function save(): Promise<'changed' | 'same' | null> {
-    // Dois toques seguidos não criam duas versões.
+    // Two quick presses do not create two versions.
     if (!state?.original || busy.current) return null
     const { original, edit } = state
     if (usesField(edit, 'hoursOut') && !isValidHours(edit.hoursOut)) {
@@ -73,7 +73,7 @@ export function useEditEntry(id: string) {
         return sameData(original, after) ? 'same' : 'changed'
       }
     } catch {
-      // Nada mudou no diário, e o que a pessoa escreveu continua na tela.
+      // Nothing changed in the diary, and what the person wrote is still on the screen.
     }
     busy.current = false
     setSaving(false)

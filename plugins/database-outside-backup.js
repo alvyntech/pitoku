@@ -1,6 +1,6 @@
 /**
- * Deixa o diário fora do backup do sistema, porque a chave não vai junto e a v1 promete que os
- * dados ficam só no aparelho. Veja docs/adr/0005-chave-e-backup-do-banco.md.
+ * Keeps the diary out of the system backup, because the key does not go with it and v1 promises that
+ * the data stays only on the device. See docs/adr/0005-chave-e-backup-do-banco.md.
  */
 const { mkdirSync, writeFileSync } = require('node:fs')
 const { join } = require('node:path')
@@ -27,8 +27,8 @@ const DOMAINS = [
 const excludeAll = (indent) =>
   DOMAINS.map((domain) => `${indent}<exclude domain="${domain}" path="."/>`).join('\n')
 
-// No Android 12 ou mais novo, allowBackup="false" não impede a passagem direta para um aparelho
-// novo em algumas marcas. Só estas regras impedem.
+// On Android 12 or newer, allowBackup="false" does not stop the direct transfer to a new device on
+// some brands. Only these rules do.
 const EXTRACTION_RULES = `<?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
   <cloud-backup>
@@ -60,9 +60,9 @@ function withoutAndroidBackup(config) {
   })
 }
 
-// Marca a pasta inteira, antes de o banco existir, para valer também para o -journal e o -wal.
-// É a pasta padrão do expo-sqlite. Se a marcação falhar, o app abre do mesmo jeito: o backup
-// levaria o arquivo cifrado sem a chave, e esse caso tem tela própria.
+// Marks the whole folder, before the database exists, so that it also covers the -journal and the
+// -wal. It is the expo-sqlite default folder. If marking fails, the app still opens: the backup would
+// take the encrypted file without the key, and that case has its own screen.
 const MARK_FOLDER = `    if var databaseFolder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
       .appendingPathComponent("SQLite", isDirectory: true) {
       try? FileManager.default.createDirectory(at: databaseFolder, withIntermediateDirectories: true)

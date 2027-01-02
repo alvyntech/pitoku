@@ -14,14 +14,14 @@ import { fileURLToPath } from 'node:url'
 import plist from '@expo/plist'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-// Gera os projetos nativos como o build faz, em uma cópia, e lê o resultado. É aqui que aparece um
-// app.json sem SQLCipher ou uma atualização do Expo que mude o caminho até o compilador.
+// Generates the native projects as the build does, in a copy, and reads the result. This is what catches
+// an app.json without SQLCipher or an Expo update that changes the path to the compiler.
 const root = fileURLToPath(new URL('..', import.meta.url))
 const DO_NOT_COPY = ['.git', '.claude', '.expo', 'node_modules', 'android', 'ios', 'dist']
 let project: string
 /** The same project, generated with the environment of a store build. iOS only. */
 let storeProject: string
-/** O que cada comando respondeu. Eles rodam na preparação: cada um abre um Node, que demora com a máquina ocupada. */
+/** What each command answered. They run in the setup: each one starts Node, which is slow on a busy machine. */
 let fromExpo: Record<'android' | 'ios', Linked>
 let fromReactNative: Record<'android' | 'ios', LinkedToReactNative>
 let loadedVersion: string
@@ -46,7 +46,7 @@ const linked = (command: 'resolve' | 'react-native-config', platform: string) =>
     ),
   )
 
-/** A versão que o expo-constants põe no app. */
+/** The version that expo-constants puts in the app. */
 function readVersion() {
   const folder = mkdtempSync(join(tmpdir(), 'pitoku-config-'))
   try {
@@ -120,7 +120,7 @@ describe('SQLCipher', () => {
     })
   })
 
-  // O binário pronto que vem no pacote usa o SQLite comum.
+  // The prebuilt binary in the package uses plain SQLite.
   it.each(['android', 'ios'] as const)('expo-sqlite is built from source on %s', (platform) => {
     expect(fromExpo[platform].configuration.buildFromSource).toContain('expo-sqlite')
   })
@@ -157,12 +157,13 @@ it('does not ask to send notifications, even if a library asks', () => {
   expect(read('android/app/src/main/AndroidManifest.xml')).toMatch(
     /<uses-permission android:name="android\.permission\.POST_NOTIFICATIONS" tools:node="remove"\/>/,
   )
-  // No iPhone, a pergunta só existe se algum código chamar. Nada aqui instala um que chame.
+  // On iPhone, the prompt only exists if some code calls it. Nothing installed here does.
   const { dependencies } = JSON.parse(read('package.json')) as { dependencies: object }
   expect(Object.keys(dependencies).filter((name) => /notif|push/i.test(name))).toEqual([])
 })
 
-// É a versão que as lojas mostram. A tela Sobre lê a do app.config, que o expo-constants põe no app.
+// This is the version the stores show. The About screen reads the one in app.config, which expo-constants
+// puts in the app.
 it('the version of the native project is the same that the app reads', () => {
   const { expo } = JSON.parse(read('app.json')) as { expo: { version: string } }
   expect(loadedVersion).toBe(expo.version)
@@ -272,8 +273,8 @@ describe('store build', () => {
   )
 })
 
-// Mudou? Reveja docs/privacidade/bibliotecas.md. Isto lê o projeto gerado e os pacotes ligados a ele.
-// As bibliotecas que o Gradle baixa também trazem permissões, que só aparecem no APK ou no AAB.
+// Did this change? Review docs/privacidade/bibliotecas.md. This reads the generated project and the packages
+// linked to it. Libraries that Gradle downloads also bring permissions, seen only in the APK or the AAB.
 describe('Android permissions', () => {
   const page = readFileSync(join(root, 'docs/privacidade/bibliotecas.md'), 'utf8')
   const explained = (title: string) => {
@@ -294,7 +295,7 @@ describe('Android permissions', () => {
       .flatMap((folder) => ['main', 'release'].map((type) => join(folder, 'src', type)))
       .map((folder) => join(folder, 'AndroidManifest.xml'))
       .filter((path) => existsSync(path))
-    // Sem isto, uma mudança no autolinking deixaria o teste passar sem ler nenhum pacote.
+    // Without this, a change in autolinking would let the test pass without reading any package.
     expect(manifests.some((path) => path.includes('expo-file-system'))).toBe(true)
 
     const permissions = [
@@ -302,7 +303,7 @@ describe('Android permissions', () => {
       ...manifests.map((path) => readFileSync(path, 'utf8')),
     ].flatMap((manifest) =>
       [...manifest.matchAll(/<uses-permission[^>]*?android:name="([^"]+)"[^>]*>/g)]
-        // As barradas em blockedPermissions aparecem no manifesto só para sair dele.
+        // Those blocked in blockedPermissions are in the manifest only to be removed from it.
         .filter(([request]) => !request.includes('tools:node="remove"'))
         .map(([, name]) => name!.replace(/^android\.permission\./, '')),
     )

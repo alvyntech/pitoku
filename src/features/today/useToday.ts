@@ -13,7 +13,10 @@ const RECENT_COUNT = 3
 type Notice =
   | { type: 'saved'; entry: Entry }
   | { type: 'alreadySaved'; date: IsoDate }
-  /** O que saiu do banco fica só aqui, na memória, até o aviso fechar ou outro registro ser guardado. */
+  /**
+   * What was removed from the database stays only here, in memory, until the notice closes or
+   * another entry is saved.
+   */
   | { type: 'undone'; removed: RemovedEntry }
   | { type: 'restored' }
 type Failure = 'loadFailed' | 'alreadySaved' | 'saveFailed' | 'undoFailed' | 'restoreFailed'
@@ -21,7 +24,7 @@ type Lists = { waiting: Entry[]; recent: Entry[] }
 
 const currentDay = () => dateOf(new Date())
 
-/** O dia escolhido, os registros da tela Hoje e o Dia completo, que é guardado sem formulário. */
+/** The selected day, the entries of the Today screen and the full day, which is saved without a form. */
 export function useToday() {
   const { id: profileId } = useProfile()
   const { entries } = useRepositories()
@@ -35,13 +38,13 @@ export function useToday() {
   const lastLoad = useRef(0)
   const saving = useRef(false)
   const date = day.selected ?? day.today
-  // O formulário volta para cá com o id do que guardou.
+  // The form comes back here with the id of what it saved.
   const { saved } = useLocalSearchParams<{ saved?: string }>()
   const router = useRouter()
 
   const load = useCallback(async () => {
     const loadId = ++lastLoad.current
-    // Uma leitura mais antiga que termine depois não pode trazer de volta o que já mudou.
+    // An older read that finishes later must not bring back what has already changed.
     const isCurrent = () => loadId === lastLoad.current
     try {
       const [waiting, recent] = await Promise.all([
@@ -56,20 +59,21 @@ export function useToday() {
     }
   }, [profileId, entries])
 
-  /** O erro de leitura fica: quem o tira é uma leitura que dê certo. */
+  /** The read error stays: only a read that works removes it. */
   const closeNotice = useCallback(() => {
     setNotice(null)
     setFailure((current) => (current === 'loadFailed' ? current : null))
   }, [])
 
-  /** Se o dia virou, a data escolhida antes não vale mais. */
+  /** If the day changed, the date chosen before no longer applies. */
   const refresh = useCallback(() => {
     const today = currentDay()
     setDay((current) => (current.today === today ? current : { today, selected: null }))
     void load()
   }, [load])
 
-  // Ao voltar para a tela, outra pode ter mudado os registros. Ao sair, o aviso perde o sentido.
+  // On coming back to the screen, another one may have changed the entries. On leaving, the notice
+  // loses its meaning.
   useFocusEffect(
     useCallback(() => {
       let midnight: ReturnType<typeof setTimeout>
@@ -104,17 +108,17 @@ export function useToday() {
       (entry) => {
         if (!mounted) return
         if (entry) setNotice({ type: 'saved', entry })
-        // Sem isto, refazer a tela mais tarde confirmaria de novo.
+        // Without this, recreating the screen later would confirm again.
         router.setParams({ saved: undefined })
       },
-      () => undefined, // Já está guardado. Só o aviso não aparece.
+      () => undefined, // It is already saved. Only the notice does not appear.
     )
     return () => {
       mounted = false
     }
   }, [saved, entries, router])
 
-  /** Uma escrita por vez: dois toques seguidos não guardam o mesmo dia duas vezes. */
+  /** One write at a time: two quick presses do not save the same day twice. */
   async function write(onFailure: Failure, action: () => Promise<SetStateAction<Notice | null>>) {
     if (saving.current) return
     saving.current = true
@@ -133,7 +137,7 @@ export function useToday() {
     write('saveFailed', async () => {
       if (await entries.hasFullDay(profileId, date)) {
         if (notice?.type !== 'undone') return { type: 'alreadySaved', date }
-        // Nada foi guardado: o Trazer de volta continua, e a mensagem aparece junto dele.
+        // Nothing was saved: “Trazer de volta” stays, and the message appears next to it.
         setFailure('alreadySaved')
         return (current) => current
       }

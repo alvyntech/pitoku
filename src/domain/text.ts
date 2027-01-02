@@ -1,6 +1,6 @@
 import { InvalidDataError } from './invalid-data'
 
-/** Um texto só com espaços conta como não informado. */
+/** A text with only spaces counts as not provided. */
 export function textOrNull(text: string | null | undefined): string | null {
   return text?.trim() || null
 }
@@ -11,7 +11,7 @@ export function requiredText(text: string, field: string): string {
   return clean
 }
 
-/** O começo de um texto longo, sem partir a última palavra. */
+/** The start of a long text, without splitting the last word. */
 export function excerpt(text: string, max: number): string {
   const letters = [...text]
   if (letters.length <= max) return text

@@ -27,7 +27,7 @@ const DatabaseContext = createContext<Database | null>(null)
 const EraseContext = createContext<EraseAllFn | null>(null)
 const StartOverContext = createContext<StartOverFn | null>(null)
 
-// Um erro fora dos casos previstos também vira uma tela com explicação, e não uma tela vazia.
+// An unexpected error also becomes a screen with an explanation, not an empty screen.
 const openSafely = (): Promise<OpenResult<Database>> =>
   openDatabase().catch(() => ({ type: 'failure', failure: 'unreadable-database' }))
 
@@ -36,22 +36,25 @@ const isErasePending = (opening: OpenResult<Database> | null) =>
 
 type Props = {
   children: ReactNode
-  /** Depois de cada tentativa de abrir, que pode ter terminado de apagar tudo. */
+  /** After each attempt to open, which may have finished erasing everything. */
   onOpen?: () => void
 }
 
 const notifyWithSystem = ({ title, message }: Notice) => Alert.alert(title, message)
 
 /**
- * Só mostra o app com o banco aberto e cifrado. Se não abrir, explica, e só apaga o que não abre depois
- * de duas confirmações da família.
+ * Shows the app only with the database open and encrypted. If it does not open, explains why, and
+ * only erases what does not open after the family confirms twice.
  */
 export function DatabaseGate({ children, onOpen }: Props) {
   const [opening, setOpening] = useState<OpenResult<Database> | null>(null)
   const [retrying, setRetrying] = useState(false)
   const [erasing, setErasing] = useState(false)
   const { erase, database: texts, backup: backupTexts } = useTexts()
-  /** Uma cópia já conferida, à espera do diário vazio. Se o app fechar antes, a família a traz de novo. */
+  /**
+   * A backup already checked, waiting for the empty diary. If the app closes first, the family
+   * brings it again.
+   */
   const [pendingBackup, setPendingBackup] = useState<CheckedDiary | null>(null)
   const currentOpening = useRef<OpenResult<Database> | null>(null)
   const requestInProgress = useRef(false)
@@ -81,7 +84,10 @@ export function DatabaseGate({ children, onOpen }: Props) {
     if (notice) notifyWithSystem(notice)
   }
 
-  /** Abre e, se havia um pedido de apagar, diz como ele terminou. A cópia entra antes de as telas lerem. */
+  /**
+   * Opens and, if there was a request to erase, says how it ended. The backup goes in before the
+   * screens read.
+   */
   async function reopen(
     finishesErase: boolean,
     backup: CheckedDiary | null,
@@ -99,7 +105,7 @@ export function DatabaseGate({ children, onOpen }: Props) {
     backup: CheckedDiary | null,
   ): Promise<Notice | null> {
     if (isErasePending(result)) return null
-    // Vale também se o diário novo não abrir.
+    // Also applies if the new diary does not open.
     if (!backup) return finishesErase ? erase.erased : null
     if (result.type === 'failure') return null
     try {
@@ -111,8 +117,8 @@ export function DatabaseGate({ children, onOpen }: Props) {
   }
 
   /**
-   * Um pedido por vez, e só para o diário que estava na tela quando ele foi feito. Uma segunda pergunta
-   * do sistema, respondida mais tarde, apagaria o diário que a primeira acabou de criar.
+   * One request at a time, and only for the diary that was on the screen when it was made. A second
+   * system prompt, answered later, would erase the diary that the first one had just created.
    */
   async function ifCurrent(request: () => Promise<void>) {
     if (requestInProgress.current || opening !== currentOpening.current) return
@@ -130,7 +136,7 @@ export function DatabaseGate({ children, onOpen }: Props) {
     setErasing(true)
     const notice = await reopen(true, backup)
     setErasing(false)
-    // Avisa pelo sistema, porque a tela que apagou já saiu.
+    // Uses a system alert, because the screen that erased is already gone.
     if (notice) notifyWithSystem(notice)
   }
 
@@ -141,7 +147,8 @@ export function DatabaseGate({ children, onOpen }: Props) {
       if (await stillWontOpen()) await eraseAndReopen(backup)
     })
 
-  // A falha pode ter sido passageira, ou agora ser outra, em que apagar não é a saída.
+  // The failure may have been temporary, or may now be another one, where erasing is not the way
+  // out.
   async function stillWontOpen(): Promise<boolean> {
     const result = await openSafely()
     if (result.type === 'failure' && canStartOver(result.failure)) return true
@@ -156,7 +163,7 @@ export function DatabaseGate({ children, onOpen }: Props) {
   if (opening.type === 'failure') {
     return (
       <DatabaseUnavailableScreen
-        // Outra falha, outra tela: uma folha aberta não volta sozinha.
+        // Another failure, another screen: an open sheet does not come back on its own.
         key={opening.failure}
         failure={opening.failure}
         afterErase={opening.afterErase}
@@ -178,29 +185,30 @@ export function DatabaseGate({ children, onOpen }: Props) {
 }
 
 /**
- * Apaga o diário, a chave, a aparência escolhida e os arquivos temporários e recomeça com um diário
- * vazio. Pergunte antes de chamar. Rejeita só se nem começou, e nesse caso nada foi apagado.
- * `onStart` roda logo antes de todas as telas saírem.
+ * Erases the diary, the key, the chosen appearance and the temporary files, and starts over with an
+ * empty diary. Ask before calling. Rejects only if it did not even start, and in that case nothing
+ * was erased. `onStart` runs right before all the screens go away.
  */
 export function useEraseAll(): EraseAllFn {
   const eraseAll = use(EraseContext)
-  if (!eraseAll) throw new Error('useApagarTudo precisa estar dentro de PortaDoBanco')
+  if (!eraseAll) throw new Error('useEraseAll must be used inside DatabaseGate')
   return eraseAll
 }
 
 /**
- * Para quando o banco abre, mas o diário não pode ser lido. Apaga tudo e começa outro, com a cópia ou
- * vazio. `stillWontOpen` roda antes: se responder `false`, nada é apagado. Pergunte antes de chamar.
+ * For when the database opens but the diary cannot be read. Erases everything and starts another
+ * one, with the backup or empty. `stillWontOpen` runs first: if it answers `false`, nothing is
+ * erased. Ask before calling.
  */
 export function useStartOver(): StartOverFn {
   const startOver = use(StartOverContext)
-  if (!startOver) throw new Error('useRecomecar precisa estar dentro de PortaDoBanco')
+  if (!startOver) throw new Error('useStartOver must be used inside DatabaseGate')
   return startOver
 }
 
-/** O banco aberto. Só funciona dentro de `DatabaseGate`. */
+/** The open database. Only works inside `DatabaseGate`. */
 export function useDatabase(): Database {
   const database = use(DatabaseContext)
-  if (!database) throw new Error('useBanco precisa estar dentro de PortaDoBanco')
+  if (!database) throw new Error('useDatabase must be used inside DatabaseGate')
   return database
 }

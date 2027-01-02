@@ -15,7 +15,7 @@ it.each(['.claude/worktrees/outro/package.json', 'docs/prototype/src/telas.js', 
   (file) => expect(ignores(file)).toBe(true),
 )
 
-// Falharia dentro de .claude/worktrees se a expressão não começasse na raiz do projeto.
+// Would fail inside .claude/worktrees if the pattern were not anchored to the project root.
 it.each([
   'app/(tabs)/index.tsx',
   'src/features/today/TodayScreen.tsx',

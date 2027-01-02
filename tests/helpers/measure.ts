@@ -1,6 +1,6 @@
-// Calcula o layout com o Yoga, o mesmo motor do React Native, e a largura das letras da fonte do app.
-// Mostra se algo cabe em um tamanho de tela. Não substitui um aparelho: a quebra de linha do sistema
-// pode ser um pouco diferente.
+// Computes the layout with Yoga, the same engine as React Native, and the letter widths of the app font.
+// Shows whether something fits a screen size. Does not replace a device: the line breaks of the system
+// may differ a little.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { TestInstance } from 'test-renderer'
@@ -26,7 +26,7 @@ const FONTS: Record<string, string> = {
   'Montserrat 600': 'montserrat/600SemiBold/Montserrat_600SemiBold.ttf',
 }
 
-/** Lê do arquivo da fonte a altura natural da linha e a largura de cada letra, para 1 de tamanho. */
+/** Reads from the font file the natural line height and the width of each letter, at size 1. */
 function openFont(path: string) {
   const data = readFileSync(
     fileURLToPath(new URL(`../../node_modules/@expo-google-fonts/${path}`, import.meta.url)),
@@ -43,7 +43,7 @@ function openFont(path: string) {
   const units = data.readUInt16BE(table('head') + 18)
   const metrics = data.readUInt16BE(hhea + 34)
 
-  // Formato 4: cobre todas as letras do português.
+  // Format 4: covers every letter in Portuguese.
   let letters = -1
   for (let i = 0; i < data.readUInt16BE(cmap + 2); i++) {
     const start = cmap + data.readUInt32BE(cmap + 4 + i * 8 + 4)
@@ -81,7 +81,7 @@ function openFont(path: string) {
   }
 }
 
-// Lidas ao importar: dentro do primeiro teste que mede, um disco ocupado contaria no tempo dele.
+// Read on import: inside the first test that measures, a busy disk would count toward its time.
 const openFonts = new Map(
   Object.entries(FONTS).map(([name, path]) => [name, openFont(path)] as const),
 )
@@ -91,10 +91,10 @@ function font(name: string) {
   return found
 }
 
-/** A largura deste texto em uma linha só, para 1 de tamanho. O nome é como “Inter 400”. */
+/** The width of this text on a single line, at size 1. The name looks like “Inter 400”. */
 export const widthInFont = (name: string, text: string) => font(name).width(text)
 
-/** A largura deste texto em uma linha só, com a fonte e o tamanho do elemento. */
+/** The width of this text on a single line, with the font and the size of the element. */
 export function widthOf(text: string, node: TestInstance, fontScale = 1) {
   const { fontFamily, fontWeight, fontSize } = styleOf(node)
   return (
@@ -127,7 +127,7 @@ function measureText(node: TestInstance, fontScale: number) {
       const joined = current === 0 ? word : current + space + word
       if (current > 0 && joined > limit) lines.push(word)
       else lines[lines.length - 1] = joined
-      // Uma palavra maior que a linha é partida em quantas forem precisas.
+      // A word longer than the line is split into as many lines as needed.
       for (let rest = lines.at(-1)!; rest > limit && limit > 0; rest -= limit) {
         lines[lines.length - 1] = limit
         lines.push(rest - limit)
@@ -193,14 +193,14 @@ const APPLY: Record<string, Apply> = {
   top: (n, v: number) => n.setPosition(Edge.Top, v),
   bottom: (n, v: number) => n.setPosition(Edge.Bottom, v),
 }
-// Não mudam o tamanho nem o lugar de nada.
+// These change neither the size nor the position of anything.
 const NO_EFFECT =
   /^(color|backgroundColor|border\w*(Color|Radius)|overflow|textAlign(Vertical)?|font\w+|lineHeight)$/
 
 function apply(node: Node, style: Record<string, unknown>) {
   for (const [name, value] of Object.entries(style)) {
     if (value === undefined || NO_EFFECT.test(name)) continue
-    // Um estilo que a conta ignorasse daria um resultado errado sem aviso.
+    // A style that the calculation ignored would give a wrong result without warning.
     if (!APPLY[name]) throw new Error(`measure.ts does not know this style yet: ${name}`)
     APPLY[name](node, value as never)
   }
@@ -208,7 +208,7 @@ function apply(node: Node, style: Record<string, unknown>) {
 
 export type Box = { top: number; bottom: number; left: number; right: number }
 
-/** O retângulo de cada elemento em uma tela deste tamanho, com a rolagem no começo. */
+/** The rectangle of each element on a screen of this size, scrolled to the top. */
 export function measure(
   root: TestInstance,
   { width, height, fontScale = 1 }: { width: number; height: number; fontScale?: number },
@@ -228,7 +228,7 @@ export function measure(
       node.setMeasureFunc(measureText(instance, fontScale))
       return node
     }
-    // O estilo de base da ScrollView no React Native, que também é o da lista.
+    // The base style of ScrollView in React Native, which is also the one of the list.
     if (instance.type === 'ScrollView' || instance.type === 'SectionList')
       apply(node, { flexGrow: 1, flexShrink: 1 })
     if (instance.type === 'SafeAreaView') {

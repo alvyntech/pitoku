@@ -18,7 +18,7 @@ type Props<Value extends string> = {
   onSelect: (value: Value | null) => void
 }
 
-/** Uma escolha que pode ficar em branco. A lista abre em uma folha, para o formulário caber na tela. */
+/** A choice that can be left blank. The list opens in a sheet, so that the form fits on the screen. */
 export function ChoiceField<Value extends string>({
   label,
   options,

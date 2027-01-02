@@ -16,7 +16,7 @@ export type Database = SQLiteDatabase
 const DATABASE_NAME = 'pitoku.db'
 const KEY_NAME = 'pitoku.database-key'
 
-// A chave não sai deste aparelho, nem em backup, e só é lida com a tela desbloqueada.
+// The key never leaves this device, not even in a backup, and is only read while the screen is unlocked.
 const SECURE_STORE_OPTIONS: SecureStore.SecureStoreOptions = {
   keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
 }
@@ -48,13 +48,13 @@ const deps: DatabaseDeps<Database> = {
 
   saveKey: (key) => SecureStore.setItemAsync(KEY_NAME, key, SECURE_STORE_OPTIONS),
 
-  // A versão síncrona, getRandomBytes, cai em Math.random com o depurador remoto.
+  // The synchronous version, getRandomBytes, falls back to Math.random with the remote debugger.
   async generateKey() {
     const bytes = await getRandomBytesAsync(32)
     return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
   },
 
-  // Só é chamada sem conexão aberta: fechar outro acesso ao mesmo arquivo solta as travas do SQLite.
+  // Only called with no open connection: closing another handle to the same file drops the SQLite locks.
   async fileState() {
     const file = new File(`file://${defaultDatabaseDirectory}`, DATABASE_NAME)
     if (!file.exists) return stateFromHead(null)
@@ -82,7 +82,7 @@ const deps: DatabaseDeps<Database> = {
   closeDatabase: (database) => database.closeAsync(),
 }
 
-/** O diário aberto. Fica aqui até fechar, para que uma nova tentativa de apagar ainda o alcance. */
+/** The open diary. Kept here until it closes, so that a new attempt to erase can still reach it. */
 let opened: Database | null = null
 
 const eraseDeps: erase.EraseDeps = {
@@ -92,7 +92,7 @@ const eraseDeps: erase.EraseDeps = {
 
   async closeDatabase() {
     if (!opened) return
-    // Espera a escrita que estiver na fila. Fechar no meio dela daria erro.
+    // Waits for any write in the queue. Closing in the middle of it would throw.
     await inTransaction(opened, async () => undefined).catch(() => undefined)
     await opened.closeAsync()
     opened = null
@@ -100,7 +100,7 @@ const eraseDeps: erase.EraseDeps = {
 
   async eraseKey() {
     await SecureStore.deleteItemAsync(KEY_NAME, SECURE_STORE_OPTIONS)
-    if ((await deps.loadKey()) !== null) throw new Error('A chave continua no cofre')
+    if ((await deps.loadKey()) !== null) throw new Error('The key is still in the secure store')
   },
 
   eraseDatabase: () => files.eraseDatabaseFiles(DATABASE_NAME),
@@ -108,10 +108,10 @@ const eraseDeps: erase.EraseDeps = {
   eraseTempFiles: files.eraseTempFiles,
 }
 
-/** O apagamento terminou, e o diário novo ainda não abriu. Vale também nas próximas tentativas. */
+/** The erase finished, and the new diary has not opened yet. Also holds for the next attempts. */
 let erasedWithoutReopening = false
 
-// Termina antes o que ficou pela metade: sem a chave, o resto pareceria um diário que não abre.
+// First finishes what was left halfway: without the key, the rest would look like a diary that does not open.
 async function open(): Promise<OpenResult<Database>> {
   const outcome = await erase.finishErase(eraseDeps)
   if (outcome === 'leftover') return { type: 'failure', failure: 'erase-incomplete' }
@@ -127,8 +127,8 @@ async function open(): Promise<OpenResult<Database>> {
 let inProgress: Promise<OpenResult<Database>> | null = null
 
 /**
- * O único jeito de chegar ao banco. Chamadas ao mesmo tempo dividem a mesma abertura, para não
- * criar duas chaves. Depois de uma falha, a próxima chamada tenta de novo.
+ * The only way to reach the database. Simultaneous calls share the same opening, so that two keys are
+ * never created. After a failure, the next call tries again.
  */
 export function openDatabase(): Promise<OpenResult<Database>> {
   inProgress ??= open().then(
@@ -145,8 +145,8 @@ export function openDatabase(): Promise<OpenResult<Database>> {
 }
 
 /**
- * Registra que a família confirmou apagar tudo. Quem apaga é a próxima chamada de `openDatabase`, que
- * depois cria um diário vazio. Se rejeitar, nada mudou.
+ * Records that the family confirmed erasing everything. The next call to `openDatabase` does the erasing
+ * and then creates an empty diary. If it rejects, nothing changed.
  */
 export async function requestErase(): Promise<void> {
   await erase.requestErase(eraseDeps)

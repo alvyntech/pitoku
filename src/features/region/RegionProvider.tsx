@@ -6,7 +6,7 @@ import { DEFAULT_REGION } from '@/regions'
 type ContextValue = {
   region: Region
   texts: Texts
-  /** Muda só o que aparece. Quem chama guarda o código no perfil. */
+  /** Changes only what is displayed. The caller saves the code in the profile. */
   switchRegion: (region: Region) => void
 }
 
@@ -21,9 +21,9 @@ export function RegionProvider({ children }: { children: ReactNode }) {
 
 export function useRegion() {
   const value = useContext(Context)
-  if (!value) throw new Error('Falta o LocalidadeProvider em volta da tela')
+  if (!value) throw new Error('RegionProvider is missing around the screen')
   return value
 }
 
-/** Os textos da interface, já com os termos da localidade atual. */
+/** The interface texts, already with the terms of the current region. */
 export const useTexts = () => useRegion().texts

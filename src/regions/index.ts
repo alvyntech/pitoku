@@ -3,5 +3,5 @@ import { br } from './br'
 
 export const DEFAULT_REGION = br
 
-/** As localidades que a família pode escolher. */
+/** The regions the family can choose. */
 export const REGIONS: readonly Region[] = [br]

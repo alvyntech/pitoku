@@ -9,7 +9,7 @@ import { useRegion, useTexts } from '@/features/region/RegionProvider'
 import { StackScreen } from '@/features/navigation/StackScreen'
 import { ExternalLink } from './ExternalLink'
 
-/** Tudo o que está aqui vem no app. A internet só entra quando a família toca em um link. */
+/** Everything here ships with the app. The internet is only used when the family presses a link. */
 export function HelpScreen() {
   const { region, texts } = useRegion()
   const { help } = texts

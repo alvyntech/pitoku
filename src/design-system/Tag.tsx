@@ -13,7 +13,7 @@ const TONES = {
 } satisfies Record<string, { background: Color; text: Color }>
 
 type Props = {
-  /** Diz a situação por escrito: a cor nunca é o único sinal. */
+  /** Says the status in words: color is never the only sign. */
   text: string
   tone?: keyof typeof TONES
   icon?: LucideIcon

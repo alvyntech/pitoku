@@ -25,7 +25,7 @@ import { RegionProvider } from '@/features/region/RegionProvider'
 import { pageHtml } from './pageHtml'
 import { MeetingScreen } from './MeetingScreen'
 
-// A tela sobre um SQLite de verdade. A navegação e o calendário do sistema são de mentira.
+// The screen on top of a real SQLite. The navigation and the system calendar are fake.
 const app = vi.hoisted(() => ({
   navigate: () => {},
   focus: undefined as undefined | (() => void),
@@ -80,7 +80,7 @@ beforeEach(async () => {
 })
 afterEach(() => vi.useRealTimers())
 
-// O banco de teste responde em outra volta do laço de eventos.
+// The test database answers on another turn of the event loop.
 const wait = () => act(async () => new Promise<void>((resolve) => setTimeout(resolve, 20)))
 async function open() {
   const screen = await render(
@@ -107,7 +107,7 @@ const hasButton = (screen: TestInstance, name: string) =>
   findAll(screen, 'Pressable').some(
     (node) => (node.props.accessibilityLabel ?? textOf(node)) === name,
   )
-/** A folha é o único lugar em que a letra não segue o sistema. */
+/** The page is the only place where the text does not follow the system size. */
 const lines = (screen: TestInstance) =>
   findAll(screen, 'Text').filter((node) => node.props.allowFontScaling === false)
 const page = (screen: TestInstance) => lines(screen).map(textOf).join('\n')
@@ -129,7 +129,7 @@ const edit = async (screen: TestInstance, item: string, text: string) => {
   await pressOn(screen, 'Usar no resumo')
 }
 
-/** Tudo o que está no banco, de todas as tabelas. */
+/** Everything in the database, from every table. */
 async function wholeDiary() {
   const tables = await connection.getAllAsync<{ name: string }>(
     "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name",
@@ -238,7 +238,7 @@ describe('the preview', () => {
 
   it('if it cannot load, says so, shows no page and allows a retry', async () => {
     await createExamples()
-    vi.spyOn(repositories.goals, 'list').mockRejectedValueOnce(new Error('ilegível'))
+    vi.spyOn(repositories.goals, 'list').mockRejectedValueOnce(new Error('unreadable'))
     const screen = await open()
     expect(textOf(screen)).toContain('Não foi possível montar o resumo agora. Nada foi apagado.')
     expect(lines(screen)).toEqual([])
@@ -286,9 +286,10 @@ describe('the page', () => {
         expect(left + widthOf(textOf(node), node), textOf(node)).toBeLessThanOrEqual(
           right - margin + 1,
         )
-        // O Yoga arredonda cada caixa para um ponto inteiro.
+        // Yoga rounds each box to a whole point.
         expect(end).toBeLessThanOrEqual(bottom - margin + 2)
-        // O marcador e o texto dele começam juntos. Fora isso, cada linha vem abaixo da outra.
+        // The bullet and its text start together. Other than that, each line comes below the
+        // previous one.
         expect(top).toBeGreaterThanOrEqual(previous - 1)
         previous = top
       }
@@ -334,7 +335,7 @@ describe('the page', () => {
 })
 
 describe('share as PDF', () => {
-  /** O texto que o PDF desenha, na ordem. */
+  /** The text that the PDF draws, in order. */
   const fromPdf = () => {
     const html = pageHtml(sharePdf.mock.lastCall![0])
     return [...html.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(([, text]) => text)
@@ -354,7 +355,7 @@ describe('share as PDF', () => {
     expect(fromPdf()).toEqual(fromPreview(screen))
     expect(fromPdf()).toContain('10/12 · O sinal assustou.')
     expect(fromPdf().join()).not.toContain('O roteiro ajudou.')
-    // Quem recebe vê o nome do arquivo: ele não traz o apelido.
+    // The recipient sees the file name: it does not include the nickname.
     expect(sharePdf.mock.lastCall![1]).toBe('resumo-da-reuniao-2026-12-21.pdf')
   })
 
@@ -375,7 +376,7 @@ describe('share as PDF', () => {
     await pressOn(screen, 'Preparando o PDF…')
     expect(sharePdf).toHaveBeenCalledTimes(1)
 
-    await act(async () => fail(new Error('sem espaço')))
+    await act(async () => fail(new Error('no space')))
     expect(textOf(screen)).toContain('Não foi possível preparar ou compartilhar o PDF agora.')
     await pressOn(screen, 'Compartilhar em PDF')
     expect(sharePdf).toHaveBeenCalledTimes(2)
@@ -402,7 +403,7 @@ describe('copy the full text', () => {
   })
 
   it('if it cannot copy, says so and does not say that it copied', async () => {
-    setStringAsync.mockRejectedValue(new Error('negado'))
+    setStringAsync.mockRejectedValue(new Error('denied'))
     const screen = await open()
     await pressOn(screen, 'Ver o texto completo')
     await pressOn(screen, 'Copiar o texto')
@@ -437,7 +438,7 @@ describe('the adjustments of an item', () => {
 
     await wait()
     expect(await wholeDiary()).toEqual(before)
-    // Outra tela aberta depois começa do original.
+    // Another screen opened later starts from the original.
     expect(page(await open())).toContain('O sinal tocou.')
   })
 

@@ -1,4 +1,4 @@
-/** O Metro troca a imagem importada por um número, que o `Image` recebe em `source`. */
+/** Metro replaces the imported image with a number, which `Image` receives in `source`. */
 declare module '*.png' {
   const image: number
   export default image

@@ -10,12 +10,12 @@ import { useColors } from './useColors'
 
 type Props = {
   date: IsoDate
-  /** O primeiro dia que dá para escolher. Sem ele, não há limite. */
+  /** The first day that can be chosen. Without it, there is no limit. */
   from?: IsoDate
-  /** O último dia que dá para escolher. */
+  /** The last day that can be chosen. */
   to: IsoDate
   onChange: (date: IsoDate) => void
-  /** O que o botão mostra, como “Sexta-feira, 25 de dezembro”. */
+  /** What the button shows, such as “Sexta-feira, 25 de dezembro”. */
   label: string
   hint: string
   title: string
@@ -24,7 +24,7 @@ type Props = {
   closeText: string
 }
 
-/** Um botão que abre o calendário do sistema: um diálogo no Android, uma folha no iPhone. */
+/** A button that opens the system calendar: a dialog on Android, a sheet on iPhone. */
 export function DatePicker({
   date,
   from,
@@ -39,7 +39,7 @@ export function DatePicker({
 }: Props) {
   const colors = useColors()
   const scheme = useColorScheme()
-  // No iPhone, a data só muda ao confirmar: trocar de mês no calendário já mudaria o valor.
+  // On iPhone, the date changes only on confirm: changing the month in the calendar would already change it.
   const [draft, setDraft] = useState<IsoDate | null>(null)
 
   const minimumDate = from === undefined ? undefined : instantOf(from)
@@ -63,7 +63,7 @@ export function DatePicker({
         variant="secondary"
         icon={CalendarDays}
         label={label}
-        // Sem o título, quem desliga as dicas do leitor de tela ouviria só uma data.
+        // Without the title, people who turn off the screen reader hints would hear only a date.
         a11yLabel={`${label}. ${title}`}
         hint={hint}
         onPress={open}

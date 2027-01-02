@@ -1,7 +1,7 @@
 import type { Terms } from '@/domain/region'
 import type { Channel, Role, EntryType } from '@/domain/entry'
 
-/** `name` cabe no botão, `title` abre o registro e `when` explica o tipo. */
+/** `name` fits on the button, `title` opens the entry and `when` explains the type. */
 const types: Record<EntryType, { name: string; title: string; when: string }> = {
   full_day: {
     name: 'Dia completo',
@@ -35,7 +35,7 @@ const types: Record<EntryType, { name: string; title: string; when: string }> = 
   },
 }
 
-/** A pergunta do texto livre. Descreve um fato, sem pedir conclusão. */
+/** The question for the free text. It describes a fact, without asking for a conclusion. */
 const questions: Record<EntryType, string> = {
   full_day: 'Observação',
   short_day: 'Observação',

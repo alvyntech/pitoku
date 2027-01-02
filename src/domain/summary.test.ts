@@ -11,7 +11,7 @@ import {
   type SummaryTexts,
 } from './summary'
 
-// Só o bastante para ver a regra. Os textos de verdade são conferidos em tests/summary.test.ts.
+// Just enough to see the rule. The real texts are checked in tests/summary.test.ts.
 const section = (id: string) => ({ title: id, empty: `${id} vazio` })
 const texts: SummaryTexts = {
   summary: {
@@ -290,8 +290,8 @@ describe('supports', () => {
 
   it('count the weeks that touch the period, in the order of the answers', () => {
     const reviews = [
-      review('a1', '2026-11-23', 'yes'), // acaba em 29 de novembro
-      review('a1', '2026-11-30', 'no'), // acaba em 6 de dezembro
+      review('a1', '2026-11-23', 'yes'), // ends on November 29
+      review('a1', '2026-11-30', 'no'), // ends on December 6
       review('a1', '2026-12-07', 'yes'),
       review('a1', '2026-12-28', 'yes'),
       review('a1', '2027-01-04', 'not_sure'),

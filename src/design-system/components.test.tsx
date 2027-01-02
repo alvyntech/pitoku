@@ -82,7 +82,7 @@ describe('TextField', () => {
     expect(accessibilityHint).toBe('Use até 24. Opcional.')
   })
 
-  // O nome não pode ir como accessibilityLabel: ele entraria no lugar do que a pessoa escreveu.
+  // The name cannot go in as accessibilityLabel: it would replace what the person wrote.
   it('on Android, the name comes from the text above the field', async () => {
     Platform.OS = 'android'
     const screen = await render(
@@ -177,8 +177,8 @@ describe('OptionList', () => {
   })
 })
 
-// No iPhone, o React Native diz “radio button”, “checkbox” e “checked” em inglês. Os papéis e estados do
-// próprio VoiceOver saem no idioma do aparelho.
+// On iPhone, React Native says “radio button”, “checkbox” and “checked” in English. The roles and states of
+// VoiceOver itself come out in the device language.
 it.each([
   ['android', false, 'radio', { checked: true }],
   ['android', true, 'checkbox', { checked: true }],

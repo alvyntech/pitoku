@@ -1,5 +1,5 @@
-// O resumo com os textos e os termos de verdade. As regras são testadas ao lado delas, em src/domain
-// Os casos vêm de docs/prototype/testes/resumo.cjs.
+// The summary with the real texts and terms. The rules are tested next to them, in src/domain.
+// The cases come from docs/prototype/testes/resumo.cjs.
 import { describe, expect, it } from 'vitest'
 
 import { addDays } from '@/domain/date'
@@ -21,7 +21,7 @@ const entry = (next: NewEntry, i: number) => ({
   ...prepareEntry(next),
 })
 
-// O diário fictício do protótipo.
+// The fictional diary from the prototype.
 const example: Omit<SummaryData, 'grade'> = {
   nickname: 'Léo',
   entries: (
@@ -90,7 +90,7 @@ const cases = Object.entries(LANGUAGES).flatMap(([language, create]) =>
   REGIONS.map((region) => ({ language, create, region, place: region.place })),
 )
 
-/** Cada linha da página, com o espaço que ela tem. */
+/** Each line of the page, with the space it has. */
 function pageLines(page: SummaryPage) {
   const usable = PAGE.width - 2 * PAGE.margin
   const { fontSize, indent } = PAGE

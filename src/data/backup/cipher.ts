@@ -12,16 +12,16 @@ import {
   type Cost,
 } from './format'
 
-// Só junta peças prontas: scrypt e AES-256-GCM, do OpenSSL. Nenhuma conta de cifra é feita aqui.
-// Nos testes, a biblioteca é o `node:crypto`, que tem a mesma interface e o mesmo OpenSSL.
+// Only puts ready-made parts together: scrypt and AES-256-GCM, from OpenSSL. No cipher math is done here.
+// In the tests the library is `node:crypto`, which has the same interface and the same OpenSSL.
 
-// Só carrega ao usar: o app abre sem esperar por ela.
+// Loaded only on use: the app opens without waiting for it.
 const library = () => import('react-native-quick-crypto')
 
 const CIPHER = 'aes-256-gcm'
 const OPTIONS = { authTagLength: AUTH_TAG_SIZE }
 
-/** Roda fora da linha do JavaScript: a tela continua respondendo. */
+/** Runs off the JavaScript thread: the screen stays responsive. */
 async function deriveKey(
   password: string,
   salt: Uint8Array,
@@ -29,11 +29,11 @@ async function deriveKey(
 ): Promise<Uint8Array> {
   const { scrypt } = await library()
   const N = 2 ** log2N
-  // A conta usa 128 * N * r bytes e mais um pouco. O dobro só evita esbarrar no limite da biblioteca.
+  // The computation uses 128 * N * r bytes and a little more. Doubling it only avoids the library limit.
   const maxmem = 2 * 128 * N * r
   return new Promise((resolve, reject) => {
     scrypt(preparePassword(password), salt, 32, { N, r, p, maxmem }, (error, key) => {
-      if (error || !key) reject(error ?? new Error('O scrypt não devolveu a chave'))
+      if (error || !key) reject(error ?? new Error('scrypt did not return the key'))
       else resolve(key)
     })
   })
@@ -49,13 +49,13 @@ function join(parts: Uint8Array[]): Uint8Array {
   return all
 }
 
-/** Sal e vetor novos a cada cópia: duas cópias iguais, com a mesma senha, saem diferentes. */
+/** New salt and IV for every backup: two equal backups, with the same password, come out different. */
 export async function close(content: Uint8Array, password: string): Promise<Uint8Array> {
   const { createCipheriv, randomBytes } = await library()
   const salt = new Uint8Array(randomBytes(SALT_SIZE))
   const iv = new Uint8Array(randomBytes(IV_SIZE))
   const key = await deriveKey(password, salt, CURRENT_COST)
-  // No GCM, o conteúdo cifrado tem o tamanho do original.
+  // In GCM, the encrypted content has the same size as the original.
   const header = writeHeader({
     cost: CURRENT_COST,
     salt,
@@ -80,7 +80,7 @@ export async function open(file: Uint8Array, password: string): Promise<Uint8Arr
   cipher.setAuthTag(file.slice(end) as Buffer)
   const content = cipher.update(file.slice(HEADER_SIZE, end))
   try {
-    // É aqui que o selo é conferido. Antes disso, o que foi decifrado não vale nada.
+    // This is where the auth tag is checked. Before that, the decrypted content cannot be trusted.
     return join([content, cipher.final()])
   } catch {
     throw new InvalidBackupError('wont-open')

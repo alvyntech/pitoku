@@ -7,7 +7,10 @@ import { testConnection } from './test-connection'
 import { migrate } from './migrate'
 import { MIGRATIONS } from './migrations'
 
-/** Um diário fictício como a primeira versão do app o deixou. Não mude: é o que está nos aparelhos. */
+/**
+ * A fictional diary as the first version of the app left it. Once the first family is invited, do not
+ * change it: from then on, it is what is on the phones.
+ */
 const DIARY_AT_VERSION_1 = `
 INSERT INTO profile VALUES ('p1', 'Léo', 8, 'br', '2026-03-01T12:00:00.000Z');
 INSERT INTO goal VALUES
@@ -27,7 +30,7 @@ INSERT INTO entry_version VALUES ('v1', 'r5',
   '2026-03-06T21:00:00.000Z');
 `
 
-/** Refaz a tabela que as outras apontam, o caso em que o SQLite mais facilmente perde dados. */
+/** Rebuilds the table that others point to, the case where SQLite most easily loses data. */
 const REBUILD_ENTRY = `
 CREATE TABLE new_entry (
   id TEXT PRIMARY KEY NOT NULL,
@@ -76,7 +79,7 @@ it('opening again changes nothing', async () => {
   expect(await snapshot(connection)).toEqual(before)
 })
 
-// Passa por todas as migrações, inclusive as que ainda vão existir.
+// Goes through every migration, including the ones that do not exist yet.
 it('the version 1 diary reaches the current version whole', async () => {
   const connection = await diaryAtVersion1()
   await migrate(connection)
@@ -119,7 +122,7 @@ it('rebuilding the entry table keeps all the entries, the versions and the links
   const withNewField = (before[4] as object[]).map((row) => ({ ...row, new_field: null }))
   expect(await snapshot(connection)).toEqual(before.with(4, withNewField))
   expect(await version(connection)).toEqual({ user_version: 2 })
-  // As versões continuam presas à tabela nova.
+  // The versions are still linked to the new table.
   await connection.runAsync('DELETE FROM entry WHERE id = ?', ['r5'])
   expect(await connection.getAllAsync('SELECT * FROM entry_version', [])).toEqual([])
 })

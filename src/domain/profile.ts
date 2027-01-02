@@ -1,12 +1,12 @@
 import { InvalidDataError } from './invalid-data'
 import { requiredText } from './text'
 
-/** Só o que a família precisa para reconhecer o diário. Nome completo e nascimento não entram. */
+/** Only what the family needs to recognize the diary. Full name and birth date are left out. */
 export type ProfileData = {
   nickname: string
-  /** A posição em `grades` da localidade, e não o texto. */
+  /** The position in `grades` of the region, not the text. */
   grade: number
-  /** O `code` da localidade. */
+  /** The `code` of the region. */
   region: string
 }
 

@@ -15,7 +15,7 @@ interface FakeFile {
   entries: string[]
 }
 
-/** Um aparelho de mentira: o que está no cofre e o que está no disco. */
+/** A fake device: what is in the secure store and what is on disk. */
 class FakeDevice {
   key: string | null = null
   file: FakeFile | null = null
@@ -33,11 +33,11 @@ class FakeDevice {
     return {
       cipherVersion: async () => this.cipherVersion,
       loadKey: async () => {
-        if (this.secureStoreLoadFails) throw new Error('cofre')
+        if (this.secureStoreLoadFails) throw new Error('secure store')
         return this.key
       },
       saveKey: async (key) => {
-        if (this.secureStoreSaveFails) throw new Error('cofre')
+        if (this.secureStoreSaveFails) throw new Error('secure store')
         if (!this.secureStoreIgnoresWrite) this.key = key
       },
       generateKey: async () => (++this.generatedKeys).toString(16).padStart(64, '0'),
@@ -46,7 +46,7 @@ class FakeDevice {
         return this.file.encrypted ? 'encrypted' : 'unencrypted'
       },
       createDatabase: async (key) => {
-        if (this.diskFull) throw new Error('disco cheio')
+        if (this.diskFull) throw new Error('disk full')
         this.file = { key, encrypted: !this.keyIgnored, entries: [] }
       },
       openDatabase: async (key) => {
@@ -55,7 +55,7 @@ class FakeDevice {
         return this.file
       },
       migrateDatabase: async () => {
-        if (this.migration === 'failure') throw new Error('migração')
+        if (this.migration === 'failure') throw new Error('migration')
         return this.migration
       },
       closeDatabase: async () => {
@@ -72,7 +72,7 @@ class FakeDevice {
 async function deviceWithDiary() {
   const device = new FakeDevice()
   const opening = await device.open()
-  if (opening.type !== 'open') throw new Error('não abriu')
+  if (opening.type !== 'open') throw new Error('did not open')
   opening.database.entries.push('Dia completo, 02/03')
   return device
 }
@@ -83,7 +83,7 @@ async function entries(device: FakeDevice) {
   return opening.database.entries
 }
 
-/** A abertura falha com este motivo, e o que estava no aparelho continua igual. */
+/** The opening fails with this reason, and what was on the device stays the same. */
 async function expectUntouchedFailure(device: FakeDevice, failure: OpenFailure) {
   const before = device.snapshot()
   expect(await device.open()).toEqual({ type: 'failure', failure })

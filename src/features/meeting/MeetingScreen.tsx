@@ -13,7 +13,7 @@ import { SectionItems } from './SectionItems'
 import { SummaryPreview } from './SummaryPreview'
 import { useMeeting } from './useMeeting'
 
-/** A família escolhe o que leva e vê a folha antes de qualquer coisa sair do aparelho. */
+/** The family chooses what to take and sees the page before anything leaves the device. */
 export function MeetingScreen() {
   const { meeting } = useTexts()
   const { built, period, ...screen } = useMeeting()

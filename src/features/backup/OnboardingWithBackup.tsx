@@ -11,7 +11,10 @@ type Props = {
   onRestored: () => void
 }
 
-/** As boas-vindas, com o caminho de quem trocou de aparelho. Uma folha, porque aqui não há rotas. */
+/**
+ * The onboarding, with the path for people who changed devices. A sheet, because there are no
+ * routes here.
+ */
 export function OnboardingWithBackup({ onCreate, onRestored }: Props) {
   const { backup, navigation } = useTexts()
   const [restoring, setRestoring] = useState(false)

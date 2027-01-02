@@ -16,7 +16,8 @@ const THEMES = {
   dark: withBackground(true, BACKGROUND.dark),
 }
 
-// Pinta a janela e o fundo da navegação com a cor da abertura, para não sobrar branco por trás das telas.
+// Paints the window and the navigation background with the splash color, so that no white is left
+// behind the screens.
 export function useBackgroundTheme() {
   const theme = useColorScheme() === 'dark' ? THEMES.dark : THEMES.light
   const background = theme.colors.background

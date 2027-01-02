@@ -6,7 +6,7 @@ import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import { useColors } from '@/design-system/useColors'
 import { useTexts } from '@/features/region/RegionProvider'
 
-/** Fica no lugar de todas as telas enquanto o diário sai: nenhuma pode ler ou guardar nada. */
+/** Replaces all the screens while the diary is being erased: none of them can read or save anything. */
 export function ErasingScreen() {
   const colors = useColors()
   const { erase } = useTexts()

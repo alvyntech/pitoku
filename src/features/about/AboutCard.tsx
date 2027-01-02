@@ -6,7 +6,7 @@ import { Card } from '@/design-system/Card'
 import { AppText } from '@/design-system/AppText'
 import { useTexts } from '@/features/region/RegionProvider'
 
-/** A entrada em Ajustes. */
+/** The entry point in Settings. */
 export function AboutCard() {
   const { about } = useTexts()
   const router = useRouter()

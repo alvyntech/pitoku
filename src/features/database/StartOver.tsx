@@ -7,7 +7,10 @@ import { ErrorMessage } from '@/design-system/ErrorMessage'
 import { AppText } from '@/design-system/AppText'
 import { useTexts } from '@/features/region/RegionProvider'
 
-/** Explica o que se perde. O diário só sai depois de dois toques: este botão e o da pergunta do sistema. */
+/**
+ * Explains what is lost. The diary is only erased after two presses: this button and the one in the
+ * system prompt.
+ */
 export function StartOver({ onConfirm }: { onConfirm: () => Promise<void> }) {
   const { erase, database } = useTexts()
   const { startOver } = database

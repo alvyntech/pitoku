@@ -47,7 +47,7 @@ it.each([...terms, ...services])('$name shows the source and the date', async (i
 
 describe('offline', () => {
   it('opens with everything written and requests nothing from the network', async () => {
-    const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Sem internet'))
+    const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('No internet'))
     const loaded = findAll(await open(), 'Text').map(textOf)
     for (const { explanation } of [...terms, ...services]) expect(loaded).toContain(explanation)
     for (const contact of services.flatMap(({ contacts = [] }) => contacts)) {

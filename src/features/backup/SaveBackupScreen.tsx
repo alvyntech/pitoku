@@ -33,7 +33,7 @@ export function SaveBackupScreen() {
   const [problem, setProblem] = useState<PasswordProblem | null>(null)
   const [status, setStatus] = useState<Status>('idle')
   const [backup, setBackup] = useState<Backup | null>(null)
-  // Compartilhar ou desistir depois não desfaz o que já está na pasta.
+  // Sharing or giving up later does not undo what is already in the folder.
   const [saved, setSaved] = useState(false)
   useConfirmLeave(password !== '' || repeated !== '')
   const message = saved ? save.saved : backup ? save.ready : undefined
@@ -78,7 +78,7 @@ export function SaveBackupScreen() {
             {backup.name}
           </AppText>
           {status === 'deliver-failed' && <ErrorMessage text={save.deliverFailed} />}
-          {/* No Android, a folha de compartilhamento pode não ter onde salvar sem internet. */}
+          {/* On Android, the share sheet may have nowhere to save without internet. */}
           {Platform.OS === 'android' && (
             <Button
               label={save.saveToFolder}
