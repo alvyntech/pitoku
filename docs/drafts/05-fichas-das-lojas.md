@@ -104,14 +104,29 @@ O Google pede a [declaração de apps de saúde](https://support.google.com/goog
 
 ## Criptografia
 
-O app usa criptografia além da que vem no sistema:
+O app cifra duas coisas, sempre com algoritmos padrão:
 
-- SQLCipher, com AES-256, no banco;
-- OpenSSL, com AES-256-GCM e scrypt, na cópia com senha.
+| O que | No iPhone | No Android |
+|---|---|---|
+| O banco, pelo SQLCipher, com AES-256 | Criptografia do sistema, o CommonCrypto da Apple | OpenSSL que vai dentro do app |
+| A cópia com senha, com AES-256-GCM e scrypt | OpenSSL que vai dentro do app | OpenSSL que vai dentro do app |
 
-Na App Store, declare que ele usa **algoritmos padrão, em vez dos do sistema ou junto com eles**. A [declaração francesa](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/) só é pedida para quem distribui na França, e a v1 sai só no Brasil.
+Ou seja: no iPhone, só o OpenSSL da cópia vem de fora do sistema. Isso foi lido no código e nas opções de compilação das bibliotecas, e não no app final.
 
-- [ ] Perguntar ao jurídico se há relatório anual de exportação a enviar ao governo dos Estados Unidos
+**Resposta proposta: `false`** em `ios.config.usesNonExemptEncryption`, no `app.json`. Ela vira a chave `ITSAppUsesNonExemptEncryption` do app. Sem essa chave, o App Store Connect pergunta de novo a cada envio.
+
+O motivo é a [tabela da Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/): para algoritmo padrão que não vem do sistema, ela pede só a declaração francesa, e só de quem distribui na França. A v1 sai só no Brasil. **Essa é a nossa leitura das páginas da Apple, e não uma conclusão jurídica.** Nenhum advogado confirmou.
+
+Antes do primeiro envio, quem cuida da conta precisa confirmar:
+
+- [ ] No App Store Connect, em Informações do app, responder uma vez às perguntas de criptografia: o app usa **algoritmos padrão, em vez dos do sistema ou junto com eles**, e não sai na França. Guardar o resultado. Se a Apple pedir um documento, a resposta muda para `true`, com o código que ela der em `ITSEncryptionExportComplianceCode`
+- [ ] Conferir que o app está disponível só no Brasil, com a França desligada. **Vender na França reabre esta resposta**
+- [ ] Não convidar para o TestFlight quem está na França, ou perguntar antes à Apple. Não achamos nas páginas dela se o teste conta como distribuição
+
+E perguntar ao jurídico:
+
+- [ ] A resposta `false` está certa para este app, pelas regras de exportação dos Estados Unidos? A Apple diz que enviar o app já conta, porque o servidor dela fica lá
+- [ ] Precisamos mandar o [relatório anual de autoclassificação](https://www.bis.gov/learn-support/encryption-controls/annual-self-classification) ao governo dos Estados Unidos? A Apple [avisa](https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations) que ele pode ser pedido mesmo com a resposta `false`. Quando é, o prazo é 1º de fevereiro, sobre o ano anterior
 
 ## O que falta
 
