@@ -3,12 +3,12 @@ import type { Answer, WeeklyReview } from '@/domain/plan'
 import { inTransaction, type Connection } from '../database/connection'
 import { writeOne } from './runtime'
 
-/** Aceita qualquer dia da semana e guarda pela segunda-feira. */
+/** Accepts any day of the week and saves it under the Monday. */
 export function reviewRepository(connection: Connection) {
   return {
     /**
-     * As respostas das semanas que tocam o período, com as de apoios arquivados. Para uma semana só,
-     * passe o mesmo dia duas vezes.
+     * The answers of the weeks that touch the period, including those of archived supports. For a single
+     * week, pass the same day twice.
      */
     list: async (profileId: string, from: IsoDate, to: IsoDate): Promise<WeeklyReview[]> =>
       connection.getAllAsync<WeeklyReview>(
@@ -19,7 +19,7 @@ export function reviewRepository(connection: Connection) {
         [profileId, startOfWeek(from), startOfWeek(to)],
       ),
 
-    /** Responder de novo troca a resposta da semana. */
+    /** Answering again replaces the answer of the week. */
     answer: async (supportId: string, day: IsoDate, answer: Answer): Promise<void> =>
       writeOne(
         connection,
@@ -28,7 +28,7 @@ export function reviewRepository(connection: Connection) {
         [supportId, startOfWeek(day), answer],
       ),
 
-    /** Deixa a semana sem resposta. */
+    /** Leaves the week without an answer. */
     clear: async (supportId: string, day: IsoDate): Promise<void> => {
       const week = startOfWeek(day)
       await inTransaction(connection, () =>

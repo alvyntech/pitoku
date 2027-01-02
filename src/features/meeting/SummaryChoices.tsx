@@ -23,7 +23,7 @@ type Props = {
   onSelectSections: (sections: OptionalSection[]) => void
 }
 
-/** O período e as seções. As listas abrem em uma folha, para a prévia ficar perto do topo. */
+/** The period and the sections. The lists open in a sheet, so that the preview stays close to the top. */
 export function SummaryChoices({
   today,
   choice,
@@ -38,7 +38,7 @@ export function SummaryChoices({
   const close = () => setOpen(null)
 
   const periodName = choice === 'dates' ? meeting.period.dates : meeting.period.presets[choice]
-  // A primeira seção também conta, porque está sempre no resumo.
+  // The first section also counts, because it is always in the summary.
   const sectionNames = meeting.sections.selectedCount(sections.length + 1, SUMMARY_SECTIONS.length)
   const calendar = {
     confirmText: calendarTexts.useDate,

@@ -13,11 +13,11 @@ import {
 import type { Channel, Role, Entry, EntryType } from './entry'
 import { endOfWeek } from './review'
 
-// O resumo é montado uma vez, em `buildSummary`. O texto completo sai dele por `summaryText`. A
-// prévia e o PDF saem da mesma página, por `paginateSummary`. Aqui só se organiza e se conta o que a
-// família escreveu, sem comparar, classificar nem concluir (ADR 0003).
+// The summary is built once, in `buildSummary`. The full text comes from it through `summaryText`. The
+// preview and the PDF come from the same page, through `paginateSummary`. The code here only organizes and
+// counts what the family wrote, without comparing, classifying or concluding (ADR 0003).
 
-/** A ordem do documento. “O que funcionou” abre sempre e não pode ser desligada. */
+/** The order of the document. “O que funcionou” always comes first and cannot be turned off. */
 export const SUMMARY_SECTIONS = [
   'worked',
   'days',
@@ -30,37 +30,37 @@ export type SummarySectionId = (typeof SUMMARY_SECTIONS)[number]
 export type OptionalSection = Exclude<SummarySectionId, 'worked'>
 
 export type SummaryOptions = {
-  /** Os dois dias entram no período. */
+  /** Both days are part of the period. */
   start: IsoDate
   end: IsoDate
-  /** As que a família deixou ligadas, em qualquer ordem. Sem a lista, entram todas. */
+  /** Those the family left on, in any order. Without the list, all are included. */
   sections?: readonly OptionalSection[]
 }
 
 export type SummaryData = {
   nickname: string
-  /** O nome do ano na localidade, como “8º ano”. */
+  /** The name of the grade in the region, such as “8º ano”. */
   grade: string
   entries: readonly Entry[]
-  /** Com os arquivados: um apoio que saiu do plano ainda dá nome a um registro. */
+  /** Includes the archived ones: a support that left the plan still gives its name to an entry. */
   supports: readonly Support[]
   goals: readonly Goal[]
   reviews: readonly WeeklyReview[]
 }
 
 export type SummaryItem = {
-  /** O id do registro, do apoio ou da meta. A linha das contagens usa `count`. */
+  /** The id of the entry, the support or the goal. The line with the counts uses `count`. */
   id: string
   text: string
   /**
-   * O que a linha diz, sem depender de como o período mostra as datas. Um total do período leva junto as
-   * datas dele: a mesma contagem em outro período é outro fato. Se mudar, uma edição feita antes fala de
-   * outros fatos (veja `summary-adjustments.ts`).
+   * What the line says, regardless of how the period shows the dates. A total of the period carries the dates
+   * of the period: the same count in another period is another fact. If this changes, an earlier edit is about
+   * other facts (see `summary-adjustments.ts`).
    */
   facts: string
-  /** A pergunta de uma meta em aberto. Fica em linha própria e nunca é cortada. */
+  /** The question of an open goal. It has its own line and is never cut. */
   question: string | null
-  /** Entra na página antes dos outros quando não cabe tudo. */
+  /** Goes on the page before the others when not everything fits. */
   priority: boolean
 }
 
@@ -68,7 +68,7 @@ export type SummarySection = {
   id: SummarySectionId
   title: string
   items: SummaryItem[]
-  /** O que a seção mostra quando não tem itens. */
+  /** What the section shows when it has no items. */
   empty: string
 }
 
@@ -79,7 +79,7 @@ export type Summary = {
   signature: string
 }
 
-/** O que o resumo usa dos textos da interface. `useTexts()` já tem este formato. */
+/** What the summary uses from the interface texts. `useTexts()` already has this shape. */
 export type SummaryTexts = {
   summary: {
     title: string
@@ -118,7 +118,7 @@ const item = (id: string, text: string, others: Partial<SummaryItem> = {}): Summ
   ...others,
 })
 
-/** Uma linha que soma o período inteiro, como a contagem dos dias e as respostas de um apoio. */
+/** A line that adds up the whole period, such as the count of days and the answers about a support. */
 const total = (
   id: string,
   text: string,
@@ -127,7 +127,7 @@ const total = (
 ) => item(id, text, { facts: toSingleLine(join([start, end, text])), ...others })
 
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
-/** Do mais recente ao mais antigo, com um desempate que não depende da ordem de chegada. */
+/** From most recent to oldest, with a tiebreaker that does not depend on the order of arrival. */
 const latest = (a: Entry, b: Entry) =>
   compare(b.date, a.date) || compare(b.createdAt, a.createdAt) || compare(a.id, b.id)
 
@@ -149,7 +149,7 @@ export function buildSummary(
       const count = countDays(inPeriod, summary)
       return [
         ...(count ? [total('count', count, { start, end }, { priority: true })] : []),
-        // Um dia completo já está na contagem. Só entra na lista quando a família escreveu algo nele.
+        // A full day is already in the count. It is listed only when the family wrote something in it.
         ...ofType('full_day', 'short_day', 'stay_home')
           .filter(({ type, note }) => type !== 'full_day' || note)
           .map((entry) => line(entry, true)),
@@ -186,7 +186,7 @@ function entryLine(
 
   const write = (entry: Entry, withType: boolean, withYear: boolean): string => {
     const { date, type, role, channel, hoursOut, repliedOn, supportId, note } = entry
-    // A resposta pode ser posterior ao período e cair em outro ano.
+    // The reply may come after the period and fall in another year.
     const replyWithYear = withYear || repliedOn?.slice(0, 4) !== date.slice(0, 4)
     const details = join([
       channel && texts.channels[channel],
@@ -196,7 +196,7 @@ function entryLine(
       note,
     ])
     return join([
-      // Vem antes do texto da família, para continuar na página quando ele é cortado.
+      // Comes before the text of the family, to stay on the page when that text is cut.
       entry.waiting && texts.waiting,
       summary.day(date, withYear),
       (withType || !details) && texts.types[type].title,
@@ -211,7 +211,7 @@ function entryLine(
     })
 }
 
-/** Um tipo sem registro não aparece como zero: pode só não ter sido anotado. */
+/** A type without entries is not shown as zero: it may just not have been noted down. */
 function countDays(entries: readonly Entry[], texts: SummaryTexts['summary']): string {
   const dates = (type: EntryType) =>
     new Set(entries.filter((entry) => entry.type === type).map(({ date }) => date)).size
@@ -227,7 +227,7 @@ function countDays(entries: readonly Entry[], texts: SummaryTexts['summary']): s
   ])
 }
 
-/** Os apoios ativos e os arquivados que têm resposta em alguma semana que toca o período. */
+/** The active supports, and the archived ones with an answer in any week that touches the period. */
 function supportItems(
   { supports, reviews }: SummaryData,
   start: IsoDate,
@@ -247,7 +247,7 @@ function supportItems(
   })
 }
 
-/** As metas ativas de hoje, com as em aberto primeiro. Não dependem do período. */
+/** Today's active goals, with the open ones first. They do not depend on the period. */
 function goalItems(goals: readonly Goal[], question: string): SummaryItem[] {
   const active = goals.filter(({ archived }) => !archived)
   return [
@@ -262,10 +262,10 @@ function goalItems(goals: readonly Goal[], question: string): SummaryItem[] {
   ]
 }
 
-/** Só a data: o nome do arquivo fica à vista de quem recebe e não pode trazer o apelido. */
+/** Only the date: whoever receives the file sees its name, which cannot carry the nickname. */
 export const pdfFileName = (now: Date): string => `resumo-da-reuniao-${dateOf(now)}.pdf`
 
-/** O texto completo, com tudo o que a página possa ter deixado de fora. */
+/** The full text, with everything the page may have left out. */
 export function summaryText({ title, subtitle, sections, signature }: Summary): string {
   return [
     title,

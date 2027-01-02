@@ -11,7 +11,7 @@ import { GradeSheet } from './GradeSheet'
 import { NicknameSheet } from './NicknameSheet'
 import { useEditProfile, useProfile } from './ProfileGate'
 
-/** O perfil em Ajustes. A localidade só aparece: a v1 tem uma, e não há o que escolher. */
+/** The profile in Settings. The region is only displayed: v1 has one, and there is nothing to choose. */
 export function ProfileCard() {
   const { region, texts } = useRegion()
   const { profile: labels } = texts.settings

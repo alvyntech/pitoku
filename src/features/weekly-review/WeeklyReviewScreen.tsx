@@ -13,15 +13,16 @@ import { WeekHistory } from './WeekHistory'
 import { WeekSwitcher } from './WeekSwitcher'
 import { useWeeklyReview } from './useWeeklyReview'
 
-/** Um toque por apoio, guardado na hora. Não há soma, nota nem lembrete (ADR 0003). */
+/** One press per support, saved at once. There is no sum, score or reminder (ADR 0003). */
 export function WeeklyReviewScreen() {
   const { weeklyReview: texts, dates } = useTexts()
   const { today, week, items, history, ...review } = useWeeklyReview()
   const [historyVisits, setHistoryVisits] = useState(0)
 
   const period = dates.week(week, today)
-  // Ao abrir, o leitor de tela já lê o título. O aviso é só para quando a semana muda. Ele fica aqui, e
-  // não na TrocaDeSemana, porque a `key` abaixo a refaz e ela não saberia que a semana mudou.
+  // On opening, the screen reader already reads the title. The announcement is only for when the
+  // week changes. It lives here, not in `WeekSwitcher`, because the `key` below recreates that one
+  // and it would not know that the week changed.
   const [onOpen] = useState(period)
   const [changed, setChanged] = useState(false)
   if (!changed && period !== onOpen) setChanged(true)
@@ -33,7 +34,8 @@ export function WeeklyReviewScreen() {
   }
 
   return (
-    // A `key` refaz a tela no topo: o histórico fica embaixo, longe das respostas da semana aberta.
+    // The `key` recreates the screen at the top: the history is at the bottom, far from the answers
+    // of the open week.
     <StackScreen key={historyVisits} title={texts.title}>
       <WeekSwitcher
         period={period}

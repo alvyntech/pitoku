@@ -27,5 +27,5 @@ it('the file name has only the day, in the time zone of the device', () => {
 })
 
 it.each([undefined, 12, 'ontem'])('rejects %s as the instant of the backup', (instant) => {
-  expect(() => checkInstant(instant, 'createdAt')).toThrow('Dados inválidos: createdAt')
+  expect(() => checkInstant(instant, 'createdAt')).toThrow('Invalid data: createdAt')
 })

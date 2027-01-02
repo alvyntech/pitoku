@@ -15,7 +15,7 @@ afterEach(() => {
 async function openRoute(development: boolean) {
   vi.stubGlobal('__DEV__', development)
   const { default: Components } = await import('../app/components')
-  // Importado aqui, para vir da mesma leva de módulos que a tela.
+  // Imported here so that it comes from the same batch of modules as the screen.
   const { AppearanceProvider } = await import('@/features/appearance/AppearanceProvider')
   return render(
     <AppearanceProvider>

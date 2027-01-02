@@ -15,16 +15,17 @@ import { writeOne, type Runtime } from './runtime'
 export type EntryFilter = {
   type?: EntryType
   waiting?: boolean
-  /** Os dois dias entram no período. */
+  /** Both days are included in the period. */
   from?: IsoDate
   to?: IsoDate
-  /** Só os mais recentes. */
+  /** Only the most recent ones. */
   limit?: number
 }
 
 /**
- * O que saiu do banco ao apagar: o registro e as versões, coluna por coluna. Existe só na memória,
- * para o Desfazer. Quem recebe não lê nem muda: devolve inteiro a `restore`, ou esquece.
+ * What left the database on removal: the entry and its versions, column by column. It exists only in
+ * memory, for the undo. Whoever receives it neither reads nor changes it: pass it whole to `restore`, or
+ * drop it.
  */
 export type RemovedEntry = {
   readonly entry: Record<string, SqlValue>
@@ -43,7 +44,7 @@ const fromRow = (row: Row): Entry => ({
   waiting: row.waiting === 1,
 })
 
-/** Na ordem das colunas em `create` e em `edit`. */
+/** In the order of the columns in `create` and `edit`. */
 const valuesOf = (data: EntryData): SqlValue[] => [
   data.type,
   data.date,
@@ -56,7 +57,7 @@ const valuesOf = (data: EntryData): SqlValue[] => [
   data.supportId,
 ]
 
-/** Os nomes das colunas vêm do próprio banco, e nunca de fora. */
+/** The column names come from the database itself, never from outside. */
 const insert = (connection: Connection, table: string, row: Record<string, SqlValue>) => {
   const columns = Object.keys(row)
   return connection.runAsync(
@@ -74,7 +75,7 @@ export function entryRepository(connection: Connection, { newId, now }: Runtime)
   return {
     byId,
 
-    /** Do mais recente para o mais antigo. */
+    /** From the most recent to the oldest. */
     async list(profileId: string, filter: EntryFilter = {}): Promise<Entry[]> {
       const conditions = ['profile_id = ?']
       const values: SqlValue[] = [profileId]
@@ -88,7 +89,7 @@ export function entryRepository(connection: Connection, { newId, now }: Runtime)
       filterBy('date >= ?', filter.from)
       filterBy('date <= ?', filter.to)
 
-      // No SQLite, um limite negativo é o mesmo que nenhum.
+      // In SQLite, a negative limit is the same as none.
       const rows = await connection.getAllAsync<Row>(
         `${SELECT} WHERE ${conditions.join(' AND ')}
          ORDER BY date DESC, created_at DESC, rowid DESC LIMIT ?`,
@@ -97,7 +98,7 @@ export function entryRepository(connection: Connection, { newId, now }: Runtime)
       return rows.map(fromRow)
     },
 
-    /** `exceptId` é o registro que está sendo editado: ele não repete a si mesmo. */
+    /** `exceptId` is the entry being edited: it does not duplicate itself. */
     async hasFullDay(profileId: string, date: IsoDate, exceptId = ''): Promise<boolean> {
       const row = await connection.getFirstAsync(
         `SELECT 1 FROM entry
@@ -108,8 +109,8 @@ export function entryRepository(connection: Connection, { newId, now }: Runtime)
     },
 
     /**
-     * Com `fromDraft`, o rascunho sai do banco na mesma transação. Se o app fechar no meio, fica um
-     * ou outro, e nunca os dois.
+     * With `fromDraft`, the draft leaves the database in the same transaction. If the app closes midway, one
+     * or the other stays, never both.
      */
     async create(profileId: string, next: NewEntry, { fromDraft = false } = {}): Promise<Entry> {
       const data = prepareEntry(next)
@@ -134,13 +135,13 @@ export function entryRepository(connection: Connection, { newId, now }: Runtime)
     },
 
     /**
-     * Muda os campos recebidos e guarda como o registro estava, na mesma transação. Se nada mudou,
-     * não cria versão. Marcar uma conversa como respondida também é uma edição.
+     * Changes the given fields and saves the entry as it was, in the same transaction. If nothing changed,
+     * it creates no version. Marking a chat as replied is also an edit.
      */
     edit: (id: string, changes: Partial<EntryData>): Promise<Entry> =>
       inTransaction(connection, async () => {
         const entry = await byId(id)
-        if (!entry) throw new Error('Nada foi guardado: o registro não existe mais')
+        if (!entry) throw new Error('Nothing was saved: the entry no longer exists')
 
         const { id: _, profileId, createdAt, ...before } = entry
         const after = changeEntry(before, changes)
@@ -160,7 +161,7 @@ export function entryRepository(connection: Connection, { newId, now }: Runtime)
         return { id, profileId, ...after, createdAt }
       }),
 
-    /** As versões anteriores, da mais recente para a mais antiga. */
+    /** The previous versions, from the most recent to the oldest. */
     async versions(id: string): Promise<EntryVersion[]> {
       const rows = await connection.getAllAsync<{
         id: string
@@ -178,8 +179,8 @@ export function entryRepository(connection: Connection, { newId, now }: Runtime)
     },
 
     /**
-     * Apaga na hora o registro e as versões anteriores dele. O que saiu volta para quem chamou, que
-     * pode passar a `restore`. No banco não fica nada, nem marcado como apagado.
+     * Immediately deletes the entry and its previous versions. What was removed goes back to the caller, who
+     * can pass it to `restore`. Nothing stays in the database, not even marked as deleted.
      */
     remove: (id: string): Promise<RemovedEntry> =>
       inTransaction(connection, async () => {
@@ -187,17 +188,17 @@ export function entryRepository(connection: Connection, { newId, now }: Runtime)
           'SELECT * FROM entry WHERE id = ?',
           [id],
         )
-        if (!entry) throw new Error('Nada foi apagado: o registro não existe mais')
+        if (!entry) throw new Error('Nothing was removed: the entry no longer exists')
         const versions = await connection.getAllAsync<Record<string, SqlValue>>(
           'SELECT * FROM entry_version WHERE entry_id = ? ORDER BY rowid',
           [id],
         )
-        // As versões saem junto, pela ligação entre as tabelas.
+        // The versions go with it, through the link between the tables.
         await connection.runAsync('DELETE FROM entry WHERE id = ?', [id])
         return { entry, versions }
       }),
 
-    /** Desfaz `remove`: o registro volta com o mesmo id, a mesma hora e as mesmas versões. */
+    /** Undoes `remove`: the entry comes back with the same id, the same time and the same versions. */
     restore: ({ entry, versions }: RemovedEntry): Promise<void> =>
       inTransaction(connection, async () => {
         await insert(connection, 'entry', entry)

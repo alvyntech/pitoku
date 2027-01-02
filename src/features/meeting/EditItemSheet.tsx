@@ -11,7 +11,10 @@ import { useAskBeforeLeaving } from '@/features/navigation/useConfirmLeave'
 
 type Props = { item: AdjustedItem; onUse: (text: string) => void; onClose: () => void }
 
-/** Muda como um item aparece no resumo. Não recebe o registro, e por isso não tem como mudá-lo. */
+/**
+ * Changes how an item appears in the summary. It does not receive the entry, so it has no way to
+ * change it.
+ */
 export function EditItemSheet({ item, onUse, onClose }: Props) {
   const { meeting, navigation } = useTexts()
   const askBeforeLeaving = useAskBeforeLeaving()

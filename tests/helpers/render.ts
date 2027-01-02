@@ -5,7 +5,7 @@ import { fakeSystem } from './react-native'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
-/** O que uma ref recebe: só os métodos do aparelho que o app chama. */
+/** What a ref receives: only the device methods that the app calls. */
 function fakeRef(node: TestInstance) {
   if (node.type === 'TextInput') return { focus: () => fakeSystem.focuses.push(nameOf(node)) }
   if (node.type === 'ScrollView')
@@ -21,7 +21,7 @@ export async function render(element: ReactElement) {
   return root.container
 }
 
-/** Desmonta tudo o que o teste abriu. Sem isto, uma tela de um teste ainda reage ao seguinte. */
+/** Unmounts everything the test opened. Without this, a screen from one test still reacts to the next. */
 export async function unmountAll() {
   await act(async () => roots.forEach((root) => root.unmount()))
   roots.clear()
@@ -29,7 +29,7 @@ export async function unmountAll() {
 
 export type Style = Record<string, unknown>
 
-/** Junta os estilos em um objeto só, como o React Native faz. */
+/** Merges the styles into a single object, as React Native does. */
 export function styleOf(node: TestInstance, pressed = false): Style {
   const join = (style: unknown): Style => {
     if (typeof style === 'function') return join(style({ pressed }))
@@ -47,7 +47,7 @@ export const findAll = (node: TestInstance, ...types: string[]) =>
 
 const rootOf = (node: TestInstance): TestInstance => (node.parent ? rootOf(node.parent) : node)
 
-/** O que o leitor de tela diz primeiro: o rótulo, o texto que o Android liga ao campo ou o que está dentro. */
+/** What the screen reader says first: the label, the text Android links to the field or what is inside. */
 export function nameOf(node: TestInstance): string {
   const { accessibilityLabel, accessibilityLabelledBy } = node.props
   if (typeof accessibilityLabel === 'string') return accessibilityLabel
@@ -58,7 +58,7 @@ export function nameOf(node: TestInstance): string {
     .join('')
 }
 
-/** As opções de uma `OptionList`. O papel muda no iPhone, mas só elas dizem se estão marcadas. */
+/** The options of an `OptionList`. The role differs on iPhone, but only options say if they are checked. */
 export const optionsOf = (node: TestInstance) =>
   findAll(node, 'Pressable').filter((item) => isChecked(item) !== undefined)
 export function isChecked({ props }: TestInstance) {

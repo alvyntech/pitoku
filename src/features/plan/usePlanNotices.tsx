@@ -8,10 +8,10 @@ import { useTexts } from '@/features/region/RegionProvider'
 
 type Notice = { message: string; undo: () => Promise<void> }
 
-/** Faz a ação e mostra o aviso, ou diz que não deu para guardar. */
+/** Runs the action and shows the notice, or says that it could not be saved. */
 export type Attempt = (action: () => Promise<void>, notice?: Notice) => Promise<void>
 
-/** O rodapé do plano, um só para todas as seções: elas agem por `attempt`. */
+/** The footer of the plan, a single one for all the sections: they act through `attempt`. */
 export function usePlanNotices() {
   const { plan, navigation } = useTexts()
   const [current, setCurrent] = useState<{ turn: number; notice: Notice | 'failed' | null }>({
@@ -32,13 +32,13 @@ export function usePlanNotices() {
     }
   }
 
-  /** Tira o aviso de falha, que deixa de valer quando algo é guardado. Um Desfazer continua. */
+  /** Removes the failure notice, which no longer applies once something is saved. An Undo stays. */
   const clearFailure = () =>
     setCurrent((previous) =>
       previous.notice === 'failed' ? { ...previous, notice: null } : previous,
     )
 
-  // A `key` faz o leitor de tela anunciar de novo quando a mensagem se repete.
+  // The `key` makes the screen reader announce again when the message repeats.
   const footer = notice && (
     <View key={turn} style={styles.footer}>
       {notice === 'failed' ? (

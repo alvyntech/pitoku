@@ -1,18 +1,18 @@
 import { isValidKey } from './opening'
 
 /**
- * Entrega a chave como bytes, sem derivar de uma senha: ela já é aleatória. Precisa ser o primeiro
- * comando da conexão. `PRAGMA` não aceita parâmetro, por isso o formato é conferido aqui.
+ * Delivers the key as bytes, without deriving it from a password: it is already random. It must be the
+ * first command on the connection. `PRAGMA` takes no parameters, so the format is checked here.
  */
 export function keyCommand(key: string): string {
-  if (!isValidKey(key)) throw new Error('A chave do banco está fora do formato')
+  if (!isValidKey(key)) throw new Error('The database key has the wrong format')
   return `PRAGMA key = "x'${key}'"`
 }
 
 export const CIPHER_VERSION = 'PRAGMA cipher_version'
 
-/** Uma transação vazia basta para o SQLite gravar a primeira página, já cifrada. */
+/** An empty transaction is enough for SQLite to write the first page, already encrypted. */
 export const WRITE_FIRST_PAGE = 'BEGIN IMMEDIATE; COMMIT'
 
-/** Com a chave errada, a primeira leitura falha com “file is not a database”. */
+/** With the wrong key, the first read fails with “file is not a database”. */
 export const PROVE_READ = 'SELECT count(*) FROM sqlite_master'

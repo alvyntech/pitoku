@@ -16,7 +16,7 @@ import { useProfile } from '@/features/profile/ProfileGate'
 import { Platform, fakeSystem } from './helpers/react-native'
 import { find, render, textOf, press, findAll } from './helpers/render'
 
-// O app inteiro sobre um SQLite e uma cifra de verdade. Só a navegação e os arquivos são de mentira.
+// The whole app on a real SQLite and a real cipher. Only the navigation and the files are fake.
 const device = vi.hoisted(() => ({
   database: undefined as unknown,
   Screens: (): React.ReactNode => null,
@@ -48,7 +48,7 @@ vi.mock('expo-router', () => ({
 }))
 
 const PASSWORD = 'girafa azul no telhado'
-// Na hora do aparelho: a tela mostra o dia de lá, e em UTC ele mudaria com o fuso.
+// In device time: the screen shows the local day, and in UTC it would change with the time zone.
 const NOW = new Date(2026, 2, 10, 15)
 
 async function diary(nickname?: string): Promise<Connection> {
@@ -79,7 +79,7 @@ beforeEach(async () => {
   fakeSystem.alerts = []
 })
 
-/** O banco e a cifra respondem em outra volta do laço de eventos. */
+/** The database and the cipher answer in a later turn of the event loop. */
 async function waitForText(app: TestInstance, text: string) {
   for (let turn = 0; turn < 300 && !textOf(app).includes(text); turn++) {
     await act(async () => new Promise<void>((resolve) => setTimeout(resolve, 10)))
@@ -228,7 +228,7 @@ describe('restoring a backup', () => {
     expect(await savedNickname()).toBe('Bia')
 
     await act(async () => fakeSystem.alerts[0]!.buttons[1]!.onPress!())
-    // A tela volta ao começo e o resto do app passa a mostrar o diário novo, sem reabrir.
+    // The screen goes back to its start and the rest of the app shows the new diary, without reopening.
     await waitForText(app, 'Escolher o arquivo')
     expect(await savedNickname()).toBe('Léo')
     expect(findAll(app, 'Profile')[0]?.props.nickname).toBe('Léo')
@@ -265,7 +265,7 @@ describe('restoring a backup', () => {
     await open(app, PASSWORD)
     await waitForText(app, 'Confira a cópia')
     await connection.execAsync(
-      "CREATE TRIGGER failure BEFORE INSERT ON profile BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
+      "CREATE TRIGGER failure BEFORE INSERT ON profile BEGIN SELECT RAISE(ABORT, 'disk full'); END",
     )
     await press(app, 'Pressable', 'Trocar pelo diário da cópia')
     await act(async () => fakeSystem.alerts[0]!.buttons[1]!.onPress!())

@@ -10,7 +10,7 @@ import { pdfFileName } from '@/domain/summary'
 import { useTexts } from '@/features/region/RegionProvider'
 import { sharePdf } from './pdf'
 
-/** Leva a folha da prévia, como ela está, para fora do aparelho. */
+/** Takes the page in the preview, as it is, out of the device. */
 export function SharePdf({ page }: { page: SummaryPage }) {
   const texts = useTexts().meeting.pdf
   const [status, setStatus] = useState<'idle' | 'generating' | 'failed'>('idle')

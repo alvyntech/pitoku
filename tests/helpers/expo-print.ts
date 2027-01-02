@@ -1,4 +1,4 @@
-// Troca o expo-print nos testes (veja vitest.config.mts). Quem gera um PDF no teste faz o próprio vi.mock.
+// Replaces expo-print in the tests (see vitest.config.mts). A test that makes a PDF does its own vi.mock.
 export const printToFileAsync = (): never => {
   throw new Error('Only works on the device. Use vi.mock in this test.')
 }

@@ -5,7 +5,7 @@ import { styleOf, textOf } from './render'
 export const ancestors = (node: TestInstance): TestInstance[] =>
   node.parent ? [node.parent, ...ancestors(node.parent)] : []
 
-/** O fundo mais próximo atrás do elemento, com os botões soltos ou pressionados. */
+/** The nearest background behind the element, with the buttons released or pressed. */
 export function backgroundOf(node: TestInstance, pressed: boolean) {
   const color = ancestors(node)
     .map((item) => styleOf(item, pressed).backgroundColor)

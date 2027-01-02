@@ -40,7 +40,7 @@ describe.each(ENTRY_TYPES)('%s', (type) => {
     })
   })
 
-  // ADR 0003: a nota fala de horas, de quem ligou e de resposta, e o app não tira nada disso dela.
+  // ADR 0003: the note mentions hours, who called and a reply, and the app takes none of that from it.
   it('saves the note as it was written and does not infer any field', () => {
     const empty = saved(newDraft(type, date))
     expect(saved({ ...newDraft(type, date), note: full.note })).toEqual({
@@ -64,7 +64,7 @@ it.each([
 
 it('badly written hours do not prevent saving after changing the type', () => {
   const draft = { ...newDraft('short_day', date), hoursOut: '99' }
-  expect(() => entryFromDraft(draft)).toThrow('Dados inválidos: hoursOut')
+  expect(() => entryFromDraft(draft)).toThrow('Invalid data: hoursOut')
   expect(saved({ ...draft, type: 'incident' }).hoursOut).toBeNull()
 })
 
@@ -84,7 +84,7 @@ it.each([
 
 it.each(['25', '24,1', '-1', '1,5,0', 'duas', '1e1', ',5', '1h30'])('rejects %j', (text) => {
   expect(isValidHours(text)).toBe(false)
-  expect(() => parseHours(text)).toThrow(/^Dados inválidos: hoursOut$/)
+  expect(() => parseHours(text)).toThrow(/^Invalid data: hoursOut$/)
 })
 
 describe('there is something that would be lost', () => {
@@ -103,9 +103,9 @@ describe('there is something that would be lost', () => {
     ['worked', { supportId: 'support-1' }],
   ] as const)('yes, in %s with %o', (type, field) => {
     expect(hasContent({ ...newDraft(type, date), ...field })).toBe(true)
-    // Dia completo só tem a nota. O que ele não mostra não segura a pessoa na tela.
+    // A full day has only the note. What it does not show does not hold the person on the screen.
     expect(hasContent({ ...newDraft('full_day', date), ...field })).toBe('note' in field)
-    // Mas continua escrito, e volta com o tipo anterior.
+    // But it is still written, and comes back with the previous type.
     expect(hasAnyText({ ...newDraft('full_day', date), ...field })).toBe(true)
   })
 })

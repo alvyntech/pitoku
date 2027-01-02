@@ -17,12 +17,12 @@ const MAX_LETTERS = 140
 
 type Props = {
   entry: Entry
-  /** Sem ele, a linha não mostra a data. No Diário, ela já está no título do dia. */
+  /** Without it, the row does not show the date. In the Diary, it is already in the title of the day. */
   today?: IsoDate
   onPress: () => void
 }
 
-/** Um registro em uma lista. O leitor de tela lê a linha de uma vez, e o toque abre o detalhe. */
+/** An entry in a list. The screen reader reads the row at once, and a press opens the details. */
 export function EntryRow({ entry, today, onPress }: Props) {
   const colors = useColors()
   const texts = useTexts()

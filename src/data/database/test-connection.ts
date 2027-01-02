@@ -2,15 +2,15 @@ import { DatabaseSync } from 'node:sqlite'
 
 import type { Connection } from './connection'
 
-/** Um SQLite de verdade, em memória ou em um arquivo, com a mesma interface do expo-sqlite. Só para testes. */
+/** A real SQLite, in memory or in a file, with the same interface as expo-sqlite. For tests only. */
 export function testConnection(file = ':memory:'): Connection & {
   closeAsync(): Promise<void>
 } {
   const database = new DatabaseSync(file, { enableForeignKeyConstraints: false })
-  // Sem esperar o disco a cada escrita. Os testes reabrem o arquivo, mas não desligam a máquina, e com o
-  // disco ocupado essa espera passava de 1 segundo por escrita e estourava o tempo do teste.
+  // Does not wait for the disk on each write. The tests reopen the file but never power off the machine, and
+  // with a busy disk that wait went over 1 second per write and made the tests time out.
   database.exec('PRAGMA synchronous = OFF')
-  // No aparelho, cada comando termina depois. A espera deixa duas operações se cruzarem aqui também.
+  // On the device, each command finishes later. The wait lets two operations interleave here too.
   const after = async <T>(action: () => T): Promise<T> => {
     await new Promise((resolve) => setImmediate(resolve))
     return action()

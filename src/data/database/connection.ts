@@ -1,6 +1,6 @@
 export type SqlValue = string | number | null
 
-/** A parte do `SQLiteDatabase` que as migrações e os repositórios usam. Nos testes, é o SQLite do Node. */
+/** The part of `SQLiteDatabase` that migrations and repositories use. In the tests, it is the Node SQLite. */
 export interface Connection {
   execAsync(sql: string): Promise<void>
   runAsync(sql: string, values: SqlValue[]): Promise<{ changes: number }>
@@ -11,12 +11,12 @@ export interface Connection {
 const queues = new WeakMap<Connection, Promise<unknown>>()
 
 /**
- * Toda escrita passa por aqui, uma por vez: guarda tudo ou nada. Fora da fila, uma escrita entraria
- * na transação de outra e seria desfeita junto com ela. Não chame uma dentro da outra: a de dentro
- * esperaria para sempre.
+ * Every write goes through here, one at a time: it saves everything or nothing. Outside the queue, a
+ * write would join the transaction of another and be undone with it. Do not nest calls: the inner one
+ * would wait forever.
  *
- * O `withExclusiveTransactionAsync` do expo-sqlite não serve. Ele abre outra conexão, sem a chave do
- * banco cifrado.
+ * `withExclusiveTransactionAsync` from expo-sqlite does not work here. It opens another connection,
+ * without the key of the encrypted database.
  */
 export function inTransaction<T>(connection: Connection, task: () => Promise<T>): Promise<T> {
   const previous = queues.get(connection) ?? Promise.resolve()
@@ -35,7 +35,7 @@ async function run<T>(connection: Connection, task: () => Promise<T>): Promise<T
     await connection.execAsync('COMMIT')
     return result
   } catch (error) {
-    // O SQLite pode já ter desfeito tudo, com o disco cheio, por exemplo. Vale o primeiro erro.
+    // SQLite may have already undone everything, on a full disk for example. The first error counts.
     await connection.execAsync('ROLLBACK').catch(() => undefined)
     throw error
   }

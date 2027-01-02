@@ -5,7 +5,7 @@ import { requestErase, finishErase, type EraseDeps } from './erase'
 const ALL = { key: true, database: true, tempFiles: true }
 type Step = keyof EraseDeps
 
-/** Um aparelho de mentira, em que cada passo pode falhar ou ser o último antes de o app fechar. */
+/** A fake device, where each step can fail or be the last one before the app closes. */
 class FakeDevice {
   marker = false
   open = true
@@ -13,12 +13,12 @@ class FakeDevice {
   done: Step[] = []
   fail = new Set<Step>()
   closesBefore: Step | null = null
-  /** O passo que faz o trabalho, mas o app fecha antes de saber. */
+  /** The step that does its work, but the app closes before knowing. */
   closesAfter: Step | null = null
 
   private step(name: Step, action: () => void) {
     return () => {
-      // Uma promessa que nunca termina: é o que o código vê quando o sistema encerra o app.
+      // A promise that never settles: it is what the code sees when the system kills the app.
       const closed = new Promise<void>(() => {})
       if (this.closesBefore === name) return closed
       this.done.push(name)
@@ -35,13 +35,13 @@ class FakeDevice {
     closeDatabase: this.step('closeDatabase', () => (this.open = false)),
     eraseKey: this.step('eraseKey', () => (this.saved.key = false)),
     eraseDatabase: this.step('eraseDatabase', () => {
-      if (this.open) throw new Error('ainda aberto')
+      if (this.open) throw new Error('still open')
       this.saved.database = false
     }),
     eraseTempFiles: this.step('eraseTempFiles', () => (this.saved.tempFiles = false)),
   }
 
-  /** O app abre de novo: a memória se foi, e o que está no aparelho continua. */
+  /** The app opens again: the memory is gone, and what is on the device stays. */
   reopen() {
     this.open = false
     this.done = []
@@ -102,7 +102,7 @@ describe.each(STEPS)('at step %s', (step) => {
       device[when] = step
       await device.eraseUntilClosed()
       device.reopen()
-      // Se só faltava saber que a marca saiu, já não há pedido.
+      // If the only thing left was knowing that the marker is gone, there is no request anymore.
       expect(await finishErase(device.deps)).not.toBe('leftover')
       expect(device.saved).toEqual(EMPTY)
       expect(device.marker).toBe(false)

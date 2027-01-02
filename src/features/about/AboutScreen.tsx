@@ -12,11 +12,12 @@ import { useTexts } from '@/features/region/RegionProvider'
 import { StackScreen } from '@/features/navigation/StackScreen'
 import { EMAIL, POLICY_URL } from './links'
 
-/** Tudo o que está aqui vem no app. Só a política e o e-mail saem dele, com um toque. */
+/** Everything here ships with the app. Only the policy and the email lead out of it, with one press. */
 export function AboutScreen() {
   const { about } = useTexts()
   const router = useRouter()
-  // O app.json vai dentro do app ao compilar, e é dele que sai também a versão que a loja mostra.
+  // app.json goes into the app at build time, and the version that the store shows also comes from
+  // it.
   const version = Constants.expoConfig?.version
 
   return (

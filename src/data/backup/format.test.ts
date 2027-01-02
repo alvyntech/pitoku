@@ -6,8 +6,9 @@ import { openBackup } from './backup'
 import { writeHeader, parseHeader } from './format'
 
 /**
- * Uma cópia fictícia no formato 1, com o banco na versão 1. Não mude nem gere de novo: é como as cópias
- * que as famílias já guardaram, e todo app novo precisa abri-la.
+ * A fictional backup in format 1, with the database at version 1. Once the first family is invited, do
+ * not change or regenerate it: it stands for the backups families have saved, and every new app version
+ * must open it.
  */
 const FORMAT_1_BACKUP = Buffer.from(
   `
@@ -46,7 +47,7 @@ it('a backup saved in format 1 still opens', async () => {
   expect(tables.weekly_review).toMatchObject([{ week: '2026-03-02', answer: 'partly' }])
 })
 
-// Lê o arquivo só com o que está escrito no ADR 0008, sem usar o código do app.
+// Reads the file using only what ADR 0008 describes, without the app code.
 it('the file follows the described format, and the header is part of what is checked', () => {
   const file = FORMAT_1_BACKUP
   expect(file.toString('latin1', 0, 6)).toBe('PITOKU')

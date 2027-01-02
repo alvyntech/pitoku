@@ -87,7 +87,7 @@ _Evite_: idioma, região
 
 ## Nomes no código
 
-O código é em inglês, e a família lê em português. O motivo está no [ADR 0010](adr/0010-codigo-em-ingles.md). Antes de dar nome a algo do produto, procure o termo aqui. Se faltar, acrescente. A troca entra no código em partes, pela [#82](https://github.com/alvyntech/pitoku/issues/82).
+O código é em inglês, e a família lê em português. O motivo está no [ADR 0010](adr/0010-codigo-em-ingles.md). Antes de dar nome a algo do produto, procure o termo aqui. Se faltar, acrescente.
 
 | Português | No código | Nota |
 |---|---|---|

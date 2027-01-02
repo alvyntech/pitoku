@@ -31,13 +31,13 @@ const { foregroundImage, monochromeImage } = expo.android.adaptiveIcon
 
 const draw = (svg: string) => new Resvg(svg, { font: { loadSystemFonts: false } }).render().pixels
 
-// O resvg lê o PNG, então não é preciso outra biblioteca.
+// resvg reads the PNG, so no other library is needed.
 const pixels = (png: string) =>
   draw(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${SIDE}" height="${SIDE}"><image width="${SIDE}" height="${SIDE}" href="data:image/png;base64,${read(png).toString('base64')}"/></svg>`,
   )
 
-// Distância do centro até o pixel visível mais longe.
+// Distance from the center to the farthest visible pixel.
 function symbolRadius(png: string) {
   const image = pixels(png)
   let radius = 0
@@ -80,7 +80,7 @@ describe('brand images', () => {
     for (let i = 0; i < expected.length; i++) {
       largestDifference = Math.max(largestDifference, Math.abs(done[i]! - expected[i]!))
     }
-    // Folga para arredondamento entre processadores.
+    // Slack for rounding differences between processors.
     expect(largestDifference, 'run npm run icons').toBeLessThanOrEqual(3)
   })
 })
@@ -111,12 +111,12 @@ it.each([
 })
 
 describe('Android', () => {
-  // Das camadas de 108 dp, toda máscara mostra ao menos o círculo central de 66 dp.
+  // Of the 108 dp layers, every mask shows at least the central 66 dp circle.
   it.each([foregroundImage, monochromeImage])('no mask cuts %s', (png) => {
     expect(symbolRadius(png)).toBeLessThanOrEqual((33 / 108) * SIDE)
   })
 
-  // O Android 12 recorta o ícone da abertura em um círculo de 192 dp.
+  // Android 12 crops the splash icon to a 192 dp circle.
   it('the system does not cut the splash symbol', () => {
     expect((symbolRadius(splash.image) / SIDE) * splash.imageWidth).toBeLessThanOrEqual(96)
   })

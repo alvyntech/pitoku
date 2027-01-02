@@ -6,7 +6,10 @@ import { Card } from '@/design-system/Card'
 import { AppText } from '@/design-system/AppText'
 import { useTexts } from '@/features/region/RegionProvider'
 
-/** A entrada da revisão, na aba do plano. Não diz se falta responder, para não cobrar. */
+/**
+ * The entry point of the review, in the plan tab. It does not say whether answers are missing, to
+ * avoid pressure.
+ */
 export function WeeklyReviewInvite() {
   const router = useRouter()
   const { weeklyReview } = useTexts()

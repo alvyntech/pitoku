@@ -15,7 +15,7 @@ import { RegionProvider } from '@/features/region/RegionProvider'
 import { DiaryScreen } from './DiaryScreen'
 import { EntryScreen } from './EntryScreen'
 
-// As telas sobre um SQLite de verdade. A navegação e o calendário do sistema são de mentira.
+// The screens on top of a real SQLite. The navigation and the system calendar are fake.
 const app = vi.hoisted(() => ({
   navigate: vi.fn(),
   canGoBack: () => true,
@@ -62,7 +62,7 @@ beforeEach(async () => {
 })
 afterEach(() => vi.useRealTimers())
 
-// O banco de teste responde em outra volta do laço de eventos.
+// The test database answers on another turn of the event loop.
 const wait = () => act(async () => new Promise<void>((resolve) => setTimeout(resolve, 20)))
 
 async function open(ScreenComponent: () => React.ReactNode) {
@@ -101,7 +101,7 @@ const has = (screen: TestInstance, text: string) =>
 const hasButton = (screen: TestInstance, name: string) =>
   findAll(screen, 'Pressable').some((node) => textOf(node) === name)
 const NOTES = ['O roteiro ajudou.', 'Pedi a ata.', 'O sinal tocou.', 'Combinado.']
-/** As notas na tela, na ordem da lista. */
+/** The notes on the screen, in list order. */
 const notes = (screen: TestInstance) =>
   findAll(screen, 'Text')
     .map(textOf)
@@ -154,7 +154,7 @@ describe('the list', () => {
 
   it('if it cannot load, says so instead of looking empty, and allows a retry', async () => {
     await createExamples()
-    vi.spyOn(repositories.entries, 'list').mockRejectedValueOnce(new Error('ilegível'))
+    vi.spyOn(repositories.entries, 'list').mockRejectedValueOnce(new Error('unreadable'))
     const screen = await openDiary()
     expect(has(screen, 'Não foi possível abrir o diário agora. Nada foi apagado.')).toBe(true)
     expect(has(screen, 'Nenhum registro ainda')).toBe(false)
@@ -179,7 +179,7 @@ describe('the filters', () => {
       'Conversa com a escola, aguardando resposta: 1 registro',
     ])
 
-    // O segundo filtro não solta o primeiro: um incidente nunca aguarda resposta.
+    // The second filter does not release the first: an incident never waits for a reply.
     await selectType(screen, 'Conversa com a escola', 'Incidente')
     expect(notes(screen)).toEqual([])
     expect(has(screen, 'Incidente, aguardando resposta: nenhum registro')).toBe(true)
@@ -299,7 +299,7 @@ describe('the details', () => {
 
   it('if it cannot load, says so and allows a retry', async () => {
     const { incident } = await createExamples()
-    vi.spyOn(repositories.entries, 'byId').mockRejectedValueOnce(new Error('ilegível'))
+    vi.spyOn(repositories.entries, 'byId').mockRejectedValueOnce(new Error('unreadable'))
     const screen = await openEntry(incident.id)
     expect(has(screen, 'Não foi possível abrir o registro agora. Nada foi apagado.')).toBe(true)
     await pressOn(screen, 'Tentar de novo')
@@ -393,7 +393,7 @@ describe.each(['light', 'dark'] as const)('%s mode', (scheme) => {
       }
       for (const icon of findAll(screen, 'Svg')) {
         const color = icon.props.stroke as string
-        expect(contrast(color, backgroundOf(icon, pressed)), 'ícone').toBeGreaterThanOrEqual(3)
+        expect(contrast(color, backgroundOf(icon, pressed)), 'icon').toBeGreaterThanOrEqual(3)
       }
       for (const target of findAll(screen, 'Pressable').filter((node) => !isVeil(node))) {
         expect(styleOf(target).minHeight, textOf(target)).toBeGreaterThanOrEqual(48)

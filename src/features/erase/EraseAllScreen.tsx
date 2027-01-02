@@ -13,7 +13,7 @@ import { useTexts } from '@/features/region/RegionProvider'
 import { StackScreen } from '@/features/navigation/StackScreen'
 import { useProfile } from '@/features/profile/ProfileGate'
 
-/** Apaga só depois de dois toques: o botão desta tela e o da pergunta do sistema. */
+/** Erases only after two presses: the button on this screen and the one in the system prompt. */
 export function EraseAllScreen() {
   const { nickname } = useProfile()
   const { erase } = useTexts()
@@ -25,7 +25,8 @@ export function EraseAllScreen() {
   async function start() {
     setErasing(true)
     try {
-      // Volta ao início antes de as telas saírem, para o próximo diário não abrir aqui.
+      // Goes back to the start before the screens go away, so that the next diary does not open
+      // here.
       await eraseAll(() => router.dismissTo('/'))
     } catch {
       setStartFailed(true)

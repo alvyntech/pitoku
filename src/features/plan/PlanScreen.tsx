@@ -4,7 +4,7 @@ import { SupportsSection } from './SupportsSection'
 import { GoalsSection } from './GoalsSection'
 import { usePlanNotices } from './usePlanNotices'
 
-/** Uma seção por assunto. Cada uma cuida dos próprios dados e divide o rodapé com as outras. */
+/** One section per subject. Each one takes care of its own data and shares the footer with the others. */
 export function PlanScreen() {
   const { plan } = useTexts()
   const { attempt, clearFailure, footer } = usePlanNotices()

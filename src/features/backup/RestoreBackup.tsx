@@ -5,7 +5,10 @@ import { useDatabase } from '@/features/database/DatabaseGate'
 import { useTexts } from '@/features/region/RegionProvider'
 import { RestoreSteps } from './RestoreSteps'
 
-/** Traz uma cópia para o diário aberto. Serve em Ajustes e nas boas-vindas, onde ainda não há perfil. */
+/**
+ * Brings a backup into the open diary. Used in Settings and in the onboarding, where there is no
+ * profile yet.
+ */
 export function RestoreBackup({ onRestored }: { onRestored: () => void }) {
   const database = useDatabase()
   return (
@@ -19,7 +22,7 @@ export function RestoreBackup({ onRestored }: { onRestored: () => void }) {
   )
 }
 
-/** Avisa pelo sistema, porque a tela que restaurou já saiu quando o diário novo aparece. */
+/** Uses a system alert, because the screen that restored is already gone when the new diary appears. */
 export function useRestoredNotice() {
   const { backup } = useTexts()
   const { title, message } = backup.restore.restored

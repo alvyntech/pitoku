@@ -1,13 +1,13 @@
 import type { FileState } from './opening'
 
-/** Todo banco SQLite sem cifra começa com estes 16 bytes. No SQLCipher, eles são o sal, aleatório. */
+/** Every unencrypted SQLite database starts with these 16 bytes. In SQLCipher they are the random salt. */
 const UNENCRYPTED_HEAD = 'SQLite format 3\0'
 
 export const HEAD_SIZE = UNENCRYPTED_HEAD.length
 
-/** Recebe os primeiros bytes do arquivo, ou `null` se ele não existe. */
+/** Takes the first bytes of the file, or `null` if it does not exist. */
 export function stateFromHead(head: Uint8Array | null): FileState {
-  // O SQLite cria o arquivo vazio ao abrir. Se o app fechou nessa hora, ainda não há diário.
+  // SQLite creates an empty file when opening. If the app closed at that moment, there is no diary yet.
   if (head === null || head.length === 0) return 'missing'
   return String.fromCharCode(...head) === UNENCRYPTED_HEAD ? 'unencrypted' : 'encrypted'
 }

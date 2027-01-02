@@ -13,7 +13,7 @@ type Props = {
   visible: boolean
   title: string
   closeText: string
-  /** Também é chamado pelo toque fora da folha e pelo botão Voltar do Android. */
+  /** Also called by a tap outside the sheet and by the Android Back button. */
   onClose: () => void
   children: ReactNode
 }
@@ -37,7 +37,7 @@ export function Sheet({ visible, title, closeText, onClose, children }: Props) {
         behavior="padding"
         style={[styles.screen, { paddingTop: insets.top + SPACE.xxl }]}
       >
-        {/* Fora do leitor de tela, que já tem o botão de fechar. */}
+        {/* Hidden from the screen reader, which already has the close button. */}
         <Pressable
           accessible={false}
           importantForAccessibility="no"
@@ -49,7 +49,7 @@ export function Sheet({ visible, title, closeText, onClose, children }: Props) {
           onAccessibilityEscape={onClose}
           style={[styles.sheet, { backgroundColor: colors.card }]}
         >
-          {/* O título rola junto: com letra grande, preso no topo ele tomaria a folha toda. */}
+          {/* The title scrolls too: with large text, pinned to the top it would take up the whole sheet. */}
           <ScrollView
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={[

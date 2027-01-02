@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
 
-// A política promete que o app não envia o diário nem mede o uso. Estes testes acusam a mudança que
-// tornaria isso falso sem ninguém reler docs/privacidade/ e site/privacidade
+// The policy promises that the app does not send the diary or measure usage. These tests catch a change
+// that would make this false without anyone rereading docs/privacidade/ and site/privacidade.
 const root = fileURLToPath(new URL('..', import.meta.url))
 const read = (path: string) => readFileSync(join(root, path), 'utf8')
 
@@ -22,7 +22,7 @@ const filesMatching = (pattern: RegExp) => code.filter((file) => pattern.test(re
 describe('libraries', () => {
   const listed = [...read('docs/privacidade/bibliotecas.md').matchAll(/^\| `([^`]+)` \|/gm)]
     .map(([, name]) => name!)
-    // As permissões do Android também ficam em uma tabela.
+    // The Android permissions are in a table too.
     .filter((name) => name !== name.toUpperCase())
 
   const native = ['android', 'ios'].flatMap((platform) => {
@@ -79,8 +79,8 @@ describe('app code', () => {
 describe('what each column stores', () => {
   const RANDOM = ['códigos sorteados', 'códigos sorteados'] as const
 
-  // Como a política e a avaliação chamam cada coluna. Uma coluna nova só passa depois de entrar aqui
-  // e nos dois textos.
+  // What the policy and the assessment call each column. A new column only passes once it is added here
+  // and to both texts.
   const COLUMNS: Record<string, readonly [inPolicy: string, inAssessment: string]> = {
     'profile.id': RANDOM,
     'profile.nickname': ['um apelido', 'Apelido'],
@@ -123,7 +123,7 @@ describe('what each column stores', () => {
 
   const [, policy] = /<h2 id="guarda">(.*?)<\/section>/s.exec(read('site/privacidade/index.html'))!
   const assessment = read('docs/privacidade/avaliacao-de-impacto.md')
-  /** Só a célula que diz o que a tabela guarda. */
+  /** Only the cell that says what the table stores. */
   const inTable = (table: string) =>
     assessment
       .split('\n')

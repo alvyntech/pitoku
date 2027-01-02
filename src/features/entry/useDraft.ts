@@ -9,10 +9,13 @@ import { createDraftWriter } from './draftWriter'
 
 export type Problem = 'hours' | 'alreadySaved' | 'saveFailed'
 
-/** `draft` é nulo enquanto falta escolher o tipo. */
+/** `draft` is null until the type is chosen. */
 type State = { draft: Draft | null; recovered: boolean }
 
-/** O registro que está sendo escrito: começa do que ficou no banco ou, sem isso, do tipo pedido. */
+/**
+ * The entry being written: starts from what was left in the database or, without that, from the
+ * requested type.
+ */
 export function useDraft(type: EntryType | null, date: IsoDate, today: IsoDate) {
   const { id: profileId } = useProfile()
   const { drafts, entries } = useRepositories()
@@ -34,12 +37,12 @@ export function useDraft(type: EntryType | null, date: IsoDate, today: IsoDate) 
         if (!loaded) {
           return setState({ draft: type && newDraft(type, date), recovered: false })
         }
-        // O relógio do aparelho pode ter voltado, e o calendário só vai até hoje.
+        // The device clock may have gone back, and the calendar only goes up to today.
         const draft = { ...loaded, date: loaded.date < today ? loaded.date : today }
         draftWriter.recover(draft)
         setState({ draft, recovered: true })
       },
-      // Uma falha não é “sem rascunho”: um formulário vazio gravaria por cima do que já existe.
+      // A failure is not “no draft”: an empty form would write over what already exists.
       () => mounted && setLoadFailed(true),
     )
     return () => {
@@ -53,7 +56,7 @@ export function useDraft(type: EntryType | null, date: IsoDate, today: IsoDate) 
     if (!draft || busy.current) return
     const next = { ...draft, ...changes }
     setProblem(null)
-    // O aviso de rascunho recuperado continua: sumir ao digitar mudaria tudo de lugar.
+    // The recovered draft notice stays: removing it while typing would move everything around.
     setState({ draft: next, recovered: state?.recovered ?? false })
     draftWriter.save(next)
   }
@@ -65,7 +68,7 @@ export function useDraft(type: EntryType | null, date: IsoDate, today: IsoDate) 
 
   function discard() {
     draftWriter.stop()
-    // Se falhar, o rascunho aparece na próxima vez, e a pessoa pode descartar de novo.
+    // If it fails, the draft appears next time, and the person can discard it again.
     void drafts.remove(profileId).catch(() => undefined)
   }
 
@@ -75,9 +78,9 @@ export function useDraft(type: EntryType | null, date: IsoDate, today: IsoDate) 
     setState({ draft: type && newDraft(type, date), recovered: false })
   }
 
-  /** Devolve o registro, ou nulo quando algo impediu. O motivo fica em `problem`. */
+  /** Returns the entry, or null when something prevented it. The reason is in `problem`. */
   async function save(): Promise<Entry | null> {
-    // Dois toques seguidos não guardam duas vezes.
+    // Two quick presses do not save twice.
     if (!draft || busy.current) return null
     if (usesField(draft, 'hoursOut') && !isValidHours(draft.hoursOut)) {
       setProblem('hours')
@@ -96,7 +99,7 @@ export function useDraft(type: EntryType | null, date: IsoDate, today: IsoDate) 
         return await entries.create(profileId, next, { fromDraft: true })
       }
     } catch {
-      // Nada mudou no diário. O rascunho volta a ser gravado abaixo.
+      // Nothing changed in the diary. The draft is saved again below.
     }
     busy.current = false
     setSaving(false)

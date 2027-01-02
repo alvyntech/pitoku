@@ -1,7 +1,8 @@
-// Quebra um texto em linhas sem medir a letra de verdade, que só existe no aparelho. A largura de cada
-// letra é um teto, conferido com a Inter em tests/summary.test.ts: a linha pode sobrar, mas não passar.
+// Breaks a text into lines without measuring the real letters, which exist only on the device. The width of
+// each letter is a ceiling, checked against Inter in tests/summary.test.ts: a line may fall short, but
+// never overflow.
 
-/** Largura máxima por letra, em frações do tamanho da fonte. */
+/** Maximum width per letter, as fractions of the font size. */
 const MAX_WIDTHS: readonly [number, string][] = [
   [0.3, " .,:!'·‘’Iijl"],
   [0.35, ';`t|'],
@@ -17,39 +18,39 @@ const MAX_WIDTHS: readonly [number, string][] = [
 const MAX_LETTER_WIDTH = new Map(
   MAX_WIDTHS.flatMap(([max, letters]) => [...letters].map((letter) => [letter, max] as const)),
 )
-/** Emoji, outros alfabetos e o que mais não está na tabela. */
+/** Emoji, other alphabets and anything else that is not in the table. */
 const MAX_OTHER_WIDTH = 1.4
 
 const EMOJI_JOINER = '\u{200d}'
-/** Acentos separados e seletores de emoji não ocupam espaço. */
+/** Separate accents and emoji selectors take up no space. */
 const zeroWidth = (letter: string) => letter === EMOJI_JOINER || /^\p{M}$/u.test(letter)
 
 function maxLetterWidth(letter: string): number {
   const known = MAX_LETTER_WIDTH.get(letter)
   if (known !== undefined) return known
   if (zeroWidth(letter)) return 0
-  // “ã” vira “a” e um til.
+  // “ã” becomes “a” and a tilde.
   const [baseLetter = letter] = letter.normalize('NFD')
   return MAX_LETTER_WIDTH.get(baseLetter) ?? MAX_OTHER_WIDTH
 }
 
-/** O máximo que este texto ocupa em uma linha, para 1 de tamanho da fonte. */
+/** The most this text takes up on one line, for a font size of 1. */
 export function maxTextWidth(text: string): number {
   let sum = 0
   for (const letter of text) sum += maxLetterWidth(letter)
   return sum
 }
 
-/** O texto em uma linha só, sem quebras nem espaços repetidos. */
+/** The text on a single line, without line breaks or repeated spaces. */
 export const toSingleLine = (text: string): string => text.replace(/\s+/g, ' ').trim()
 
 export type WrappedText = {
   lines: string[]
-  /** O texto não coube no máximo de linhas, e a última termina em reticências. */
+  /** The text did not fit in the maximum number of lines, and the last one ends with an ellipsis. */
   truncated: boolean
 }
 
-/** `width` vem em múltiplos do tamanho da fonte. Uma palavra maior que a linha é partida. */
+/** `width` is in multiples of the font size. A word longer than the line is split. */
 export function wrapLines(text: string, width: number, max = Infinity): WrappedText {
   const letters = [...toSingleLine(text)]
   const lines: string[] = []
@@ -60,7 +61,7 @@ export function wrapLines(text: string, width: number, max = Infinity): WrappedT
     let lastSpace = -1
     for (let sum = 0; end < letters.length; end++) {
       sum += maxLetterWidth(letters[end]!)
-      // Uma letra por linha é o mínimo, para a conta sempre andar.
+      // One letter per line is the minimum, so that the loop always moves forward.
       if (sum > width && end > start) break
       if (letters[end] === ' ') lastSpace = end
     }
@@ -76,7 +77,7 @@ export function wrapLines(text: string, width: number, max = Infinity): WrappedT
   return { lines, truncated: false }
 }
 
-/** Volta até um ponto que não separa um acento da letra nem os pedaços de um emoji. */
+/** Goes back to a point that does not separate an accent from its letter or the pieces of an emoji. */
 function atLetterBoundary(letters: readonly string[], start: number, end: number): number {
   let cut = end
   while (cut > start && (zeroWidth(letters[cut]!) || letters[cut - 1] === EMOJI_JOINER)) cut--

@@ -4,7 +4,7 @@ import { contrast } from '../../tests/helpers/contrast'
 import { ANDROID_SCALES, spToDp } from '../../tests/helpers/android-scale'
 import { COLORS, PAPER, TYPOGRAPHY, MIN_TOUCH_SIZE, type Color } from './tokens'
 
-// Texto: 4,5:1 (WCAG 1.4.3).
+// Text: 4.5:1 (WCAG 1.4.3).
 const TEXTS: [Color, Color[]][] = [
   ['text', ['background', 'card', 'subtle', 'accentSubtle']],
   ['textSecondary', ['background', 'card', 'subtle', 'accentSubtle']],
@@ -17,7 +17,7 @@ const TEXTS: [Color, Color[]][] = [
   ['accentOnNotice', ['notice', 'noticePressed']],
 ]
 
-// Controles e ícones: 3:1 (WCAG 1.4.11).
+// Controls and icons: 3:1 (WCAG 1.4.11).
 const CONTROLS: [Color, Color[]][] = [
   ['outline', ['background', 'card', 'subtle', 'accentSubtle']],
   ['iconOnNotice', ['notice']],
@@ -57,7 +57,7 @@ it('converts sp like Android 14', () => {
   expect(spToDp(26, 2)).toBeCloseTo(36.67, 2)
 })
 
-// Altura natural da Inter: ascent 1984 e descent 494, em 2048 unidades. Sem lineHeight, é ela que vale.
+// Natural height of Inter: ascent 1984 and descent 494, in 2048 units. Without lineHeight, it is the one used.
 const INTER_LINE_HEIGHT = (1984 + 494) / 2048
 
 it.each(Object.entries(TYPOGRAPHY))(
@@ -68,7 +68,7 @@ it.each(Object.entries(TYPOGRAPHY))(
     expect(lineHeight / fontSize).toBeGreaterThanOrEqual(INTER_LINE_HEIGHT)
     for (const scale of ANDROID_SCALES) {
       const ratio = spToDp(lineHeight, scale) / spToDp(fontSize, scale)
-      expect(ratio, `letra em ${scale}`).toBeGreaterThanOrEqual(INTER_LINE_HEIGHT)
+      expect(ratio, `font scale ${scale}`).toBeGreaterThanOrEqual(INTER_LINE_HEIGHT)
     }
   },
 )

@@ -6,13 +6,13 @@ import { useTexts } from '@/features/region/RegionProvider'
 import { PlanSheet } from './PlanSheet'
 
 type Props = {
-  /** A meta a editar. Sem ela, a folha cria uma. */
+  /** The goal to edit. Without it, the sheet creates one. */
   goal?: GoalData
   onSave: (data: GoalData) => Promise<void>
   onClose: () => void
 }
 
-/** Monte só enquanto estiver aberta: os campos começam do que está guardado. */
+/** Mount it only while it is open: the fields start from what is saved. */
 export function GoalSheet({ goal, onSave, onClose }: Props) {
   const { goalForm: texts } = useTexts().plan
   const initial = { text: goal?.text ?? '', criterion: goal?.criterion ?? '' }

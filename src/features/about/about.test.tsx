@@ -42,7 +42,7 @@ it('the card in Settings opens the screen', async () => {
 })
 
 it('offline, tells where the data stays, what happens when it is erased and what the app does not do', async () => {
-  const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Sem internet'))
+  const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('No internet'))
   const text = textOf(await open(AboutScreen))
   expect(text).toContain('Só neste aparelho, cifrado.')
   expect(text).toContain('O diário vai junto.')
@@ -131,14 +131,14 @@ describe('licenses', () => {
     expect(licenseText('PyTorch')).toContain('Idiap Research Institute')
   })
 
-  // O CI refaz a lista inteira. Aqui, o que dá para saber sem gerar o pacote do app.
+  // CI rebuilds the whole list. Here, only what can be known without generating the app bundle.
   it('include every library chosen by the project that ships in the app', () => {
     const { dependencies } = JSON.parse(readFileSync(`${root}package.json`, 'utf8')) as {
       dependencies: object
     }
     const names = libraries.map(({ name }) => name)
     const missing = Object.keys(dependencies).filter((name) => !names.includes(name))
-    // Só serve para a web. Outra aqui? Rode npm run licenses.
+    // Only used on the web. Another one here? Run npm run licenses.
     expect(missing).toEqual(['react-dom'])
   })
 

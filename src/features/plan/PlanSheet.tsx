@@ -20,16 +20,16 @@ type Props = {
   }
   text: string
   onChangeText: (text: string) => void
-  /** Há algo escrito que ainda não foi guardado. */
+  /** There is something written that has not been saved yet. */
   changed: boolean
-  /** Se rejeitar, a folha avisa e mantém o que foi escrito. */
+  /** If it rejects, the sheet says so and keeps what was written. */
   onSave: () => Promise<void>
   onClose: () => void
-  /** O que vem entre a frase e o botão de guardar. */
+  /** What comes between the phrase and the save button. */
   children?: ReactNode
 }
 
-/** O formulário de uma meta ou de um apoio. Só a frase é obrigatória. */
+/** The form of a goal or a support. Only the phrase is required. */
 export function PlanSheet({
   title,
   texts,

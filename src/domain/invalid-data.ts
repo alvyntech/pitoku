@@ -1,7 +1,7 @@
-/** Um campo não pode ser guardado. A mensagem nunca traz o que a família escreveu. */
+/** A field cannot be saved. The message never carries what the family wrote. */
 export class InvalidDataError extends Error {
   constructor(readonly field: string) {
-    super(`Dados inválidos: ${field}`)
+    super(`Invalid data: ${field}`)
     this.name = 'InvalidDataError'
   }
 }

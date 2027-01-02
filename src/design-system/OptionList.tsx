@@ -17,8 +17,8 @@ type Props<Value> = { label: string; options: readonly Option<Value>[] } & (
 )
 
 /**
- * No iPhone, o React Native fala “radio button”, “checkbox” e “checked” em inglês, porque as traduções dele
- * vêm vazias. Estes papéis e estados são do próprio VoiceOver, que os diz no idioma do aparelho.
+ * On iPhone, React Native says “radio button”, “checkbox” and “checked” in English, because its translations
+ * are empty. These roles and states belong to VoiceOver itself, which says them in the device language.
  */
 const forScreenReader = (multiple: boolean, checked: boolean): AccessibilityProps =>
   Platform.OS === 'ios'
@@ -30,7 +30,7 @@ const forScreenReader = (multiple: boolean, checked: boolean): AccessibilityProp
         accessibilityState: { checked },
       }
 
-/** Uma escolha só, ou várias com `multiple`. A linha inteira é o alvo. */
+/** A single choice, or several with `multiple`. The whole row is the target. */
 export function OptionList<Value extends string>(props: Props<Value>) {
   const colors = useColors()
   const { label, options, multiple } = props

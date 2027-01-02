@@ -8,7 +8,10 @@ import { ChoiceField } from './ChoiceField'
 
 type Props = { selected: string | null; onSelect: (id: string | null) => void }
 
-/** Os apoios do plano. Sem nenhum, ou se não der para ler, o campo não aparece: ele é opcional. */
+/**
+ * The supports of the plan. With none, or if they cannot be read, the field does not appear: it is
+ * optional.
+ */
 export function SupportField({ selected, onSelect }: Props) {
   const { id: profileId } = useProfile()
   const { supports: repository } = useRepositories()
@@ -26,7 +29,7 @@ export function SupportField({ selected, onSelect }: Props) {
     }
   }, [repository, profileId])
 
-  // Um apoio arquivado depois de escolhido continua à vista no rascunho.
+  // A support archived after being chosen stays visible in the draft.
   const options = supports.filter(({ id, archived }) => !archived || id === selected)
   if (options.length === 0) return null
 

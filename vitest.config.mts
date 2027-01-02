@@ -7,7 +7,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path('./src'),
-      // O React Native de verdade só roda no aparelho.
+      // The real React Native only runs on the device.
       'react-native': path('./tests/helpers/react-native.tsx'),
       '@react-native-community/datetimepicker': path('./tests/helpers/datetimepicker.ts'),
       'react-native-safe-area-context': path('./tests/helpers/react-native-safe-area-context.ts'),
@@ -16,7 +16,7 @@ export default defineConfig({
       'expo-print': path('./tests/helpers/expo-print.ts'),
       'expo-sharing': path('./tests/helpers/expo-sharing.ts'),
       'expo-sqlite': path('./tests/helpers/expo-sqlite.ts'),
-      // A mesma interface e o mesmo OpenSSL, sem o módulo nativo.
+      // The same interface and the same OpenSSL, without the native module.
       'react-native-quick-crypto': 'node:crypto',
       'react-native-svg': path('./tests/helpers/react-native-svg.ts'),
     },
@@ -24,7 +24,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
-    // Para os ícones também usarem o react-native-svg de teste.
+    // So that the icons also use the test react-native-svg.
     server: { deps: { inline: ['lucide-react-native'] } },
   },
 })

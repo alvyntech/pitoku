@@ -4,13 +4,13 @@ import { useRegion } from '@/features/region/RegionProvider'
 
 type Props = {
   visible: boolean
-  /** A posição em `grades`. */
+  /** The position in `grades`. */
   selected: number | null
   onSelect: (grade: number) => void
   onClose: () => void
 }
 
-/** Os anos escolares da localidade. Um toque escolhe. */
+/** The school grades of the region. One press chooses. */
 export function GradeSheet({ visible, selected, onSelect, onClose }: Props) {
   const { region, texts } = useRegion()
   const { onboarding, navigation } = texts

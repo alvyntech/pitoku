@@ -1,40 +1,42 @@
 /**
- * A ordem de abrir o banco cifrado e o que fazer quando algo falta. Não importa Expo: o cofre, o
- * arquivo e o SQLite entram por parâmetro, para testar cada caso sem aparelho.
+ * The order for opening the encrypted database and what to do when something is missing. It does not
+ * import Expo: the secure store, the file and SQLite come in as parameters, to test each case without
+ * a device.
  *
- * Nada aqui apaga ou substitui uma chave ou um banco. Veja docs/adr/0005-chave-e-backup-do-banco.md.
+ * Nothing here erases or replaces a key or a database. See docs/adr/0005-chave-e-backup-do-banco.md.
  */
 
 export type FileState = 'missing' | 'encrypted' | 'unencrypted'
 
 export type OpenFailure =
-  /** O app foi compilado sem o SQLCipher, ou o banco que ele acabou de criar saiu legível. */
+  /** The app was built without SQLCipher, or the database it just created came out readable. */
   | 'unencrypted'
-  /** Já havia no aparelho um arquivo do diário legível, sem cifra. */
+  /** The device already had a readable, unencrypted diary file. */
   | 'readable-file'
-  /** O cofre do aparelho deu erro ao ler ou ao guardar a chave. */
+  /** The device secure store failed when reading or saving the key. */
   | 'secure-store-unavailable'
-  /** Há um diário no aparelho, e o cofre respondeu que não tem a chave. */
+  /** There is a diary on the device, and the secure store answered that it does not have the key. */
   | 'missing-key'
-  /** Não deu para ler, criar ou abrir o arquivo, ou a chave guardada não serve para ele. */
+  /** The file could not be read, created or opened, or the saved key does not fit it. */
   | 'unreadable-database'
-  /** A chave abriu o diário, mas não deu para levá-lo ao formato desta versão. Nada mudou nele. */
+  /** The key opened the diary, but updating it to the format of this version failed. Nothing changed. */
   | 'update-failed'
-  /** O diário foi guardado por uma versão mais nova do app, que esta não sabe ler. */
+  /** The diary was saved by a newer version of the app, which this one cannot read. */
   | 'newer-database'
-  /** A família pediu para apagar tudo, e uma parte ainda está no aparelho. */
+  /** The family asked to erase everything, and part of it is still on the device. */
   | 'erase-incomplete'
 
 /**
- * Em quais falhas a tela oferece trazer uma cópia ou começar de novo, que apagam o diário que não abre.
- * Só onde esperar ou atualizar o app não resolve. O cofre pode voltar a responder, por exemplo.
+ * The failures where the screen offers to restore a backup or start over, which erase the diary that does
+ * not open. Only where waiting or updating the app does not help. The secure store may answer again, for
+ * example.
  */
 const CAN_START_OVER: Record<OpenFailure, boolean> = {
   'missing-key': true,
   'unreadable-database': true,
   'readable-file': true,
   'secure-store-unavailable': false,
-  // O arquivo abre. Uma versão corrigida do app ainda pode ler tudo.
+  // The file opens. A fixed version of the app may still read everything.
   'update-failed': false,
   'newer-database': false,
   unencrypted: false,
@@ -48,31 +50,31 @@ export type OpenResult<Connection> =
   | {
       type: 'failure'
       failure: OpenFailure
-      /** Tudo foi apagado, a pedido da família, e o que não abriu foi o diário novo. */
+      /** Everything was erased, at the family’s request, and what did not open was the new diary. */
       afterErase?: boolean
     }
 
 export interface DatabaseDeps<Connection> {
-  /** Resposta de `PRAGMA cipher_version`, sem tocar no arquivo do diário. */
+  /** The answer to `PRAGMA cipher_version`, without touching the diary file. */
   cipherVersion(): Promise<string | null>
-  /** `null` só quando o cofre respondeu e não há chave. Erro de leitura rejeita. */
+  /** `null` only when the secure store answered and there is no key. A read error rejects. */
   loadKey(): Promise<string | null>
   saveKey(key: string): Promise<void>
-  /** 32 bytes aleatórios em hexadecimal. */
+  /** 32 random bytes in hexadecimal. */
   generateKey(): Promise<string>
   fileState(): Promise<FileState>
-  /** Cria o arquivo já cifrado e fecha a conexão. */
+  /** Creates the file already encrypted and closes the connection. */
   createDatabase(key: string): Promise<void>
-  /** Abre e lê uma tabela interna, para provar que a chave serve. */
+  /** Opens and reads an internal table, to prove that the key fits. */
   openDatabase(key: string): Promise<Connection>
-  /** Aplica as migrações que faltam. Cada uma entra inteira ou não entra. */
+  /** Applies the missing migrations. Each one goes in whole or not at all. */
   migrateDatabase(database: Connection): Promise<'ready' | 'newer'>
   closeDatabase(database: Connection): Promise<void>
 }
 
 type Step = 'open' | 'create-database' | 'create-key-and-database' | OpenFailure
 
-/** O que fazer com o que foi encontrado no aparelho. */
+/** What to do with what was found on the device. */
 export function decideStep(hasKey: boolean, file: FileState): Step {
   if (file === 'unencrypted') return 'readable-file'
   if (file === 'encrypted') return hasKey ? 'open' : 'missing-key'
@@ -91,7 +93,7 @@ class OpenError extends Error {
   }
 }
 
-// O erro original não segue adiante: a mensagem do SQLite pode trazer o comando com a chave.
+// The original error goes no further: the SQLite message may carry the command with the key.
 async function attempt<T>(failure: OpenFailure, action: () => Promise<T>): Promise<T> {
   try {
     return await action()
@@ -112,7 +114,7 @@ export async function openEncryptedDatabase<Connection>(
 }
 
 async function open<Connection>(deps: DatabaseDeps<Connection>): Promise<Connection> {
-  // Vem antes de tudo: sem o SQLCipher, `PRAGMA key` não faz nada e não dá erro.
+  // Comes before everything: without SQLCipher, `PRAGMA key` does nothing and throws no error.
   const version = await attempt('unencrypted', () => deps.cipherVersion())
   if (!version) throw new OpenError('unencrypted')
 
@@ -139,7 +141,7 @@ async function open<Connection>(deps: DatabaseDeps<Connection>): Promise<Connect
   return migrateOrClose(deps, database)
 }
 
-// Fecha se não der certo: a próxima tentativa volta a ler o arquivo, e isso pede nenhuma conexão.
+// Closes if it fails: the next attempt reads the file again, and that requires no open connection.
 async function migrateOrClose<Connection>(
   deps: DatabaseDeps<Connection>,
   database: Connection,
@@ -159,14 +161,14 @@ function checkKey(key: string | null): string {
   return key
 }
 
-// Relê antes de criar o banco. No Android, o expo-secure-store não avisa quando a gravação falha,
-// e um diário cifrado com uma chave que não foi guardada estaria perdido na próxima abertura.
+// Reads it back before creating the database. On Android, expo-secure-store does not report a failed
+// write, and a diary encrypted with a key that was not saved would be lost on the next opening.
 function createKey<Connection>(deps: DatabaseDeps<Connection>): Promise<string> {
   return attempt('secure-store-unavailable', async () => {
     const newKey = await deps.generateKey()
-    if (!isValidKey(newKey)) throw new Error('chave fora do formato')
+    if (!isValidKey(newKey)) throw new Error('the key has the wrong format')
     await deps.saveKey(newKey)
-    if ((await deps.loadKey()) !== newKey) throw new Error('o cofre não guardou a chave')
+    if ((await deps.loadKey()) !== newKey) throw new Error('the secure store did not save the key')
     return newKey
   })
 }
@@ -176,7 +178,7 @@ async function createDatabase<Connection>(
   key: string,
 ): Promise<void> {
   await attempt('unreadable-database', () => deps.createDatabase(key))
-  // A prova de que cifrou vem do próprio arquivo, antes do primeiro registro.
+  // The proof that it was encrypted comes from the file itself, before the first entry.
   const file = await attempt('unreadable-database', () => deps.fileState())
   if (file !== 'encrypted') throw new OpenError('unencrypted')
 }

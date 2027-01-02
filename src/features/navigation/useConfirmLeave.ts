@@ -5,8 +5,8 @@ import { Alert } from 'react-native'
 import { useTexts } from '@/features/region/RegionProvider'
 
 /**
- * Pergunta antes de descartar o que a pessoa escreveu. Use direto quando o formulário está em uma
- * folha, que se fecha sem trocar de tela. Em uma tela, use `useConfirmLeave`.
+ * Asks before discarding what the person wrote. Use it directly when the form is in a sheet, which
+ * closes without changing screens. On a screen, use `useConfirmLeave`.
  */
 export function useAskBeforeLeaving() {
   const { navigation } = useTexts()
@@ -25,12 +25,12 @@ export function useAskBeforeLeaving() {
 }
 
 /**
- * Enquanto `hasUnsavedText` for verdadeiro, toda forma de fechar a tela pergunta antes: o botão
- * de voltar, o Voltar do Android e o gesto do iPhone. A tela precisa estar empilhada sobre as abas.
+ * While `hasUnsavedText` is true, every way of closing the screen asks first: the back button, the
+ * Android Back button and the iPhone gesture. The screen must be stacked over the tabs.
  *
- * `onDiscard` roda quando a pessoa escolhe sair sem guardar.
+ * `onDiscard` runs when the person chooses to leave without saving.
  *
- * Devolve `allowLeave`: chame depois de guardar e antes de navegar.
+ * Returns `allowLeave`: call it after saving and before navigating.
  */
 export function useConfirmLeave(hasUnsavedText: boolean, onDiscard?: () => void) {
   const ask = useAskBeforeLeaving()

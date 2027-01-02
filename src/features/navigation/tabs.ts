@@ -3,7 +3,7 @@ import FileText from 'lucide-react-native/icons/file-text'
 import House from 'lucide-react-native/icons/house'
 import Target from 'lucide-react-native/icons/target'
 
-/** As abas, na ordem da barra. `route` é o nome do arquivo em `app/(tabs)/`. */
+/** The tabs, in bar order. `route` is the name of the file in `app/(tabs)/`. */
 export const TABS = [
   { route: 'index', name: 'today', icon: House },
   { route: 'diary', name: 'diary', icon: BookOpen },

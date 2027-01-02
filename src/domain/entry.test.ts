@@ -26,7 +26,7 @@ const empty = {
 
 it.each(ENTRY_TYPES)('%s: only the date is required', (type) => {
   expect(prepareEntry({ type, date })).toEqual({ type, date, ...empty })
-  expect(() => prepareEntry({ type } as NewEntry)).toThrow('Dados inválidos: date')
+  expect(() => prepareEntry({ type } as NewEntry)).toThrow('Invalid data: date')
 })
 
 it.each([
@@ -67,12 +67,12 @@ describe('rejects, without repeating in the error what was written', () => {
     ['repliedOn', { repliedOn: 'ontem' }],
   ])('%s', (field, change) => {
     const data = { type: 'chat', date, ...change } as NewEntry
-    expect(() => prepareEntry(data)).toThrow(new RegExp(`^Dados inválidos: ${field}$`))
+    expect(() => prepareEntry(data)).toThrow(new RegExp(`^Invalid data: ${field}$`))
   })
 
   it.each([-1, 24.5, Number.NaN])('%s hours out', (hoursOut) => {
     expect(() => prepareEntry({ type: 'short_day', date, hoursOut })).toThrow(
-      'Dados inválidos: hoursOut',
+      'Invalid data: hoursOut',
     )
   })
 })

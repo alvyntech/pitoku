@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router/js-tabs'
 import { TABS } from './tabs'
 import { TabBar } from './TabBar'
 
-/** Em outra aba, o Voltar do Android leva a Hoje antes de sair do app. */
+/** On another tab, the Android Back button leads to Today before leaving the app. */
 export function TabsLayout() {
   return (
     <Tabs

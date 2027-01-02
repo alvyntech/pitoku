@@ -22,7 +22,7 @@ type Support = 'visualSchedule' | 'extraTime' | 'pause'
 
 const noAction = () => {}
 
-/** Só para desenvolvimento: mostra cada componente em cada estado. A rota é app/components.tsx. */
+/** Development only: shows every component in every state. The route is app/components.tsx. */
 export function ComponentsScreen() {
   const colors = useColors()
   const { fontScale } = useWindowDimensions()

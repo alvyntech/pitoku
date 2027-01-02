@@ -1,4 +1,4 @@
-// Datas são texto em AAAA-MM-DD, e instantes são ISO 8601 em UTC. Nulo é o que não foi informado.
+// Dates are text in YYYY-MM-DD, and instants are ISO 8601 in UTC. Null means it was not given.
 export const initial = `
 CREATE TABLE profile (
   id TEXT PRIMARY KEY NOT NULL,

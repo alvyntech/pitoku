@@ -37,16 +37,16 @@ const dayAndMonth = (date: IsoDate) => {
 const long = (date: IsoDate, today: IsoDate) =>
   `${DAYS[weekdayOf(date)]}, ${dayAndMonth(date)}${ofYear(date, today)}`
 
-// O ano só aparece quando não é o atual.
+// The year is shown only when it is not the current one.
 export const dates = () => ({
   long,
-  /** Um instante do banco, em UTC, no dia e na hora do aparelho. */
+  /** An instant from the database, in UTC, as the day and time of the device. */
   withTime(instant: string, today: IsoDate) {
     const local = new Date(instant)
     const minutes = String(local.getMinutes()).padStart(2, '0')
     return `${long(dateOf(local), today)}, ${local.getHours()}:${minutes}`
   },
-  /** De segunda a domingo, a partir da segunda-feira. O que os dois dias têm em comum aparece uma vez. */
+  /** From Monday to Sunday, given the Monday. What the two days have in common is shown only once. */
   week(monday: IsoDate, today: IsoDate) {
     const sunday = endOfWeek(monday)
     const end = `${dayAndMonth(sunday)}${ofYear(sunday, today)}`

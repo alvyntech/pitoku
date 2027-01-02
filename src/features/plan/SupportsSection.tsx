@@ -20,7 +20,7 @@ export function SupportsSection(notices: SectionNotices) {
           <SupportSheet support={item} existing={existing} {...sheet} />
         )}
       />
-      {/* Só com arquivados, ainda há semanas para rever. */}
+      {/* With only archived ones, there are still weeks to review. */}
       {existing.length > 0 && <WeeklyReviewInvite />}
     </>
   )

@@ -16,13 +16,16 @@ import { TypePicker } from './TypePicker'
 import { EntryForm } from './EntryForm'
 import { useDraft } from './useDraft'
 
-/** Escolher o tipo, contar o que quiser e guardar. Quem vem de Hoje já chega com o tipo e a data. */
+/**
+ * Choose the type, tell as much as you like and save. Coming from Today, the type and the date are
+ * already set.
+ */
 export function NewEntryScreen() {
   const router = useRouter()
   const { entry: texts } = useTexts()
   const request = useLocalSearchParams<{ type?: string; date?: string }>()
   const [today] = useState(() => dateOf(new Date()))
-  // O endereço também pode vir de um link, com qualquer coisa escrita.
+  // The address can also come from a link, with anything written in it.
   const requestedType = isEntryType(request.type) ? request.type : null
   const requestedDate =
     request.date && isValidDate(request.date) && request.date < today ? request.date : today
@@ -46,7 +49,7 @@ export function NewEntryScreen() {
     const entry = await actions.save()
     if (!entry) return
     allowLeave()
-    // Volta sempre para Hoje, que confirma e oferece Desfazer.
+    // Always goes back to Today, which confirms and offers Undo.
     router.dismissTo({ pathname: '/', params: { saved: entry.id } })
   }
 

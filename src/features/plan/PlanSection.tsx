@@ -12,10 +12,10 @@ import { AppText } from '@/design-system/AppText'
 import { SPACE } from '@/design-system/tokens'
 import type { Attempt } from './usePlanNotices'
 
-/** O que cada seção recebe da tela. */
+/** What each section receives from the screen. */
 export type SectionNotices = {
   attempt: Attempt
-  /** Chamado quando a folha guarda: ela mostra a própria falha e não passa por `attempt`. */
+  /** Called when the sheet saves: it shows its own failure and does not go through `attempt`. */
   clearFailure: () => void
 }
 
@@ -41,7 +41,7 @@ type Texts = {
 type Props<Item, Data> = SectionNotices & {
   texts: Texts
   list: {
-    /** Nulo enquanto lê. */
+    /** Null while reading. */
     items: Item[] | 'failure' | null
     reload: () => void
     create: (data: Data) => Promise<void>
@@ -49,9 +49,9 @@ type Props<Item, Data> = SectionNotices & {
     archive: (id: string, archived?: boolean) => Promise<void>
   }
   isArchived: (item: Item) => boolean
-  /** O que o cartão mostra além da frase. */
+  /** What the card shows besides the phrase. */
   details?: (item: Item) => ReactNode
-  /** A folha de criar, ou de editar quando vem um item. */
+  /** The sheet to create or, when an item is given, to edit. */
   sheet: (props: {
     item?: Item
     onSave: (data: Data) => Promise<void>
@@ -59,7 +59,7 @@ type Props<Item, Data> = SectionNotices & {
   }) => ReactNode
 }
 
-/** Uma lista do plano, com criar, editar, arquivar e devolver. Serve às metas e aos apoios. */
+/** A list in the plan, with create, edit, archive and restore. Used by the goals and the supports. */
 export function PlanSection<Item extends { id: string; text: string }, Data>({
   texts,
   list,

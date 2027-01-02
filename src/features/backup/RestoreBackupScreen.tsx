@@ -5,7 +5,7 @@ import { StackScreen } from '@/features/navigation/StackScreen'
 import { useReloadDiary } from '@/features/profile/ProfileGate'
 import { RestoreBackup, useRestoredNotice } from './RestoreBackup'
 
-// Não usa `useConfirmLeave`: a senha já existe, e sair daqui não perde nada.
+// Does not use `useConfirmLeave`: the password already exists, and leaving here loses nothing.
 export function RestoreBackupScreen() {
   const { backup } = useTexts()
   const router = useRouter()

@@ -8,11 +8,11 @@ import { ENTRY_TYPES, type EntryType } from '@/domain/entry'
 import { useTexts } from '@/features/region/RegionProvider'
 import { TypeImage } from './TypeImage'
 
-/** Largura de “encurtado”, a palavra mais longa dos botões, com a letra no tamanho normal. */
+/** Width of “encurtado”, the longest word in the buttons, at the normal text size. */
 const LONGEST_WORD = 66
 const BUTTON_SLACK = 2 * (SPACE.xs + 1)
 
-/** Só divisores de seis, para a última linha ficar completa. A base deixa espaço para os vãos. */
+/** Only divisors of six, so that the last row is full. The basis leaves room for the gaps. */
 const COLUMNS = [
   { count: 6, basis: '14%', minWidth: 600 },
   { count: 3, basis: '30%', minWidth: 0 },
@@ -21,7 +21,7 @@ const COLUMNS = [
 
 type Props = {
   onSelect: (type: EntryType) => void
-  /** O que acontece ao tocar em um tipo, para o leitor de tela. */
+  /** What happens when a type is pressed, for the screen reader. */
   hints: Record<EntryType, string>
 }
 
@@ -32,7 +32,7 @@ export function EntryButtons({ onSelect, hints }: Props) {
   const insets = useSafeAreaInsets()
   const availableWidth = width - insets.left - insets.right - 2 * SPACE.l
 
-  // Com letra grande há menos colunas, para não partir as palavras.
+  // With large text there are fewer columns, so that words do not break.
   const basis =
     COLUMNS.find(
       ({ count, minWidth }) =>

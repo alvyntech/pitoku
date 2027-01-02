@@ -20,7 +20,7 @@ import { FullText } from './FullText'
 
 type Props = { built: AdjustedSummary & { page: SummaryPage }; period: Period }
 
-/** A folha que a escola vai receber e o que ficou fora dela. */
+/** The page that the school will receive and what was left out of it. */
 export function SummaryPreview({ built, period }: Props) {
   const { meeting, summary: summaryTexts } = useTexts()
   const colors = useColors()
@@ -31,7 +31,7 @@ export function SummaryPreview({ built, period }: Props) {
   const { page, summary, hiddenCount, staleCount } = built
   const texts = meeting.preview
 
-  // Ao abrir, a tela já é lida. O aviso é só para quando algo muda.
+  // On opening, the screen is already read. The announcement is only for when something changes.
   const status = [
     `${summaryTexts.period(period.start, period.end)}.`,
     page.notice ?? texts.allFits,
@@ -46,7 +46,7 @@ export function SummaryPreview({ built, period }: Props) {
 
   const available = width - insets.left - insets.right - 2 * SPACE.l - 2 * BORDER
   const whole = Math.min(available / PAGE.width, 1)
-  // Ampliada, a letra do papel fica do tamanho da letra do app, com o ajuste do sistema.
+  // When enlarged, the text on the paper is the same size as the app text, with the system setting.
   const readable = (TYPOGRAPHY.body.fontSize * fontScale) / PAGE.fontSize.body
   const previewPage = <PreviewPage page={page} scale={enlarged ? readable : whole} />
 

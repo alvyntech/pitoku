@@ -1,6 +1,6 @@
 import type { Source, Region } from '@/domain/region'
 
-// Antes de mudar um texto ou uma data, leia “Conferir as fontes” no README desta pasta.
+// Before changing a text or a date, read “Conferir as fontes” in the README of this folder.
 
 const ordinance421: Source = {
   name: 'Portaria MEC nº 421, de 2026, com a mudança da Portaria nº 550',

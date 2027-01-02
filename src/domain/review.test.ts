@@ -21,13 +21,13 @@ afterEach(() => vi.unstubAllEnvs())
 it.each([
   ['2026-12-21', '2026-12-27'],
   ['2026-12-27', '2026-12-27'],
-  ['2027-01-01', '2027-01-03'], // vira o ano
-  ['2024-02-26', '2024-03-03'], // ano bissexto
+  ['2027-01-01', '2027-01-03'], // crosses into the new year
+  ['2024-02-26', '2024-03-03'], // leap year
 ])('the week of %s ends on %s', (day, sunday) => {
   expect(endOfWeek(day)).toBe(sunday)
 })
 
-// O mesmo instante, perto da virada de domingo para segunda, cai em semanas diferentes.
+// The same instant, close to midnight between Sunday and Monday, falls in different weeks.
 it.each([
   ['America/Sao_Paulo', '2026-12-21'],
   ['Asia/Tokyo', '2026-12-28'],

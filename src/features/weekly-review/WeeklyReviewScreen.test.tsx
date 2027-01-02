@@ -12,7 +12,7 @@ import { createRepositories, type Repositories } from '@/data/repositories'
 import { RegionProvider } from '@/features/region/RegionProvider'
 import { WeeklyReviewScreen } from './WeeklyReviewScreen'
 
-// A tela sobre um SQLite de verdade. Só a navegação é de mentira.
+// The screen on top of a real SQLite. Only the navigation is fake.
 const app = vi.hoisted(() => ({
   repositories: undefined as unknown,
   profile: { id: '', nickname: 'Léo' },
@@ -32,7 +32,7 @@ let extraTime: string
 let pause: string
 
 beforeEach(async () => {
-  // Uma sexta-feira, em uma semana que começou no ano anterior.
+  // A Friday, in a week that began in the previous year.
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 1, 15) })
   connection = testConnection()
   await migrate(connection)
@@ -55,7 +55,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-// O banco de teste responde em outra volta do laço de eventos.
+// The test database answers on another turn of the event loop.
 const wait = (ms = 20) => act(async () => new Promise<void>((resolve) => setTimeout(resolve, ms)))
 
 async function open() {
@@ -89,7 +89,7 @@ const saved = () =>
   )
 const has = (screen: TestInstance, text: string) =>
   findAll(screen, 'Text').some((node) => textOf(node) === text)
-/** O cartão de uma semana do histórico. */
+/** The card of one week in the history. */
 const card = (screen: TestInstance, period: string) =>
   textOf(find(screen, 'Pressable', `Rever ou corrigir: ${period}`).parent!)
 
@@ -139,7 +139,7 @@ it('quick presses, without waiting, are all saved', async () => {
     pressAnswer('Pausa', 'Não')
     pressAnswer('Pausa', 'Em parte')
   })
-  // São três escritas seguidas: com a máquina ocupada, uma espera fixa pode não bastar.
+  // These are three writes in a row: on a busy machine, a fixed wait may not be enough.
   await vi.waitFor(
     async () => {
       await wait(0)
@@ -163,7 +163,7 @@ it.each([1, 2])(
     }
     const before = top()
     await answer(screen, 'Tempo extra', 'Sim')
-    // Com letra grande, a opção marcada encolhe 2 pontos: a letra dela é a de rótulo.
+    // With large text, the selected option shrinks by 2 points: its text uses the label style.
     expect(Math.abs(top() - before)).toBeLessThanOrEqual(2)
   },
 )
@@ -184,7 +184,7 @@ it('goes back and corrects another week, and does not go past the current one', 
   await button(screen, 'Semana seguinte')
   expect(checked(screen, 'Pausa')).toEqual([])
   expect(has(screen, 'Esta semana')).toBe(true)
-  // O VoiceOver ouve cada troca, e nada ao abrir a tela.
+  // VoiceOver hears every change, and nothing when the screen opens.
   expect(fakeSystem.announcements).toEqual(['21 a 27 de dezembro de 2026', THIS_WEEK])
 
   await button(screen, 'Semana anterior')
@@ -235,7 +235,7 @@ it('shows eight weeks at a time', async () => {
   expect(() => find(screen, 'Pressable', 'Ver semanas mais antigas')).toThrow()
 })
 
-// Meses sem responder: é aqui que uma cobrança ou uma nota apareceria.
+// Months without answering: this is where pressure or a score would appear.
 it('does not pressure, does not add up and does not give a grade', async () => {
   await repositories.reviews.answer(extraTime, '2026-10-05', 'yes')
   await repositories.reviews.answer(pause, '2026-10-05', 'no')
@@ -273,7 +273,7 @@ it('if it cannot save, says so on the support, does not mark it, and another pre
   expect(checked(screen, 'Pausa')).toEqual([])
   expect(textOf(group(screen, 'Pausa').parent!)).toContain(SAVE_FAILED)
 
-  // Responder outro apoio não esconde a falha deste.
+  // Answering another support does not hide the failure of this one.
   await answer(screen, 'Tempo extra', 'Sim')
   expect(has(screen, SAVE_FAILED)).toBe(true)
   await answer(screen, 'Pausa', 'Sim')
@@ -297,7 +297,7 @@ it('with quick presses, the notice goes away if only the first one was not saved
 })
 
 it('if it cannot load, says so instead of looking empty, and allows a retry', async () => {
-  vi.spyOn(repositories.reviews, 'list').mockRejectedValueOnce(new Error('ilegível'))
+  vi.spyOn(repositories.reviews, 'list').mockRejectedValueOnce(new Error('unreadable'))
   const screen = await open()
   expect(textOf(screen)).toContain('Não foi possível mostrar as semanas agora.')
   expect(textOf(screen)).not.toContain('Nenhum apoio no plano')
@@ -307,7 +307,7 @@ it('if it cannot load, says so instead of looking empty, and allows a retry', as
 })
 
 it('when Sunday turns into Monday with the screen open, moves to the new week', async () => {
-  // Só a data é de mentira: o temporizador da tela corre no relógio de verdade.
+  // Only the date is fake: the screen timer runs on the real clock.
   vi.setSystemTime(new Date(2027, 0, 3, 23, 59, 59, 800))
   const screen = await open()
   await answer(screen, 'Pausa', 'Sim')
