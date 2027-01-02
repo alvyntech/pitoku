@@ -31,6 +31,7 @@ const device = vi.hoisted(() => ({
   disk: new Map<string, string>(),
   diskFull: false,
   mounts: 0,
+  navigate: vi.fn(),
 }))
 const FILE = '/app/SQLite/pitoku.appearance.json'
 
@@ -68,16 +69,16 @@ vi.mock('@/data/database/database', () => ({
 }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
-vi.mock('expo-router', () => ({
+vi.mock('expo-router', async () => ({
   DefaultTheme: { colors: {} },
   Stack: Object.assign(
     ({ screenOptions }: { screenOptions: object }) =>
       createElement('Stack', screenOptions, createElement(device.Screens)),
-    { Screen: () => null },
+    (await import('./helpers/expo-router-stack')).stackParts,
   ),
   ThemeProvider: ({ children }: { children: React.ReactNode }) =>
     createElement(Fragment, null, children),
-  useRouter: () => ({ canGoBack: () => true, back: () => {}, navigate: () => {} }),
+  useRouter: () => ({ navigate: device.navigate }),
 }))
 
 let connection: Connection
@@ -138,7 +139,7 @@ async function openApp() {
   return app
 }
 
-const titleColor = (app: TestInstance) => styleOf(find(app, 'Text', 'Ajustes')).color
+const titleColor = (app: TestInstance) => styleOf(find(app, 'Text', 'Perfil')).color
 const animation = (app: TestInstance) => findAll(app, 'Stack')[0]!.props.animation
 const checked = (app: TestInstance) =>
   findAll(app, 'Pressable')
@@ -342,6 +343,11 @@ it('brings together backup, restore and erase all, and says there are no sounds 
   }
   expect(textOf(app)).toContain('não toca som e não envia notificações')
   expect(textOf(app)).not.toContain('Em construção')
+})
+
+it('Help is here', async () => {
+  await press(await openApp(), 'Pressable', 'Ajuda')
+  expect(device.navigate).toHaveBeenCalledExactlyOnceWith('/help')
 })
 
 it.each(['light', 'dark'] as const)('has AA contrast in %s mode', async (scheme) => {

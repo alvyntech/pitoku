@@ -23,13 +23,15 @@ import { TodayScreen } from './TodayScreen'
 // The screen on top of a real SQLite. The navigation and the system calendar are fake.
 const app = vi.hoisted(() => ({
   navigate: vi.fn(),
+  dismissTo: vi.fn(),
   setParams: vi.fn(),
   saved: undefined as string | undefined,
   focus: undefined as undefined | (() => () => void),
   repositories: undefined as unknown,
   profile: { id: '', nickname: 'Léo' },
 }))
-vi.mock('expo-router', () => ({
+vi.mock('expo-router', async () => ({
+  Stack: (await import('../../../tests/helpers/expo-router-stack')).stackParts,
   useRouter: () => app,
   useLocalSearchParams: () => ({ saved: app.saved }),
   useFocusEffect: (effect: () => () => void) => {
@@ -385,7 +387,7 @@ describe('the entries on the screen', () => {
     expect(has(screen, 'O diário está pronto')).toBe(false)
 
     await pressOn(screen, 'Ver diário')
-    expect(app.navigate).toHaveBeenCalledWith('/diary')
+    expect(app.dismissTo).toHaveBeenCalledWith('/diary')
   })
 
   it('pressing an entry opens its details', async () => {

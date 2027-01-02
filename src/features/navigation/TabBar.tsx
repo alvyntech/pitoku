@@ -84,19 +84,22 @@ export function TabBar({ state, emitter, navigateToTab }: Props) {
             )
           })}
         </View>
-        <Item
-          label={navigation.addEntry}
-          icon={inColumns ? Plus : undefined}
-          color="textOnAction"
-          background="action"
-          pressedBackground="actionPressed"
-          inColumn={inColumns}
-          onPress={() => router.navigate('/new-entry')}
-          accessibility={{
-            accessibilityRole: 'button',
-            accessibilityHint: navigation.addEntryHint,
-          }}
-        />
+        {/* It is also in the header. With large text, its row would leave no room for the screen. */}
+        {inColumns && (
+          <Item
+            label={navigation.addEntry}
+            icon={Plus}
+            color="textOnAction"
+            background="action"
+            pressedBackground="actionPressed"
+            inColumn
+            onPress={() => router.navigate('/new-entry')}
+            accessibility={{
+              accessibilityRole: 'button',
+              accessibilityHint: navigation.addEntryHint,
+            }}
+          />
+        )}
       </View>
     </SafeAreaView>
   )

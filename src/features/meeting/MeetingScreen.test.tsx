@@ -32,7 +32,8 @@ const app = vi.hoisted(() => ({
   repositories: undefined as unknown,
   profile: { id: '', nickname: 'Léo', grade: 8 },
 }))
-vi.mock('expo-router', () => ({
+vi.mock('expo-router', async () => ({
+  Stack: (await import('../../../tests/helpers/expo-router-stack')).stackParts,
   useRouter: () => app,
   usePreventRemove: () => {},
   useFocusEffect: (effect: () => void) => {
@@ -364,6 +365,23 @@ describe('share as PDF', () => {
     expect(fromPdf().join()).not.toContain('O roteiro ajudou.')
     // The recipient sees the file name: it does not include the nickname.
     expect(sharePdf.mock.lastCall![1]).toBe('resumo-da-reuniao-2026-12-21.pdf')
+  })
+
+  it('from the header, first says that there is no password and asks to read it again', async () => {
+    await createExamples()
+    const screen = await open()
+    await pressOn(screen, 'Compartilhar')
+    expect(sharePdf).not.toHaveBeenCalled()
+    const sheet = findAll(screen, 'Modal')[0]!
+    expect(textOf(sheet)).toContain('Ele não tem senha')
+    expect(textOf(sheet)).toContain('Antes de mandar, releia o texto')
+    await pressOn(sheet, 'Compartilhar em PDF')
+    expect(fromPdf()).toEqual(fromPreview(screen))
+  })
+
+  it('without a summary, the header has nothing to share', async () => {
+    vi.spyOn(repositories.goals, 'list').mockRejectedValueOnce(new Error('unreadable'))
+    expect(hasButton(await open(), 'Compartilhar')).toBe(false)
   })
 
   it('with too many entries, the PDF is still equal to the preview, with the notice', async () => {

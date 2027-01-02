@@ -20,7 +20,11 @@ vi.mock('@/data/database/database', () => ({
   openDatabase: async () => ({ type: 'open', database: device.database }),
 }))
 const navigate = vi.hoisted(() => vi.fn())
-vi.mock('expo-router', () => ({ useRouter: () => ({ navigate }), usePreventRemove: () => {} }))
+vi.mock('expo-router', async () => ({
+  Stack: (await import('./helpers/expo-router-stack')).stackParts,
+  useRouter: () => ({ navigate }),
+  usePreventRemove: () => {},
+}))
 
 const QUESTION = 'Como vamos saber que esta meta foi alcançada?'
 const TEXT = 'O que queremos alcançar?'

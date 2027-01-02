@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router'
-import { memo, useCallback } from 'react'
+import ListFilter from 'lucide-react-native/icons/list-filter'
+import { memo, useCallback, useState } from 'react'
 import { SectionList, StyleSheet, View } from 'react-native'
 
 import { Button } from '@/design-system/Button'
@@ -10,7 +11,8 @@ import { SPACE } from '@/design-system/tokens'
 import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import type { Entry } from '@/domain/entry'
 import { useTexts } from '@/features/region/RegionProvider'
-import { TabScreen } from '@/features/navigation/TabScreen'
+import { Screen } from '@/features/navigation/Screen'
+import { TabActions } from '@/features/navigation/TabActions'
 import { EntryRow } from '@/features/entry/EntryRow'
 import { DiaryFilters } from './DiaryFilters'
 import { useDiary, type DiaryFilter } from './useDiary'
@@ -20,6 +22,8 @@ export function DiaryScreen() {
   const router = useRouter()
   const { diary: texts, dates } = useTexts()
   const { filter, applyFilter, clear, loaded, days, loadFailed, load } = useDiary()
+  const [choosingType, setChoosingType] = useState(false)
+  const filtered = filter.type !== null || filter.waiting
 
   const open = useCallback(
     (id: string) => router.navigate({ pathname: '/entry/[id]', params: { id } }),
@@ -27,10 +31,24 @@ export function DiaryScreen() {
   )
 
   return (
-    <TabScreen
+    <Screen
       title={texts.title}
-      list={(title) => (
+      header={
+        <TabActions
+          action={{
+            label: filtered ? texts.filterOn : texts.filterEntries,
+            symbol: filtered
+              ? 'line.3.horizontal.decrease.circle.fill'
+              : 'line.3.horizontal.decrease',
+            icon: ListFilter,
+            look: filtered ? 'on' : undefined,
+            onPress: () => setChoosingType(true),
+          }}
+        />
+      }
+      list={(scroll) => (
         <SectionList
+          {...scroll}
           sections={days}
           keyExtractor={({ id }) => id}
           renderItem={({ item }) => <Item entry={item} onOpen={open} />}
@@ -43,12 +61,16 @@ export function DiaryScreen() {
           )}
           // Fixed at the top, the day would cover the entries with large text.
           stickySectionHeadersEnabled={false}
-          keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.content}
           ListHeaderComponent={
             <View style={styles.top}>
-              {title}
-              <DiaryFilters filter={filter} onFilter={applyFilter} onClear={clear} />
+              <DiaryFilters
+                filter={filter}
+                onFilter={applyFilter}
+                onClear={clear}
+                choosingType={choosingType}
+                onChooseType={setChoosingType}
+              />
               {loadFailed && (
                 <Card>
                   <ErrorMessage text={texts.loadFailed} />

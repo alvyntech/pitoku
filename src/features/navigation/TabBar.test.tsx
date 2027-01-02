@@ -69,7 +69,7 @@ it('on iPhone, the label says the position, because the tab role is not announce
 it('pressing another tab goes to it, and pressing the current one does not', async () => {
   const bar = await open(0)
   await press(bar, 'Pressable', 'Reunião')
-  expect(navigateToTab).toHaveBeenCalledExactlyOnceWith('key-meeting')
+  expect(navigateToTab).toHaveBeenCalledExactlyOnceWith('key-(meeting)')
   await press(bar, 'Pressable', 'Hoje')
   expect(navigateToTab).toHaveBeenCalledOnce()
   expect(emit).toHaveBeenCalledTimes(2)
@@ -107,6 +107,8 @@ describe('large text', () => {
     const [tabs] = findAll(bar, 'View').filter((node) => node.props.accessibilityRole === 'tablist')
     expect(styleOf(tabs!)).toMatchObject({ flexWrap: 'wrap', maxWidth: '100%' })
     expect(styleOf(tabs!.parent!)).toMatchObject({ flexWrap: 'wrap' })
+    // The tabs take the room there is, and the header has the button.
+    expect(findAll(bar, 'Pressable').map(textOf)).toEqual(NAMES)
   })
 
   it('on a wide screen, the width of the bar counts, and not the width of the window', async () => {

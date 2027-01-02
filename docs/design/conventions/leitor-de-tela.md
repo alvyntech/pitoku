@@ -54,6 +54,13 @@ Faça cada um só pelo leitor de tela, com a cortina de tela ligada ou sem olhar
 ## Dúvidas que só o aparelho responde
 
 - **Primeira leitura:** ao abrir uma tela, o que é lido antes, o título ou **Voltar**?
+- **Cabeçalho:** **Ajustes**, **Registrar**, **Filtrar registros** e **Compartilhar** são lidos como botões, com o nome em português? E **Voltar**, nos dois sistemas?
+- **Título grande no iPhone:** ele encolhe ao rolar nas quatro abas, também no Diário, que é uma lista longa?
+- **iPhone antes do iOS 26:** ao rolar, o título e os botões do alto continuam fáceis de ler, no modo claro e no escuro?
+- **Título no Android:** o TalkBack lê o título do cabeçalho como título, e dá para chegar a ele pela navegação por títulos?
+- **Gesto da borda no iPhone:** ele volta de Ajustes, de Ajuda e de um registro?
+- **Link direto:** com o app fechado, `pitoku://settings` e `pitoku://new-entry` abrem com a aba embaixo?
+- **Compartilhar:** pelo botão do alto, o compartilhamento do sistema abre por cima da folha com o aviso?
 - **Gesto de voltar no iPhone:** o Z com dois dedos fecha uma folha e uma tela aberta por cima das abas, como um registro? Com texto não guardado, a pergunta aparece?
 - **Avisos no Android:** o TalkBack lê a mensagem que já nasce escrita, como “Dia completo guardado.”?
 - **Grupos no Android:** o nome de uma lista de opções é lido uma vez, e não duas?
@@ -62,6 +69,7 @@ Faça cada um só pelo leitor de tela, com a cortina de tela ligada ou sem olhar
 - **Linhas com teclado físico no Android:** o foco para uma vez em cada linha de ligar e desligar, ou também no interruptor?
 - **Interruptor com movimento reduzido:** com **Reduzido** só em Ajustes, o interruptor do sistema ainda desliza? Se sim, anote a exceção nas [convenções](interface.md).
 - **Calendário:** dá para escolher um dia? No iPhone em modo escuro, o dia escolhido tem contraste?
+- **Alcance:** com uma mão só, dá para tocar em **Registrar** no alto? Os seis tipos continuam no meio de Hoje por causa disso.
 - **Teclado:** com o teclado aberto, o campo e o botão de guardar continuam ao alcance?
 
 ## Letra no maior tamanho
@@ -70,7 +78,8 @@ Repita os percursos sem o leitor de tela, com a maior letra, em pé e deitado, n
 
 - Nenhum texto termina no meio. Uma palavra longa pode ir para a linha de baixo, mas não sumir.
 - Com um aviso na tela, dá para rolar o conteúdo, rolar o aviso e chegar ao **Desfazer**.
-- As quatro abas e **Registrar** estão à vista.
+- As quatro abas estão à vista, e **Registrar** está no alto.
+- O título do cabeçalho pode terminar no meio, porque o sistema usa uma linha só. Anote em quais telas isso acontece.
 - A folha da prévia é pequena de propósito. **Ampliar a folha** e **Ver o texto completo** resolvem.
 
 Por fim, ligue os tons de cinza do aparelho. Continua dando para saber qual aba está aberta, qual opção está marcada, o que aguarda resposta e onde há erro.

@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router'
 
 import { useTexts } from '@/features/region/RegionProvider'
-import { StackScreen } from '@/features/navigation/StackScreen'
+import { Screen } from '@/features/navigation/Screen'
 import { useReloadDiary } from '@/features/profile/ProfileGate'
 import { RestoreBackup, useRestoredNotice } from './RestoreBackup'
 
@@ -13,7 +13,7 @@ export function RestoreBackupScreen() {
   const notify = useRestoredNotice()
 
   return (
-    <StackScreen title={backup.restore.title}>
+    <Screen overTabs title={backup.restore.title}>
       <RestoreBackup
         onRestored={() => {
           router.dismissTo('/')
@@ -21,6 +21,6 @@ export function RestoreBackupScreen() {
           notify()
         }}
       />
-    </StackScreen>
+    </Screen>
   )
 }

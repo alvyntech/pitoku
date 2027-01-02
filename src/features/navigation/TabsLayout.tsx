@@ -7,7 +7,7 @@ import { TabBar } from './TabBar'
 export function TabsLayout() {
   return (
     <Tabs
-      backBehavior="firstRoute"
+      backBehavior="initialRoute"
       screenOptions={{ headerShown: false }}
       tabBar={(bar) => <TabBar {...bar} />}
     >

@@ -7,7 +7,7 @@ import { AppText } from '@/design-system/AppText'
 import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import type { IsoDate } from '@/domain/date'
 import { useTexts } from '@/features/region/RegionProvider'
-import { StackScreen } from '@/features/navigation/StackScreen'
+import { Screen } from '@/features/navigation/Screen'
 import { SupportCard } from './SupportCard'
 import { WeekHistory } from './WeekHistory'
 import { WeekSwitcher } from './WeekSwitcher'
@@ -36,7 +36,7 @@ export function WeeklyReviewScreen() {
   return (
     // The `key` recreates the screen at the top: the history is at the bottom, far from the answers
     // of the open week.
-    <StackScreen key={historyVisits} title={texts.title}>
+    <Screen key={historyVisits} overTabs title={texts.title}>
       <WeekSwitcher
         period={period}
         isCurrent={review.isCurrent}
@@ -73,6 +73,6 @@ export function WeeklyReviewScreen() {
       {history && history.length > 0 && (
         <WeekHistory weeks={history} today={today} onReview={openFromHistory} />
       )}
-    </StackScreen>
+    </Screen>
   )
 }

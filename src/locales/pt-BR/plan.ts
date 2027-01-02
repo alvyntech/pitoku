@@ -1,7 +1,8 @@
 import type { Terms } from '@/domain/region'
 
-export const plan = ({ plan: { acronym } }: Terms) => ({
+export const plan = ({ plan: { acronym }, planLabel }: Terms) => ({
   title: 'Plano escolar',
+  help: `O que é ${planLabel}?`,
   saveFailed: 'Não foi possível guardar agora. Tente de novo.',
   undo: 'Desfazer',
   goals: {

@@ -30,6 +30,7 @@ import { AboutScreen } from '@/features/about/AboutScreen'
 import { contrast } from './helpers/contrast'
 import { ancestors, isVeil, backgroundOf } from './helpers/background'
 import { measure } from './helpers/measure'
+import { useHeaderHeight } from './helpers/react-navigation'
 import { Platform, fakeSystem } from './helpers/react-native'
 import { insets } from './helpers/react-native-safe-area-context'
 import { find, unmountAll, styleOf, nameOf, render, textOf, press, findAll } from './helpers/render'
@@ -47,9 +48,9 @@ vi.mock('expo-constants', () => ({ default: { expoConfig: { version: '1.0.0' } }
 vi.mock('@/data/database/database', () => ({
   openDatabase: async () => ({ type: 'open', database: device.database }),
 }))
-vi.mock('expo-router', () => ({
+vi.mock('expo-router', async () => ({
+  Stack: (await import('./helpers/expo-router-stack')).stackParts,
   useRouter: () => ({
-    canGoBack: () => true,
     back: device.back,
     navigate: () => {},
     setParams: () => {},
@@ -158,6 +159,13 @@ const SCENARIOS: Scenario[] = [
     [pressButton('Todos os tipos. Tipo de registro')],
   ],
   [
+    'Diary, with a filter on',
+    <InTab key="z" index={1}>
+      <DiaryScreen />
+    </InTab>,
+    [pressButton('Aguardando resposta')],
+  ],
+  [
     'Plan',
     <InTab key="e" index={2}>
       <PlanScreen />
@@ -192,6 +200,7 @@ const SCENARIOS: Scenario[] = [
     <MeetingScreen key="k" />,
     [pressButton('Todas as seções. O que incluir')],
   ],
+  ['Meeting, sharing from the header', <MeetingScreen key="aa" />, [pressButton('Compartilhar')]],
   ['Meeting, full text', <MeetingScreen key="l" />, [pressButton('Ver o texto completo')]],
   ['Entry', <EntryScreen key="m" />],
   ['Entry, with the notice', <EntryScreen key="n" />, [pressButton('Marcar como respondida')]],
@@ -228,6 +237,10 @@ const mount = async (screen: ReactElement, steps: Step[] = []) => {
 const inView = (root: TestInstance) => findAll(root, 'Modal')[0] ?? root
 const targets = (root: TestInstance) =>
   findAll(inView(root), 'Pressable', 'TextInput').filter((node) => !isVeil(node))
+const isTabBar = (node: TestInstance) =>
+  node.children.some(
+    (child) => typeof child !== 'string' && child.props.accessibilityRole === 'tablist',
+  )
 /** The sheet of paper in the preview is a drawing of an A4 page, and its text does not follow the system. */
 const isOnPaper = (node: TestInstance) => node.props.allowFontScaling === false
 
@@ -272,9 +285,16 @@ describe.each(ALL)('$name', ({ screen, steps, withData }) => {
         return group ? `${group.props.accessibilityLabel as string}: ${name}` : name
       })
       expect(names.length).toBeGreaterThan(0)
+      // Until the native tabs arrive (#85), the header and the bar both have it, and it does the same.
+      const inBar = targets(root).find(
+        (node) => ancestors(node).some(isTabBar) && nameOf(node) === 'Registrar',
+      )
+      if (inBar) names.splice(names.lastIndexOf('Registrar'), 1)
       expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
       expect(
-        findAll(inView(root), 'Text').some((node) => node.props.accessibilityRole === 'header'),
+        findAll(inView(root), 'Text', 'Header').some(
+          (node) => node.props.accessibilityRole === 'header',
+        ),
         'no title',
       ).toBe(true)
     },
@@ -331,6 +351,29 @@ describe.each(ALL)('$name', ({ screen, steps, withData }) => {
   })
 })
 
+const INSIDE_TABS = /^(Today|Diary|Plan|Meeting|Settings|Help|About)/
+
+// The system only looks at the first view of each level. Otherwise the title does not shrink.
+it.each(SCENARIOS)(
+  '%s: the scrolling area is the first view under the header',
+  async (...scenario) => {
+    const [name, screen, steps] = scenario
+    await saveExamples()
+    const root = await mount(screen, steps)
+    let node = findAll(root, 'SafeAreaView')[0]!
+    // Inside the tabs, the bar already takes the space of the system one.
+    expect((node.props.edges as string[]).includes('bottom')).toBe(!INSIDE_TABS.test(name))
+    while (!['ScrollView', 'SectionList'].includes(node.type)) {
+      // Without this, React Native drops a view that draws nothing, and the level changes.
+      if (node.type !== 'SafeAreaView') expect(node.props.collapsable).toBe(false)
+      node = node.children.find(
+        (child) => typeof child !== 'string' && !['Header', 'Toolbar'].includes(child.type),
+      ) as TestInstance
+    }
+    expect(node.props.contentInsetAdjustmentBehavior).toBe('automatic')
+  },
+)
+
 describe('leaving with the VoiceOver gesture', () => {
   it.each([
     ['a screen over the tabs', <EntryScreen key="1" />],
@@ -344,6 +387,13 @@ describe('leaving with the VoiceOver gesture', () => {
     await act(async () => (frame!.props.onAccessibilityEscape as () => void)())
     expect(device.back).toHaveBeenCalledOnce()
   })
+})
+
+it('on Android, the keyboard does not cover the end of a form: the header counts', async () => {
+  await saveExamples()
+  Platform.OS = 'android'
+  const [frame] = findAll(await mount(<NewEntryScreen />), 'KeyboardAvoidingView')
+  expect(frame!.props).toMatchObject({ enabled: true, keyboardVerticalOffset: useHeaderHeight() })
 })
 
 it('the date button says what it is for, even without the screen reader hints', async () => {

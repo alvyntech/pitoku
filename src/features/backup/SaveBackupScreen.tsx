@@ -14,7 +14,7 @@ import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import { checkNewPassword, backupFileName, type PasswordProblem } from '@/domain/backup'
 import { useDatabase } from '@/features/database/DatabaseGate'
 import { useTexts } from '@/features/region/RegionProvider'
-import { StackScreen } from '@/features/navigation/StackScreen'
+import { Screen } from '@/features/navigation/Screen'
 import { useConfirmLeave } from '@/features/navigation/useConfirmLeave'
 import { share, saveToFolder } from './files'
 import { Notice } from './Notice'
@@ -68,7 +68,7 @@ export function SaveBackupScreen() {
   if (backup) {
     const delivering = status === 'delivering'
     return (
-      <StackScreen title={save.title}>
+      <Screen overTabs title={save.title}>
         <Card>
           <View accessibilityLiveRegion="polite">
             <AppText variant="section">{message}</AppText>
@@ -99,13 +99,13 @@ export function SaveBackupScreen() {
             onPress={() => void deliver(() => share(backup.bytes, backup.name))}
           />
         </Card>
-      </StackScreen>
+      </Screen>
     )
   }
 
   const creating = status === 'creating'
   return (
-    <StackScreen title={save.title}>
+    <Screen overTabs title={save.title}>
       <AppText>{save.description}</AppText>
       <Card>
         <Notice icon={KeyRound} text={save.noRecovery} />
@@ -145,6 +145,6 @@ export function SaveBackupScreen() {
         busy={creating}
         onPress={() => void create()}
       />
-    </StackScreen>
+    </Screen>
   )
 }

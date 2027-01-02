@@ -45,9 +45,10 @@ const tryToLeave = () =>
     if (app.prevented) app.blocker?.({ repeat: app.leave })
     else app.leave()
   })
-vi.mock('expo-router', () => ({
+vi.mock('expo-router', async () => ({
+  Stack: (await import('../../../tests/helpers/expo-router-stack')).stackParts,
   useLocalSearchParams: () => app.request,
-  useRouter: () => ({ canGoBack: () => true, back: tryToLeave, dismissTo: app.dismissTo }),
+  useRouter: () => ({ back: tryToLeave, dismissTo: app.dismissTo }),
   usePreventRemove: (prevented: boolean, blocker: Blocker) => {
     app.prevented = prevented
     app.blocker = blocker

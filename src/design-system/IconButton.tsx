@@ -11,6 +11,7 @@ type Props = {
   icon: LucideIcon
   onPress: () => void
   color?: Color
+  background?: Color
   pressedColor?: Color
 }
 
@@ -19,6 +20,7 @@ export function IconButton({
   icon,
   onPress,
   color = 'textSecondary',
+  background,
   pressedColor = 'accentSubtle',
 }: Props) {
   const colors = useColors()
@@ -28,7 +30,11 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && { backgroundColor: colors[pressedColor] }]}
+      style={({ pressed }) => [
+        styles.button,
+        background && { backgroundColor: colors[background] },
+        pressed && { backgroundColor: colors[pressedColor] },
+      ]}
     >
       <Icon glyph={icon} color={color} size={22} />
     </Pressable>

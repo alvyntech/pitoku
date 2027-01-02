@@ -17,7 +17,7 @@ import { SPACE } from '@/design-system/tokens'
 import type { IsoDate } from '@/domain/date'
 import type { Entry } from '@/domain/entry'
 import { useTexts } from '@/features/region/RegionProvider'
-import { StackScreen } from '@/features/navigation/StackScreen'
+import { Screen } from '@/features/navigation/Screen'
 import { TypeImage } from '@/features/entry/TypeImage'
 import { EntryFacts } from './EntryFacts'
 import { useEntry } from './useEntry'
@@ -43,8 +43,9 @@ export function EntryScreen() {
         : undefined
 
   return (
-    <StackScreen
-      title={entry ? entryTexts.types[entry.type].title : texts.title}
+    <Screen
+      overTabs
+      title={texts.title}
       footer={
         (notice || writeError) && (
           <View style={styles.footer}>
@@ -73,6 +74,10 @@ export function EntryScreen() {
         <>
           <Card>
             <TypeImage type={entry.type} size={40} />
+            {/* Not in the header, which cuts what does not fit in one line. */}
+            <AppText variant="section" header>
+              {entryTexts.types[entry.type].title}
+            </AppText>
             <EntryFacts data={entry} support={supportOf(entry.supportId)} today={today} />
           </Card>
           {entry.waiting && (
@@ -94,7 +99,7 @@ export function EntryScreen() {
           />
         </>
       )}
-    </StackScreen>
+    </Screen>
   )
 }
 

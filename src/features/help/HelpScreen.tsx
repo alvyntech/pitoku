@@ -6,7 +6,7 @@ import { AppText } from '@/design-system/AppText'
 import { SPACE } from '@/design-system/tokens'
 import type { Citation } from '@/domain/region'
 import { useRegion, useTexts } from '@/features/region/RegionProvider'
-import { StackScreen } from '@/features/navigation/StackScreen'
+import { Screen } from '@/features/navigation/Screen'
 import { ExternalLink } from './ExternalLink'
 
 /** Everything here ships with the app. The internet is only used when the family presses a link. */
@@ -16,7 +16,7 @@ export function HelpScreen() {
   const { terms, services, sources } = region.help
 
   return (
-    <StackScreen title={help.title}>
+    <Screen title={help.title}>
       <Card>
         <AppText variant="label">{help.notice.title}</AppText>
         <AppText>{help.notice.text}</AppText>
@@ -63,7 +63,7 @@ export function HelpScreen() {
           </Card>
         ))}
       </Section>
-    </StackScreen>
+    </Screen>
   )
 }
 

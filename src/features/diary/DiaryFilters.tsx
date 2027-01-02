@@ -1,5 +1,4 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down'
-import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 
 import { Button } from '@/design-system/Button'
@@ -16,12 +15,14 @@ type Props = {
   filter: DiaryFilter
   onFilter: (change: Partial<DiaryFilter>) => void
   onClear: () => void
+  /** Whether the sheet is open. The header also opens it. */
+  choosingType: boolean
+  onChooseType: (open: boolean) => void
 }
 
 /** Both filters apply together. The type opens in a sheet, so that the list stays close to the top. */
-export function DiaryFilters({ filter, onFilter, onClear }: Props) {
+export function DiaryFilters({ filter, onFilter, onClear, choosingType, onChooseType }: Props) {
   const { diary, entry, navigation } = useTexts()
-  const [open, setOpen] = useState(false)
   const type = filter.type ? entry.types[filter.type].title : diary.allTypes
 
   return (
@@ -38,16 +39,16 @@ export function DiaryFilters({ filter, onFilter, onClear }: Props) {
         icon={ChevronDown}
         label={type}
         a11yLabel={`${type}. ${diary.type}`}
-        onPress={() => setOpen(true)}
+        onPress={() => onChooseType(true)}
       />
       {(filter.type || filter.waiting) && (
         <Button variant="text" label={diary.clear} onPress={onClear} />
       )}
       <Sheet
-        visible={open}
+        visible={choosingType}
         title={diary.filter}
         closeText={navigation.close}
-        onClose={() => setOpen(false)}
+        onClose={() => onChooseType(false)}
       >
         <OptionList<EntryType | typeof ALL>
           label={diary.type}
@@ -57,7 +58,7 @@ export function DiaryFilters({ filter, onFilter, onClear }: Props) {
           ]}
           selected={filter.type ?? ALL}
           onSelect={(next) => {
-            setOpen(false)
+            onChooseType(false)
             onFilter({ type: next === ALL ? null : next })
           }}
         />

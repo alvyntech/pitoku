@@ -36,9 +36,8 @@ const app = vi.hoisted(() => ({
 }))
 const route = () => app.route
 
-vi.mock('expo-router', () => {
+vi.mock('expo-router', async () => {
   const router = {
-    canGoBack: () => true,
     back() {
       const leave = () => app.go({ screen: route().screen === 'edit' ? 'entry' : 'outside' })
       if (app.prevented) app.blocker?.({ repeat: leave })
@@ -55,6 +54,7 @@ vi.mock('expo-router', () => {
     setParams: (params: object) => app.go(params),
   }
   return {
+    Stack: (await import('./helpers/expo-router-stack')).stackParts,
     useRouter: () => router,
     useLocalSearchParams: () => ({ id: route().id, edited: route().edited }),
     useFocusEffect: (effect: () => void | (() => void)) => {
@@ -457,17 +457,18 @@ describe('removing', () => {
     expect(hasButton(screen, 'Desfazer')).toBe(false)
   })
 
-  it.each(['Fechar aviso', 'Voltar'])(
-    '%s ends the undo period, and nothing is left',
-    async (button) => {
-      const screen = await open(await withHistory())
-      await pressAndWait(screen, 'Apagar registro')
-      await pressAndWait(screen, button)
-      expect(hasButton(screen, 'Desfazer')).toBe(false)
-      expect(textOf(screen)).not.toContain('Dá para desfazer')
-      await checkNothingLeft()
-    },
-  )
+  it.each([
+    ['closing the notice', (screen: TestInstance) => pressAndWait(screen, 'Fechar aviso')],
+    // The back button belongs to the system.
+    ['going back', () => act(async () => app.go({ screen: 'outside' }))],
+  ])('%s ends the undo period, and nothing is left', async (_name, end) => {
+    const screen = await open(await withHistory())
+    await pressAndWait(screen, 'Apagar registro')
+    await end(screen)
+    expect(hasButton(screen, 'Desfazer')).toBe(false)
+    expect(textOf(screen)).not.toContain('Dá para desfazer')
+    await checkNothingLeft()
+  })
 
   it('two presses on Remove and on Undo count as one', async () => {
     const id = await withHistory()

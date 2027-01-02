@@ -18,15 +18,14 @@ import { EntryScreen } from './EntryScreen'
 // The screens on top of a real SQLite. The navigation and the system calendar are fake.
 const app = vi.hoisted(() => ({
   navigate: vi.fn(),
-  canGoBack: () => true,
-  back: vi.fn(),
   setParams: vi.fn(),
   id: '',
   focus: undefined as undefined | (() => void),
   repositories: undefined as unknown,
   profile: { id: '', nickname: 'Léo' },
 }))
-vi.mock('expo-router', () => ({
+vi.mock('expo-router', async () => ({
+  Stack: (await import('../../../tests/helpers/expo-router-stack')).stackParts,
   useRouter: () => app,
   useLocalSearchParams: () => ({ id: app.id }),
   useFocusEffect: (effect: () => void) => {
@@ -117,7 +116,7 @@ describe('the list', () => {
     await createExamples()
     const screen = await openDiary()
     expect(notes(screen)).toEqual(NOTES)
-    const titles = findAll(screen, 'Text').filter(
+    const titles = findAll(screen, 'Header', 'Text').filter(
       (node) => node.props.accessibilityRole === 'header',
     )
     expect(titles.map(textOf)).toEqual([
@@ -164,6 +163,20 @@ describe('the list', () => {
 })
 
 describe('the filters', () => {
+  it('open from the header, which says when one is on', async () => {
+    await createExamples()
+    const screen = await openDiary()
+    const button = (name: string) => find(screen, 'Pressable', name).props
+    expect(button('Filtrar registros').selected).toBe(false)
+    await pressOn(screen, 'Filtrar registros')
+    await press(findAll(screen, 'Modal')[0]!, 'Pressable', 'Incidente')
+    await wait()
+    expect(notes(screen)).toEqual(['O sinal tocou.'])
+    expect(button('Filtrar registros, filtro ligado').selected).toBe(true)
+    await pressOn(screen, 'Limpar filtros')
+    expect(button('Filtrar registros').selected).toBe(false)
+  })
+
   it('work together and clear with one press', async () => {
     await createExamples()
     const screen = await openDiary()
@@ -259,6 +272,21 @@ it('a replied chat leaves the waiting list and stays in the diary', async () => 
 })
 
 describe('the details', () => {
+  // The header has one line and cuts the rest. In the content, the name can wrap.
+  it.each([
+    ['full_day', 'Dia completo'],
+    ['short_day', 'Dia encurtado'],
+    ['stay_home', 'Pedido para ficar em casa'],
+    ['incident', 'Incidente'],
+    ['chat', 'Conversa com a escola'],
+    ['worked', 'Algo que funcionou'],
+  ] as const)('the type %s is in the content, and not only in the header', async (type, name) => {
+    const { id } = await create({ type, date: '2026-12-10' })
+    const screen = await openEntry(id)
+    expect(findAll(screen, 'Header').map(textOf)).toEqual(['Registro'])
+    expect(find(screen, 'Text', name).props.accessibilityRole).toBe('header')
+  })
+
   it('shows everything that was given, and only that', async () => {
     const short = await create({
       type: 'short_day',

@@ -9,7 +9,7 @@ import { Card } from '@/design-system/Card'
 import { AppText } from '@/design-system/AppText'
 import { ExternalLink } from '@/features/help/ExternalLink'
 import { useTexts } from '@/features/region/RegionProvider'
-import { StackScreen } from '@/features/navigation/StackScreen'
+import { Screen } from '@/features/navigation/Screen'
 import { EMAIL, POLICY_URL } from './links'
 
 /** Everything here ships with the app. Only the policy and the email lead out of it, with one press. */
@@ -21,7 +21,7 @@ export function AboutScreen() {
   const version = Constants.expoConfig?.version
 
   return (
-    <StackScreen title={about.title}>
+    <Screen title={about.title}>
       <Part title={about.where.title}>
         <AppText>{about.where.text}</AppText>
       </Part>
@@ -56,7 +56,7 @@ export function AboutScreen() {
           onPress={() => router.navigate('/licenses')}
         />
       </Part>
-    </StackScreen>
+    </Screen>
   )
 }
 
