@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { LOCALIDADES } from '@/localidades'
+import { REGIONS } from '@/regions'
 import { LANGUAGES } from '.'
 
 /** Cada chave com o tipo do valor, como “inicio.titulo: string”. */
@@ -23,7 +23,7 @@ function withoutText(value: object, prefix = ''): string[] {
 }
 
 const cases = Object.entries(LANGUAGES).flatMap(([language, create]) =>
-  LOCALIDADES.map((region) => ({ language, create, region, place: region.place })),
+  REGIONS.map((region) => ({ language, create, region, place: region.place })),
 )
 
 describe.each(cases)('$language with the terms of $place', ({ create, region }) => {
@@ -44,7 +44,7 @@ it.each(Object.entries(LANGUAGES))('%s uses every file in the folder', (language
   const files = readdirSync(folder)
     .filter((name) => name !== 'index.ts')
     .map((name) => name.replace(/\.ts$/, ''))
-  expect(Object.keys(create(LOCALIDADES[0]!.terms)).sort()).toEqual(files.sort())
+  expect(Object.keys(create(REGIONS[0]!.terms)).sort()).toEqual(files.sort())
 })
 
 it('the check reports a missing key and an empty text', () => {

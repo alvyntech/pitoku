@@ -1,5 +1,5 @@
 // Os termos que mudam conforme o lugar da escola. O idioma da interface é outra coisa e fica em
-// src/locales O conteúdo de cada lugar fica em src/localidades
+// src/locales O conteúdo de cada lugar fica em src/regions
 
 export type Terms = {
   /** O nome do plano no lugar. É o que aparece nas frases do app. */

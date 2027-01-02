@@ -1,6 +1,6 @@
 # Textos
 
-Os textos da interface, uma pasta por idioma e um arquivo por funcionalidade. Os termos que mudam conforme o lugar da escola, como PEI, vêm de [`src/localidades/`](../localidades/README.md).
+Os textos da interface, uma pasta por idioma e um arquivo por funcionalidade. Os termos que mudam conforme o lugar da escola, como PEI, vêm de [`src/regions/`](../regions/README.md).
 
 Cada arquivo é uma função que recebe os termos:
 

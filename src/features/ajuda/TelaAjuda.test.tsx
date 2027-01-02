@@ -5,12 +5,12 @@ import { fundoDe } from '../../../tests/apoio/fundo'
 import { sistema } from '../../../tests/apoio/react-native'
 import { estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
-import { LOCALIDADE_PADRAO } from '@/localidades'
+import { DEFAULT_REGION } from '@/regions'
 import { TelaAjuda } from './TelaAjuda'
 
 vi.mock('expo-router', () => ({ useRouter: () => ({}) }))
 
-const { terms: termos, services: canais, sources: fontes } = LOCALIDADE_PADRAO.help
+const { terms: termos, services: canais, sources: fontes } = DEFAULT_REGION.help
 
 const abrir = () =>
   renderizar(

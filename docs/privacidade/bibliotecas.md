@@ -10,7 +10,7 @@ Auditoria de 26/12/2026, sobre as versões do `package-lock.json`. Em 31/12/2026
 |---|---|
 | Nomes de ferramentas de medição, anúncio e relato de erros no `package-lock.json` | Nenhuma |
 | Chamadas de rede em `src/` e `app/` | Nenhuma |
-| Endereços da internet em `src/` e `app/` | Os canais oficiais e as fontes da Ajuda, em `src/localidades/`, e a política de privacidade, na tela Sobre. Abrem no navegador, com um toque. O e-mail de contato abre o app de e-mail. Os textos das licenças trazem endereços, mas não são links |
+| Endereços da internet em `src/` e `app/` | Os canais oficiais e as fontes da Ajuda, em `src/regions/`, e a política de privacidade, na tela Sobre. Abrem no navegador, com um toque. O e-mail de contato abre o app de e-mail. Os textos das licenças trazem endereços, mas não são links |
 | Endereços no bundle exportado de iOS e Android | Os da Ajuda, o da política e os escritos nos textos das licenças. Os outros são comentários, mensagens de erro e caminhos que só valem no Expo Go ou no desenvolvimento |
 | Arquivos `PrivacyInfo.xcprivacy` das bibliotecas que têm um | Todos declaram que não coletam nem rastreiam |
 | Permissões no Android, pelos manifestos do projeto e das bibliotecas | Veja [abaixo](#permissões-no-android) |

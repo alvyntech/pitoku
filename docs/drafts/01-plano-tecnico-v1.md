@@ -19,7 +19,7 @@ RF-01 a RF-09: um perfil, plano, registros, revisão semanal, linha do tempo, re
 | Navegação | Expo Router, com abas em JavaScript e [barra própria](../../src/features/navegacao/BarraDeAbas.tsx). A barra pronta trava o tamanho da letra no iPhone e tem altura fixa | **Decided** |
 | Escolher data | Calendário do sistema, com `@react-native-community/datetimepicker`: diálogo no Android, folha no iPhone. Já vem com o tamanho de letra, o idioma e o leitor de tela do aparelho | **Decided** |
 | PDF | HTML em `expo-print` (`printToFileAsync`) e `expo-sharing` | **Decided** |
-| Textos | [Arquivos por idioma](../../src/locales/README.md), separados dos [pacotes de localidade](../../src/localidades/README.md), em TypeScript e sem biblioteca | **Decided** |
+| Textos | [Arquivos por idioma](../../src/locales/README.md), separados dos [pacotes de localidade](../../src/regions/README.md), em TypeScript e sem biblioteca | **Decided** |
 | Testes | Vitest nas regras, sem simulador. `test-renderer` onde o comportamento depende do React. `yoga-layout`, o motor de layout do React Native, onde algo precisa caber na tela | **Decided** |
 | Verificação | GitHub Actions em cada pull request e na `main`: tipos, lint, formatação, testes e bundle, sem publicar. Está escrita, mas [ainda não rodou](#em-aberto) | **Decided** |
 | Builds | EAS, com numeração remota | **Decided** |
@@ -33,9 +33,9 @@ A mesma do Tralalá: `app/` com telas finas, `src/domain/` com regras puras, `sr
 A v1 traz só o Brasil. O PRD pede cinco localidades, mas os termos de Ontário, Colúmbia Britânica, Saskatchewan e Québec foram conferidos em uma fonte por lugar, e um termo errado confundiria a família na conversa com a escola. **Decided**
 
 - Os quatro pacotes não estão no código nem aparecem na escolha. O texto deles está só no protótipo.
-- Cada um entra depois como um arquivo em `src/localidades/`, quando os termos forem revisados. As telas não mudam.
+- Cada um entra depois como um arquivo em `src/regions/`, quando os termos forem revisados. As telas não mudam.
 - Os textos recebem os termos por parâmetro. Trocar a localidade refaz todos de uma vez, sem reiniciar. Isso está pronto e testado, mas nenhuma tela oferece a troca: a escolha em Ajustes [fica para a segunda localidade](#em-aberto).
-- A Ajuda vem inteira no app. Cada texto mostra a fonte e a data, e [quem prepara a versão confere tudo](../../src/localidades/README.md#conferir-as-fontes) antes de cada envio às lojas, em janeiro e em julho.
+- A Ajuda vem inteira no app. Cada texto mostra a fonte e a data, e [quem prepara a versão confere tudo](../../src/regions/README.md#conferir-as-fontes) antes de cada envio às lojas, em janeiro e em julho.
 - O perfil guarda o código da localidade e a posição do ano escolar, e não o nome. Assim a troca muda o que aparece, e não os registros.
 
 ## Boas-vindas

@@ -83,7 +83,7 @@ Para instalar uma biblioteca nativa, use `npx expo install <pacote>`. Depois, ro
 | [`src/data/`](src/data/README.md) | O banco, os repositórios, a cópia cifrada, o apagar tudo e a aparência escolhida |
 | `plugins/` | Ajustes nos projetos nativos, aplicados pelo `expo prebuild` |
 | [`src/locales/`](src/locales/README.md) | Os textos da interface, por idioma |
-| [`src/localidades/`](src/localidades/README.md) | Os termos, as siglas e as fontes de cada lugar. A v1 tem só o Brasil |
+| [`src/regions/`](src/regions/README.md) | Os termos, as siglas e as fontes de cada lugar. A v1 tem só o Brasil |
 | `assets/marca/` | Ícones, imagem de abertura e passarinho, gerados por `npm run icones` |
 | `assets/registros/` | O desenho de cada tipo de registro, também gerado por `npm run icones` |
 | `tests/` | Testes do projeto como um todo. Os das regras ficam ao lado delas |
