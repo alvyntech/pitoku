@@ -16,7 +16,7 @@ RF-01 a RF-09: um perfil, plano, registros, revisão semanal, linha do tempo, re
 | Migrações e consultas | SQL direto sobre o `expo-sqlite`, sem ORM ([ADR 0007](../adr/0007-migracoes-em-sql.md)) | **Decided** |
 | Cópia cifrada | scrypt e AES-256-GCM, pelo `react-native-quick-crypto`, em um [formato versionado](../adr/0008-formato-da-copia-cifrada.md). `expo-file-system` escolhe e salva o arquivo, e `expo-sharing` compartilha | **Decided** |
 | Interface | [Componentes próprios](../../src/design-system/README.md) com `StyleSheet` e os tokens do Pitoku ([ADR 0006](../adr/0006-estilos-sem-biblioteca.md)) | **Decided** |
-| Navegação | Expo Router, com abas em JavaScript e [barra própria](../../src/features/navigation/TabBar.tsx). A barra pronta trava o tamanho da letra no iPhone e tem altura fixa | **Decided** |
+| Navegação | Expo Router, com as [abas do sistema](../../src/features/navigation/TabsLayout.tsx), de `expo-router/native-tabs`: vidro no iOS 26 e Material no Android. O nome das abas não cresce com a letra no iPhone. Aceitamos isso em troca da posição lida pelo leitor de tela e do retorno ao topo. O `expo-symbols` traz os ícones do Android | **Decided** |
 | Escolher data | Calendário do sistema, com `@react-native-community/datetimepicker`: diálogo no Android, folha no iPhone. Já vem com o tamanho de letra, o idioma e o leitor de tela do aparelho | **Decided** |
 | PDF | HTML em `expo-print` (`printToFileAsync`) e `expo-sharing` | **Decided** |
 | Textos | [Arquivos por idioma](../../src/locales/README.md), separados dos [pacotes de localidade](../../src/regions/README.md), em TypeScript e sem biblioteca | **Decided** |
@@ -59,7 +59,7 @@ Segue a variante A do protótipo, com os seis tipos à vista. **Decided**
 
 ### Os seis tipos em 390 × 844
 
-O teste de [`TodayScreen`](../../src/features/today/TodayScreen.test.tsx) monta a tela com a barra de abas e calcula o layout com o Yoga. O cabeçalho é do sistema, e o teste usa uma altura estimada: 106 no iPhone, com o título grande, e 56 no Android. A letra é maior no iPhone, então cada sistema tem a sua conta. O iPhone tem margens de 47 em cima e 34 embaixo. O Android, com três botões, tem 24 e 48. O apelido é o mais longo que o campo aceita.
+O teste de [`TodayScreen`](../../src/features/today/TodayScreen.test.tsx) monta a tela no espaço que a barra de abas deixa e calcula o layout com o Yoga. O cabeçalho e a barra são do sistema, e o teste usa alturas estimadas. O cabeçalho tem 106 no iPhone, com o título grande, e 56 no Android. A barra tem 49 e 80, mais a margem de baixo. A letra é maior no iPhone, então cada sistema tem a sua conta. O iPhone tem margens de 47 em cima e 34 embaixo. O Android, com três botões, tem 24 e 48. O apelido é o mais longo que o campo aceita.
 
 | Trecho | Vai até, no iPhone | Vai até, no Android |
 |---|---|---|
@@ -67,14 +67,14 @@ O teste de [`TodayScreen`](../../src/features/today/TodayScreen.test.tsx) monta 
 | Data e pergunta com o desenho | 333 | 261 |
 | Primeira linha de botões | 441 | 367 |
 | Segunda linha de botões | 541 | 464 |
-| Fim da área que rola, com o aviso de Desfazer | 640 | 627 |
-| Fim da área que rola, sem o aviso | 724 | 715 |
+| Fim da área que rola, com o aviso de Desfazer | 677 | 628 |
+| Começo da barra de abas | 761 | 716 |
 
-Com a data de hoje, os seis tipos cabem nos dois, com ou sem o aviso, e também em um iPhone com 59 em cima. Com outra data, a tela ganha “Voltar para hoje”, e os botões descem:
+Com a data de hoje, os seis tipos cabem nos dois, com ou sem o aviso, e também em um iPhone com 59 em cima. Com outra data, a tela ganha “Voltar para hoje”, e os botões descem, mas continuam cabendo:
 
-- **No Android**, continuam cabendo. Vão até 528, e a área que rola vai até 603.
-- **No iPhone**, com uma data do mesmo ano, vão até 605, e a área que rola, até 614. Com 59 em cima, vão até 617, e faltam 3 depois de Desfazer.
-- **No iPhone, com uma data de outro ano**, a data ocupa duas linhas, e os botões vão até 627, ou 639 com 59 em cima. O fim da segunda linha fica fora da vista até a pessoa rolar a tela ou fechar o aviso. Aceitamos isso porque dura só enquanto o aviso está aberto. Os desenhos dos seis tipos continuam à vista, e o aviso não cobre nenhum botão. A semana no alto de Hoje ([#87](https://github.com/alvyntech/pitoku/issues/87)) vai trocar essa parte da tela, e a conta será refeita.
+- **No Android**, vão até 528, e a área que rola, com o aviso, vai até 604.
+- **No iPhone**, com uma data do mesmo ano, vão até 605, e a área que rola, até 651.
+- **No iPhone, com uma data de outro ano**, a data ocupa duas linhas, e os botões vão até 627, ou 639 com 59 em cima. A área que rola vai até 651. A semana no alto de Hoje ([#87](https://github.com/alvyntech/pitoku/issues/87)) vai trocar essa parte da tela, e a conta será refeita.
 
 A conta do iPhone usa as larguras da Inter, porque a San Francisco não pode ficar no repositório. Falta conferir em aparelho. Com letra grande, os botões passam para duas colunas ou uma, e a tela rola.
 
@@ -136,7 +136,7 @@ Fica no detalhe do registro. Um toque apaga, sem pergunta, porque dá para desfa
 
 ## Metas
 
-Ficam na aba Plano escolar, que é montada por seções: metas e apoios. **Decided**
+Ficam na aba Plano, que é montada por seções: metas e apoios. **Decided**
 
 - O formulário abre em uma folha sobre a aba, sem rota própria. Só a frase da meta é obrigatória.
 - As duas ou três metas do PRD são uma sugestão escrita na tela. A quarta entra sem aviso, e o texto não tem limite de letras, porque a família copia o que a escola escreveu.
@@ -153,7 +153,7 @@ Dividem a aba com as metas e usam a mesma seção e a mesma folha, com os textos
 
 ## Revisão semanal
 
-Abre em `/weekly-review`, por um cartão na aba Plano escolar que aparece quando há algum apoio. **Decided**
+Abre em `/weekly-review`, por um cartão na aba Plano que aparece quando há algum apoio. **Decided**
 
 - A semana vai de segunda a domingo, no calendário do aparelho, e é guardada pela segunda-feira. Se ela vira com a tela aberta, a tela passa para a nova. Quem está vendo uma semana antiga continua nela.
 - Cada resposta é guardada no toque. Outro toque troca, e **Tirar resposta** deixa o apoio como estava. A resposta de um apoio arquivado pode ser trocada, mas não tirada: sem ela, o apoio sairia da semana.
@@ -307,7 +307,7 @@ Sai de Ajustes. Conta onde os dados ficam, o que acontece ao apagar o app e o qu
 | Conferir a chave e o backup em aparelho | O [ADR 0005](../adr/0005-chave-e-backup-do-banco.md) define cada caso, e os testes cobrem a decisão. Falta reinstalar, restaurar e trocar de aparelho de verdade | **Open** |
 | Conferir os componentes em aparelho | Os testes cobrem contraste, tamanho mínimo e regras para letra grande. Falta ver a tela interna no Android e no iPhone, com a maior letra, leitor de tela e teclado aberto ([#10](https://github.com/alvyntech/pitoku/issues/10)) | **Open** |
 | Percorrer o app com leitor de tela e letra grande | Um teste abre as telas principais e confere papéis, nomes, contraste e o que caberia nos maiores tamanhos de letra, com o layout calculado. Falta fazer os quatro percursos com VoiceOver e TalkBack, pelo [roteiro](../design/conventions/leitor-de-tela.md) ([#30](https://github.com/alvyntech/pitoku/issues/30)) | **Open** |
-| Conferir a navegação em aparelho | Os testes cobrem a pergunta antes de sair, com o Expo Router simulado. Falta ver o Voltar do Android, o gesto do iPhone, o TalkBack e o VoiceOver ([#11](https://github.com/alvyntech/pitoku/issues/11)) | **Open** |
+| Conferir a navegação em aparelho | Os testes cobrem a pergunta antes de sair, com o Expo Router simulado. As abas são do sistema, e os testes só conferem o que o app pede a elas. Falta ver o Voltar do Android, o gesto do iPhone, o TalkBack e o VoiceOver ([#11](https://github.com/alvyntech/pitoku/issues/11)), e também o vidro, a volta ao topo, o fim das telas e a letra grande na barra ([#85](https://github.com/alvyntech/pitoku/issues/85)) | **Open** |
 | Conferir a Ajuda em aparelho | Os testes cobrem fonte, data e links, com o navegador simulado. Falta abrir em modo avião, tocar nos links e ouvir a tela com TalkBack e VoiceOver ([#23](https://github.com/alvyntech/pitoku/issues/23)) | **Open** |
 | Telefone do MEC e Ministério Público na Ajuda | Ficaram fora. A página do MEC pede uma verificação humana e não foi lida, e cada estado tem o próprio Ministério Público. Entram quando alguém conferir na fonte | **Open** |
 | Conferir as boas-vindas em aparelho | Os testes percorrem a tela sobre um SQLite de verdade, sem simulador. Falta medir os 60 segundos com pessoas ([#36](https://github.com/alvyntech/pitoku/issues/36)), o que já é possível, porque o app guarda registros. Falta também ver a tela em modo avião, com leitor de tela, letra grande e teclado aberto ([#15](https://github.com/alvyntech/pitoku/issues/15)) | **Open** |

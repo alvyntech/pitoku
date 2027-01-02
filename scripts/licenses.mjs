@@ -27,6 +27,11 @@ const BUNDLED_IN_OTHERS = [
   ['fastpbkdf2', 'CC0-1.0', comment(`${CIPHER}/fastpbkdf2/fastpbkdf2.c`, 'fast-pbkdf2')],
   ['Hermes', 'MIT', read('scripts/licenses/hermes.txt')],
   ['Inter', 'OFL-1.1', read('node_modules/@expo-google-fonts/inter/LICENSE_FONT')],
+  [
+    'Material Symbols',
+    'Apache-2.0',
+    read('node_modules/@expo-google-fonts/material-symbols/LICENSE_FONT'),
+  ],
   ['Montserrat', 'OFL-1.1', read('node_modules/@expo-google-fonts/montserrat/LICENSE_FONT')],
   ['ncrypto', 'MIT', read(`${CIPHER}/ncrypto/LICENSE`)],
   ['OpenSSL', 'Apache-2.0', read('scripts/licenses/openssl.txt')],

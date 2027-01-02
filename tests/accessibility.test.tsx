@@ -1,5 +1,4 @@
 import { act, useEffect, type ReactElement } from 'react'
-import { View } from 'react-native'
 import type { TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -18,8 +17,6 @@ import { DiaryScreen } from '@/features/diary/DiaryScreen'
 import { EntryScreen } from '@/features/diary/EntryScreen'
 import { TodayScreen } from '@/features/today/TodayScreen'
 import { RegionProvider } from '@/features/region/RegionProvider'
-import { TABS } from '@/features/navigation/tabs'
-import { TabBar } from '@/features/navigation/TabBar'
 import { ProfileGate } from '@/features/profile/ProfileGate'
 import { PlanScreen } from '@/features/plan/PlanScreen'
 import { EditEntryScreen } from '@/features/entry/EditEntryScreen'
@@ -29,6 +26,7 @@ import { WeeklyReviewScreen } from '@/features/weekly-review/WeeklyReviewScreen'
 import { AboutScreen } from '@/features/about/AboutScreen'
 import { contrast } from './helpers/contrast'
 import { ancestors, isVeil, backgroundOf } from './helpers/background'
+import { InTab } from './helpers/in-tab'
 import { measure } from './helpers/measure'
 import { useHeaderHeight } from './helpers/react-navigation'
 import { Platform, fakeSystem } from './helpers/react-native'
@@ -120,36 +118,26 @@ const pressButton = (name: string) => async (screen: TestInstance) => {
   await wait()
 }
 
-function InTab({ index, children }: { index: number; children: ReactElement }) {
-  const routes = TABS.map(({ route }) => ({ key: route, name: route }))
-  return (
-    <View style={{ flex: 1 }}>
-      {children}
-      <TabBar state={{ index, routes }} emitter={{} as never} navigateToTab={() => {}} />
-    </View>
-  )
-}
-
 type Step = (screen: TestInstance) => Promise<void>
 type Scenario = [name: string, screen: ReactElement, steps?: Step[]]
 
 const SCENARIOS: Scenario[] = [
   [
     'Today',
-    <InTab key="a" index={0}>
+    <InTab key="a">
       <TodayScreen />
     </InTab>,
   ],
   [
     'Today, with the notice',
-    <InTab key="b" index={0}>
+    <InTab key="b">
       <TodayScreen />
     </InTab>,
     [pressButton('Dia completo')],
   ],
   [
     'Diary',
-    <InTab key="c" index={1}>
+    <InTab key="c">
       <DiaryScreen />
     </InTab>,
   ],
@@ -160,20 +148,20 @@ const SCENARIOS: Scenario[] = [
   ],
   [
     'Diary, with a filter on',
-    <InTab key="z" index={1}>
+    <InTab key="z">
       <DiaryScreen />
     </InTab>,
     [pressButton('Aguardando resposta')],
   ],
   [
     'Plan',
-    <InTab key="e" index={2}>
+    <InTab key="e">
       <PlanScreen />
     </InTab>,
   ],
   [
     'Plan, with the notice',
-    <InTab key="f" index={2}>
+    <InTab key="f">
       <PlanScreen />
     </InTab>,
     [pressButton('Arquivar: Participar em grupo')],
@@ -186,7 +174,7 @@ const SCENARIOS: Scenario[] = [
   ['Plan, new support', <PlanScreen key="h" />, [pressButton('Adicionar apoio')]],
   [
     'Meeting',
-    <InTab key="i" index={3}>
+    <InTab key="i">
       <MeetingScreen />
     </InTab>,
   ],
@@ -237,10 +225,6 @@ const mount = async (screen: ReactElement, steps: Step[] = []) => {
 const inView = (root: TestInstance) => findAll(root, 'Modal')[0] ?? root
 const targets = (root: TestInstance) =>
   findAll(inView(root), 'Pressable', 'TextInput').filter((node) => !isVeil(node))
-const isTabBar = (node: TestInstance) =>
-  node.children.some(
-    (child) => typeof child !== 'string' && child.props.accessibilityRole === 'tablist',
-  )
 /** The sheet of paper in the preview is a drawing of an A4 page, and its text does not follow the system. */
 const isOnPaper = (node: TestInstance) => node.props.allowFontScaling === false
 
@@ -285,11 +269,6 @@ describe.each(ALL)('$name', ({ screen, steps, withData }) => {
         return group ? `${group.props.accessibilityLabel as string}: ${name}` : name
       })
       expect(names.length).toBeGreaterThan(0)
-      // Until the native tabs arrive (#85), the header and the bar both have it, and it does the same.
-      const inBar = targets(root).find(
-        (node) => ancestors(node).some(isTabBar) && nameOf(node) === 'Registrar',
-      )
-      if (inBar) names.splice(names.lastIndexOf('Registrar'), 1)
       expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
       expect(
         findAll(inView(root), 'Text', 'Header').some(
@@ -314,10 +293,15 @@ describe.each(ALL)('$name', ({ screen, steps, withData }) => {
     const start = findAll(root, 'Modal')[0]?.children[0] ?? root.children[0]
     const box = measure(start as TestInstance, { width, height, fontScale })
     const scrolls = findAll(inView(root), 'ScrollView', 'SectionList')
+    // A sheet covers the bar.
+    const [bar] = findAll(inView(root), 'SystemTabBar')
+    const end = bar ? box(bar).top : height
     for (const scroll of scrolls) {
       const { top, bottom } = box(scroll)
-      expect(bottom - top, 'the scrolling area is gone').toBeGreaterThanOrEqual(44)
-      expect(bottom, 'the scrolling area goes past the screen').toBeLessThanOrEqual(height + 0.5)
+      expect(Math.min(bottom, end) - top, 'the scrolling area is gone').toBeGreaterThanOrEqual(44)
+      // iOS gives the first one the room to scroll past the bar. What comes after it has to end before.
+      const limit = scroll === scrolls[0] ? height : end
+      expect(bottom, 'the scrolling area goes past the screen').toBeLessThanOrEqual(limit + 0.5)
     }
     for (const node of [...findAll(inView(root), 'Text'), ...targets(root)]) {
       if (isOnPaper(node)) continue
@@ -361,7 +345,7 @@ it.each(SCENARIOS)(
     await saveExamples()
     const root = await mount(screen, steps)
     let node = findAll(root, 'SafeAreaView')[0]!
-    // Inside the tabs, the bar already takes the space of the system one.
+    // Inside the tabs, the system already leaves room for the bar.
     expect((node.props.edges as string[]).includes('bottom')).toBe(!INSIDE_TABS.test(name))
     while (!['ScrollView', 'SectionList'].includes(node.type)) {
       // Without this, React Native drops a view that draws nothing, and the level changes.

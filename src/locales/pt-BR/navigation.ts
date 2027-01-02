@@ -1,9 +1,6 @@
 export const navigation = () => ({
-  tabs: { today: 'Hoje', diary: 'Diário', plan: 'Plano escolar', meeting: 'Reunião' },
-  iosTabLabel: (name: string, position: number, total: number) =>
-    `${name}, aba ${position} de ${total}`,
+  tabs: { today: 'Hoje', diary: 'Diário', plan: 'Plano', meeting: 'Reunião' },
   addEntry: 'Registrar',
-  addEntryHint: 'Abre um novo registro',
   settings: 'Ajustes',
   back: 'Voltar',
   close: 'Fechar',

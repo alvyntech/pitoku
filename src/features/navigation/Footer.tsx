@@ -1,5 +1,12 @@
 import type { ReactNode } from 'react'
-import { ScrollView, StyleSheet } from 'react-native'
+import { Platform, ScrollView, StyleSheet } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
+type Props = {
+  children: ReactNode
+  /** On a route outside `(tabs)`, `Screen` already leaves the bottom free. */
+  overTabs: boolean
+}
 
 /**
  * What comes after the scrolling area, such as the notice with Undo. At the largest text size, a
@@ -7,13 +14,18 @@ import { ScrollView, StyleSheet } from 'react-native'
  * the content does not disappear between it and the header, and Undo does not end up behind the
  * tabs.
  */
-export function Footer({ children }: { children: ReactNode }) {
+export function Footer({ children, overTabs }: Props) {
+  // On iPhone, each tab goes under the bar, and its inset has the height of it. iOS only keeps the
+  // scrolling area clear. On Android, the tab ends above the bar.
+  const { bottom } = useSafeAreaInsets()
+  const underBar = Platform.OS === 'ios' && !overTabs
+
   return (
     <ScrollView
       // On Android, the scroll bar that is always visible shows that there is more below.
       persistentScrollbar
       keyboardShouldPersistTaps="handled"
-      style={styles.footer}
+      style={[styles.footer, underBar && { marginBottom: bottom }]}
     >
       {children}
     </ScrollView>

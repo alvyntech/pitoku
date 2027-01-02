@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useFocusEffect } from 'expo-router'
+import { useCallback, useState } from 'react'
 
 import { useProfile } from '@/features/profile/ProfileGate'
 
@@ -12,18 +13,21 @@ export function usePlanList<Item extends { id: string }>(repository: {
 }) {
   const { id: profileId } = useProfile()
   const [items, setItems] = useState<Item[] | 'failure' | null>(null)
-  const [attempt, setAttempt] = useState(0)
 
-  useEffect(() => {
-    let mounted = true
+  const load = useCallback(() => {
+    let focused = true
     repository.list(profileId).then(
-      (list) => mounted && setItems(list),
-      () => mounted && setItems('failure'),
+      (list) => focused && setItems(list),
+      // Coming back, the list in view is still right: only this screen changes it.
+      () => focused && setItems((current) => (Array.isArray(current) ? current : 'failure')),
     )
     return () => {
-      mounted = false
+      focused = false
     }
-  }, [repository, profileId, attempt])
+  }, [repository, profileId])
+
+  // Every tab is mounted when the app opens. An error here would be read aloud over another tab.
+  useFocusEffect(load)
 
   const change = (update: (list: Item[]) => Item[]) =>
     setItems((current) => (Array.isArray(current) ? update(current) : current))
@@ -32,7 +36,7 @@ export function usePlanList<Item extends { id: string }>(repository: {
     profileId,
     /** Null while reading. */
     items,
-    reload: () => setAttempt((previous) => previous + 1),
+    reload: load,
     add: (item: Item) => change((list) => [...list, item]),
     replace: (id: string, next: Partial<Item>) =>
       change((list) => list.map((item) => (item.id === id ? { ...item, ...next } : item))),

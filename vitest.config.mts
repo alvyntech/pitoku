@@ -11,6 +11,7 @@ export default defineConfig({
       'react-native': path('./tests/helpers/react-native.tsx'),
       '@react-native-community/datetimepicker': path('./tests/helpers/datetimepicker.ts'),
       'react-native-safe-area-context': path('./tests/helpers/react-native-safe-area-context.ts'),
+      'expo-router/native-tabs': path('./tests/helpers/native-tabs.ts'),
       'expo-router/react-navigation': path('./tests/helpers/react-navigation.ts'),
       'expo-clipboard': path('./tests/helpers/expo-clipboard.ts'),
       'expo-file-system': path('./tests/helpers/expo-file-system.ts'),

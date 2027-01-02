@@ -85,6 +85,12 @@ export const fakeSystem = {
 }
 
 export const Platform = { OS: 'ios' as 'ios' | 'android', Version: '26.0' }
+type Dynamic = { light: string; dark: string }
+/** As on a device, where it only exists on iPhone. */
+export const DynamicColorIOS = (colors: Dynamic) => {
+  if (Platform.OS !== 'ios') throw new Error('DynamicColorIOS is not available on this platform.')
+  return { dynamic: colors }
+}
 const schemeListeners = new Set<() => void>()
 export const Appearance = {
   setColorScheme: (scheme: typeof fakeSystem.forcedScheme) => {
