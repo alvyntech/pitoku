@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native'
 import { Etiqueta } from '@/design-system/Etiqueta'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
-import { perguntaDaMeta, type Meta } from '@/domain/plano'
+import { perguntaDaMeta, type Meta } from '@/domain/plan'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** O critério da meta, ou a pergunta de quando ele falta. */

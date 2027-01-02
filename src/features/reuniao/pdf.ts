@@ -3,7 +3,7 @@ import { printToFileAsync } from 'expo-print'
 import { shareAsync } from 'expo-sharing'
 import { Platform } from 'react-native'
 
-import { FOLHA, type PaginaDoResumo } from '@/domain/pagina-do-resumo'
+import { FOLHA, type PaginaDoResumo } from '@/domain/summary-page'
 import { htmlDaFolha } from './htmlDaFolha'
 
 /** O `expo-print` sempre escreve nesta pasta temporária, e só ele a usa. */

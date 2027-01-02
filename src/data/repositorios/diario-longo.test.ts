@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { TIPOS_DE_REGISTRO, type Registro } from '@/domain/registro'
+import { TIPOS_DE_REGISTRO, type Registro } from '@/domain/entry'
 import { criarRepositorios, type Repositorios } from '.'
 import type { Conexao, Valor } from '../banco/conexao'
 import { conexaoDeTeste } from '../banco/conexao-de-teste'

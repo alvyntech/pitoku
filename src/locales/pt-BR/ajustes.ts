@@ -1,4 +1,4 @@
-import type { Termos } from '@/domain/localidade'
+import type { Termos } from '@/domain/region'
 
 export const ajustes = ({ rotuloDoPlano }: Termos) => ({
   titulo: 'Ajustes',

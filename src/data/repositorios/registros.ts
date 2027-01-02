@@ -1,4 +1,4 @@
-import type { Data } from '@/domain/data'
+import type { Data } from '@/domain/date'
 import {
   mesmosDados,
   mudarRegistro,
@@ -8,7 +8,7 @@ import {
   type Registro,
   type TipoDeRegistro,
   type VersaoDoRegistro,
-} from '@/domain/registro'
+} from '@/domain/entry'
 import { emTransacao, type Conexao, type Valor } from '../banco/conexao'
 import { escreverUma, type Origem } from './origem'
 

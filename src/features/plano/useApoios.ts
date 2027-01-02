@@ -1,4 +1,4 @@
-import { prepararApoio, type DadosDoApoio, type Apoio } from '@/domain/plano'
+import { prepararApoio, type DadosDoApoio, type Apoio } from '@/domain/plan'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { useListaDoPlano } from './useListaDoPlano'
 

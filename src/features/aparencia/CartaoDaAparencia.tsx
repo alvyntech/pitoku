@@ -4,7 +4,7 @@ import { Cartao } from '@/design-system/Cartao'
 import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
 import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
-import { MOVIMENTOS, TEMAS, type Aparencia } from '@/domain/aparencia'
+import { MOVIMENTOS, TEMAS, type Aparencia } from '@/domain/appearance'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { useAparencia } from './AparenciaProvider'
 

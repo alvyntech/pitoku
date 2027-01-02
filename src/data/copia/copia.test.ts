@@ -1,9 +1,9 @@
 import { scrypt } from 'react-native-quick-crypto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { FalhaDaCopia } from '@/domain/copia'
+import type { FalhaDaCopia } from '@/domain/backup'
 import type { Conexao } from '../banco/conexao'
-import { novoRascunho } from '@/domain/rascunho'
+import { novoRascunho } from '@/domain/draft'
 import { conexaoDeTeste } from '../banco/conexao-de-teste'
 import { migrar } from '../banco/migrar'
 import { MIGRACOES } from '../banco/migracoes'

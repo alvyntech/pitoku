@@ -10,7 +10,7 @@ import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
 import { useAnuncioNoIOS } from '@/design-system/useAnuncioNoIOS'
-import { textoDoResumo, type Resumo } from '@/domain/resumo'
+import { textoDoResumo, type Resumo } from '@/domain/summary'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** Tudo o que o resumo tem, com a letra do sistema e sem os cortes da folha. */

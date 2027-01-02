@@ -1,4 +1,4 @@
-import type { TipoDeRegistro } from '@/domain/registro'
+import type { TipoDeRegistro } from '@/domain/entry'
 import conversa from '../../../assets/registros/conversa.png'
 import diaCompleto from '../../../assets/registros/dia-completo.png'
 import diaEncurtado from '../../../assets/registros/dia-encurtado.png'

@@ -1,4 +1,4 @@
-import { prepararMeta, type DadosDaMeta, type Meta } from '@/domain/plano'
+import { prepararMeta, type DadosDaMeta, type Meta } from '@/domain/plan'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { useListaDoPlano } from './useListaDoPlano'
 

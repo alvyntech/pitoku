@@ -1,5 +1,5 @@
-import { inicioDaSemana, type Data } from '@/domain/data'
-import type { Resposta, RevisaoSemanal } from '@/domain/plano'
+import { inicioDaSemana, type Data } from '@/domain/date'
+import type { Resposta, RevisaoSemanal } from '@/domain/plan'
 import { emTransacao, type Conexao } from '../banco/conexao'
 import { escreverUma } from './origem'
 

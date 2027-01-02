@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 
-import { FOLHA, paginarResumo, type PaginaDoResumo } from '@/domain/pagina-do-resumo'
-import type { ItemDoResumo, Resumo } from '@/domain/resumo'
+import { FOLHA, paginarResumo, type PaginaDoResumo } from '@/domain/summary-page'
+import type { ItemDoResumo, Resumo } from '@/domain/summary'
 import { htmlDaFolha } from './htmlDaFolha'
 
 const item = (id: string, texto: string, pergunta: string | null = null): ItemDoResumo => ({

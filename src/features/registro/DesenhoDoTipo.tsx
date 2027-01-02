@@ -1,6 +1,6 @@
 import { Image, useWindowDimensions } from 'react-native'
 
-import type { TipoDeRegistro } from '@/domain/registro'
+import type { TipoDeRegistro } from '@/domain/entry'
 import { DESENHOS } from './desenhos'
 
 /** Cresce com a letra, até o dobro, como o `Icone`. É enfeite: o texto ao lado diz o mesmo. */

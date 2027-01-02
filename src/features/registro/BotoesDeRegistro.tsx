@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO, RAIO, TOQUE_MINIMO } from '@/design-system/tokens'
 import { useCores } from '@/design-system/useCores'
-import { TIPOS_DE_REGISTRO, type TipoDeRegistro } from '@/domain/registro'
+import { TIPOS_DE_REGISTRO, type TipoDeRegistro } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { DesenhoDoTipo } from './DesenhoDoTipo'
 

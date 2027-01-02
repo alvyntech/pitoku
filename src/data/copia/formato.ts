@@ -1,4 +1,4 @@
-import { CopiaInvalida } from '@/domain/copia'
+import { CopiaInvalida } from '@/domain/backup'
 
 // O arquivo .pitoku, byte a byte. Está descrito em docs/adr/0008-formato-da-copia-cifrada.md.
 // Uma cópia guardada hoje precisa abrir daqui a anos: não mude o que já foi publicado. Para mudar,

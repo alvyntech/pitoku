@@ -2,9 +2,9 @@ import { useFocusEffect } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 
-import { dataDe, inicioDaSemana, somarDias, type Data } from '@/domain/data'
-import type { Apoio, Resposta, RevisaoSemanal } from '@/domain/plano'
-import { comResposta, historicoDasSemanas, revisaoDaSemana } from '@/domain/revisao'
+import { dataDe, inicioDaSemana, somarDias, type Data } from '@/domain/date'
+import type { Apoio, Resposta, RevisaoSemanal } from '@/domain/plan'
+import { comResposta, historicoDasSemanas, revisaoDaSemana } from '@/domain/review'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
 

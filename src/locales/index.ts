@@ -1,4 +1,4 @@
-import type { Termos } from '@/domain/localidade'
+import type { Termos } from '@/domain/region'
 import { ptBR } from './pt-BR'
 
 /** O português define as chaves. Outro idioma que esqueça uma delas não compila. */

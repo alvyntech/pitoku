@@ -1,6 +1,6 @@
 # Localidades
 
-Um arquivo por lugar, com os termos, os anos escolares e o conteúdo da Ajuda: palavras da escola, canais oficiais e fontes. O tipo fica em [`src/domain/localidade.ts`](../domain/localidade.ts). Os textos das telas ficam em [`src/locales/`](../locales/README.md).
+Um arquivo por lugar, com os termos, os anos escolares e o conteúdo da Ajuda: palavras da escola, canais oficiais e fontes. O tipo fica em [`src/domain/region.ts`](../domain/region.ts). Os textos das telas ficam em [`src/locales/`](../locales/README.md).
 
 A v1 tem só o Brasil. O motivo está no [plano técnico](../../docs/drafts/01-plano-tecnico-v1.md#localidades-na-v1).
 

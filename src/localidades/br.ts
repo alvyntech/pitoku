@@ -1,4 +1,4 @@
-import type { Fonte, Localidade } from '@/domain/localidade'
+import type { Fonte, Localidade } from '@/domain/region'
 
 // Antes de mudar um texto ou uma data, leia “Conferir as fontes” no README desta pasta.
 

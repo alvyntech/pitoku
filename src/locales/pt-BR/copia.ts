@@ -1,4 +1,4 @@
-import type { FalhaDaCopia, ResumoDoDiario } from '@/domain/copia'
+import type { FalhaDaCopia, ResumoDoDiario } from '@/domain/backup'
 
 const NADA_MUDOU = 'Nada mudou neste aparelho.'
 

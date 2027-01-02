@@ -1,7 +1,7 @@
 import { createContext, Fragment, use, useEffect, useState, type ReactNode } from 'react'
 import { Alert } from 'react-native'
 
-import type { DadosDoPerfil, Perfil } from '@/domain/perfil'
+import type { DadosDoPerfil, Perfil } from '@/domain/profile'
 import { useRecomecar } from '@/features/banco/PortaDoBanco'
 import { TelaBancoIndisponivel } from '@/features/banco/TelaBancoIndisponivel'
 import { useRepositorios } from '@/features/banco/useRepositorios'

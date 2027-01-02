@@ -1,14 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
-import type { Data } from '@/domain/data'
-import {
-  horasValidas,
-  novoRascunho,
-  pede,
-  registroDoRascunho,
-  type Rascunho,
-} from '@/domain/rascunho'
-import type { Registro, TipoDeRegistro } from '@/domain/registro'
+import type { Data } from '@/domain/date'
+import { horasValidas, novoRascunho, pede, registroDoRascunho, type Rascunho } from '@/domain/draft'
+import type { Registro, TipoDeRegistro } from '@/domain/entry'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
 import { criarGravador } from './gravador'

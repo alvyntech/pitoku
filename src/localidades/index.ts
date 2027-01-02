@@ -1,4 +1,4 @@
-import type { Localidade } from '@/domain/localidade'
+import type { Localidade } from '@/domain/region'
 import { br } from './br'
 
 export const LOCALIDADE_PADRAO = br

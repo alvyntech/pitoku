@@ -7,7 +7,7 @@ import {
   type ItemDaPagina,
   type PaginaDoResumo,
   type SecaoDaPagina,
-} from '@/domain/pagina-do-resumo'
+} from '@/domain/summary-page'
 
 const UTIL = FOLHA.largura - 2 * FOLHA.margem
 

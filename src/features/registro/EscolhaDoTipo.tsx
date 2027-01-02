@@ -1,5 +1,5 @@
 import { Texto } from '@/design-system/Texto'
-import { TIPOS_DE_REGISTRO, type TipoDeRegistro } from '@/domain/registro'
+import { TIPOS_DE_REGISTRO, type TipoDeRegistro } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { BotoesDeRegistro } from './BotoesDeRegistro'
 

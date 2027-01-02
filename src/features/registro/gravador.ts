@@ -1,5 +1,5 @@
 import type { Repositorios } from '@/data/repositorios'
-import { temAlgoEscrito, temConteudo, type Rascunho } from '@/domain/rascunho'
+import { temAlgoEscrito, temConteudo, type Rascunho } from '@/domain/draft'
 
 /**
  * Guarda o rascunho a cada mudança, porque o sistema pode fechar o app sem avisar, como em uma

@@ -6,7 +6,7 @@ import { Botao } from '@/design-system/Botao'
 import { FolhaInferior } from '@/design-system/FolhaInferior'
 import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
 import { ESPACO } from '@/design-system/tokens'
-import { TIPOS_DE_REGISTRO, type TipoDeRegistro } from '@/domain/registro'
+import { TIPOS_DE_REGISTRO, type TipoDeRegistro } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import type { Filtro } from './useDiario'
 

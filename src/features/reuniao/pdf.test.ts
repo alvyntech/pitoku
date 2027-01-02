@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { Platform } from '../../../tests/apoio/react-native'
-import { FOLHA, type PaginaDoResumo } from '@/domain/pagina-do-resumo'
+import { FOLHA, type PaginaDoResumo } from '@/domain/summary-page'
 import { htmlDaFolha } from './htmlDaFolha'
 import { apagarPdfs, compartilharPdf } from './pdf'
 

@@ -49,7 +49,7 @@ A rota `/novo-registro` recebe `tipo` e `data` quando a pessoa vem de Hoje. Depo
 
 A rota `/registro/[id]/editar` usa o mesmo `FormularioDoRegistro`. Quando algo mudou, ela volta para o registro com `editado`, e ele confirma.
 
-Os campos de cada tipo vêm de `CAMPOS_DO_TIPO`, em `src/domain/registro.ts`. `useRascunho` guarda no banco cifrado o que está sendo escrito.
+Os campos de cada tipo vêm de `CAMPOS_DO_TIPO`, em `src/domain/entry.ts`. `useRascunho` guarda no banco cifrado o que está sendo escrito.
 
 ## O perfil
 

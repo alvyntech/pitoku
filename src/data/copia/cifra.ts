@@ -1,6 +1,6 @@
 import type { Buffer } from 'react-native-quick-crypto'
 
-import { CopiaInvalida, prepararSenha } from '@/domain/copia'
+import { CopiaInvalida, prepararSenha } from '@/domain/backup'
 import {
   CUSTO_ATUAL,
   escreverCabecalho,

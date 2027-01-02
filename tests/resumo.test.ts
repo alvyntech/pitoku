@@ -2,15 +2,10 @@
 // Os casos vêm de docs/prototype/testes/resumo.cjs.
 import { describe, expect, it } from 'vitest'
 
-import { somarDias } from '@/domain/data'
-import {
-  alturaDaPagina,
-  FOLHA,
-  paginarResumo,
-  type PaginaDoResumo,
-} from '@/domain/pagina-do-resumo'
-import { prepararRegistro, TIPOS_DE_REGISTRO, type NovoRegistro } from '@/domain/registro'
-import { montarResumo, textoDoResumo, type DadosDoResumo } from '@/domain/resumo'
+import { somarDias } from '@/domain/date'
+import { alturaDaPagina, FOLHA, paginarResumo, type PaginaDoResumo } from '@/domain/summary-page'
+import { prepararRegistro, TIPOS_DE_REGISTRO, type NovoRegistro } from '@/domain/entry'
+import { montarResumo, textoDoResumo, type DadosDoResumo } from '@/domain/summary'
 import { IDIOMAS } from '@/locales'
 import { LOCALIDADES } from '@/localidades'
 import { larguraNaFonte } from './apoio/medir'

@@ -3,7 +3,7 @@ import { Appearance } from 'react-native'
 
 import { guardarAparencia, lerAparencia } from '@/data/aparencia/arquivo'
 import { SemMovimento } from '@/design-system/useReduzirMovimento'
-import type { Aparencia } from '@/domain/aparencia'
+import type { Aparencia } from '@/domain/appearance'
 
 type Valor = {
   aparencia: Aparencia

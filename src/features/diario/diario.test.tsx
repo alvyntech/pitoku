@@ -10,7 +10,7 @@ import { achar, estiloDe, renderizar, textoDe, tocar, todos } from '../../../tes
 import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
 import { migrar } from '@/data/banco/migrar'
 import { criarRepositorios, type Repositorios } from '@/data/repositorios'
-import type { NovoRegistro } from '@/domain/registro'
+import type { NovoRegistro } from '@/domain/entry'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { TelaDiario } from './TelaDiario'
 import { TelaRegistro } from './TelaRegistro'

@@ -1,4 +1,4 @@
-import { prepararMeta, type Meta } from '@/domain/plano'
+import { prepararMeta, type Meta } from '@/domain/plan'
 import type { Conexao } from '../banco/conexao'
 import { escreverUma, type Origem } from './origem'
 

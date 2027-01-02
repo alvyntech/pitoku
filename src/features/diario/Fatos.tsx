@@ -2,9 +2,9 @@ import { StyleSheet, View } from 'react-native'
 
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
-import type { Data } from '@/domain/data'
-import { escreverHoras } from '@/domain/rascunho'
-import type { DadosDoRegistro } from '@/domain/registro'
+import type { Data } from '@/domain/date'
+import { escreverHoras } from '@/domain/draft'
+import type { DadosDoRegistro } from '@/domain/entry'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 type Props = { dados: DadosDoRegistro; apoio: string | null; hoje: Data }

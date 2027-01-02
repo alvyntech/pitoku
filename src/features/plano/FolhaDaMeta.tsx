@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { Campo } from '@/design-system/Campo'
-import type { DadosDaMeta } from '@/domain/plano'
+import type { DadosDaMeta } from '@/domain/plan'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { FolhaDoPlano } from './FolhaDoPlano'
 

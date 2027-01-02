@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
-import type { DadosDoApoio } from '@/domain/plano'
+import type { DadosDoApoio } from '@/domain/plan'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { FolhaDoPlano } from './FolhaDoPlano'
 

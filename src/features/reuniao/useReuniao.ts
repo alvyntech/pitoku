@@ -10,16 +10,16 @@ import {
   SEM_AJUSTES,
   tirarEdicao,
   type ItemAjustado,
-} from '@/domain/ajustes-do-resumo'
-import { dataDe, type Data } from '@/domain/data'
-import { paginarResumo } from '@/domain/pagina-do-resumo'
-import { periodoPronto, type Periodo, type PeriodoPronto } from '@/domain/periodo'
+} from '@/domain/summary-adjustments'
+import { dataDe, type Data } from '@/domain/date'
+import { paginarResumo } from '@/domain/summary-page'
+import { periodoPronto, type Periodo, type PeriodoPronto } from '@/domain/period'
 import {
   montarResumo,
   SECOES_DO_RESUMO,
   type DadosDoResumo,
   type SecaoOpcional,
-} from '@/domain/resumo'
+} from '@/domain/summary'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { useLocalidade } from '@/features/localidade/LocalidadeProvider'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'

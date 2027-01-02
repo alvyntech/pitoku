@@ -1,5 +1,5 @@
-import type { PeriodoPronto } from '@/domain/periodo'
-import type { SecaoOpcional } from '@/domain/resumo'
+import type { PeriodoPronto } from '@/domain/period'
+import type { SecaoOpcional } from '@/domain/summary'
 
 const itens = (n: number) => (n === 1 ? '1 item' : `${n} itens`)
 

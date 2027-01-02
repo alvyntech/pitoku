@@ -5,8 +5,8 @@ import { Botao } from '@/design-system/Botao'
 import { Cartao } from '@/design-system/Cartao'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
-import type { Data } from '@/domain/data'
-import type { SemanaDoHistorico } from '@/domain/revisao'
+import type { Data } from '@/domain/date'
+import type { SemanaDoHistorico } from '@/domain/review'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** Uns dois meses por vez. */

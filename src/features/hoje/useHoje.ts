@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'r
 import { AppState } from 'react-native'
 
 import type { RegistroApagado } from '@/data/repositorios/registros'
-import { dataDe, type Data } from '@/domain/data'
-import type { Registro } from '@/domain/registro'
+import { dataDe, type Data } from '@/domain/date'
+import type { Registro } from '@/domain/entry'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
 

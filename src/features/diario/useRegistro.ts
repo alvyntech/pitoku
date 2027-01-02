@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 
 import type { RegistroApagado } from '@/data/repositorios/registros'
-import { dataDe, type Data } from '@/domain/data'
-import type { Apoio } from '@/domain/plano'
-import type { Registro, VersaoDoRegistro } from '@/domain/registro'
+import { dataDe, type Data } from '@/domain/date'
+import type { Apoio } from '@/domain/plan'
+import type { Registro, VersaoDoRegistro } from '@/domain/entry'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 
 type Lido = { registro: Registro | null; versoes: VersaoDoRegistro[]; apoios: Apoio[] }

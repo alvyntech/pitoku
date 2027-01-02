@@ -1,7 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system'
 import { shareAsync } from 'expo-sharing'
 
-import { CopiaInvalida } from '@/domain/copia'
+import { CopiaInvalida } from '@/domain/backup'
 
 // Um arquivo sem tipo conhecido. Com outro tipo, o sistema poderia trocar a extensão.
 const TIPO = 'application/octet-stream'

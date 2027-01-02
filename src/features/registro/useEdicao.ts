@@ -5,9 +5,9 @@ import {
   edicaoDoRegistro,
   respostaAntesDaConversa,
   type Edicao,
-} from '@/domain/edicao'
-import { horasValidas, pede } from '@/domain/rascunho'
-import { mesmosDados, type Registro } from '@/domain/registro'
+} from '@/domain/entry-edit'
+import { horasValidas, pede } from '@/domain/draft'
+import { mesmosDados, type Registro } from '@/domain/entry'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import type { Problema } from './useRascunho'
 

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { apoiosDaRevisao } from '@/domain/plano'
-import { novoRascunho } from '@/domain/rascunho'
-import type { NovoRegistro } from '@/domain/registro'
+import { apoiosDaRevisao } from '@/domain/plan'
+import { novoRascunho } from '@/domain/draft'
+import type { NovoRegistro } from '@/domain/entry'
 import { criarRepositorios, type Repositorios } from '.'
 import type { Conexao } from '../banco/conexao'
 import { conexaoDeTeste } from '../banco/conexao-de-teste'

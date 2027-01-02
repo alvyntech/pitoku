@@ -6,8 +6,8 @@ import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
 import { MensagemDeErro } from '@/design-system/MensagemDeErro'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO, TOQUE_MINIMO } from '@/design-system/tokens'
-import { RESPOSTAS, type Resposta } from '@/domain/plano'
-import type { ItemDaRevisao } from '@/domain/revisao'
+import { RESPOSTAS, type Resposta } from '@/domain/plan'
+import type { ItemDaRevisao } from '@/domain/review'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 type Props = ItemDaRevisao & {

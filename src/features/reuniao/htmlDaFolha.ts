@@ -1,4 +1,4 @@
-import { FOLHA, MARCADOR, type PaginaDoResumo } from '@/domain/pagina-do-resumo'
+import { FOLHA, MARCADOR, type PaginaDoResumo } from '@/domain/summary-page'
 import letras from './letras.json'
 
 const { margem, recuo, letra } = FOLHA

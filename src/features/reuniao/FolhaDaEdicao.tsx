@@ -5,7 +5,7 @@ import { Botao } from '@/design-system/Botao'
 import { Campo } from '@/design-system/Campo'
 import { FolhaInferior } from '@/design-system/FolhaInferior'
 import { Texto } from '@/design-system/Texto'
-import type { ItemAjustado } from '@/domain/ajustes-do-resumo'
+import type { ItemAjustado } from '@/domain/summary-adjustments'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { usePerguntaAntesDeSair } from '@/features/navegacao/useConfirmarSaida'
 

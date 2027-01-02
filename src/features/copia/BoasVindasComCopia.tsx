@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { FolhaInferior } from '@/design-system/FolhaInferior'
-import type { DadosDoPerfil } from '@/domain/perfil'
+import type { DadosDoPerfil } from '@/domain/profile'
 import { TelaBoasVindas } from '@/features/boas-vindas/TelaBoasVindas'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { TrazerCopia, useAvisoDeRestaurada } from './TrazerCopia'

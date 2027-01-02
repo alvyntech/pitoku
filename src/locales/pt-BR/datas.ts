@@ -1,5 +1,5 @@
-import { dataDe, diaAnterior, diaDaSemana, type Data } from '@/domain/data'
-import { fimDaSemana } from '@/domain/revisao'
+import { dataDe, diaAnterior, diaDaSemana, type Data } from '@/domain/date'
+import { fimDaSemana } from '@/domain/review'
 
 const DIAS = [
   'domingo',

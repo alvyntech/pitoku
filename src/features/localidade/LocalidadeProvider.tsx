@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, useContext, useState } from 'react'
-import type { Localidade } from '@/domain/localidade'
+import type { Localidade } from '@/domain/region'
 import { IDIOMAS, type Textos } from '@/locales'
 import { LOCALIDADE_PADRAO } from '@/localidades'
 

@@ -1,4 +1,4 @@
-import { lerRascunho, type Rascunho } from '@/domain/rascunho'
+import { lerRascunho, type Rascunho } from '@/domain/draft'
 import { emTransacao, type Conexao } from '../banco/conexao'
 
 /** O registro que ainda está sendo escrito. Para guardá-lo no diário, use `registros.criar`. */

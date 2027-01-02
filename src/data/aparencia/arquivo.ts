@@ -1,6 +1,6 @@
 import { File } from 'expo-file-system'
 
-import { aparenciaDe, APARENCIA_PADRAO, type Aparencia } from '@/domain/aparencia'
+import { aparenciaDe, APARENCIA_PADRAO, type Aparencia } from '@/domain/appearance'
 import { pastaDoBanco } from '../apagar/arquivos'
 
 // Fora do banco cifrado, porque a aparência vale antes de ele abrir. Na mesma pasta, para o apagar tudo

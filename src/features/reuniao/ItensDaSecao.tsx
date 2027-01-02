@@ -7,8 +7,8 @@ import { Etiqueta } from '@/design-system/Etiqueta'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
 import { useCores } from '@/design-system/useCores'
-import type { ItemAjustado, ResumoAjustado } from '@/domain/ajustes-do-resumo'
-import type { SecaoDaPagina } from '@/domain/pagina-do-resumo'
+import type { ItemAjustado, ResumoAjustado } from '@/domain/summary-adjustments'
+import type { SecaoDaPagina } from '@/domain/summary-page'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** Um período longo pode ter centenas de itens. */

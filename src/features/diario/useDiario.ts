@@ -1,9 +1,9 @@
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useMemo, useRef, useState } from 'react'
 
-import { dataDe, type Data } from '@/domain/data'
-import { agruparPorDia } from '@/domain/diario'
-import type { Registro, TipoDeRegistro } from '@/domain/registro'
+import { dataDe, type Data } from '@/domain/date'
+import { agruparPorDia } from '@/domain/diary'
+import type { Registro, TipoDeRegistro } from '@/domain/entry'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'
 

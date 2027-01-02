@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import type { Apoio } from '@/domain/plano'
+import type { Apoio } from '@/domain/plan'
 import { useRepositorios } from '@/features/banco/useRepositorios'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 import { usePerfil } from '@/features/perfil/PortaDoPerfil'

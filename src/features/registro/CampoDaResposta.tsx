@@ -4,8 +4,8 @@ import { ListaDeOpcoes } from '@/design-system/ListaDeOpcoes'
 import { SeletorDeData } from '@/design-system/SeletorDeData'
 import { Texto } from '@/design-system/Texto'
 import { ESPACO } from '@/design-system/tokens'
-import type { Data } from '@/domain/data'
-import { situacaoDaResposta, type Edicao, type SituacaoDaResposta } from '@/domain/edicao'
+import type { Data } from '@/domain/date'
+import { situacaoDaResposta, type Edicao, type SituacaoDaResposta } from '@/domain/entry-edit'
 import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 type Props = { edicao: Edicao; hoje: Data; aoMudar: (mudancas: Partial<Edicao>) => void }

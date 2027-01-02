@@ -1,4 +1,4 @@
-import { prepararPerfil, type DadosDoPerfil, type Perfil } from '@/domain/perfil'
+import { prepararPerfil, type DadosDoPerfil, type Perfil } from '@/domain/profile'
 import type { Conexao } from '../banco/conexao'
 import { escreverUma, type Origem } from './origem'
 

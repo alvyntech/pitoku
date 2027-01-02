@@ -3,7 +3,7 @@ import CalendarDays from 'lucide-react-native/icons/calendar-days'
 import { useState } from 'react'
 import { Platform, useColorScheme } from 'react-native'
 
-import { dataDe, instanteDe, type Data } from '@/domain/data'
+import { dataDe, instanteDe, type Data } from '@/domain/date'
 import { Botao } from './Botao'
 import { FolhaInferior } from './FolhaInferior'
 import { useCores } from './useCores'

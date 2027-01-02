@@ -23,7 +23,7 @@ import type { Conexao } from '@/data/banco/conexao'
 import { conexaoDeTeste } from '@/data/banco/conexao-de-teste'
 import { migrar } from '@/data/banco/migrar'
 import { criarRepositorios, type Repositorios } from '@/data/repositorios'
-import { TIPOS_DE_REGISTRO, type Registro, type TipoDeRegistro } from '@/domain/registro'
+import { TIPOS_DE_REGISTRO, type Registro, type TipoDeRegistro } from '@/domain/entry'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { TelaNovoRegistro } from './TelaNovoRegistro'
 
