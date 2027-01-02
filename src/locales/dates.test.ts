@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { datas } from './pt-BR/datas'
+import { datas } from './pt-BR/dates'
 
 const { porExtenso, comHora, curta, semana } = datas()
 const HOJE = '2026-12-25'
