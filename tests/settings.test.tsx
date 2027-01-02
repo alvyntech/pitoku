@@ -10,9 +10,9 @@ import { COLORS } from '@/design-system/tokens'
 import { SettingsScreen } from '@/features/settings/SettingsScreen'
 import { ComponentsScreen } from '@/features/components/ComponentsScreen'
 import { useProfile } from '@/features/profile/ProfileGate'
-import { contraste } from './apoio/contraste'
-import { fundoDe } from './apoio/fundo'
-import { mudarModoDoAparelho, mudarMovimentoDoAparelho, sistema } from './apoio/react-native'
+import { contraste } from './helpers/contrast'
+import { fundoDe } from './helpers/background'
+import { mudarModoDoAparelho, mudarMovimentoDoAparelho, sistema } from './helpers/react-native'
 import {
   achar,
   desmontarTudo,
@@ -22,7 +22,7 @@ import {
   textoDe,
   tocar,
   todos,
-} from './apoio/renderizar'
+} from './helpers/render'
 
 // O app inteiro sobre um SQLite de verdade. A abertura cifrada, a navegação e o disco são de mentira.
 const aparelho = vi.hoisted(() => ({

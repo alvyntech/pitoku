@@ -7,8 +7,8 @@ import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
 import { createBackup } from '@/data/backup/backup'
 import { createRepositories } from '@/data/repositories'
-import type { sistema as Sistema } from './apoio/react-native'
-import { achar, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
+import type { sistema as Sistema } from './helpers/react-native'
+import { achar, renderizar, textoDe, tocar, todos } from './helpers/render'
 
 // O app inteiro, com a abertura e o apagamento de verdade, sobre um cofre e um disco de mentira. O que
 // está neles sobrevive quando o app reabre. O SQLite é o do Node, sem cifra: aqui importa o que sobra.
@@ -225,7 +225,7 @@ async function ate(app: TestInstance, texto: string) {
 async function abrirApp(espera: string) {
   vi.resetModules()
   aparelho.abertas = 0
-  ;({ sistema } = await import('./apoio/react-native'))
+  ;({ sistema } = await import('./helpers/react-native'))
   const { default: Layout } = await import('../app/_layout')
   const { EraseAllScreen: TelaApagarTudo } = await import('@/features/erase/EraseAllScreen')
   aparelho.Telas = TelaApagarTudo

@@ -3,7 +3,7 @@
 // Não mede layout: para uma estimativa há o medir.ts, e a palavra final é do aparelho.
 import { createElement, Fragment, useSyncExternalStore, type ReactNode } from 'react'
 
-import { peca, type Props } from './peca'
+import { peca, type Props } from './host-component'
 
 export const View = peca('View')
 export const Text = peca('Text')

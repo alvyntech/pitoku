@@ -26,7 +26,7 @@ O `app.json` aponta para `assets/marca/`. Depois de mudar uma imagem, gere os pr
 - **iOS tingido:** tons de cinza sobre preto. O sistema aplica a cor pela claridade, então as páginas são claras e a capa, apagada.
 - **Tela de abertura:** só o símbolo, com 160 dp, sobre o fundo do app em cada modo. O Android 12 recorta essa imagem em um círculo de 192 dp. O fundo precisa ser igual ao de [`background.ts`](../../../src/features/splash/background.ts), senão a tela pisca ao entrar no app.
 
-Os testes em [`marca.test.ts`](../../../tests/marca.test.ts) conferem essas regras e avisam quando um PNG não corresponde ao SVG.
+Os testes em [`marca.test.ts`](../../../tests/brand.test.ts) conferem essas regras e avisam quando um PNG não corresponde ao SVG.
 
 O nome aparece em Montserrat, depois do símbolo, em `--ink`.
 

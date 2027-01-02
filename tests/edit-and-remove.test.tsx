@@ -13,11 +13,11 @@ import type { NewEntry } from '@/domain/entry'
 import { RegionProvider } from '@/features/region/RegionProvider'
 import TelaRegistro from '../app/entry/[id]'
 import TelaEditarRegistro from '../app/entry/[id]/edit'
-import { contraste } from './apoio/contraste'
-import { aberturas } from './apoio/datetimepicker'
-import { ehVeu, fundoDe } from './apoio/fundo'
-import { mudarEstadoDoApp, Platform, sistema } from './apoio/react-native'
-import { achar, estiloDe, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
+import { contraste } from './helpers/contrast'
+import { aberturas } from './helpers/datetimepicker'
+import { ehVeu, fundoDe } from './helpers/background'
+import { mudarEstadoDoApp, Platform, sistema } from './helpers/react-native'
+import { achar, estiloDe, renderizar, textoDe, tocar, todos } from './helpers/render'
 
 // O registro e a edição, uma tela sobre a outra, com um SQLite em arquivo. A pilha é de mentira.
 type Rota = { tela: 'registro' | 'editar' | 'fora'; id: string; edited?: string }

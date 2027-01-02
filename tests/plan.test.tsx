@@ -9,8 +9,8 @@ import { DatabaseGate } from '@/features/database/DatabaseGate'
 import { RegionProvider } from '@/features/region/RegionProvider'
 import { ProfileGate } from '@/features/profile/ProfileGate'
 import { PlanScreen } from '@/features/plan/PlanScreen'
-import { sistema } from './apoio/react-native'
-import { achar, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
+import { sistema } from './helpers/react-native'
+import { achar, renderizar, textoDe, tocar, todos } from './helpers/render'
 
 // A tela sobre um SQLite de verdade. Só a abertura cifrada e a navegação são de mentira.
 const aparelho = vi.hoisted(() => ({ banco: undefined as unknown }))

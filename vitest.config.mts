@@ -8,17 +8,19 @@ export default defineConfig({
     alias: {
       '@': caminho('./src'),
       // O React Native de verdade só roda no aparelho.
-      'react-native': caminho('./tests/apoio/react-native.tsx'),
-      '@react-native-community/datetimepicker': caminho('./tests/apoio/datetimepicker.ts'),
-      'react-native-safe-area-context': caminho('./tests/apoio/react-native-safe-area-context.ts'),
-      'expo-clipboard': caminho('./tests/apoio/expo-clipboard.ts'),
-      'expo-file-system': caminho('./tests/apoio/expo-arquivos.ts'),
-      'expo-print': caminho('./tests/apoio/expo-print.ts'),
-      'expo-sharing': caminho('./tests/apoio/expo-sharing.ts'),
-      'expo-sqlite': caminho('./tests/apoio/expo-sqlite.ts'),
+      'react-native': caminho('./tests/helpers/react-native.tsx'),
+      '@react-native-community/datetimepicker': caminho('./tests/helpers/datetimepicker.ts'),
+      'react-native-safe-area-context': caminho(
+        './tests/helpers/react-native-safe-area-context.ts',
+      ),
+      'expo-clipboard': caminho('./tests/helpers/expo-clipboard.ts'),
+      'expo-file-system': caminho('./tests/helpers/expo-file-system.ts'),
+      'expo-print': caminho('./tests/helpers/expo-print.ts'),
+      'expo-sharing': caminho('./tests/helpers/expo-sharing.ts'),
+      'expo-sqlite': caminho('./tests/helpers/expo-sqlite.ts'),
       // A mesma interface e o mesmo OpenSSL, sem o módulo nativo.
       'react-native-quick-crypto': 'node:crypto',
-      'react-native-svg': caminho('./tests/apoio/react-native-svg.ts'),
+      'react-native-svg': caminho('./tests/helpers/react-native-svg.ts'),
     },
   },
   test: {

@@ -11,7 +11,7 @@ import {
   type SummaryTexts,
 } from './summary'
 
-// Só o bastante para ver a regra. Os textos de verdade são conferidos em tests/resumo.test.ts.
+// Só o bastante para ver a regra. Os textos de verdade são conferidos em tests/summary.test.ts.
 const section = (id: string) => ({ title: id, empty: `${id} vazio` })
 const texts: SummaryTexts = {
   summary: {

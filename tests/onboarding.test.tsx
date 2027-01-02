@@ -7,8 +7,8 @@ import type { Connection } from '@/data/database/connection'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
 import { useProfile } from '@/features/profile/ProfileGate'
-import { sistema } from './apoio/react-native'
-import { achar, opcoesDe, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
+import { sistema } from './helpers/react-native'
+import { achar, opcoesDe, renderizar, textoDe, tocar, todos } from './helpers/render'
 
 // O app inteiro sobre um SQLite de verdade. Só a abertura cifrada e a navegação são de mentira.
 const aparelho = vi.hoisted(() => ({

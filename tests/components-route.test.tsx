@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { renderizar, todos } from './apoio/renderizar'
+import { renderizar, todos } from './helpers/render'
 
 vi.mock('expo-router', () => ({
   Redirect: ({ href }: { href: string }) => createElement('Redirect', { href }),

@@ -1,5 +1,5 @@
 // Quebra um texto em linhas sem medir a letra de verdade, que só existe no aparelho. A largura de cada
-// letra é um teto, conferido com a Inter em tests/resumo.test.ts: a linha pode sobrar, mas não passar.
+// letra é um teto, conferido com a Inter em tests/summary.test.ts: a linha pode sobrar, mas não passar.
 
 /** Largura máxima por letra, em frações do tamanho da fonte. */
 const MAX_WIDTHS: readonly [number, string][] = [

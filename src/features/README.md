@@ -33,7 +33,7 @@ O segundo parâmetro roda quando a pessoa escolhe sair sem guardar. O novo regis
 
 A tela precisa estar empilhada sobre as abas. Formulário em uma `Sheet` se fecha sem trocar de tela: nele, chame `useAskBeforeLeaving` no `onClose`. Trocar de aba não apaga o que foi escrito.
 
-Rota nova entra também na lista de [`tests/rotas.test.tsx`](../../tests/rotas.test.tsx), que barra telas da fase 2.
+Rota nova entra também na lista de [`tests/routes.test.tsx`](../../tests/routes.test.tsx), que barra telas da fase 2.
 
 ## Mostrar registros
 

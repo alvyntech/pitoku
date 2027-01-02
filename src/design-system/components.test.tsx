@@ -1,7 +1,7 @@
 import { act, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { Platform, sistema } from '../../tests/apoio/react-native'
+import { Platform, sistema } from '../../tests/helpers/react-native'
 import {
   achar,
   estaMarcada,
@@ -11,7 +11,7 @@ import {
   textoDe,
   tocar,
   todos,
-} from '../../tests/apoio/renderizar'
+} from '../../tests/helpers/render'
 import { UndoNotice } from './UndoNotice'
 import { Button } from './Button'
 import { TextField } from './TextField'

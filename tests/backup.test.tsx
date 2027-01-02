@@ -13,8 +13,8 @@ import { SettingsScreen } from '@/features/settings/SettingsScreen'
 import { SaveBackupScreen } from '@/features/backup/SaveBackupScreen'
 import { RestoreBackupScreen } from '@/features/backup/RestoreBackupScreen'
 import { useProfile } from '@/features/profile/ProfileGate'
-import { Platform, sistema } from './apoio/react-native'
-import { achar, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
+import { Platform, sistema } from './helpers/react-native'
+import { achar, renderizar, textoDe, tocar, todos } from './helpers/render'
 
 // O app inteiro sobre um SQLite e uma cifra de verdade. Só a navegação e os arquivos são de mentira.
 const aparelho = vi.hoisted(() => ({

@@ -11,7 +11,7 @@ import { DiaryScreen } from '@/features/diary/DiaryScreen'
 import { useRegion, useTexts } from '@/features/region/RegionProvider'
 import { useEditProfile } from '@/features/profile/ProfileGate'
 import { DEFAULT_REGION } from '@/regions'
-import { desmontarTudo, renderizar, textoDe } from './apoio/renderizar'
+import { desmontarTudo, renderizar, textoDe } from './helpers/render'
 
 // O app sobre um SQLite de verdade. A abertura cifrada e a navegação são de mentira.
 const aparelho = vi.hoisted(() => ({

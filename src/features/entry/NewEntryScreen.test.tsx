@@ -5,10 +5,10 @@ import { act, useEffect, useState } from 'react'
 import type { TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { contraste } from '../../../tests/apoio/contraste'
-import { aberturas } from '../../../tests/apoio/datetimepicker'
-import { fundoDe } from '../../../tests/apoio/fundo'
-import { Platform, sistema } from '../../../tests/apoio/react-native'
+import { contraste } from '../../../tests/helpers/contrast'
+import { aberturas } from '../../../tests/helpers/datetimepicker'
+import { fundoDe } from '../../../tests/helpers/background'
+import { Platform, sistema } from '../../../tests/helpers/react-native'
 import {
   achar,
   estiloDe,
@@ -18,7 +18,7 @@ import {
   textoDe,
   tocar,
   todos,
-} from '../../../tests/apoio/renderizar'
+} from '../../../tests/helpers/render'
 import type { Connection } from '@/data/database/connection'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'

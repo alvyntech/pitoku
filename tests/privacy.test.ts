@@ -8,7 +8,7 @@ import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
 
 // A política promete que o app não envia o diário nem mede o uso. Estes testes acusam a mudança que
-// tornaria isso falso sem ninguém reler docs/privacidade/ e site/privacidade/.
+// tornaria isso falso sem ninguém reler docs/privacidade/ e site/privacidade
 const raiz = fileURLToPath(new URL('..', import.meta.url))
 const ler = (caminho: string) => readFileSync(join(raiz, caminho), 'utf8')
 

@@ -27,11 +27,11 @@ import { NewEntryScreen } from '@/features/entry/NewEntryScreen'
 import { MeetingScreen } from '@/features/meeting/MeetingScreen'
 import { WeeklyReviewScreen } from '@/features/weekly-review/WeeklyReviewScreen'
 import { AboutScreen } from '@/features/about/AboutScreen'
-import { contraste } from './apoio/contraste'
-import { ancestrais, ehVeu, fundoDe } from './apoio/fundo'
-import { medir } from './apoio/medir'
-import { Platform, sistema } from './apoio/react-native'
-import { margens } from './apoio/react-native-safe-area-context'
+import { contraste } from './helpers/contrast'
+import { ancestrais, ehVeu, fundoDe } from './helpers/background'
+import { medir } from './helpers/measure'
+import { Platform, sistema } from './helpers/react-native'
+import { margens } from './helpers/react-native-safe-area-context'
 import {
   achar,
   desmontarTudo,
@@ -41,7 +41,7 @@ import {
   textoDe,
   tocar,
   todos,
-} from './apoio/renderizar'
+} from './helpers/render'
 
 // As telas de verdade, com dados, conferidas como o leitor de tela e a letra grande as encontram.
 // Não substitui um aparelho: o roteiro está em docs/design/conventions/leitor-de-tela.md.

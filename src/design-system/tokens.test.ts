@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { contraste } from '../../tests/apoio/contraste'
-import { ESCALAS_ANDROID, spParaDp } from '../../tests/apoio/escala-android'
+import { contraste } from '../../tests/helpers/contrast'
+import { ESCALAS_ANDROID, spParaDp } from '../../tests/helpers/android-scale'
 import { COLORS, PAPER, TYPOGRAPHY, MIN_TOUCH_SIZE, type Color } from './tokens'
 
 // Texto: 4,5:1 (WCAG 1.4.3).

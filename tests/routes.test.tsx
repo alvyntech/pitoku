@@ -10,7 +10,7 @@ import { DiaryScreen } from '@/features/diary/DiaryScreen'
 import { TodayScreen } from '@/features/today/TodayScreen'
 import { PlanScreen } from '@/features/plan/PlanScreen'
 import { MeetingScreen } from '@/features/meeting/MeetingScreen'
-import { renderizar, textoDe, tocar, todos } from './apoio/renderizar'
+import { renderizar, textoDe, tocar, todos } from './helpers/render'
 import NaoEncontrada from '../app/+not-found'
 
 const router = vi.hoisted(() => ({

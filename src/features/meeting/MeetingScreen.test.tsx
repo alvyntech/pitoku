@@ -2,9 +2,9 @@ import { act, useEffect } from 'react'
 import type { TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { aberturas } from '../../../tests/apoio/datetimepicker'
-import { larguraDe, medir } from '../../../tests/apoio/medir'
-import { mudarEstadoDoApp, Platform, sistema } from '../../../tests/apoio/react-native'
+import { aberturas } from '../../../tests/helpers/datetimepicker'
+import { larguraDe, medir } from '../../../tests/helpers/measure'
+import { mudarEstadoDoApp, Platform, sistema } from '../../../tests/helpers/react-native'
 import {
   achar,
   estiloDe,
@@ -13,7 +13,7 @@ import {
   textoDe,
   tocar,
   todos,
-} from '../../../tests/apoio/renderizar'
+} from '../../../tests/helpers/render'
 import type { Connection } from '@/data/database/connection'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'

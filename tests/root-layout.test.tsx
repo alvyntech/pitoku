@@ -2,8 +2,8 @@ import { createElement, Fragment } from 'react'
 import { expect, it, vi } from 'vitest'
 
 import Layout from '../app/_layout'
-import { sistema } from './apoio/react-native'
-import { renderizar, todos } from './apoio/renderizar'
+import { sistema } from './helpers/react-native'
+import { renderizar, todos } from './helpers/render'
 
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id-1' }))
 // Já com perfil: sem ele, o app abre nas boas-vindas.

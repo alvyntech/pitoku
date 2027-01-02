@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { contraste } from '../../../tests/apoio/contraste'
-import { ancestrais, ehVeu, fundoDe } from '../../../tests/apoio/fundo'
-import { Platform, sistema } from '../../../tests/apoio/react-native'
-import { estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
+import { contraste } from '../../../tests/helpers/contrast'
+import { ancestrais, ehVeu, fundoDe } from '../../../tests/helpers/background'
+import { Platform, sistema } from '../../../tests/helpers/react-native'
+import { estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/helpers/render'
 import { AppearanceProvider } from '@/features/appearance/AppearanceProvider'
 import { ComponentsScreen } from './ComponentsScreen'
 

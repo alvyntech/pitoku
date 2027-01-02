@@ -2,7 +2,7 @@
 
 O que vai dentro do Pitoku e o que cada biblioteca pode fazer com a rede. **Nenhuma coleta dados, pelo que o código mostra.** Falta a prova na prática: uma captura de rede com o app em um aparelho.
 
-Auditoria de 26/12/2026, sobre as versões do `package-lock.json`. Em 31/12/2026 entraram `expo-print` e `expo-clipboard`. Foram olhadas todas as bibliotecas de `dependencies` e todas as que o Expo liga ao código nativo. O teste [`privacidade.test.ts`](../../tests/privacidade.test.ts) falha se entrar ou sair uma sem mudar esta página.
+Auditoria de 26/12/2026, sobre as versões do `package-lock.json`. Em 31/12/2026 entraram `expo-print` e `expo-clipboard`. Foram olhadas todas as bibliotecas de `dependencies` e todas as que o Expo liga ao código nativo. O teste [`privacidade.test.ts`](../../tests/privacy.test.ts) falha se entrar ou sair uma sem mudar esta página.
 
 ## O que foi conferido
 

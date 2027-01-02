@@ -17,7 +17,7 @@ import Yoga, {
 } from 'yoga-layout'
 
 import { margens } from './react-native-safe-area-context'
-import { estiloDe, textoDe } from './renderizar'
+import { estiloDe, textoDe } from './render'
 
 const FONTES: Record<string, string> = {
   'Inter 400': 'inter/400Regular/Inter_400Regular.ttf',

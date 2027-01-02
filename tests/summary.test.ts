@@ -1,4 +1,4 @@
-// O resumo com os textos e os termos de verdade. As regras são testadas ao lado delas, em src/domain/.
+// O resumo com os textos e os termos de verdade. As regras são testadas ao lado delas, em src/domain
 // Os casos vêm de docs/prototype/testes/resumo.cjs.
 import { describe, expect, it } from 'vitest'
 
@@ -8,7 +8,7 @@ import { prepareEntry, ENTRY_TYPES, type NewEntry } from '@/domain/entry'
 import { buildSummary, summaryText, type SummaryData } from '@/domain/summary'
 import { LANGUAGES } from '@/locales'
 import { REGIONS } from '@/regions'
-import { larguraNaFonte } from './apoio/medir'
+import { larguraNaFonte } from './helpers/measure'
 
 const INICIO = '2026-11-24'
 const FIM = '2026-12-21'

@@ -1,4 +1,4 @@
-import { peca } from './peca'
+import { peca } from './host-component'
 
 export type Abertura = {
   value: Date

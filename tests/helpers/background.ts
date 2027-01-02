@@ -1,6 +1,6 @@
 import type { TestInstance } from 'test-renderer'
 
-import { estiloDe, textoDe } from './renderizar'
+import { estiloDe, textoDe } from './render'
 
 export const ancestrais = (no: TestInstance): TestInstance[] =>
   no.parent ? [no.parent, ...ancestrais(no.parent)] : []
