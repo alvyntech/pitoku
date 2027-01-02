@@ -15,7 +15,8 @@
     "icones": "node docs/design/branding/exportar-icones.mjs",
     "letras": "node scripts/letras.mjs",
     "licencas": "expo export --platform ios --platform android --source-maps --output-dir .expo/licencas && node scripts/licencas.mjs .expo/licencas",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
+    "prebuild:ios": "expo prebuild --platform ios"
   },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
