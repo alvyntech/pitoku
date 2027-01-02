@@ -1,6 +1,8 @@
 import Check from 'lucide-react-native/icons/check'
 import Clock3 from 'lucide-react-native/icons/clock-3'
+import ListFilter from 'lucide-react-native/icons/list-filter'
 import Plus from 'lucide-react-native/icons/plus'
+import Settings from 'lucide-react-native/icons/settings'
 import Sun from 'lucide-react-native/icons/sun'
 import Trash2 from 'lucide-react-native/icons/trash-2'
 import { useState } from 'react'
@@ -9,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { UndoNotice } from '@/design-system/UndoNotice'
 import { Button } from '@/design-system/Button'
+import { IconButton } from '@/design-system/IconButton'
 import { TextField } from '@/design-system/TextField'
 import { Card } from '@/design-system/Card'
 import { Group } from '@/design-system/Group'
@@ -86,6 +89,24 @@ export function ComponentsScreen() {
           <Button variant="danger" label="Apagar registro" onPress={noAction} />
           <Button disabled label="Guardar no diário" icon={Check} onPress={noAction} />
           <Button busy label="Guardando…" onPress={noAction} />
+          <View style={styles.tags}>
+            <IconButton label="Ajustes" icon={Settings} onPress={noAction} />
+            <IconButton
+              label="Filtrar registros, filtro ligado"
+              icon={ListFilter}
+              color="accent"
+              background="accentSubtle"
+              onPress={noAction}
+            />
+            <IconButton
+              label="Registrar"
+              icon={Plus}
+              color="textOnAction"
+              background="action"
+              pressedColor="actionPressed"
+              onPress={noAction}
+            />
+          </View>
         </Card>
 
         <Card>
