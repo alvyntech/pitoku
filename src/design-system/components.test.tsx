@@ -15,6 +15,7 @@ import {
 import { AppText } from './AppText'
 import { UndoNotice } from './UndoNotice'
 import { Button } from './Button'
+import { Card } from './Card'
 import { TextField } from './TextField'
 import { Sheet } from './Sheet'
 import { OptionList } from './OptionList'
@@ -42,6 +43,12 @@ it.each([
     const { fontFamily, fontSize } = styleOf(node)
     expect({ fontFamily, fontSize }).toEqual(expected)
   }
+})
+
+it('the card stands out by its background, without a border', async () => {
+  const card = findAll(await render(<Card>{null}</Card>), 'View')[0]!
+  expect(styleOf(card)).toMatchObject({ backgroundColor: COLORS.light.card, borderRadius: 24 })
+  expect(styleOf(card).borderWidth).toBeUndefined()
 })
 
 describe('Button', () => {

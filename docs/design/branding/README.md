@@ -45,7 +45,7 @@ Cada tipo de registro tem um desenho em [`site/desenhos/`](../../../site/desenho
 | Fundo | `#f7f8fc` | `#131321` |
 | Cartão | `#ffffff` | `#1e1e31` |
 | Texto | `#201c3e` | `#f4f3ff` |
-| Texto secundário | `#676782` | `#b5b4cf` |
+| Texto secundário | `#62627d` | `#b5b4cf` |
 | Ação principal | `#6237e9` | `#6237e9` |
 | Destaque em texto | `#5c32da` | `#bfabff` |
 | Positivo | `#067258` sobre `#e0f7ef` | `#80ead2` sobre `#153c36` |

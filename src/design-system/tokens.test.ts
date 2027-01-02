@@ -4,6 +4,9 @@ import { contrast } from '../../tests/helpers/contrast'
 import { ANDROID_SCALES, spToDp } from '../../tests/helpers/android-scale'
 import { COLORS, PAPER, TYPOGRAPHY, MIN_TOUCH_SIZE, type Color } from './tokens'
 
+// Every color that a component puts on each background, with the button released or pressed. The tests of the
+// screens measure what is really drawn; this table also covers what no example shows.
+
 // Text: 4.5:1 (WCAG 1.4.3).
 const TEXTS: [Color, Color[]][] = [
   ['text', ['background', 'card', 'subtle', 'accentSubtle']],

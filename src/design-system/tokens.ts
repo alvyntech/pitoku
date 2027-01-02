@@ -9,7 +9,7 @@ const light = {
   card: '#ffffff',
   subtle: '#f5f6fb',
   text: '#201c3e',
-  textSecondary: '#676782',
+  textSecondary: '#62627d',
   /** Only separates and decorates. Where the border shows what is tappable, use `outline`. */
   separator: '#e6e6f0',
   /** Field border and option mark: 3:1 against the background, which `separator` does not reach. */
@@ -63,7 +63,7 @@ export const COLORS = { light, dark }
 
 export const SPACE = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 }
 
-export const RADIUS = { field: 12, button: 13, card: 20, sheet: 22, tag: 50 }
+export const RADIUS = { field: 12, button: 13, card: 24, sheet: 22, tag: 50 }
 
 /** In dp on Android and pt on iOS. Covers the 48 dp and the 44 pt that the conventions ask for. */
 export const MIN_TOUCH_SIZE = 48
