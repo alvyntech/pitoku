@@ -1,6 +1,6 @@
 # Pitoku
 
-Vocabulário do diário que a família usa para acompanhar o plano escolar. Os termos que mudam de país ou província ficam em **Localidade**, no fim da página.
+Vocabulário do diário que a família usa para acompanhar o plano escolar. Os termos que mudam de país ou província ficam em **Localidade**, em [Dados](#dados). Os nomes em inglês usados no código estão em [Nomes no código](#nomes-no-código).
 
 ## Pessoas
 
@@ -84,3 +84,75 @@ _Evite_: backup na nuvem, sincronização
 **Localidade**:
 Pacote de vocabulário, anos escolares, textos de ajuda e fontes de um lugar: Brasil, Ontário, Colúmbia Britânica, Saskatchewan ou Québec. Não é o idioma da interface. A v1 traz só o Brasil.
 _Evite_: idioma, região
+
+## Nomes no código
+
+O código é em inglês, e a família lê em português. O motivo está no [ADR 0010](adr/0010-codigo-em-ingles.md). Antes de dar nome a algo do produto, procure o termo aqui. Se faltar, acrescente. A troca entra no código em partes, pela [#82](https://github.com/alvyntech/pitoku/issues/82).
+
+| Português | No código | Nota |
+|---|---|---|
+| Perfil | `profile` | Os dados do estudante no app |
+| Apelido | `nickname` | |
+| Ano escolar | `grade` | Posição na lista de anos da localidade |
+| Plano escolar | `plan` | |
+| Meta | `goal` | |
+| Critério | `criterion` | |
+| Meta em aberto | `openGoal` | |
+| Apoio | `support` | |
+| Revisão semanal | `weeklyReview` | |
+| Resposta | `answer`, `reply` | `answer` é a da família sobre um apoio. `reply` é a da escola em uma conversa |
+| Diário | `diary` | |
+| Registro | `entry` | Não use `record`, que já é um tipo do TypeScript |
+| Papel | `role` | Quem participou |
+| Meio | `channel` | Como foi a conversa |
+| Horas fora | `hoursOut` | |
+| Aguardando resposta | `waiting` | |
+| Versão anterior | `EntryVersion` | `review` é só a revisão dos apoios |
+| Rascunho | `draft` | |
+| Reunião | `meeting` | |
+| Resumo da reunião | `summary` | |
+| Cópia cifrada | `backup` | `copy` é copiar o texto do resumo |
+| Apagar | `erase`, `remove` | `erase` apaga o diário inteiro. `remove` apaga um registro |
+| Ajustes | `settings`, `adjustments` | `settings` é a tela. `adjustments` são as mudanças da família no resumo |
+| Aparência | `appearance` | |
+| Localidade | `region` | Em português, continue evitando “região” |
+
+### Valores guardados
+
+O tipo de um registro e a resposta sobre um apoio ficam no banco e na cópia com estes valores:
+
+| Tipo de registro | Valor |
+|---|---|
+| Dia completo | `full_day` |
+| Dia encurtado | `short_day` |
+| Ficar em casa | `stay_home` |
+| Incidente | `incident` |
+| Conversa | `chat` |
+| Funcionou | `worked` |
+
+| Resposta | Valor |
+|---|---|
+| Sim | `yes` |
+| Em parte | `partly` |
+| Não | `no` |
+| Não sei | `not_sure` |
+
+### Rotas
+
+| Tela | Rota |
+|---|---|
+| Hoje | `/` |
+| Diário | `/diary` |
+| Plano escolar | `/plan` |
+| Reunião | `/meeting` |
+| Novo registro | `/new-entry` |
+| Registro | `/entry/[id]` |
+| Editar registro | `/entry/[id]/edit` |
+| Apoios da semana | `/weekly-review` |
+| Ajustes | `/settings` |
+| Guardar uma cópia | `/save-backup` |
+| Trazer uma cópia | `/restore-backup` |
+| Apagar tudo | `/erase-all` |
+| Ajuda | `/help` |
+| Sobre o Pitoku | `/about` |
+| Licenças | `/licenses` |
