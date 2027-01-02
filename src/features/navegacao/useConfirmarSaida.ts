@@ -9,8 +9,13 @@ import { useTextos } from '@/features/localidade/LocalidadeProvider'
  * folha, que se fecha sem trocar de tela. Em uma tela, use `useConfirmarSaida`.
  */
 export function usePerguntaAntesDeSair() {
-  const { navegacao } = useTextos()
-  const { titulo, mensagem, ficar, sair } = navegacao.sairSemGuardar
+  const { navigation: navegacao } = useTextos()
+  const {
+    title: titulo,
+    message: mensagem,
+    stay: ficar,
+    leave: sair,
+  } = navegacao.leaveWithoutSaving
 
   return (aoSair: () => void) =>
     Alert.alert(

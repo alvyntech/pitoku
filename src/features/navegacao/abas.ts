@@ -5,8 +5,8 @@ import Target from 'lucide-react-native/icons/target'
 
 /** As abas, na ordem da barra. `rota` é o nome do arquivo em `app/(abas)/`. */
 export const ABAS = [
-  { rota: 'index', nome: 'hoje', icone: House },
-  { rota: 'diario', nome: 'diario', icone: BookOpen },
-  { rota: 'plano', nome: 'plano', icone: Target },
-  { rota: 'reuniao', nome: 'reuniao', icone: FileText },
+  { rota: 'index', nome: 'today', icone: House },
+  { rota: 'diario', nome: 'diary', icone: BookOpen },
+  { rota: 'plano', nome: 'plan', icone: Target },
+  { rota: 'reuniao', nome: 'meeting', icone: FileText },
 ] as const

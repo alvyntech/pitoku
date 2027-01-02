@@ -15,9 +15,10 @@ export function EscolhaDoTipo({ pergunta, aoEscolher }: Props) {
       <BotoesDeRegistro
         aoEscolher={aoEscolher}
         dicas={
-          Object.fromEntries(
-            ENTRY_TYPES.map((tipo) => [tipo, textos.types[tipo].quando]),
-          ) as Record<EntryType, string>
+          Object.fromEntries(ENTRY_TYPES.map((tipo) => [tipo, textos.types[tipo].when])) as Record<
+            EntryType,
+            string
+          >
         }
       />
     </>

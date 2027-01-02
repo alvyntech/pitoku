@@ -9,7 +9,7 @@ import { AppText } from './AppText'
 import { SPACE, RADIUS, MIN_TOUCH_SIZE } from './tokens'
 import { useColors } from './useColors'
 
-type Option<Value> = { value: Value; rotulo: string; ajuda?: string }
+type Option<Value> = { value: Value; label: string; help?: string }
 
 type Props<Value> = { label: string; options: readonly Option<Value>[] } & (
   | { multiple?: false; selected: Value | null; onSelect: (value: Value) => void }
@@ -71,11 +71,11 @@ export function OptionList<Value extends string>(props: Props<Value>) {
             <Icon glyph={glyph} color={checked ? 'accent' : 'outline'} size={22} />
             <View style={styles.texts}>
               <AppText variant={checked ? 'label' : 'body'} color={checked ? 'accent' : 'text'}>
-                {option.rotulo}
+                {option.label}
               </AppText>
-              {option.ajuda && (
+              {option.help && (
                 <AppText variant="caption" color="textSecondary">
-                  {option.ajuda}
+                  {option.help}
                 </AppText>
               )}
             </View>

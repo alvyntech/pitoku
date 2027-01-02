@@ -18,7 +18,7 @@ import { useDiario, type Filtro } from './useDiario'
 /** O diário inteiro, por dia. A lista só monta o que está perto da tela. */
 export function TelaDiario() {
   const router = useRouter()
-  const { diario: textos, datas } = useTextos()
+  const { diary: textos, dates: datas } = useTextos()
   const { filtro, filtrar, limpar, lido, dias, naoLeu, ler } = useDiario()
 
   const abrir = useCallback(
@@ -28,7 +28,7 @@ export function TelaDiario() {
 
   return (
     <TelaDeAba
-      titulo={textos.titulo}
+      titulo={textos.title}
       lista={(titulo) => (
         <SectionList
           sections={dias}
@@ -37,7 +37,7 @@ export function TelaDiario() {
           renderSectionHeader={({ section: { dia } }) => (
             <View style={estilos.dia}>
               <AppText variant="label" color="textSecondary" header>
-                {textos.dia(datas.porExtenso(dia, lido!.hoje))}
+                {textos.day(datas.long(dia, lido!.hoje))}
               </AppText>
             </View>
           )}
@@ -51,12 +51,8 @@ export function TelaDiario() {
               <Filtros filtro={filtro} aoFiltrar={filtrar} aoLimpar={limpar} />
               {naoLeu && (
                 <Card>
-                  <ErrorMessage text={textos.naoLeu} />
-                  <Button
-                    variant="secondary"
-                    label={textos.tentarDeNovo}
-                    onPress={() => void ler()}
-                  />
+                  <ErrorMessage text={textos.loadFailed} />
+                  <Button variant="secondary" label={textos.retry} onPress={() => void ler()} />
                 </Card>
               )}
               {lido && <Resultado quantos={lido.registros.length} filtro={lido.filtro} />}
@@ -83,18 +79,17 @@ const Item = memo(function Item({ registro, aoAbrir }: PropsDoItem) {
 /** Quantos registros o filtro achou, ou o que fazer quando não há nenhum. */
 function Resultado({ quantos, filtro }: { quantos: number; filtro: Filtro }) {
   const router = useRouter()
-  const { diario: textos, entry: registro } = useTextos()
+  const { diary: textos, entry: registro } = useTextos()
   const { aguardando } = filtro
   const tipo = filtro.tipo && registro.types[filtro.tipo].title
   const filtrado = tipo !== null || aguardando
   // Só conversas aguardam resposta: com esse tipo, o que falta são pendências, e não outro tipo.
   const soPendencias = aguardando && (filtro.tipo === null || filtro.tipo === 'chat')
   const vazio =
-    textos.vazio[
-      soPendencias ? 'aguardando' : aguardando ? 'juntos' : filtro.tipo ? 'tipo' : 'diario'
+    textos.empty[
+      soPendencias ? 'waiting' : aguardando ? 'together' : filtro.tipo ? 'type' : 'diary'
     ]
-  const mensagem =
-    quantos === 0 ? vazio.titulo(tipo) : textos.encontrados(quantos, tipo, aguardando)
+  const mensagem = quantos === 0 ? vazio.title(tipo) : textos.found(quantos, tipo, aguardando)
   // Quem usa leitor de tela sabe o que o filtro fez sem percorrer a lista.
   useIosAnnouncement(filtrado ? mensagem : undefined)
 
@@ -117,9 +112,9 @@ function Resultado({ quantos, filtro }: { quantos: number; filtro: Filtro }) {
           {mensagem}
         </AppText>
       </View>
-      <AppText>{vazio.descricao}</AppText>
+      <AppText>{vazio.description}</AppText>
       {!filtrado && (
-        <Button label={textos.comecar} onPress={() => router.navigate('/novo-registro')} />
+        <Button label={textos.start} onPress={() => router.navigate('/novo-registro')} />
       )}
     </Card>
   )

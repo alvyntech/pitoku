@@ -33,28 +33,32 @@ export function Escolhas({
   secoes,
   aoEscolherSecoes,
 }: Props) {
-  const { reuniao, datas, hoje: textosDoCalendario, navegacao } = useTextos()
+  const {
+    meeting: reuniao,
+    dates: datas,
+    today: textosDoCalendario,
+    navigation: navegacao,
+  } = useTextos()
   const [aberta, setAberta] = useState<'periodo' | 'secoes' | null>(null)
   const fechar = () => setAberta(null)
 
-  const nomeDoPeriodo =
-    escolha === 'datas' ? reuniao.periodo.datas : reuniao.periodo.prontos[escolha]
+  const nomeDoPeriodo = escolha === 'datas' ? reuniao.period.dates : reuniao.period.presets[escolha]
   // A primeira seção também conta, porque está sempre no resumo.
-  const nomeDasSecoes = reuniao.secoes.escolhidas(secoes.length + 1, SUMMARY_SECTIONS.length)
+  const nomeDasSecoes = reuniao.sections.selectedCount(secoes.length + 1, SUMMARY_SECTIONS.length)
   const calendario = {
-    confirmText: textosDoCalendario.usarData,
-    cancelText: textosDoCalendario.cancelar,
-    closeText: navegacao.fechar,
+    confirmText: textosDoCalendario.useDate,
+    cancelText: textosDoCalendario.cancel,
+    closeText: navegacao.close,
   }
 
   return (
     <Card>
-      <AppText variant="label">{reuniao.periodo.rotulo}</AppText>
+      <AppText variant="label">{reuniao.period.label}</AppText>
       <Button
         variant="secondary"
         icon={ChevronDown}
         label={nomeDoPeriodo}
-        a11yLabel={`${nomeDoPeriodo}. ${reuniao.periodo.rotulo}`}
+        a11yLabel={`${nomeDoPeriodo}. ${reuniao.period.label}`}
         onPress={() => setAberta('periodo')}
       />
       {escolha === 'datas' && (
@@ -64,9 +68,9 @@ export function Escolhas({
             date={periodo.start}
             to={periodo.end}
             onChange={(inicio) => aoMudarDatas({ start: inicio })}
-            label={reuniao.periodo.de(datas.porExtenso(periodo.start, hoje))}
-            hint={reuniao.periodo.dicaDoPrimeiro}
-            title={reuniao.periodo.primeiroDia}
+            label={reuniao.period.from(datas.long(periodo.start, hoje))}
+            hint={reuniao.period.firstHint}
+            title={reuniao.period.firstDay}
           />
           <DatePicker
             {...calendario}
@@ -74,36 +78,36 @@ export function Escolhas({
             from={periodo.start}
             to={hoje}
             onChange={(fim) => aoMudarDatas({ end: fim })}
-            label={reuniao.periodo.ate(datas.porExtenso(periodo.end, hoje))}
-            hint={reuniao.periodo.dicaDoUltimo}
-            title={reuniao.periodo.ultimoDia}
+            label={reuniao.period.to(datas.long(periodo.end, hoje))}
+            hint={reuniao.period.lastHint}
+            title={reuniao.period.lastDay}
           />
         </>
       )}
 
-      <AppText variant="label">{reuniao.secoes.rotulo}</AppText>
+      <AppText variant="label">{reuniao.sections.label}</AppText>
       <Button
         variant="secondary"
         icon={ChevronDown}
         label={nomeDasSecoes}
-        a11yLabel={`${nomeDasSecoes}. ${reuniao.secoes.rotulo}`}
+        a11yLabel={`${nomeDasSecoes}. ${reuniao.sections.label}`}
         onPress={() => setAberta('secoes')}
       />
 
       <Sheet
         visible={aberta === 'periodo'}
-        title={reuniao.periodo.rotulo}
-        closeText={navegacao.fechar}
+        title={reuniao.period.label}
+        closeText={navegacao.close}
         onClose={fechar}
       >
         <OptionList<EscolhaDePeriodo>
-          label={reuniao.periodo.rotulo}
+          label={reuniao.period.label}
           options={[
             ...PERIOD_PRESETS.map((valor) => ({
               value: valor,
-              rotulo: reuniao.periodo.prontos[valor],
+              label: reuniao.period.presets[valor],
             })),
-            { value: 'datas', rotulo: reuniao.periodo.datas },
+            { value: 'datas', label: reuniao.period.dates },
           ]}
           selected={escolha}
           onSelect={(nova) => {
@@ -115,17 +119,17 @@ export function Escolhas({
 
       <Sheet
         visible={aberta === 'secoes'}
-        title={reuniao.secoes.rotulo}
-        closeText={navegacao.fechar}
+        title={reuniao.sections.label}
+        closeText={navegacao.close}
         onClose={fechar}
       >
-        <AppText>{reuniao.secoes.sempre}</AppText>
+        <AppText>{reuniao.sections.always}</AppText>
         <OptionList
           multiple
-          label={reuniao.secoes.rotulo}
+          label={reuniao.sections.label}
           options={SECOES_OPCIONAIS.map((valor) => ({
             value: valor,
-            rotulo: reuniao.secoes.nomes[valor],
+            label: reuniao.sections.names[valor],
           }))}
           selectedValues={secoes}
           onSelect={aoEscolherSecoes}

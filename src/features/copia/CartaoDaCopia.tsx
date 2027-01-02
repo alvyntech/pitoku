@@ -9,25 +9,25 @@ import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** A entrada da cópia em Ajustes. */
 export function CartaoDaCopia() {
-  const { copia } = useTextos()
+  const { backup: copia } = useTextos()
   const router = useRouter()
 
   return (
     <Card>
       <AppText variant="section" header>
-        {copia.secao}
+        {copia.section}
       </AppText>
-      <AppText>{copia.descricao}</AppText>
+      <AppText>{copia.description}</AppText>
       <Button
         variant="secondary"
         icon={Download}
-        label={copia.abrirGuardar}
+        label={copia.openSave}
         onPress={() => router.navigate('/guardar-copia')}
       />
       <Button
         variant="secondary"
         icon={FileDown}
-        label={copia.abrirTrazer}
+        label={copia.openRestore}
         onPress={() => router.navigate('/trazer-copia')}
       />
     </Card>

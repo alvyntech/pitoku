@@ -20,7 +20,7 @@ import type { Problema } from './useRascunho'
 type Props = {
   rascunho: Draft
   hoje: IsoDate
-  /** `respostaAntes` só acontece ao editar: um registro novo não tem o dia da resposta. */
+  /** `replyBeforeChat` só acontece ao editar: um registro novo não tem o dia da resposta. */
   problema: Problema | 'respostaAntes' | null
   guardando: boolean
   /** Sem ele, “Guardar no diário”. */
@@ -44,16 +44,16 @@ export function FormularioDoRegistro({
   aoTrocarTipo,
   aoGuardar,
 }: Props) {
-  const { entry: textos, hoje: textosDaData, datas, navegacao } = useTextos()
+  const { entry: textos, today: textosDaData, dates: datas, navigation: navegacao } = useTextos()
   const campoDasHoras = useRef<ComponentRef<typeof TextInput>>(null)
   const { type: tipo, date: data } = rascunho
   const erroDasHoras = !isValidHours(rascunho.hoursOut)
 
   const mensagens = {
-    horas: textos.confiraAsHoras,
-    jaGuardado: textosDaData.jaGuardado,
-    naoGuardou: textos.naoGuardou,
-    respostaAntes: textos.editar.respostaAntes,
+    horas: textos.checkHours,
+    jaGuardado: textosDaData.alreadySaved,
+    naoGuardou: textos.saveFailed,
+    respostaAntes: textos.edit.replyBeforeChat,
   }
 
   return (
@@ -65,45 +65,45 @@ export function FormularioDoRegistro({
             {textos.types[tipo].title}
           </AppText>
           <AppText variant="caption" color="textSecondary">
-            {textos.types[tipo].quando}
+            {textos.types[tipo].when}
           </AppText>
         </View>
       </View>
-      <Button variant="text" label={textos.trocarTipo} onPress={aoTrocarTipo} />
+      <Button variant="text" label={textos.changeType} onPress={aoTrocarTipo} />
 
       <View style={estilos.grupo}>
-        <AppText variant="label">{textos.data}</AppText>
+        <AppText variant="label">{textos.date}</AppText>
         <DatePicker
           date={data}
           to={hoje}
           onChange={(nova) => aoMudar({ date: nova < hoje ? nova : hoje })}
-          label={textosDaData.dataEscolhida(datas.porExtenso(data, hoje))}
-          hint={textosDaData.dicaDaData}
-          title={textosDaData.tituloDaData}
-          confirmText={textosDaData.usarData}
-          cancelText={textosDaData.cancelar}
-          closeText={navegacao.fechar}
+          label={textosDaData.selectedDate(datas.long(data, hoje))}
+          hint={textosDaData.dateHint}
+          title={textosDaData.dateTitle}
+          confirmText={textosDaData.useDate}
+          cancelText={textosDaData.cancel}
+          closeText={navegacao.close}
         />
         <AppText variant="caption" color="textSecondary">
-          {textos.soAData}
+          {textos.onlyDateRequired}
         </AppText>
       </View>
 
       {usesField(rascunho, 'hoursOut') && (
         <TextField
           ref={campoDasHoras}
-          label={textos.horasFora}
+          label={textos.hoursOut}
           value={rascunho.hoursOut}
           onChange={(horasFora) => aoMudar({ hoursOut: horasFora })}
-          example={textos.exemploDeHoras}
-          error={erroDasHoras ? textos.horasInvalidas : undefined}
+          example={textos.hoursExample}
+          error={erroDasHoras ? textos.invalidHours : undefined}
           keyboard={{ inputMode: 'decimal' }}
         />
       )}
       {usesField(rascunho, 'channel') && (
         <CampoDeEscolha
-          rotulo={textos.meio}
-          opcoes={CHANNELS.map((valor) => ({ value: valor, rotulo: textos.channels[valor] }))}
+          rotulo={textos.channel}
+          opcoes={CHANNELS.map((valor) => ({ value: valor, label: textos.channels[valor] }))}
           escolhida={rascunho.channel}
           aoEscolher={(meio) => aoMudar({ channel: meio })}
         />
@@ -116,26 +116,26 @@ export function FormularioDoRegistro({
       )}
       {usesField(rascunho, 'role') && (
         <CampoDeEscolha
-          rotulo={tipo === 'stay_home' ? textos.quemPediu : textos.quemParticipou}
-          opcoes={ROLES.map((valor) => ({ value: valor, rotulo: textos.roles[valor] }))}
+          rotulo={tipo === 'stay_home' ? textos.whoAsked : textos.whoTookPart}
+          opcoes={ROLES.map((valor) => ({ value: valor, label: textos.roles[valor] }))}
           escolhida={rascunho.role}
           aoEscolher={(papel) => aoMudar({ role: papel })}
         />
       )}
       <TextField
-        label={textos.perguntas[tipo]}
+        label={textos.questions[tipo]}
         value={rascunho.note}
         onChange={(nota) => aoMudar({ note: nota })}
-        example={textos.exemplo}
-        help={textos.lembreteDeNomes}
+        example={textos.example}
+        help={textos.namesReminder}
         multiline
       />
       {usesField(rascunho, 'waiting') &&
         (resposta ?? (
           <OptionList
             multiple
-            label={textos.resposta}
-            options={[{ value: 'waiting', rotulo: textos.waiting }]}
+            label={textos.reply}
+            options={[{ value: 'waiting', label: textos.waiting }]}
             selectedValues={rascunho.waiting ? ['waiting'] : []}
             onSelect={(marcadas) => aoMudar({ waiting: marcadas.length > 0 })}
           />
@@ -143,7 +143,7 @@ export function FormularioDoRegistro({
 
       {problema && <ErrorMessage text={mensagens[problema]} />}
       <Button
-        label={guardando ? textos.guardando : (textoGuardar ?? textos.guardar)}
+        label={guardando ? textos.saving : (textoGuardar ?? textos.save)}
         busy={guardando}
         onPress={() => {
           if (usesField(rascunho, 'hoursOut') && erroDasHoras) campoDasHoras.current?.focus()

@@ -16,7 +16,7 @@ import { usePerfil } from '@/features/perfil/PortaDoPerfil'
 /** Apaga só depois de dois toques: o botão desta tela e o da pergunta do sistema. */
 export function TelaApagarTudo() {
   const { nickname: apelido } = usePerfil()
-  const { apagar } = useTextos()
+  const { erase: apagar } = useTextos()
   const router = useRouter()
   const apagarTudo = useApagarTudo()
   const [apagando, setApagando] = useState(false)
@@ -36,39 +36,39 @@ export function TelaApagarTudo() {
   function confirmar() {
     setNaoComecou(false)
     Alert.alert(
-      apagar.confirmar.titulo,
-      apagar.confirmar.mensagem(apelido),
+      apagar.confirm.title,
+      apagar.confirm.message(apelido),
       [
-        { text: apagar.manter, style: 'cancel' },
-        { text: apagar.apagar, style: 'destructive', onPress: () => void comecar() },
+        { text: apagar.keep, style: 'cancel' },
+        { text: apagar.erase, style: 'destructive', onPress: () => void comecar() },
       ],
       { cancelable: true },
     )
   }
 
   return (
-    <TelaEmpilhada titulo={apagar.titulo}>
-      <AppText>{apagar.oQueSai(apelido)}</AppText>
-      <AppText>{apagar.semVolta}</AppText>
-      <AppText>{apagar.oQueFica}</AppText>
+    <TelaEmpilhada titulo={apagar.title}>
+      <AppText>{apagar.whatGoes(apelido)}</AppText>
+      <AppText>{apagar.noWayBack}</AppText>
+      <AppText>{apagar.whatStays}</AppText>
       <Card>
         <AppText variant="section" header>
-          {apagar.copiaAntes}
+          {apagar.backupFirst}
         </AppText>
-        <AppText>{apagar.explicaCopia}</AppText>
+        <AppText>{apagar.backupExplanation}</AppText>
         <Button
           variant="secondary"
           icon={Download}
-          label={apagar.guardarCopia}
+          label={apagar.saveBackup}
           disabled={apagando}
           onPress={() => router.navigate('/guardar-copia')}
         />
       </Card>
-      {naoComecou && <ErrorMessage text={apagar.naoComecou} />}
+      {naoComecou && <ErrorMessage text={apagar.startFailed} />}
       <Button
         variant="danger"
         icon={Trash}
-        label={apagando ? apagar.apagando : apagar.apagar}
+        label={apagando ? apagar.erasing : apagar.erase}
         busy={apagando}
         onPress={confirmar}
       />

@@ -12,16 +12,16 @@ type Props = {
 }
 
 export function CampoDoApelido({ ref, valor, aoMudar, erro }: Props) {
-  const { boasVindas } = useTextos()
+  const { onboarding: boasVindas } = useTextos()
 
   return (
     <TextField
       ref={ref}
-      label={boasVindas.apelido}
+      label={boasVindas.nickname}
       value={valor}
       onChange={aoMudar}
-      example={boasVindas.exemploDeApelido}
-      help={boasVindas.ajudaDoApelido}
+      example={boasVindas.nicknameExample}
+      help={boasVindas.nicknameHelp}
       error={erro}
       keyboard={{
         autoCapitalize: 'words',

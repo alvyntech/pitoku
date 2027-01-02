@@ -11,12 +11,12 @@ import { usePerguntaAntesDeSair } from '@/features/navegacao/useConfirmarSaida'
 type Props = {
   titulo: string
   textos: {
-    texto: string
-    exemploDeTexto: string
-    faltaTexto: string
-    guardar: string
-    guardando: string
-    naoGuardou: string
+    text: string
+    textExample: string
+    textMissing: string
+    save: string
+    saving: string
+    saveFailed: string
   }
   texto: string
   aoMudarTexto: (texto: string) => void
@@ -40,7 +40,7 @@ export function FolhaDoPlano({
   aoFechar,
   children,
 }: Props) {
-  const { navegacao } = useTextos()
+  const { navigation: navegacao } = useTextos()
   const perguntarAntesDeSair = usePerguntaAntesDeSair()
   const [tentouSemTexto, setTentouSemTexto] = useState(false)
   const [situacao, setSituacao] = useState<'parada' | 'guardando' | 'falhou'>('parada')
@@ -70,23 +70,23 @@ export function FolhaDoPlano({
   }
 
   return (
-    <Sheet visible title={titulo} closeText={navegacao.fechar} onClose={fechar}>
+    <Sheet visible title={titulo} closeText={navegacao.close} onClose={fechar}>
       <TextField
         ref={campoDoTexto}
-        label={textos.texto}
+        label={textos.text}
         value={texto}
         onChange={(valor) => {
           aoMudarTexto(valor)
           setTentouSemTexto(false)
         }}
-        example={textos.exemploDeTexto}
-        error={tentouSemTexto && texto.trim() === '' ? textos.faltaTexto : undefined}
+        example={textos.textExample}
+        error={tentouSemTexto && texto.trim() === '' ? textos.textMissing : undefined}
         multiline
       />
       {children}
-      {situacao === 'falhou' && <ErrorMessage text={textos.naoGuardou} />}
+      {situacao === 'falhou' && <ErrorMessage text={textos.saveFailed} />}
       <Button
-        label={guardando ? textos.guardando : textos.guardar}
+        label={guardando ? textos.saving : textos.save}
         busy={guardando}
         onPress={() => void guardar()}
       />

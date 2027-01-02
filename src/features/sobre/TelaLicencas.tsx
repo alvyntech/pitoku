@@ -16,7 +16,7 @@ import { bibliotecas, textos } from './licencas.json'
 type Biblioteca = (typeof bibliotecas)[number]
 
 export function TelaLicencas() {
-  const { sobre, navegacao } = useTextos()
+  const { about: sobre, navigation: navegacao } = useTextos()
   const [visivel, setVisivel] = useState(false)
   // Continua aqui ao fechar: no iPhone, a folha ainda aparece enquanto some.
   const [escolhida, setEscolhida] = useState<Biblioteca | null>(null)
@@ -27,8 +27,8 @@ export function TelaLicencas() {
   }
 
   return (
-    <TelaEmpilhada titulo={sobre.licencas.titulo}>
-      <AppText>{sobre.licencas.descricao}</AppText>
+    <TelaEmpilhada titulo={sobre.licenses.title}>
+      <AppText>{sobre.licenses.description}</AppText>
       <Card>
         {bibliotecas.map((biblioteca, i) => (
           <Linha key={i} {...biblioteca} aoTocar={() => abrir(biblioteca)} />
@@ -37,7 +37,7 @@ export function TelaLicencas() {
       <Sheet
         visible={visivel}
         title={escolhida?.nome ?? ''}
-        closeText={navegacao.fechar}
+        closeText={navegacao.close}
         onClose={() => setVisivel(false)}
       >
         {/* Um texto por parágrafo, para o leitor de tela não ler tudo de uma vez. */}
@@ -54,12 +54,12 @@ export function TelaLicencas() {
 
 function Linha({ nome, licenca, aoTocar }: Biblioteca & { aoTocar: () => void }) {
   const cores = useColors()
-  const { sobre } = useTextos()
+  const { about: sobre } = useTextos()
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityHint={sobre.licencas.dica}
+      accessibilityHint={sobre.licenses.hint}
       onPress={aoTocar}
       style={({ pressed }) => [estilos.linha, pressed && { backgroundColor: cores.accentSubtle }]}
     >

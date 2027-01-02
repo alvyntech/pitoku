@@ -20,16 +20,16 @@ type Props = {
 
 /** Os dois filtros valem juntos. O tipo abre em uma folha, para a lista não ficar longe do topo. */
 export function Filtros({ filtro, aoFiltrar, aoLimpar }: Props) {
-  const { diario, entry: registro, navegacao } = useTextos()
+  const { diary: diario, entry: registro, navigation: navegacao } = useTextos()
   const [aberta, setAberta] = useState(false)
-  const tipo = filtro.tipo ? registro.types[filtro.tipo].title : diario.todosOsTipos
+  const tipo = filtro.tipo ? registro.types[filtro.tipo].title : diario.allTypes
 
   return (
     <View style={estilos.filtros}>
       <OptionList
         multiple
-        label={diario.filtrar}
-        options={[{ value: 'waiting', rotulo: registro.waiting }]}
+        label={diario.filter}
+        options={[{ value: 'waiting', label: registro.waiting }]}
         selectedValues={filtro.aguardando ? ['waiting'] : []}
         onSelect={(marcadas) => aoFiltrar({ aguardando: marcadas.length > 0 })}
       />
@@ -37,23 +37,23 @@ export function Filtros({ filtro, aoFiltrar, aoLimpar }: Props) {
         variant="secondary"
         icon={ChevronDown}
         label={tipo}
-        a11yLabel={`${tipo}. ${diario.tipo}`}
+        a11yLabel={`${tipo}. ${diario.type}`}
         onPress={() => setAberta(true)}
       />
       {(filtro.tipo || filtro.aguardando) && (
-        <Button variant="text" label={diario.limpar} onPress={aoLimpar} />
+        <Button variant="text" label={diario.clear} onPress={aoLimpar} />
       )}
       <Sheet
         visible={aberta}
-        title={diario.filtrar}
-        closeText={navegacao.fechar}
+        title={diario.filter}
+        closeText={navegacao.close}
         onClose={() => setAberta(false)}
       >
         <OptionList<EntryType | typeof TODOS>
-          label={diario.tipo}
+          label={diario.type}
           options={[
-            { value: TODOS, rotulo: diario.todosOsTipos },
-            ...ENTRY_TYPES.map((valor) => ({ value: valor, rotulo: registro.types[valor].title })),
+            { value: TODOS, label: diario.allTypes },
+            ...ENTRY_TYPES.map((valor) => ({ value: valor, label: registro.types[valor].title })),
           ]}
           selected={filtro.tipo ?? TODOS}
           onSelect={(novo) => {

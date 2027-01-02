@@ -10,8 +10,8 @@ import { CampoDoApelido } from './CampoDoApelido'
 import { useEditarPerfil, usePerfil } from './PortaDoPerfil'
 
 export function FolhaDoApelido({ aoFechar }: { aoFechar: () => void }) {
-  const { ajustes, navegacao } = useTextos()
-  const rotulos = ajustes.perfil
+  const { settings: ajustes, navigation: navegacao } = useTextos()
+  const rotulos = ajustes.profile
   const atual = usePerfil().nickname
   const editarPerfil = useEditarPerfil()
   const perguntarAntesDeSair = usePerguntaAntesDeSair()
@@ -44,7 +44,7 @@ export function FolhaDoApelido({ aoFechar }: { aoFechar: () => void }) {
   }
 
   return (
-    <Sheet visible title={rotulos.mudarApelido} closeText={navegacao.fechar} onClose={fechar}>
+    <Sheet visible title={rotulos.changeNickname} closeText={navegacao.close} onClose={fechar}>
       <CampoDoApelido
         ref={campo}
         valor={apelido}
@@ -52,11 +52,11 @@ export function FolhaDoApelido({ aoFechar }: { aoFechar: () => void }) {
           setApelido(valor)
           setFalta(false)
         }}
-        erro={falta ? rotulos.faltaApelido : undefined}
+        erro={falta ? rotulos.nicknameMissing : undefined}
       />
-      {situacao === 'falhou' && <ErrorMessage text={rotulos.naoGuardouApelido} />}
+      {situacao === 'falhou' && <ErrorMessage text={rotulos.saveNicknameFailed} />}
       <Button
-        label={guardando ? rotulos.guardando : rotulos.guardar}
+        label={guardando ? rotulos.saving : rotulos.save}
         busy={guardando}
         onPress={() => void guardar()}
       />

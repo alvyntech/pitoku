@@ -8,19 +8,19 @@ import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** A entrada em Ajustes. */
 export function CartaoSobre() {
-  const { sobre } = useTextos()
+  const { about: sobre } = useTextos()
   const router = useRouter()
 
   return (
     <Card>
       <AppText variant="section" header>
-        {sobre.titulo}
+        {sobre.title}
       </AppText>
-      <AppText>{sobre.resumo}</AppText>
+      <AppText>{sobre.summary}</AppText>
       <Button
         variant="secondary"
         icon={Info}
-        label={sobre.abrir}
+        label={sobre.open}
         onPress={() => router.navigate('/sobre')}
       />
     </Card>

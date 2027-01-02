@@ -12,7 +12,7 @@ import { compartilharPdf } from './pdf'
 
 /** Leva a folha da prévia, como ela está, para fora do aparelho. */
 export function Compartilhar({ pagina }: { pagina: SummaryPage }) {
-  const textos = useTextos().reuniao.pdf
+  const textos = useTextos().meeting.pdf
   const [situacao, setSituacao] = useState<'parada' | 'gerando' | 'falhou'>('parada')
   const gerando = situacao === 'gerando'
 
@@ -28,11 +28,11 @@ export function Compartilhar({ pagina }: { pagina: SummaryPage }) {
 
   return (
     <Card>
-      <AppText>{textos.antes}</AppText>
-      {situacao === 'falhou' && <ErrorMessage text={textos.falhou} />}
+      <AppText>{textos.before}</AppText>
+      {situacao === 'falhou' && <ErrorMessage text={textos.failed} />}
       <Button
         icon={Share}
-        label={gerando ? textos.gerando : textos.compartilhar}
+        label={gerando ? textos.generating : textos.share}
         busy={gerando}
         onPress={() => void compartilhar()}
       />

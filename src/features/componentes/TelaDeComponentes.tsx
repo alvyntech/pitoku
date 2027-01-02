@@ -46,9 +46,9 @@ export function TelaDeComponentes() {
         <OptionList
           label="Modo"
           options={[
-            { value: 'system', rotulo: 'Do sistema' },
-            { value: 'light', rotulo: 'Claro' },
-            { value: 'dark', rotulo: 'Escuro' },
+            { value: 'system', label: 'Do sistema' },
+            { value: 'light', label: 'Claro' },
+            { value: 'dark', label: 'Escuro' },
           ]}
           selected={aparencia.theme}
           onSelect={(tema) => mudarAparencia({ theme: tema })}
@@ -121,9 +121,9 @@ export function TelaDeComponentes() {
             multiple
             label="Quais apoios ajudaram?"
             options={[
-              { value: 'roteiro', rotulo: 'Roteiro visual', ajuda: 'Combinado no plano escolar' },
-              { value: 'tempo', rotulo: 'Tempo extra', ajuda: 'Nas provas e nas tarefas' },
-              { value: 'pausa', rotulo: 'Pausa em local tranquilo' },
+              { value: 'roteiro', label: 'Roteiro visual', help: 'Combinado no plano escolar' },
+              { value: 'tempo', label: 'Tempo extra', help: 'Nas provas e nas tarefas' },
+              { value: 'pausa', label: 'Pausa em local tranquilo' },
             ]}
             selectedValues={apoios}
             onSelect={setApoios}

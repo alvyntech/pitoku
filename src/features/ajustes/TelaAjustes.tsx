@@ -7,10 +7,10 @@ import { CartaoDoPerfil } from '@/features/perfil/CartaoDoPerfil'
 import { CartaoSobre } from '@/features/sobre/CartaoSobre'
 
 export function TelaAjustes() {
-  const { ajustes } = useTextos()
+  const { settings: ajustes } = useTextos()
 
   return (
-    <TelaEmpilhada titulo={ajustes.titulo}>
+    <TelaEmpilhada titulo={ajustes.title}>
       <CartaoDoPerfil />
       <CartaoDaAparencia />
       <CartaoDaCopia />

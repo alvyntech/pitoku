@@ -10,7 +10,7 @@ import { useAparencia } from './AparenciaProvider'
 
 /** Cada toque vale na hora, sem botão de guardar. */
 export function CartaoDaAparencia() {
-  const textos = useTextos().ajustes.aparencia
+  const textos = useTextos().settings.appearance
   const { aparencia, mudarAparencia } = useAparencia()
   const [guardou, setGuardou] = useState(true)
 
@@ -19,23 +19,23 @@ export function CartaoDaAparencia() {
   return (
     <Card>
       <AppText variant="section" header>
-        {textos.secao}
+        {textos.section}
       </AppText>
-      {!guardou && <ErrorMessage text={textos.naoGuardou} />}
+      {!guardou && <ErrorMessage text={textos.saveFailed} />}
       <OptionList
-        label={textos.tema}
-        options={THEMES.map((valor) => ({ value: valor, rotulo: textos.temas[valor] }))}
+        label={textos.theme}
+        options={THEMES.map((valor) => ({ value: valor, label: textos.themes[valor] }))}
         selected={aparencia.theme}
         onSelect={(tema) => mudar({ theme: tema })}
       />
       <OptionList
-        label={textos.movimento}
-        options={MOTIONS.map((valor) => ({ value: valor, ...textos.movimentos[valor] }))}
+        label={textos.motion}
+        options={MOTIONS.map((valor) => ({ value: valor, ...textos.motions[valor] }))}
         selected={aparencia.motion}
         onSelect={(movimento) => mudar({ motion: movimento })}
       />
-      <AppText>{textos.letra}</AppText>
-      <AppText>{textos.semSomNemAviso}</AppText>
+      <AppText>{textos.textSize}</AppText>
+      <AppText>{textos.noSoundOrNotices}</AppText>
     </Card>
   )
 }

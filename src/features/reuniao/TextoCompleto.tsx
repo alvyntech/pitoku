@@ -15,14 +15,14 @@ import { useTextos } from '@/features/localidade/LocalidadeProvider'
 
 /** Tudo o que o resumo tem, com a letra do sistema e sem os cortes da folha. */
 export function TextoCompleto({ resumo, aoFechar }: { resumo: Summary; aoFechar: () => void }) {
-  const { reuniao, navegacao } = useTextos()
-  const { copiar } = reuniao
+  const { meeting: reuniao, navigation: navegacao } = useTextos()
+  const { copy: copiar } = reuniao
   const texto = summaryText(resumo)
   // Se o diário mudar com a folha aberta, o que está copiado já não é este texto.
   const [copiado, setCopiado] = useState<string | null>(null)
   const [falhou, setFalhou] = useState(false)
   const jaCopiou = copiado === texto
-  useIosAnnouncement(jaCopiou ? copiar.copiado : undefined)
+  useIosAnnouncement(jaCopiou ? copiar.copied : undefined)
 
   async function aoCopiar() {
     setFalhou(false)
@@ -37,19 +37,14 @@ export function TextoCompleto({ resumo, aoFechar }: { resumo: Summary; aoFechar:
   }
 
   return (
-    <Sheet
-      visible
-      title={reuniao.previa.textoCompleto}
-      closeText={navegacao.fechar}
-      onClose={aoFechar}
-    >
-      <AppText color="textSecondary">{copiar.antes}</AppText>
-      {falhou && <ErrorMessage text={copiar.falhou} />}
+    <Sheet visible title={reuniao.preview.fullText} closeText={navegacao.close} onClose={aoFechar}>
+      <AppText color="textSecondary">{copiar.before}</AppText>
+      {falhou && <ErrorMessage text={copiar.failed} />}
       <View accessibilityLiveRegion="polite">
         <Button
           variant="secondary"
           icon={jaCopiou ? Check : Copy}
-          label={jaCopiou ? copiar.copiado : copiar.copiar}
+          label={jaCopiou ? copiar.copied : copiar.copy}
           onPress={() => void aoCopiar()}
         />
       </View>

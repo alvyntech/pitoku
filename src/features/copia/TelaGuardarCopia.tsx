@@ -25,8 +25,8 @@ type Situacao = 'parada' | 'criando' | 'entregando' | 'nao-criou' | 'nao-entrego
 
 export function TelaGuardarCopia() {
   const banco = useBanco()
-  const { copia: textos } = useTextos()
-  const { guardar } = textos
+  const { backup: textos } = useTextos()
+  const { save: guardar } = textos
   const [senha, setSenha] = useState('')
   const [repetida, setRepetida] = useState('')
   const [visivel, setVisivel] = useState(false)
@@ -36,7 +36,7 @@ export function TelaGuardarCopia() {
   // Compartilhar ou desistir depois não desfaz o que já está na pasta.
   const [salva, setSalva] = useState(false)
   useConfirmarSaida(senha !== '' || repetida !== '')
-  const mensagem = salva ? guardar.salva : copia ? guardar.pronta : undefined
+  const mensagem = salva ? guardar.saved : copia ? guardar.ready : undefined
   useIosAnnouncement(mensagem)
 
   async function criar() {
@@ -68,20 +68,20 @@ export function TelaGuardarCopia() {
   if (copia) {
     const entregando = situacao === 'entregando'
     return (
-      <TelaEmpilhada titulo={guardar.titulo}>
+      <TelaEmpilhada titulo={guardar.title}>
         <Card>
           <View accessibilityLiveRegion="polite">
             <AppText variant="section">{mensagem}</AppText>
           </View>
-          {!salva && <AppText>{guardar.ondeGuardar}</AppText>}
+          {!salva && <AppText>{guardar.whereToSave}</AppText>}
           <AppText variant="caption" color="textSecondary">
             {copia.nome}
           </AppText>
-          {situacao === 'nao-entregou' && <ErrorMessage text={guardar.naoEntregou} />}
+          {situacao === 'nao-entregou' && <ErrorMessage text={guardar.deliverFailed} />}
           {/* No Android, a folha de compartilhamento pode não ter onde salvar sem internet. */}
           {Platform.OS === 'android' && (
             <Button
-              label={guardar.salvarEmPasta}
+              label={guardar.saveToFolder}
               icon={FolderDown}
               busy={entregando}
               onPress={() =>
@@ -93,7 +93,7 @@ export function TelaGuardarCopia() {
           )}
           <Button
             variant={Platform.OS === 'android' ? 'secondary' : 'primary'}
-            label={Platform.OS === 'android' ? guardar.compartilhar : guardar.compartilharOuSalvar}
+            label={Platform.OS === 'android' ? guardar.share : guardar.shareOrSave}
             icon={Share}
             busy={entregando}
             onPress={() => void entregar(() => compartilhar(copia.bytes, copia.nome))}
@@ -105,43 +105,43 @@ export function TelaGuardarCopia() {
 
   const criando = situacao === 'criando'
   return (
-    <TelaEmpilhada titulo={guardar.titulo}>
-      <AppText>{guardar.descricao}</AppText>
+    <TelaEmpilhada titulo={guardar.title}>
+      <AppText>{guardar.description}</AppText>
       <Card>
-        <Aviso icone={KeyRound} texto={guardar.semRecuperacao} />
-        <Aviso icone={Smartphone} texto={guardar.foraDoAparelho} />
+        <Aviso icone={KeyRound} texto={guardar.noRecovery} />
+        <Aviso icone={Smartphone} texto={guardar.offDevice} />
       </Card>
 
       <CampoDeSenha
-        label={guardar.senha}
+        label={guardar.password}
         value={senha}
         onChange={(valor) => {
           setSenha(valor)
           setProblema(null)
         }}
         visivel={visivel}
-        help={guardar.ajudaDaSenha}
-        error={problema === 'short' ? guardar.senhaCurta : undefined}
+        help={guardar.passwordHelp}
+        error={problema === 'short' ? guardar.passwordTooShort : undefined}
       />
       <CampoDeSenha
-        label={guardar.repetir}
+        label={guardar.repeat}
         value={repetida}
         onChange={(valor) => {
           setRepetida(valor)
           setProblema(null)
         }}
         visivel={visivel}
-        error={problema === 'mismatch' ? guardar.senhaDiferente : undefined}
+        error={problema === 'mismatch' ? guardar.passwordMismatch : undefined}
       />
       <Button
         variant="text"
-        label={visivel ? textos.esconderSenha : textos.mostrarSenha}
+        label={visivel ? textos.hidePassword : textos.showPassword}
         onPress={() => setVisivel(!visivel)}
       />
 
-      {situacao === 'nao-criou' && <ErrorMessage text={guardar.naoCriou} />}
+      {situacao === 'nao-criou' && <ErrorMessage text={guardar.createFailed} />}
       <Button
-        label={criando ? guardar.criando : guardar.criar}
+        label={criando ? guardar.creating : guardar.create}
         busy={criando}
         onPress={() => void criar()}
       />

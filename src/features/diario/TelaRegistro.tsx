@@ -26,8 +26,8 @@ import { VersoesAnteriores } from './VersoesAnteriores'
 /** Tudo o que foi guardado em um registro, com as versões anteriores, Editar e Apagar. */
 export function TelaRegistro() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const { diario, entry: textosDoRegistro, hoje: textosDeHoje } = useTextos()
-  const textos = diario.registro
+  const { diary: diario, entry: textosDoRegistro, today: textosDeHoje } = useTextos()
+  const textos = diario.entry
   const router = useRouter()
   const { lido, hoje, falha, aviso, ...acoes } = useRegistro(id)
   const registro = lido?.registro
@@ -36,15 +36,15 @@ export function TelaRegistro() {
     lido?.apoios.find((apoio) => apoio.id === apoioId)?.text ?? null
 
   const desfazer =
-    aviso === 'marcada'
+    aviso === 'checked'
       ? acoes.desfazerResposta
-      : aviso === 'apagado' && acoes.podeDevolver
+      : aviso === 'removed' && acoes.podeDevolver
         ? acoes.devolver
         : undefined
 
   return (
     <TelaEmpilhada
-      titulo={registro ? textosDoRegistro.types[registro.type].title : textos.titulo}
+      titulo={registro ? textosDoRegistro.types[registro.type].title : textos.title}
       rodape={
         (aviso || erroDeEscrita) && (
           <View style={estilos.rodape}>
@@ -52,9 +52,9 @@ export function TelaRegistro() {
             {aviso && (
               <UndoNotice
                 message={textos[aviso]}
-                undoText={textosDeHoje.desfazer}
+                undoText={textosDeHoje.undo}
                 onUndo={desfazer && (() => void desfazer())}
-                closeText={textosDeHoje.fecharAviso}
+                closeText={textosDeHoje.closeNotice}
                 onClose={acoes.fecharAviso}
               />
             )}
@@ -64,15 +64,13 @@ export function TelaRegistro() {
     >
       {falha === 'naoLeu' && (
         <Card>
-          <ErrorMessage text={textos.naoLeu} />
-          <Button
-            variant="secondary"
-            label={diario.tentarDeNovo}
-            onPress={() => void acoes.ler()}
-          />
+          <ErrorMessage text={textos.loadFailed} />
+          <Button variant="secondary" label={diario.retry} onPress={() => void acoes.ler()} />
         </Card>
       )}
-      {lido && !registro && <AppText>{acoes.podeDevolver ? textos.prazo : textos.ausente}</AppText>}
+      {lido && !registro && (
+        <AppText>{acoes.podeDevolver ? textos.deadline : textos.missing}</AppText>
+      )}
       {registro && (
         <>
           <Card>
@@ -89,15 +87,15 @@ export function TelaRegistro() {
           <Button
             variant="secondary"
             icon={Pencil}
-            label={textos.editar}
+            label={textos.edit}
             onPress={() => router.navigate({ pathname: '/registro/[id]/editar', params: { id } })}
           />
           <VersoesAnteriores versoes={lido.versoes} apoioDe={apoioDe} hoje={hoje} />
           <Button
             variant="text"
             icon={Trash2}
-            label={textos.apagar}
-            hint={textos.dicaDeApagar}
+            label={textos.remove}
+            hint={textos.removeHint}
             onPress={() => void acoes.apagar()}
           />
         </>
@@ -110,8 +108,14 @@ type PropsDaResposta = { conversa: Entry; hoje: IsoDate; aoMarcar: (dia: IsoDate
 
 /** O dia já vem como hoje: quando a resposta acabou de chegar, basta um toque. */
 function Resposta({ conversa, hoje, aoMarcar }: PropsDaResposta) {
-  const { diario, entry: registro, datas, hoje: textosDaData, navegacao } = useTextos()
-  const textos = diario.registro
+  const {
+    diary: diario,
+    entry: registro,
+    dates: datas,
+    today: textosDaData,
+    navigation: navegacao,
+  } = useTextos()
+  const textos = diario.entry
   const [escolhido, setEscolhido] = useState<IsoDate | null>(null)
   const dia = escolhido ?? hoje
 
@@ -119,25 +123,25 @@ function Resposta({ conversa, hoje, aoMarcar }: PropsDaResposta) {
     <Card>
       <Tag tone="waiting" icon={Clock3} text={registro.waiting} />
       <AppText variant="section" header>
-        {textos.pergunta}
+        {textos.question}
       </AppText>
       <View style={estilos.data}>
-        <AppText variant="label">{textos.dataDaResposta}</AppText>
+        <AppText variant="label">{textos.replyDate}</AppText>
         <DatePicker
           date={dia}
           // A resposta não vem antes da conversa.
           from={conversa.date < hoje ? conversa.date : hoje}
           to={hoje}
           onChange={setEscolhido}
-          label={diario.dia(datas.porExtenso(dia, hoje))}
-          hint={textos.dicaDaData}
-          title={textos.dataDaResposta}
-          confirmText={textosDaData.usarData}
-          cancelText={textosDaData.cancelar}
-          closeText={navegacao.fechar}
+          label={diario.day(datas.long(dia, hoje))}
+          hint={textos.dateHint}
+          title={textos.replyDate}
+          confirmText={textosDaData.useDate}
+          cancelText={textosDaData.cancel}
+          closeText={navegacao.close}
         />
       </View>
-      <Button icon={Check} label={textos.marcar} onPress={() => aoMarcar(dia)} />
+      <Button icon={Check} label={textos.mark} onPress={() => aoMarcar(dia)} />
     </Card>
   )
 }

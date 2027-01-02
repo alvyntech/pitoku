@@ -14,44 +14,44 @@ import { EMAIL, POLITICA } from './enderecos'
 
 /** Tudo o que está aqui vem no app. Só a política e o e-mail saem dele, com um toque. */
 export function TelaSobre() {
-  const { sobre } = useTextos()
+  const { about: sobre } = useTextos()
   const router = useRouter()
   // O app.json vai dentro do app ao compilar, e é dele que sai também a versão que a loja mostra.
   const versao = Constants.expoConfig?.version
 
   return (
-    <TelaEmpilhada titulo={sobre.titulo}>
-      <Parte titulo={sobre.onde.titulo}>
-        <AppText>{sobre.onde.texto}</AppText>
+    <TelaEmpilhada titulo={sobre.title}>
+      <Parte titulo={sobre.where.title}>
+        <AppText>{sobre.where.text}</AppText>
       </Parte>
-      <Parte titulo={sobre.aoApagar.titulo}>
-        <AppText>{sobre.aoApagar.texto}</AppText>
-        {Platform.OS === 'ios' && <AppText>{sobre.aoApagar.chaveNoIPhone}</AppText>}
+      <Parte titulo={sobre.onUninstall.title}>
+        <AppText>{sobre.onUninstall.text}</AppText>
+        {Platform.OS === 'ios' && <AppText>{sobre.onUninstall.iphoneKey}</AppText>}
       </Parte>
-      <Parte titulo={sobre.naoFaz.titulo}>
-        <AppText>{sobre.naoFaz.texto}</AppText>
+      <Parte titulo={sobre.doesNot.title}>
+        <AppText>{sobre.doesNot.text}</AppText>
       </Parte>
 
-      <Parte titulo={sobre.politica.titulo}>
-        <AppText>{sobre.politica.texto}</AppText>
-        <LinkExterno rotulo={sobre.politica.abrir} destino={sobre.politica.titulo} url={POLITICA} />
+      <Parte titulo={sobre.policy.title}>
+        <AppText>{sobre.policy.text}</AppText>
+        <LinkExterno rotulo={sobre.policy.open} destino={sobre.policy.title} url={POLITICA} />
       </Parte>
-      <Parte titulo={sobre.contato.titulo}>
-        <AppText>{sobre.contato.texto(EMAIL)}</AppText>
+      <Parte titulo={sobre.contact.title}>
+        <AppText>{sobre.contact.text(EMAIL)}</AppText>
         <LinkExterno
-          rotulo={sobre.contato.abrir}
+          rotulo={sobre.contact.open}
           destino={EMAIL}
           url={`mailto:${EMAIL}`}
           icone={Mail}
-          dica={sobre.contato.dica}
-          seNaoAbrir={sobre.contato.naoAbriu(EMAIL)}
+          dica={sobre.contact.hint}
+          seNaoAbrir={sobre.contact.openFailed(EMAIL)}
         />
       </Parte>
-      <Parte titulo={sobre.app.titulo}>
-        {versao && <AppText>{sobre.app.versao(versao)}</AppText>}
+      <Parte titulo={sobre.app.title}>
+        {versao && <AppText>{sobre.app.version(versao)}</AppText>}
         <Button
           variant="secondary"
-          label={sobre.app.licencas}
+          label={sobre.app.licenses}
           onPress={() => router.navigate('/licencas')}
         />
       </Parte>

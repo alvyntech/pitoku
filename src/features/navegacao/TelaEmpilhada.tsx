@@ -25,7 +25,7 @@ type Props = {
 export function TelaEmpilhada({ titulo, children, modal = false, rodape }: Props) {
   const cores = useColors()
   const router = useRouter()
-  const { navegacao } = useTextos()
+  const { navigation: navegacao } = useTextos()
 
   const voltar = () => (router.canGoBack() ? router.back() : router.replace('/'))
 
@@ -43,7 +43,7 @@ export function TelaEmpilhada({ titulo, children, modal = false, rodape }: Props
       >
         <View style={estilos.topo}>
           <IconButton
-            label={modal ? navegacao.fechar : navegacao.voltar}
+            label={modal ? navegacao.close : navegacao.back}
             icon={modal ? X : ArrowLeft}
             onPress={voltar}
           />

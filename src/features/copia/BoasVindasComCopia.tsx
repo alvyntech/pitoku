@@ -13,7 +13,7 @@ type Props = {
 
 /** As boas-vindas, com o caminho de quem trocou de aparelho. Uma folha, porque aqui não há rotas. */
 export function BoasVindasComCopia({ aoCriar, aoRestaurar }: Props) {
-  const { copia, navegacao } = useTextos()
+  const { backup: copia, navigation: navegacao } = useTextos()
   const [trazendo, setTrazendo] = useState(false)
   const avisar = useAvisoDeRestaurada()
 
@@ -22,8 +22,8 @@ export function BoasVindasComCopia({ aoCriar, aoRestaurar }: Props) {
       <TelaBoasVindas aoCriar={aoCriar} aoTrazerCopia={() => setTrazendo(true)} />
       <Sheet
         visible={trazendo}
-        title={copia.trazer.titulo}
-        closeText={navegacao.fechar}
+        title={copia.restore.title}
+        closeText={navegacao.close}
         onClose={() => setTrazendo(false)}
       >
         <TrazerCopia

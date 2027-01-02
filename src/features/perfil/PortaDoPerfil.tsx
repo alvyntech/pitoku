@@ -20,7 +20,7 @@ type Leitura = { tipo: 'lida'; perfil: Profile | null; tentativa: number } | { t
 export function PortaDoPerfil({ children }: { children: ReactNode }) {
   const { profiles: perfis } = useRepositorios()
   const recomecar = useRecomecar()
-  const { banco: textos } = useTextos()
+  const { database: textos } = useTextos()
   const [leitura, setLeitura] = useState<Leitura | null>(null)
   const [tentativa, setTentativa] = useState(0)
   const [tentando, setTentando] = useState(false)
@@ -51,7 +51,7 @@ export function PortaDoPerfil({ children }: { children: ReactNode }) {
       return true
     }
     recarregar()
-    Alert.alert(textos.voltouAAbrir.titulo, textos.voltouAAbrir.mensagem)
+    Alert.alert(textos.opensAgain.title, textos.opensAgain.message)
     return false
   }
 

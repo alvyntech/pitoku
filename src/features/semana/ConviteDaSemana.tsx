@@ -14,12 +14,12 @@ export function ConviteDaSemana() {
   return (
     <Card>
       <AppText variant="section" header>
-        {semana.titulo}
+        {semana.title}
       </AppText>
-      <AppText>{semana.convite}</AppText>
+      <AppText>{semana.invite}</AppText>
       <Button
         icon={ListChecks}
-        label={semana.abrir}
+        label={semana.open}
         onPress={() => router.navigate('/apoios-da-semana')}
       />
     </Card>

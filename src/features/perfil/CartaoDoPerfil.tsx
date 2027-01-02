@@ -14,7 +14,7 @@ import { useEditarPerfil, usePerfil } from './PortaDoPerfil'
 /** O perfil em Ajustes. A localidade só aparece: a v1 tem uma, e não há o que escolher. */
 export function CartaoDoPerfil() {
   const { localidade, textos } = useLocalidade()
-  const { perfil: rotulos } = textos.ajustes
+  const { profile: rotulos } = textos.settings
   const { nickname: apelido, grade: anoEscolar } = usePerfil()
   const editarPerfil = useEditarPerfil()
   const [aberta, setAberta] = useState<'apelido' | 'ano' | null>(null)
@@ -35,26 +35,26 @@ export function CartaoDoPerfil() {
   return (
     <Card>
       <AppText variant="section" header>
-        {rotulos.secao}
+        {rotulos.section}
       </AppText>
-      <AppText>{rotulos.apelido(apelido)}</AppText>
+      <AppText>{rotulos.nickname(apelido)}</AppText>
       <Button
         variant="secondary"
         icon={Pencil}
-        label={rotulos.mudarApelido}
+        label={rotulos.changeNickname}
         onPress={() => setAberta('apelido')}
       />
-      <AppText>{rotulos.ano(localidade.grades[anoEscolar] ?? '')}</AppText>
-      {anoFalhou && <ErrorMessage text={rotulos.naoGuardouAno} />}
+      <AppText>{rotulos.grade(localidade.grades[anoEscolar] ?? '')}</AppText>
+      {anoFalhou && <ErrorMessage text={rotulos.saveGradeFailed} />}
       <Button
         variant="secondary"
         icon={GraduationCap}
-        label={rotulos.mudarAno}
+        label={rotulos.changeGrade}
         onPress={() => setAberta('ano')}
       />
-      <AppText>{rotulos.localidade(localidade.place)}</AppText>
+      <AppText>{rotulos.region(localidade.place)}</AppText>
       <AppText variant="caption" color="textSecondary">
-        {rotulos.explicaLocalidade(localidade.place)}
+        {rotulos.regionExplanation(localidade.place)}
       </AppText>
 
       {aberta === 'apelido' && <FolhaDoApelido aoFechar={fechar} />}

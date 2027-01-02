@@ -21,7 +21,7 @@ export function TrazerCopia({ aoRestaurar }: { aoRestaurar: () => void }) {
 
 /** Avisa pelo sistema, porque a tela que restaurou já saiu quando o diário novo aparece. */
 export function useAvisoDeRestaurada() {
-  const { copia } = useTextos()
-  const { titulo, mensagem } = copia.trazer.restaurada
+  const { backup: copia } = useTextos()
+  const { title: titulo, message: mensagem } = copia.restore.restored
   return () => Alert.alert(titulo, mensagem)
 }

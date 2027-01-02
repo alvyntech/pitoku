@@ -13,20 +13,20 @@ type Props = {
 /** Os anos escolares da localidade. Um toque escolhe. */
 export function FolhaDoAno({ visivel, escolhido, aoEscolher, aoFechar }: Props) {
   const { localidade, textos } = useLocalidade()
-  const { boasVindas, navegacao } = textos
+  const { onboarding: boasVindas, navigation: navegacao } = textos
 
   return (
     <Sheet
       visible={visivel}
-      title={boasVindas.anoEscolar}
-      closeText={navegacao.fechar}
+      title={boasVindas.grade}
+      closeText={navegacao.close}
       onClose={aoFechar}
     >
       <OptionList
-        label={boasVindas.perguntaDoAno}
+        label={boasVindas.gradeQuestion}
         options={localidade.grades.map((ano, posicao) => ({
           value: String(posicao),
-          rotulo: ano,
+          label: ano,
         }))}
         selected={escolhido === null ? null : String(escolhido)}
         onSelect={(valor) => aoEscolher(Number(valor))}

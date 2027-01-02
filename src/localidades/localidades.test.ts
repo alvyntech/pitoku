@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { IDIOMAS } from '@/locales'
+import { LANGUAGES } from '@/locales'
 import { LOCALIDADE_PADRAO, LOCALIDADES } from '.'
 
 function textosDe(valor: unknown): string[] {
@@ -50,7 +50,7 @@ describe.each(LOCALIDADES)('$lugar', (localidade) => {
 
   // Os textos explicam. Quem conclui se algo está certo ou errado não é o app (ADR 0003).
   it('nenhum texto da ajuda acusa a escola', () => {
-    const { ajuda } = IDIOMAS['pt-BR'](localidade.terms)
+    const { help: ajuda } = LANGUAGES['pt-BR'](localidade.terms)
     const textos = [...textosDe(termos), ...textosDe(canais), ...textosDe(ajuda)]
     const acusa = /descumpr|ilega|irregular|infra[çt]|infring|(escola|direção) (não|deixou|violou)/i
     expect(textos.filter((texto) => acusa.test(texto))).toEqual([])

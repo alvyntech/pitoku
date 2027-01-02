@@ -32,8 +32,8 @@ export function CampoDoApoio({ escolhido, aoEscolher }: Props) {
 
   return (
     <CampoDeEscolha
-      rotulo={registro.apoio}
-      opcoes={opcoes.map(({ id, text: texto }) => ({ value: id, rotulo: texto }))}
+      rotulo={registro.support}
+      opcoes={opcoes.map(({ id, text: texto }) => ({ value: id, label: texto }))}
       escolhida={escolhido}
       aoEscolher={aoEscolher}
     />

@@ -7,13 +7,13 @@ import { TrazerCopia, useAvisoDeRestaurada } from './TrazerCopia'
 
 // Não usa `useConfirmarSaida`: a senha já existe, e sair daqui não perde nada.
 export function TelaTrazerCopia() {
-  const { copia } = useTextos()
+  const { backup: copia } = useTextos()
   const router = useRouter()
   const recarregar = useRecarregarDiario()
   const avisar = useAvisoDeRestaurada()
 
   return (
-    <TelaEmpilhada titulo={copia.trazer.titulo}>
+    <TelaEmpilhada titulo={copia.restore.title}>
       <TrazerCopia
         aoRestaurar={() => {
           router.dismissTo('/')

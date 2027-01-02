@@ -20,8 +20,8 @@ type Props = {
 
 /** Como o registro estava antes de cada edição, da mais recente para a mais antiga. */
 export function VersoesAnteriores({ versoes, apoioDe, hoje }: Props) {
-  const { diario, entry: registro, datas } = useTextos()
-  const textos = diario.registro
+  const { diary: diario, entry: registro, dates: datas } = useTextos()
+  const textos = diario.entry
   const [aberta, setAberta] = useState(false)
 
   if (versoes.length === 0) return null
@@ -31,18 +31,18 @@ export function VersoesAnteriores({ versoes, apoioDe, hoje }: Props) {
       <Button
         variant="text"
         icon={History}
-        label={aberta ? textos.esconderVersoes : textos.verVersoes(versoes.length)}
+        label={aberta ? textos.hideVersions : textos.showVersions(versoes.length)}
         onPress={() => setAberta(!aberta)}
       />
       {aberta && (
         <>
           <AppText variant="section" header>
-            {textos.versoes}
+            {textos.versions}
           </AppText>
           {versoes.map(({ id, changedAt: alteradoEm, data: dados }) => (
             <Card key={id}>
               <AppText variant="label" header>
-                {textos.ate(datas.comHora(alteradoEm, hoje))}
+                {textos.until(datas.withTime(alteradoEm, hoje))}
               </AppText>
               <AppText>{registro.types[dados.type].title}</AppText>
               <Fatos dados={dados} apoio={apoioDe(dados.supportId)} hoje={hoje} />

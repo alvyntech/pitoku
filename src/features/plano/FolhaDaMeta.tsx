@@ -14,14 +14,14 @@ type Props = {
 
 /** Monte só enquanto estiver aberta: os campos começam do que está guardado. */
 export function FolhaDaMeta({ meta, aoGuardar, aoFechar }: Props) {
-  const { formularioDaMeta: textos } = useTextos().plan
+  const { goalForm: textos } = useTextos().plan
   const inicial = { texto: meta?.text ?? '', criterio: meta?.criterion ?? '' }
   const [texto, setTexto] = useState(inicial.texto)
   const [criterio, setCriterio] = useState(inicial.criterio)
 
   return (
     <FolhaDoPlano
-      titulo={meta ? textos.editar : textos.adicionar}
+      titulo={meta ? textos.edit : textos.add}
       textos={textos}
       texto={texto}
       aoMudarTexto={setTexto}
@@ -30,11 +30,11 @@ export function FolhaDaMeta({ meta, aoGuardar, aoFechar }: Props) {
       aoFechar={aoFechar}
     >
       <TextField
-        label={textos.criterio}
+        label={textos.criterion}
         value={criterio}
         onChange={setCriterio}
-        example={textos.exemploDeCriterio}
-        help={textos.ajudaDoCriterio}
+        example={textos.criterionExample}
+        help={textos.criterionHelp}
         multiline
       />
     </FolhaDoPlano>

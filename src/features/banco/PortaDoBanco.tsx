@@ -18,7 +18,7 @@ import { TelaBancoIndisponivel } from './TelaBancoIndisponivel'
 
 type ApagarTudo = (aoComecar: () => void) => Promise<void>
 type Recomecar = (copia: CheckedDiary | null, aindaNaoAbre: () => Promise<boolean>) => Promise<void>
-type Aviso = { titulo: string; mensagem: string }
+type Aviso = { title: string; message: string }
 
 const ContextoDoBanco = createContext<Database | null>(null)
 const ContextoDeApagar = createContext<ApagarTudo | null>(null)
@@ -37,7 +37,8 @@ type Props = {
   aoAbrir?: () => void
 }
 
-const avisarPeloSistema = ({ titulo, mensagem }: Aviso) => Alert.alert(titulo, mensagem)
+const avisarPeloSistema = ({ title: titulo, message: mensagem }: Aviso) =>
+  Alert.alert(titulo, mensagem)
 
 /**
  * Só mostra o app com o banco aberto e cifrado. Se não abrir, explica, e só apaga o que não abre depois
@@ -47,7 +48,7 @@ export function PortaDoBanco({ children, aoAbrir }: Props) {
   const [abertura, setAbertura] = useState<OpenResult<Database> | null>(null)
   const [tentando, setTentando] = useState(false)
   const [apagando, setApagando] = useState(false)
-  const { apagar, banco: textos, copia: textosDaCopia } = useTextos()
+  const { erase: apagar, database: textos, backup: textosDaCopia } = useTextos()
   /** Uma cópia já conferida, à espera do diário vazio. Se o app fechar antes, a família a traz de novo. */
   const [copiaEmEspera, setCopiaEmEspera] = useState<CheckedDiary | null>(null)
   const aberturaAtual = useRef<OpenResult<Database> | null>(null)
@@ -97,13 +98,13 @@ export function PortaDoBanco({ children, aoAbrir }: Props) {
   ): Promise<Aviso | null> {
     if (faltaApagar(resultado)) return null
     // Vale também se o diário novo não abrir.
-    if (!copia) return terminaDeApagar ? apagar.apagado : null
+    if (!copia) return terminaDeApagar ? apagar.erased : null
     if (resultado.type === 'failure') return null
     try {
       await replaceDiary(resultado.database, copia)
-      return textosDaCopia.trazer.restaurada
+      return textosDaCopia.restore.restored
     } catch {
-      return textos.copiaNaoEntrou
+      return textos.restoreFailed
     }
   }
 
@@ -143,7 +144,7 @@ export function PortaDoBanco({ children, aoAbrir }: Props) {
     const resultado = await abrirSemRejeitar()
     if (resultado.type === 'failure' && canStartOver(resultado.failure)) return true
     terminarDeAbrir(resultado)
-    if (resultado.type === 'open') avisarPeloSistema(textos.voltouAAbrir)
+    if (resultado.type === 'open') avisarPeloSistema(textos.opensAgain)
     return false
   }
 
