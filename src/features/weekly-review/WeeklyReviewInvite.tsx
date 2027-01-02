@@ -20,7 +20,7 @@ export function WeeklyReviewInvite() {
       <Button
         icon={ListChecks}
         label={weeklyReview.open}
-        onPress={() => router.navigate('/apoios-da-semana')}
+        onPress={() => router.navigate('/weekly-review')}
       />
     </Card>
   )

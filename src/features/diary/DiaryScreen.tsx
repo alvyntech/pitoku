@@ -22,7 +22,7 @@ export function DiaryScreen() {
   const { filter, applyFilter, clear, loaded, days, loadFailed, load } = useDiary()
 
   const open = useCallback(
-    (id: string) => router.navigate({ pathname: '/registro/[id]', params: { id } }),
+    (id: string) => router.navigate({ pathname: '/entry/[id]', params: { id } }),
     [router],
   )
 
@@ -111,9 +111,7 @@ function ResultCount({ count, filter }: { count: number; filter: DiaryFilter }) 
         </AppText>
       </View>
       <AppText>{empty.description}</AppText>
-      {!filtered && (
-        <Button label={texts.start} onPress={() => router.navigate('/novo-registro')} />
-      )}
+      {!filtered && <Button label={texts.start} onPress={() => router.navigate('/new-entry')} />}
     </Card>
   )
 }

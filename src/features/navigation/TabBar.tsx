@@ -91,7 +91,7 @@ export function TabBar({ state, emitter, navigateToTab }: Props) {
           background="action"
           pressedBackground="actionPressed"
           inColumn={inColumns}
-          onPress={() => router.navigate('/novo-registro')}
+          onPress={() => router.navigate('/new-entry')}
           accessibility={{
             accessibilityRole: 'button',
             accessibilityHint: navigation.addEntryHint,

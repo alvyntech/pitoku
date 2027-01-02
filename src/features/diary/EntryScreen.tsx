@@ -82,7 +82,7 @@ export function EntryScreen() {
             variant="secondary"
             icon={Pencil}
             label={texts.edit}
-            onPress={() => router.navigate({ pathname: '/registro/[id]/editar', params: { id } })}
+            onPress={() => router.navigate({ pathname: '/entry/[id]/edit', params: { id } })}
           />
           <PreviousVersions versions={loaded.versions} supportOf={supportOf} today={today} />
           <Button

@@ -11,8 +11,8 @@ import { migrate } from '@/data/database/migrate'
 import { createRepositories, type Repositories } from '@/data/repositories'
 import type { NewEntry } from '@/domain/entry'
 import { RegionProvider } from '@/features/region/RegionProvider'
-import TelaRegistro from '../app/registro/[id]'
-import TelaEditarRegistro from '../app/registro/[id]/editar'
+import TelaRegistro from '../app/entry/[id]'
+import TelaEditarRegistro from '../app/entry/[id]/edit'
 import { contraste } from './apoio/contraste'
 import { aberturas } from './apoio/datetimepicker'
 import { ehVeu, fundoDe } from './apoio/fundo'
@@ -45,11 +45,11 @@ vi.mock('expo-router', () => {
       else sair()
     },
     navigate: ({ pathname }: { pathname: string }) => {
-      expect(pathname).toBe('/registro/[id]/editar')
+      expect(pathname).toBe('/entry/[id]/edit')
       app.ir({ tela: 'editar' })
     },
     dismissTo: ({ pathname, params }: { pathname: string; params: object }) => {
-      expect(pathname).toBe('/registro/[id]')
+      expect(pathname).toBe('/entry/[id]')
       app.ir({ tela: 'registro', ...params })
     },
     setParams: (params: object) => app.ir(params),

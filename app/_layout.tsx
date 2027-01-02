@@ -11,7 +11,7 @@ import { ProfileGate } from '@/features/profile/ProfileGate'
 import { erasePdfs } from '@/features/meeting/pdf'
 
 // Quem chega por um link direto, como pitoku://ajuda, também encontra as abas ao voltar.
-export const unstable_settings = { anchor: '(abas)' }
+export const unstable_settings = { anchor: '(tabs)' }
 
 export default function Layout() {
   return (
@@ -40,8 +40,8 @@ function App() {
                 animation: reduzirMovimento ? 'none' : undefined,
               }}
             >
-              <Stack.Screen name="novo-registro" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="registro/[id]/editar" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="new-entry" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="entry/[id]/edit" options={{ presentation: 'modal' }} />
             </Stack>
           </ProfileGate>
         </DatabaseGate>

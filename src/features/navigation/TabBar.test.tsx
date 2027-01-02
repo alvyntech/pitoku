@@ -77,7 +77,7 @@ it('pressing another tab goes to it, and pressing the current one does not', asy
 
 it.each([0, 1, 2, 3])('the new entry opens from tab %i', async (index) => {
   await tocar(await open(index), 'Pressable', 'Registrar')
-  expect(router.navigate).toHaveBeenCalledExactlyOnceWith('/novo-registro')
+  expect(router.navigate).toHaveBeenCalledExactlyOnceWith('/new-entry')
 })
 
 it.each(['light', 'dark'] as const)('AA contrast in %s mode', async (scheme) => {

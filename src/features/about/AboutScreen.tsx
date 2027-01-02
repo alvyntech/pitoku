@@ -52,7 +52,7 @@ export function AboutScreen() {
         <Button
           variant="secondary"
           label={about.app.licenses}
-          onPress={() => router.navigate('/licencas')}
+          onPress={() => router.navigate('/licenses')}
         />
       </Part>
     </StackScreen>

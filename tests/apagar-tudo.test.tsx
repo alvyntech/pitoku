@@ -282,7 +282,7 @@ it('explica, oferece a cópia antes e só apaga depois de dois toques', async ()
   const app = await appComDiario()
   const antes = guardado()
   await tocar(app, 'Pressable', 'Guardar uma cópia')
-  expect(router.navigate).toHaveBeenLastCalledWith('/guardar-copia')
+  expect(router.navigate).toHaveBeenLastCalledWith('/save-backup')
 
   await tocar(app, 'Pressable', 'Apagar tudo')
   const [pergunta] = sistema.alertas
@@ -305,7 +305,7 @@ it('em Ajustes, o toque só abre a tela', async () => {
   const ajustes = await renderizar(<Layout />)
   await ate(ajustes, 'Ver como apagar tudo')
   await tocar(ajustes, 'Pressable', 'Ver como apagar tudo')
-  expect(router.navigate).toHaveBeenLastCalledWith('/apagar-tudo')
+  expect(router.navigate).toHaveBeenLastCalledWith('/erase-all')
   // Abrir o app de novo já tira o PDF que tinha sobrado, e só ele.
   const semOPdf = antes.caminhos.filter((caminho) => !caminho.endsWith('.pdf'))
   expect(guardado()).toEqual({ ...antes, caminhos: semOPdf })

@@ -21,7 +21,7 @@ export function AboutCard() {
         variant="secondary"
         icon={Info}
         label={about.open}
-        onPress={() => router.navigate('/sobre')}
+        onPress={() => router.navigate('/about')}
       />
     </Card>
   )

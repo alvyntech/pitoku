@@ -39,7 +39,7 @@ export function EditEntryScreen() {
     allowLeave()
     // O registro confirma que mudou. Sem mudança, não há o que confirmar.
     const edited = result === 'changed' ? 'yes' : undefined
-    router.dismissTo({ pathname: '/registro/[id]', params: { id, edited } })
+    router.dismissTo({ pathname: '/entry/[id]', params: { id, edited } })
   }
 
   return (

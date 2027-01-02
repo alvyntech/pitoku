@@ -32,7 +32,7 @@ export function TodayScreen() {
 
   const select = (type: EntryType) => {
     if (type === 'full_day') void actions.saveFullDay()
-    else router.navigate({ pathname: '/novo-registro', params: { type, date } })
+    else router.navigate({ pathname: '/new-entry', params: { type, date } })
   }
 
   const message = () => {
@@ -49,7 +49,7 @@ export function TodayScreen() {
     if (notice?.type === 'undone') return () => void actions.restore(notice.removed)
   }
 
-  const open = ({ id }: Entry) => router.navigate({ pathname: '/registro/[id]', params: { id } })
+  const open = ({ id }: Entry) => router.navigate({ pathname: '/entry/[id]', params: { id } })
 
   const writeError = failure !== null && failure !== 'loadFailed'
 
@@ -139,7 +139,7 @@ export function TodayScreen() {
           <Button
             variant="text"
             label={texts.openDiary}
-            onPress={() => router.navigate('/diario')}
+            onPress={() => router.navigate('/diary')}
           />
         </EntryList>
       )}
