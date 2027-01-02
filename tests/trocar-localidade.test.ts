@@ -7,9 +7,9 @@ import { migrate } from '@/data/database/migrate'
 import { createRepositories } from '@/data/repositories'
 import type { Region } from '@/domain/region'
 import { newDraft } from '@/domain/draft'
-import { TelaDiario } from '@/features/diary/DiaryScreen'
-import { useLocalidade, useTextos } from '@/features/region/RegionProvider'
-import { useEditarPerfil } from '@/features/profile/ProfileGate'
+import { DiaryScreen } from '@/features/diary/DiaryScreen'
+import { useRegion, useTexts } from '@/features/region/RegionProvider'
+import { useEditProfile } from '@/features/profile/ProfileGate'
 import { DEFAULT_REGION } from '@/regions'
 import { desmontarTudo, renderizar, textoDe } from './apoio/renderizar'
 
@@ -54,8 +54,8 @@ let conexao: Connection
 let trocar: (localidade: Region) => Promise<void>
 
 function OutraTela() {
-  const { localidade, trocarLocalidade } = useLocalidade()
-  const editarPerfil = useEditarPerfil()
+  const { region: localidade, switchRegion: trocarLocalidade } = useRegion()
+  const editarPerfil = useEditProfile()
   useEffect(() => {
     trocar = async (nova) => {
       trocarLocalidade(nova)
@@ -67,7 +67,7 @@ function OutraTela() {
 }
 
 function TelaComTermos() {
-  return createElement('Text', null, useTextos().onboarding.notices.plan)
+  return createElement('Text', null, useTexts().onboarding.notices.plan)
 }
 
 function Telas() {
@@ -76,7 +76,7 @@ function Telas() {
     null,
     createElement(TelaComTermos),
     createElement(OutraTela),
-    createElement(TelaDiario),
+    createElement(DiaryScreen),
   )
 }
 

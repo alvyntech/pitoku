@@ -9,116 +9,109 @@ import { SPACE } from '@/design-system/tokens'
 import { useColors } from '@/design-system/useColors'
 import type { AdjustedItem, AdjustedSummary } from '@/domain/summary-adjustments'
 import type { PageSection } from '@/domain/summary-page'
-import { useTextos } from '@/features/region/RegionProvider'
+import { useTexts } from '@/features/region/RegionProvider'
 
 /** Um período longo pode ter centenas de itens. */
-const POR_VEZ = 10
+const PAGE_SIZE = 10
 
 type Props = {
-  secao: AdjustedSummary['sections'][number]
+  section: AdjustedSummary['sections'][number]
   /** A mesma seção na folha. Não existe quando todos os itens foram escondidos. */
-  naPagina: PageSection | undefined
-  aoEditar: (item: AdjustedItem) => void
-  aoEsconder: (id: string) => void
-  aoMostrar: (id: string) => void
-  aoVoltarAoOriginal: (id: string) => void
+  pageSection: PageSection | undefined
+  onEdit: (item: AdjustedItem) => void
+  onHide: (id: string) => void
+  onShow: (id: string) => void
+  onRevert: (id: string) => void
 }
 
-export function ItensDaSecao({
-  secao,
-  naPagina,
-  aoEditar,
-  aoEsconder,
-  aoMostrar,
-  aoVoltarAoOriginal,
-}: Props) {
-  const { meeting: reuniao } = useTextos()
-  const cores = useColors()
-  const [quantos, setQuantos] = useState(0)
-  const { title: titulo, items: itens } = secao
-  const textos = reuniao.items
+export function SectionItems({ section, pageSection, onEdit, onHide, onShow, onRevert }: Props) {
+  const { meeting } = useTexts()
+  const colors = useColors()
+  const [count, setCount] = useState(0)
+  const { title, items } = section
+  const texts = meeting.items
 
   return (
     <Card>
       <AppText variant="label" header>
-        {titulo}
+        {title}
       </AppText>
-      <AppText color="textSecondary">{textos.count(itens.length)}</AppText>
-      {itens.slice(0, quantos).map((item) => {
-        const { id, text: texto, question: pergunta, hidden: escondido, edit: edicao } = item
-        const daFolha = naPagina?.items.find((outro) => outro.id === id)
+      <AppText color="textSecondary">{texts.count(items.length)}</AppText>
+      {items.slice(0, count).map((item) => {
+        const { id, text, question, hidden, edit } = item
+        const pageItem = pageSection?.items.find((other) => other.id === id)
         return (
-          <View key={id} style={[estilos.item, { borderColor: cores.separator }]}>
-            <AppText color={escondido ? 'textSecondary' : 'text'}>{texto}</AppText>
-            {pergunta !== null && <AppText color="textSecondary">{pergunta}</AppText>}
-            {escondido && <Tag text={textos.hidden} />}
-            {edicao === 'in_use' && <Tag text={textos.edited} />}
-            {edicao === 'stale' && <Tag tone="waiting" text={textos.stale} />}
-            {!escondido && !daFolha && <Tag text={textos.offPage} />}
-            {!escondido && daFolha?.truncated && <Tag text={textos.truncated} />}
-            <View style={estilos.acoes}>
-              {escondido ? (
+          <View key={id} style={[styles.item, { borderColor: colors.separator }]}>
+            <AppText color={hidden ? 'textSecondary' : 'text'}>{text}</AppText>
+            {question !== null && <AppText color="textSecondary">{question}</AppText>}
+            {hidden && <Tag text={texts.hidden} />}
+            {edit === 'in_use' && <Tag text={texts.edited} />}
+            {edit === 'stale' && <Tag tone="waiting" text={texts.stale} />}
+            {!hidden && !pageItem && <Tag text={texts.offPage} />}
+            {!hidden && pageItem?.truncated && <Tag text={texts.truncated} />}
+            <View style={styles.actions}>
+              {hidden ? (
                 <Button
                   variant="text"
-                  label={textos.show}
-                  a11yLabel={textos.showA11yLabel(texto)}
-                  onPress={() => aoMostrar(id)}
+                  label={texts.show}
+                  a11yLabel={texts.showA11yLabel(text)}
+                  onPress={() => onShow(id)}
                 />
               ) : (
                 <>
                   <Button
                     variant="text"
-                    label={textos.edit}
-                    a11yLabel={textos.editA11yLabel(texto)}
-                    onPress={() => aoEditar(item)}
+                    label={texts.edit}
+                    a11yLabel={texts.editA11yLabel(text)}
+                    onPress={() => onEdit(item)}
                   />
                   <Button
                     variant="text"
-                    label={textos.hide}
-                    a11yLabel={textos.hideA11yLabel(texto)}
-                    onPress={() => aoEsconder(id)}
+                    label={texts.hide}
+                    a11yLabel={texts.hideA11yLabel(text)}
+                    onPress={() => onHide(id)}
                   />
                 </>
               )}
-              {edicao === 'in_use' && (
+              {edit === 'in_use' && (
                 <Button
                   variant="text"
-                  label={textos.revert}
-                  a11yLabel={textos.revertA11yLabel(texto)}
-                  onPress={() => aoVoltarAoOriginal(id)}
+                  label={texts.revert}
+                  a11yLabel={texts.revertA11yLabel(text)}
+                  onPress={() => onRevert(id)}
                 />
               )}
-              {edicao === 'stale' && (
+              {edit === 'stale' && (
                 <Button
                   variant="text"
-                  label={textos.checked}
-                  a11yLabel={textos.checkedA11yLabel(texto)}
-                  onPress={() => aoVoltarAoOriginal(id)}
+                  label={texts.checked}
+                  a11yLabel={texts.checkedA11yLabel(text)}
+                  onPress={() => onRevert(id)}
                 />
               )}
             </View>
           </View>
         )
       })}
-      {quantos > 0 && quantos < itens.length && (
+      {count > 0 && count < items.length && (
         <Button
           variant="secondary"
-          label={textos.showMore}
-          a11yLabel={textos.showMoreA11yLabel(titulo)}
-          onPress={() => setQuantos(quantos + POR_VEZ)}
+          label={texts.showMore}
+          a11yLabel={texts.showMoreA11yLabel(title)}
+          onPress={() => setCount(count + PAGE_SIZE)}
         />
       )}
       <Button
-        variant={quantos > 0 ? 'text' : 'secondary'}
-        label={quantos > 0 ? textos.collapse : textos.view}
-        a11yLabel={quantos > 0 ? textos.collapseA11yLabel(titulo) : textos.viewA11yLabel(titulo)}
-        onPress={() => setQuantos(quantos > 0 ? 0 : POR_VEZ)}
+        variant={count > 0 ? 'text' : 'secondary'}
+        label={count > 0 ? texts.collapse : texts.view}
+        a11yLabel={count > 0 ? texts.collapseA11yLabel(title) : texts.viewA11yLabel(title)}
+        onPress={() => setCount(count > 0 ? 0 : PAGE_SIZE)}
       />
     </Card>
   )
 }
 
-const estilos = StyleSheet.create({
+const styles = StyleSheet.create({
   item: { borderTopWidth: 1, paddingTop: SPACE.m, gap: SPACE.s },
-  acoes: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.s },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.s },
 })

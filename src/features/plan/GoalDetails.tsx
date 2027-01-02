@@ -5,33 +5,33 @@ import { Tag } from '@/design-system/Tag'
 import { AppText } from '@/design-system/AppText'
 import { SPACE } from '@/design-system/tokens'
 import { goalQuestion, type Goal } from '@/domain/plan'
-import { useTextos } from '@/features/region/RegionProvider'
+import { useTexts } from '@/features/region/RegionProvider'
 
 /** O critério da meta, ou a pergunta de quando ele falta. */
-export function DetalheDaMeta({ meta }: { meta: Goal }) {
-  const textos = useTextos().plan.goals
-  const pergunta = goalQuestion(meta, textos.question)
+export function GoalDetails({ goal }: { goal: Goal }) {
+  const texts = useTexts().plan.goals
+  const question = goalQuestion(goal, texts.question)
 
   return (
     <>
-      {meta.criterion !== null && (
-        <View style={estilos.grupo}>
+      {goal.criterion !== null && (
+        <View style={styles.group}>
           <AppText variant="caption" color="textSecondary">
-            {textos.howToFollow}
+            {texts.howToFollow}
           </AppText>
-          <AppText>{meta.criterion}</AppText>
+          <AppText>{goal.criterion}</AppText>
         </View>
       )}
-      {pergunta !== null && (
-        <View style={estilos.grupo}>
-          <Tag text={textos.open} tone="waiting" icon={MessageCircleMore} />
-          <AppText>{pergunta}</AppText>
+      {question !== null && (
+        <View style={styles.group}>
+          <Tag text={texts.open} tone="waiting" icon={MessageCircleMore} />
+          <AppText>{question}</AppText>
         </View>
       )}
     </>
   )
 }
 
-const estilos = StyleSheet.create({
-  grupo: { gap: SPACE.xs },
+const styles = StyleSheet.create({
+  group: { gap: SPACE.xs },
 })

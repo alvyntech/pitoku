@@ -1,21 +1,21 @@
 import { AppText } from '@/design-system/AppText'
 import { ENTRY_TYPES, type EntryType } from '@/domain/entry'
-import { useTextos } from '@/features/region/RegionProvider'
-import { BotoesDeRegistro } from './EntryButtons'
+import { useTexts } from '@/features/region/RegionProvider'
+import { EntryButtons } from './EntryButtons'
 
-type Props = { pergunta: string; aoEscolher: (tipo: EntryType) => void }
+type Props = { question: string; onSelect: (type: EntryType) => void }
 
 /** Os seis tipos no lugar do formulário, com a explicação de cada um para o leitor de tela. */
-export function EscolhaDoTipo({ pergunta, aoEscolher }: Props) {
-  const { entry: textos } = useTextos()
+export function TypePicker({ question, onSelect }: Props) {
+  const { entry: texts } = useTexts()
 
   return (
     <>
-      <AppText>{pergunta}</AppText>
-      <BotoesDeRegistro
-        aoEscolher={aoEscolher}
-        dicas={
-          Object.fromEntries(ENTRY_TYPES.map((tipo) => [tipo, textos.types[tipo].when])) as Record<
+      <AppText>{question}</AppText>
+      <EntryButtons
+        onSelect={onSelect}
+        hints={
+          Object.fromEntries(ENTRY_TYPES.map((type) => [type, texts.types[type].when])) as Record<
             EntryType,
             string
           >

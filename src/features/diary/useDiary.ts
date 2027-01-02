@@ -4,66 +4,69 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { dateOf, type IsoDate } from '@/domain/date'
 import { groupByDay } from '@/domain/diary'
 import type { Entry, EntryType } from '@/domain/entry'
-import { useRepositorios } from '@/features/database/useRepositories'
-import { usePerfil } from '@/features/profile/ProfileGate'
+import { useRepositories } from '@/features/database/useRepositories'
+import { useProfile } from '@/features/profile/ProfileGate'
 
-export type Filtro = { tipo: EntryType | null; aguardando: boolean }
+export type DiaryFilter = { type: EntryType | null; waiting: boolean }
 
-const SEM_FILTRO: Filtro = { tipo: null, aguardando: false }
+const NO_FILTER: DiaryFilter = { type: null, waiting: false }
 
 /** Os registros que passam pelos filtros. Lê de novo a cada volta para a tela. */
-export function useDiario() {
-  const { id: perfilId } = usePerfil()
-  const { entries: registros } = useRepositorios()
-  const [filtro, setFiltro] = useState(SEM_FILTRO)
-  const [lido, setLido] = useState<{ registros: Entry[]; hoje: IsoDate; filtro: Filtro } | null>(
-    null,
-  )
-  const [naoLeu, setNaoLeu] = useState(false)
-  const ultimaLeitura = useRef(0)
+export function useDiary() {
+  const { id: profileId } = useProfile()
+  const { entries } = useRepositories()
+  const [filter, setFilter] = useState(NO_FILTER)
+  const [loaded, setLoaded] = useState<{
+    entries: Entry[]
+    today: IsoDate
+    filter: DiaryFilter
+  } | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const lastLoad = useRef(0)
 
-  const ler = useCallback(async () => {
-    const leitura = ++ultimaLeitura.current
+  const load = useCallback(async () => {
+    const loadId = ++lastLoad.current
     // Uma leitura mais antiga que termine depois não pode mostrar o filtro anterior.
-    const valeAinda = () => leitura === ultimaLeitura.current
+    const isCurrent = () => loadId === lastLoad.current
     try {
-      const lista = await registros.list(perfilId, {
-        type: filtro.tipo ?? undefined,
-        waiting: filtro.aguardando || undefined,
+      const list = await entries.list(profileId, {
+        type: filter.type ?? undefined,
+        waiting: filter.waiting || undefined,
       })
-      if (!valeAinda()) return
-      setLido({ registros: lista, hoje: dateOf(new Date()), filtro })
-      setNaoLeu(false)
+      if (!isCurrent()) return
+      setLoaded({ entries: list, today: dateOf(new Date()), filter })
+      setLoadFailed(false)
     } catch {
-      if (!valeAinda()) return
-      setLido(null)
-      setNaoLeu(true)
+      if (!isCurrent()) return
+      setLoaded(null)
+      setLoadFailed(true)
     }
-  }, [filtro, perfilId, registros])
+  }, [filter, profileId, entries])
 
   useFocusEffect(
     useCallback(() => {
-      void ler()
-    }, [ler]),
+      void load()
+    }, [load]),
   )
 
-  const dias = useMemo(
+  const days = useMemo(
     () =>
-      groupByDay(lido?.registros ?? []).map((dia) => ({
-        ...dia,
-        data: dia.entries,
-        dia: dia.date,
+      groupByDay(loaded?.entries ?? []).map((day) => ({
+        ...day,
+        data: day.entries,
+        day: day.date,
       })),
-    [lido],
+    [loaded],
   )
 
   return {
-    filtro,
-    filtrar: (mudanca: Partial<Filtro>) => setFiltro((atual) => ({ ...atual, ...mudanca })),
-    limpar: () => setFiltro(SEM_FILTRO),
-    lido,
-    dias,
-    naoLeu,
-    ler,
+    filter,
+    applyFilter: (change: Partial<DiaryFilter>) =>
+      setFilter((current) => ({ ...current, ...change })),
+    clear: () => setFilter(NO_FILTER),
+    loaded,
+    days,
+    loadFailed,
+    load,
   }
 }

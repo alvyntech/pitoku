@@ -2,27 +2,27 @@ import type { ComponentRef, Ref } from 'react'
 import type { TextInput } from 'react-native'
 
 import { TextField } from '@/design-system/TextField'
-import { useTextos } from '@/features/region/RegionProvider'
+import { useTexts } from '@/features/region/RegionProvider'
 
 type Props = {
   ref?: Ref<ComponentRef<typeof TextInput>>
-  valor: string
-  aoMudar: (valor: string) => void
-  erro?: string
+  value: string
+  onChange: (value: string) => void
+  error?: string
 }
 
-export function CampoDoApelido({ ref, valor, aoMudar, erro }: Props) {
-  const { onboarding: boasVindas } = useTextos()
+export function NicknameField({ ref, value, onChange, error }: Props) {
+  const { onboarding } = useTexts()
 
   return (
     <TextField
       ref={ref}
-      label={boasVindas.nickname}
-      value={valor}
-      onChange={aoMudar}
-      example={boasVindas.nicknameExample}
-      help={boasVindas.nicknameHelp}
-      error={erro}
+      label={onboarding.nickname}
+      value={value}
+      onChange={onChange}
+      example={onboarding.nicknameExample}
+      help={onboarding.nicknameHelp}
+      error={error}
       keyboard={{
         autoCapitalize: 'words',
         autoComplete: 'off',

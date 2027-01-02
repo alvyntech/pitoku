@@ -1,41 +1,41 @@
 import { useEffect, useState } from 'react'
 
 import type { Support } from '@/domain/plan'
-import { useRepositorios } from '@/features/database/useRepositories'
-import { useTextos } from '@/features/region/RegionProvider'
-import { usePerfil } from '@/features/profile/ProfileGate'
-import { CampoDeEscolha } from './ChoiceField'
+import { useRepositories } from '@/features/database/useRepositories'
+import { useTexts } from '@/features/region/RegionProvider'
+import { useProfile } from '@/features/profile/ProfileGate'
+import { ChoiceField } from './ChoiceField'
 
-type Props = { escolhido: string | null; aoEscolher: (id: string | null) => void }
+type Props = { selected: string | null; onSelect: (id: string | null) => void }
 
 /** Os apoios do plano. Sem nenhum, ou se não der para ler, o campo não aparece: ele é opcional. */
-export function CampoDoApoio({ escolhido, aoEscolher }: Props) {
-  const { id: perfilId } = usePerfil()
-  const { supports: repositorio } = useRepositorios()
-  const { entry: registro } = useTextos()
-  const [apoios, setApoios] = useState<Support[]>([])
+export function SupportField({ selected, onSelect }: Props) {
+  const { id: profileId } = useProfile()
+  const { supports: repository } = useRepositories()
+  const { entry } = useTexts()
+  const [supports, setSupports] = useState<Support[]>([])
 
   useEffect(() => {
-    let montado = true
-    repositorio.list(perfilId).then(
-      (lista) => montado && setApoios(lista),
+    let mounted = true
+    repository.list(profileId).then(
+      (list) => mounted && setSupports(list),
       () => undefined,
     )
     return () => {
-      montado = false
+      mounted = false
     }
-  }, [repositorio, perfilId])
+  }, [repository, profileId])
 
   // Um apoio arquivado depois de escolhido continua à vista no rascunho.
-  const opcoes = apoios.filter(({ id, archived: arquivado }) => !arquivado || id === escolhido)
-  if (opcoes.length === 0) return null
+  const options = supports.filter(({ id, archived }) => !archived || id === selected)
+  if (options.length === 0) return null
 
   return (
-    <CampoDeEscolha
-      rotulo={registro.support}
-      opcoes={opcoes.map(({ id, text: texto }) => ({ value: id, label: texto }))}
-      escolhida={escolhido}
-      aoEscolher={aoEscolher}
+    <ChoiceField
+      label={entry.support}
+      options={options.map(({ id, text }) => ({ value: id, label: text }))}
+      selected={selected}
+      onSelect={onSelect}
     />
   )
 }

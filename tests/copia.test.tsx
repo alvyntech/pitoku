@@ -9,10 +9,10 @@ import { migrate } from '@/data/database/migrate'
 import { createBackup } from '@/data/backup/backup'
 import { summarizeDiary } from '@/data/backup/diary'
 import { createRepositories } from '@/data/repositories'
-import { TelaAjustes } from '@/features/settings/SettingsScreen'
-import { TelaGuardarCopia } from '@/features/backup/SaveBackupScreen'
-import { TelaTrazerCopia } from '@/features/backup/RestoreBackupScreen'
-import { usePerfil } from '@/features/profile/ProfileGate'
+import { SettingsScreen } from '@/features/settings/SettingsScreen'
+import { SaveBackupScreen } from '@/features/backup/SaveBackupScreen'
+import { RestoreBackupScreen } from '@/features/backup/RestoreBackupScreen'
+import { useProfile } from '@/features/profile/ProfileGate'
 import { Platform, sistema } from './apoio/react-native'
 import { achar, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
 
@@ -23,9 +23,9 @@ const aparelho = vi.hoisted(() => ({
   temTextoNaoGuardado: false,
 }))
 const arquivos = vi.hoisted(() => ({
-  escolherArquivo: vi.fn(),
-  compartilhar: vi.fn(),
-  salvarEmPasta: vi.fn(),
+  pickFile: vi.fn(),
+  share: vi.fn(),
+  saveToFolder: vi.fn(),
 }))
 const router = vi.hoisted(() => ({ navigate: vi.fn(), dismissTo: vi.fn() }))
 vi.mock('@/features/backup/files', () => arquivos)
@@ -68,7 +68,7 @@ const copiaDe = async (apelido: string) => createBackup(await diario(apelido), S
 let conexao: Connection
 
 function Perfil() {
-  return createElement('Perfil', { apelido: usePerfil().nickname })
+  return createElement('Perfil', { apelido: useProfile().nickname })
 }
 
 beforeEach(async () => {
@@ -102,7 +102,7 @@ const escrever = (app: TestInstance, rotulo: string, texto: string) =>
 const apelidoGuardado = async () => (await summarizeDiary(conexao))?.nickname
 
 it('Ajustes leva a guardar e a trazer uma cópia', async () => {
-  const app = await abrirApp(TelaAjustes, 'Cópia do diário')
+  const app = await abrirApp(SettingsScreen, 'Cópia do diário')
   await tocar(app, 'Pressable', 'Guardar uma cópia')
   expect(router.navigate).toHaveBeenLastCalledWith('/guardar-copia')
   await tocar(app, 'Pressable', 'Trazer uma cópia')
@@ -117,13 +117,13 @@ describe('guardar uma cópia', () => {
   }
 
   it('avisa, antes de criar, que a senha não pode ser recuperada', async () => {
-    const app = await abrirApp(TelaGuardarCopia, 'Criar a cópia')
+    const app = await abrirApp(SaveBackupScreen, 'Criar a cópia')
     expect(textoDe(app)).toContain('A senha não pode ser recuperada, nem por nós.')
     expect(textoDe(app)).toContain('Guarde o arquivo fora deste aparelho.')
   })
 
   it('não cria com senha curta ou diferente', async () => {
-    const app = await abrirApp(TelaGuardarCopia, 'Criar a cópia')
+    const app = await abrirApp(SaveBackupScreen, 'Criar a cópia')
     await criar(app, 'girafa')
     expect(textoDe(app)).toContain('Use pelo menos 10 caracteres.')
     await criar(app, SENHA, 'girafa azul')
@@ -132,7 +132,7 @@ describe('guardar uma cópia', () => {
   })
 
   it('esconde a senha até a pessoa pedir para ver, e pergunta antes de sair com ela escrita', async () => {
-    const app = await abrirApp(TelaGuardarCopia, 'Criar a cópia')
+    const app = await abrirApp(SaveBackupScreen, 'Criar a cópia')
     const escondidas = () =>
       todos(app, 'TextInput').map(({ props }) => props.secureTextEntry as boolean)
     expect(escondidas()).toEqual([true, true])
@@ -144,13 +144,13 @@ describe('guardar uma cópia', () => {
   })
 
   it('no iPhone, entrega a cópia pela folha de compartilhamento', async () => {
-    const app = await abrirApp(TelaGuardarCopia, 'Criar a cópia')
+    const app = await abrirApp(SaveBackupScreen, 'Criar a cópia')
     await criar(app, SENHA)
     await ate(app, 'A cópia está pronta')
     expect(textoDe(app)).not.toContain('Salvar em uma pasta')
     await tocar(app, 'Pressable', 'Compartilhar ou salvar')
 
-    const [bytes, nome] = arquivos.compartilhar.mock.calls[0] as [Uint8Array, string]
+    const [bytes, nome] = arquivos.share.mock.calls[0] as [Uint8Array, string]
     expect(nome).toMatch(/^pitoku-\d{4}-\d\d-\d\d\.pitoku$/)
     expect(Buffer.from(bytes).includes('Bia')).toBe(false)
     expect(aparelho.temTextoNaoGuardado).toBe(false)
@@ -158,19 +158,19 @@ describe('guardar uma cópia', () => {
 
   it('no Android, também salva em uma pasta, avisa se falhar e deixa tentar de novo', async () => {
     Platform.OS = 'android'
-    const app = await abrirApp(TelaGuardarCopia, 'Criar a cópia')
+    const app = await abrirApp(SaveBackupScreen, 'Criar a cópia')
     await criar(app, SENHA)
     await ate(app, 'A cópia está pronta')
 
-    arquivos.salvarEmPasta.mockRejectedValueOnce(new Error('sem espaço'))
+    arquivos.saveToFolder.mockRejectedValueOnce(new Error('sem espaço'))
     await tocar(app, 'Pressable', 'Salvar em uma pasta')
     await ate(app, 'Não foi possível guardar o arquivo aí.')
 
-    arquivos.salvarEmPasta.mockResolvedValueOnce(false)
+    arquivos.saveToFolder.mockResolvedValueOnce(false)
     await tocar(app, 'Pressable', 'Salvar em uma pasta')
     await ate(app, 'A cópia está pronta')
 
-    arquivos.salvarEmPasta.mockResolvedValueOnce(true)
+    arquivos.saveToFolder.mockResolvedValueOnce(true)
     await tocar(app, 'Pressable', 'Salvar em uma pasta')
     await ate(app, 'A cópia está na pasta escolhida')
     expect(textoDe(app)).not.toContain('a cópia se perde')
@@ -178,17 +178,17 @@ describe('guardar uma cópia', () => {
 
   it('depois de salvar, desistir de outra pasta ou compartilhar não esconde que está salva', async () => {
     Platform.OS = 'android'
-    const app = await abrirApp(TelaGuardarCopia, 'Criar a cópia')
+    const app = await abrirApp(SaveBackupScreen, 'Criar a cópia')
     await criar(app, SENHA)
     await ate(app, 'a cópia se perde')
-    arquivos.salvarEmPasta.mockResolvedValueOnce(true)
+    arquivos.saveToFolder.mockResolvedValueOnce(true)
     await tocar(app, 'Pressable', 'Salvar em uma pasta')
     await ate(app, 'A cópia está na pasta escolhida')
 
-    arquivos.salvarEmPasta.mockResolvedValueOnce(false)
+    arquivos.saveToFolder.mockResolvedValueOnce(false)
     await tocar(app, 'Pressable', 'Salvar em uma pasta')
     await tocar(app, 'Pressable', 'Compartilhar')
-    expect(arquivos.compartilhar).toHaveBeenCalledOnce()
+    expect(arquivos.share).toHaveBeenCalledOnce()
     expect(textoDe(app)).toContain('A cópia está na pasta escolhida')
     expect(textoDe(app)).not.toContain('a cópia se perde')
   })
@@ -196,12 +196,12 @@ describe('guardar uma cópia', () => {
 
 describe('trazer uma cópia', () => {
   const comCopia = async (arquivo: Uint8Array) => {
-    arquivos.escolherArquivo.mockResolvedValueOnce(arquivo)
+    arquivos.pickFile.mockResolvedValueOnce(arquivo)
     const app = await abrirApp(
       () => (
         <>
           <Perfil />
-          <TelaTrazerCopia />
+          <RestoreBackupScreen />
         </>
       ),
       'Escolher o arquivo',
@@ -224,7 +224,7 @@ describe('trazer uma cópia', () => {
     expect(await apelidoGuardado()).toBe('Bia')
 
     await tocar(app, 'Pressable', 'Trocar pelo diário da cópia')
-    expect(sistema.alertas).toMatchObject([{ titulo: 'Trocar o diário?' }])
+    expect(sistema.alertas).toMatchObject([{ title: 'Trocar o diário?' }])
     expect(await apelidoGuardado()).toBe('Bia')
 
     await act(async () => sistema.alertas[0]!.botoes[1]!.onPress!())
@@ -233,7 +233,7 @@ describe('trazer uma cópia', () => {
     expect(await apelidoGuardado()).toBe('Léo')
     expect(todos(app, 'Perfil')[0]?.props.apelido).toBe('Léo')
     expect(router.dismissTo).toHaveBeenCalledWith('/')
-    expect(sistema.alertas[1]?.titulo).toBe('Diário restaurado')
+    expect(sistema.alertas[1]?.title).toBe('Diário restaurado')
   })
 
   it('manter o diário atual não troca nada', async () => {
@@ -278,7 +278,7 @@ describe('trazer uma cópia', () => {
 it('em um aparelho novo, traz a cópia pelas boas-vindas, sem criar um diário antes', async () => {
   conexao = await diario()
   aparelho.banco = conexao
-  arquivos.escolherArquivo.mockResolvedValueOnce(await copiaDe('Léo'))
+  arquivos.pickFile.mockResolvedValueOnce(await copiaDe('Léo'))
   const app = await abrirApp(Perfil, 'Já tenho uma cópia')
   await tocar(app, 'Pressable', 'Já tenho uma cópia')
   await tocar(app, 'Pressable', 'Escolher o arquivo')

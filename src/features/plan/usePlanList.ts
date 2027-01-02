@@ -1,40 +1,40 @@
 import { useEffect, useState } from 'react'
 
-import { usePerfil } from '@/features/profile/ProfileGate'
+import { useProfile } from '@/features/profile/ProfileGate'
 
 /**
  * A lista de metas ou de apoios do perfil. Quem usa guarda no banco e só então muda a lista, sem ler
  * tudo de novo: uma leitura que falhasse depois de guardar pareceria um erro ao guardar, e tentar de
  * novo duplicaria.
  */
-export function useListaDoPlano<Item extends { id: string }>(repositorio: {
-  list: (perfilId: string) => Promise<Item[]>
+export function usePlanList<Item extends { id: string }>(repository: {
+  list: (profileId: string) => Promise<Item[]>
 }) {
-  const { id: perfilId } = usePerfil()
-  const [itens, setItens] = useState<Item[] | 'failure' | null>(null)
-  const [tentativa, setTentativa] = useState(0)
+  const { id: profileId } = useProfile()
+  const [items, setItems] = useState<Item[] | 'failure' | null>(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    let montado = true
-    repositorio.list(perfilId).then(
-      (lista) => montado && setItens(lista),
-      () => montado && setItens('failure'),
+    let mounted = true
+    repository.list(profileId).then(
+      (list) => mounted && setItems(list),
+      () => mounted && setItems('failure'),
     )
     return () => {
-      montado = false
+      mounted = false
     }
-  }, [repositorio, perfilId, tentativa])
+  }, [repository, profileId, attempt])
 
-  const mudar = (mudanca: (lista: Item[]) => Item[]) =>
-    setItens((atual) => (Array.isArray(atual) ? mudanca(atual) : atual))
+  const change = (update: (list: Item[]) => Item[]) =>
+    setItems((current) => (Array.isArray(current) ? update(current) : current))
 
   return {
-    perfilId,
+    profileId,
     /** Nulo enquanto lê. */
-    itens,
-    lerDeNovo: () => setTentativa((anterior) => anterior + 1),
-    acrescentar: (item: Item) => mudar((lista) => [...lista, item]),
-    trocar: (id: string, novo: Partial<Item>) =>
-      mudar((lista) => lista.map((item) => (item.id === id ? { ...item, ...novo } : item))),
+    items,
+    reload: () => setAttempt((previous) => previous + 1),
+    add: (item: Item) => change((list) => [...list, item]),
+    replace: (id: string, next: Partial<Item>) =>
+      change((list) => list.map((item) => (item.id === id ? { ...item, ...next } : item))),
   }
 }

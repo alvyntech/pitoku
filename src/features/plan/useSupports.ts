@@ -1,29 +1,29 @@
 import { prepareSupport, type SupportData, type Support } from '@/domain/plan'
-import { useRepositorios } from '@/features/database/useRepositories'
-import { useListaDoPlano } from './usePlanList'
+import { useRepositories } from '@/features/database/useRepositories'
+import { usePlanList } from './usePlanList'
 
 /** Os apoios do perfil, com os arquivados. */
-export function useApoios() {
-  const { supports: repositorio } = useRepositorios()
-  const { perfilId, itens, lerDeNovo, acrescentar, trocar } = useListaDoPlano<Support>(repositorio)
+export function useSupports() {
+  const { supports: repository } = useRepositories()
+  const { profileId, items, reload, add, replace } = usePlanList<Support>(repository)
 
   return {
-    itens,
-    lerDeNovo,
+    items,
+    reload,
 
-    async criar(dados: SupportData) {
-      acrescentar(await repositorio.create(perfilId, dados))
+    async create(data: SupportData) {
+      add(await repository.create(profileId, data))
     },
 
-    async editar(id: string, dados: SupportData) {
-      await repositorio.edit(id, dados)
-      trocar(id, prepareSupport(dados))
+    async edit(id: string, data: SupportData) {
+      await repository.edit(id, data)
+      replace(id, prepareSupport(data))
     },
 
     /** `false` devolve o apoio ao plano. */
-    async arquivar(id: string, arquivado = true) {
-      await repositorio.archive(id, arquivado)
-      trocar(id, { archived: arquivado })
+    async archive(id: string, archived = true) {
+      await repository.archive(id, archived)
+      replace(id, { archived })
     },
   }
 }

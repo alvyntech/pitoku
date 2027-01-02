@@ -7,54 +7,54 @@ import { Sheet } from '@/design-system/Sheet'
 import { OptionList } from '@/design-system/OptionList'
 import { AppText } from '@/design-system/AppText'
 import { SPACE } from '@/design-system/tokens'
-import { useTextos } from '@/features/region/RegionProvider'
+import { useTexts } from '@/features/region/RegionProvider'
 
-const NENHUMA = ''
+const NONE = ''
 
-type Props<Valor extends string> = {
-  rotulo: string
-  opcoes: readonly { value: Valor; label: string }[]
-  escolhida: Valor | null
-  aoEscolher: (valor: Valor | null) => void
+type Props<Value extends string> = {
+  label: string
+  options: readonly { value: Value; label: string }[]
+  selected: Value | null
+  onSelect: (value: Value | null) => void
 }
 
 /** Uma escolha que pode ficar em branco. A lista abre em uma folha, para o formulário caber na tela. */
-export function CampoDeEscolha<Valor extends string>({
-  rotulo,
-  opcoes,
-  escolhida,
-  aoEscolher,
-}: Props<Valor>) {
-  const { entry: registro, navigation: navegacao } = useTextos()
-  const [aberta, setAberta] = useState(false)
-  const valor = opcoes.find((opcao) => opcao.value === escolhida)?.label ?? registro.notGiven
+export function ChoiceField<Value extends string>({
+  label,
+  options,
+  selected,
+  onSelect,
+}: Props<Value>) {
+  const { entry, navigation } = useTexts()
+  const [open, setOpen] = useState(false)
+  const value = options.find((option) => option.value === selected)?.label ?? entry.notGiven
 
   return (
-    <View style={estilos.grupo}>
-      <AppText variant="label">{rotulo}</AppText>
+    <View style={styles.group}>
+      <AppText variant="label">{label}</AppText>
       <Button
         variant="secondary"
         icon={ChevronDown}
-        label={valor}
-        a11yLabel={`${valor}. ${rotulo}`}
+        label={value}
+        a11yLabel={`${value}. ${label}`}
         onPress={() => {
           Keyboard.dismiss()
-          setAberta(true)
+          setOpen(true)
         }}
       />
       <Sheet
-        visible={aberta}
-        title={registro.selectOption}
-        closeText={navegacao.close}
-        onClose={() => setAberta(false)}
+        visible={open}
+        title={entry.selectOption}
+        closeText={navigation.close}
+        onClose={() => setOpen(false)}
       >
-        <OptionList<Valor | typeof NENHUMA>
-          label={rotulo}
-          options={[{ value: NENHUMA, label: registro.notGiven }, ...opcoes]}
-          selected={escolhida ?? NENHUMA}
-          onSelect={(nova) => {
-            setAberta(false)
-            aoEscolher(nova === NENHUMA ? null : nova)
+        <OptionList<Value | typeof NONE>
+          label={label}
+          options={[{ value: NONE, label: entry.notGiven }, ...options]}
+          selected={selected ?? NONE}
+          onSelect={(next) => {
+            setOpen(false)
+            onSelect(next === NONE ? null : next)
           }}
         />
       </Sheet>
@@ -62,4 +62,4 @@ export function CampoDeEscolha<Valor extends string>({
   )
 }
 
-const estilos = StyleSheet.create({ grupo: { gap: SPACE.s } })
+const styles = StyleSheet.create({ group: { gap: SPACE.s } })

@@ -3,27 +3,27 @@ import type { Region } from '@/domain/region'
 import { LANGUAGES, type Texts } from '@/locales'
 import { DEFAULT_REGION } from '@/regions'
 
-type Valor = {
-  localidade: Region
-  textos: Texts
+type ContextValue = {
+  region: Region
+  texts: Texts
   /** Muda só o que aparece. Quem chama guarda o código no perfil. */
-  trocarLocalidade: (localidade: Region) => void
+  switchRegion: (region: Region) => void
 }
 
-const Contexto = createContext<Valor | null>(null)
+const Context = createContext<ContextValue | null>(null)
 
-export function LocalidadeProvider({ children }: { children: ReactNode }) {
-  const [localidade, trocarLocalidade] = useState<Region>(DEFAULT_REGION)
-  const textos = LANGUAGES['pt-BR'](localidade.terms)
+export function RegionProvider({ children }: { children: ReactNode }) {
+  const [region, switchRegion] = useState<Region>(DEFAULT_REGION)
+  const texts = LANGUAGES['pt-BR'](region.terms)
 
-  return <Contexto value={{ localidade, textos, trocarLocalidade }}>{children}</Contexto>
+  return <Context value={{ region, texts, switchRegion }}>{children}</Context>
 }
 
-export function useLocalidade() {
-  const valor = useContext(Contexto)
-  if (!valor) throw new Error('Falta o LocalidadeProvider em volta da tela')
-  return valor
+export function useRegion() {
+  const value = useContext(Context)
+  if (!value) throw new Error('Falta o LocalidadeProvider em volta da tela')
+  return value
 }
 
 /** Os textos da interface, já com os termos da localidade atual. */
-export const useTextos = () => useLocalidade().textos
+export const useTexts = () => useRegion().texts

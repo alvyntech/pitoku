@@ -10,129 +10,124 @@ import { AppText } from '@/design-system/AppText'
 import type { IsoDate } from '@/domain/date'
 import { PERIOD_PRESETS, type Period } from '@/domain/period'
 import { SUMMARY_SECTIONS, type OptionalSection } from '@/domain/summary'
-import { useTextos } from '@/features/region/RegionProvider'
-import { SECOES_OPCIONAIS, type EscolhaDePeriodo } from './useMeeting'
+import { useTexts } from '@/features/region/RegionProvider'
+import { OPTIONAL_SECTIONS, type PeriodChoice } from './useMeeting'
 
 type Props = {
-  hoje: IsoDate
-  escolha: EscolhaDePeriodo
-  periodo: Period
-  aoEscolherPeriodo: (escolha: EscolhaDePeriodo) => void
-  aoMudarDatas: (mudanca: Partial<Period>) => void
-  secoes: readonly OptionalSection[]
-  aoEscolherSecoes: (secoes: OptionalSection[]) => void
+  today: IsoDate
+  choice: PeriodChoice
+  period: Period
+  onSelectPeriod: (choice: PeriodChoice) => void
+  onChangeDates: (change: Partial<Period>) => void
+  sections: readonly OptionalSection[]
+  onSelectSections: (sections: OptionalSection[]) => void
 }
 
 /** O período e as seções. As listas abrem em uma folha, para a prévia ficar perto do topo. */
-export function Escolhas({
-  hoje,
-  escolha,
-  periodo,
-  aoEscolherPeriodo,
-  aoMudarDatas,
-  secoes,
-  aoEscolherSecoes,
+export function SummaryChoices({
+  today,
+  choice,
+  period,
+  onSelectPeriod,
+  onChangeDates,
+  sections,
+  onSelectSections,
 }: Props) {
-  const {
-    meeting: reuniao,
-    dates: datas,
-    today: textosDoCalendario,
-    navigation: navegacao,
-  } = useTextos()
-  const [aberta, setAberta] = useState<'periodo' | 'secoes' | null>(null)
-  const fechar = () => setAberta(null)
+  const { meeting, dates, today: calendarTexts, navigation } = useTexts()
+  const [open, setOpen] = useState<'period' | 'sections' | null>(null)
+  const close = () => setOpen(null)
 
-  const nomeDoPeriodo = escolha === 'datas' ? reuniao.period.dates : reuniao.period.presets[escolha]
+  const periodName = choice === 'dates' ? meeting.period.dates : meeting.period.presets[choice]
   // A primeira seção também conta, porque está sempre no resumo.
-  const nomeDasSecoes = reuniao.sections.selectedCount(secoes.length + 1, SUMMARY_SECTIONS.length)
-  const calendario = {
-    confirmText: textosDoCalendario.useDate,
-    cancelText: textosDoCalendario.cancel,
-    closeText: navegacao.close,
+  const sectionNames = meeting.sections.selectedCount(sections.length + 1, SUMMARY_SECTIONS.length)
+  const calendar = {
+    confirmText: calendarTexts.useDate,
+    cancelText: calendarTexts.cancel,
+    closeText: navigation.close,
   }
 
   return (
     <Card>
-      <AppText variant="label">{reuniao.period.label}</AppText>
+      <AppText variant="label">{meeting.period.label}</AppText>
       <Button
         variant="secondary"
         icon={ChevronDown}
-        label={nomeDoPeriodo}
-        a11yLabel={`${nomeDoPeriodo}. ${reuniao.period.label}`}
-        onPress={() => setAberta('periodo')}
+        label={periodName}
+        a11yLabel={`${periodName}. ${meeting.period.label}`}
+        onPress={() => setOpen('period')}
       />
-      {escolha === 'datas' && (
+      {choice === 'dates' && (
         <>
           <DatePicker
-            {...calendario}
-            date={periodo.start}
-            to={periodo.end}
-            onChange={(inicio) => aoMudarDatas({ start: inicio })}
-            label={reuniao.period.from(datas.long(periodo.start, hoje))}
-            hint={reuniao.period.firstHint}
-            title={reuniao.period.firstDay}
+            {...calendar}
+            date={period.start}
+            to={period.end}
+            onChange={(start) => onChangeDates({ start })}
+            label={meeting.period.from(dates.long(period.start, today))}
+            hint={meeting.period.firstHint}
+            title={meeting.period.firstDay}
           />
           <DatePicker
-            {...calendario}
-            date={periodo.end}
-            from={periodo.start}
-            to={hoje}
-            onChange={(fim) => aoMudarDatas({ end: fim })}
-            label={reuniao.period.to(datas.long(periodo.end, hoje))}
-            hint={reuniao.period.lastHint}
-            title={reuniao.period.lastDay}
+            {...calendar}
+            date={period.end}
+            from={period.start}
+            to={today}
+            onChange={(end) => onChangeDates({ end })}
+            label={meeting.period.to(dates.long(period.end, today))}
+            hint={meeting.period.lastHint}
+            title={meeting.period.lastDay}
           />
         </>
       )}
 
-      <AppText variant="label">{reuniao.sections.label}</AppText>
+      <AppText variant="label">{meeting.sections.label}</AppText>
       <Button
         variant="secondary"
         icon={ChevronDown}
-        label={nomeDasSecoes}
-        a11yLabel={`${nomeDasSecoes}. ${reuniao.sections.label}`}
-        onPress={() => setAberta('secoes')}
+        label={sectionNames}
+        a11yLabel={`${sectionNames}. ${meeting.sections.label}`}
+        onPress={() => setOpen('sections')}
       />
 
       <Sheet
-        visible={aberta === 'periodo'}
-        title={reuniao.period.label}
-        closeText={navegacao.close}
-        onClose={fechar}
+        visible={open === 'period'}
+        title={meeting.period.label}
+        closeText={navigation.close}
+        onClose={close}
       >
-        <OptionList<EscolhaDePeriodo>
-          label={reuniao.period.label}
+        <OptionList<PeriodChoice>
+          label={meeting.period.label}
           options={[
-            ...PERIOD_PRESETS.map((valor) => ({
-              value: valor,
-              label: reuniao.period.presets[valor],
+            ...PERIOD_PRESETS.map((value) => ({
+              value,
+              label: meeting.period.presets[value],
             })),
-            { value: 'datas', label: reuniao.period.dates },
+            { value: 'dates', label: meeting.period.dates },
           ]}
-          selected={escolha}
-          onSelect={(nova) => {
-            fechar()
-            aoEscolherPeriodo(nova)
+          selected={choice}
+          onSelect={(next) => {
+            close()
+            onSelectPeriod(next)
           }}
         />
       </Sheet>
 
       <Sheet
-        visible={aberta === 'secoes'}
-        title={reuniao.sections.label}
-        closeText={navegacao.close}
-        onClose={fechar}
+        visible={open === 'sections'}
+        title={meeting.sections.label}
+        closeText={navigation.close}
+        onClose={close}
       >
-        <AppText>{reuniao.sections.always}</AppText>
+        <AppText>{meeting.sections.always}</AppText>
         <OptionList
           multiple
-          label={reuniao.sections.label}
-          options={SECOES_OPCIONAIS.map((valor) => ({
-            value: valor,
-            label: reuniao.sections.names[valor],
+          label={meeting.sections.label}
+          options={OPTIONAL_SECTIONS.map((value) => ({
+            value,
+            label: meeting.sections.names[value],
           }))}
-          selectedValues={secoes}
-          onSelect={aoEscolherSecoes}
+          selectedValues={sections}
+          onSelect={onSelectSections}
         />
       </Sheet>
     </Card>

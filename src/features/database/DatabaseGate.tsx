@@ -12,99 +12,101 @@ import { Alert } from 'react-native'
 import { canStartOver, type OpenResult } from '@/data/database/opening'
 import { openDatabase, requestErase, type Database } from '@/data/database/database'
 import { replaceDiary, type CheckedDiary } from '@/data/backup/diary'
-import { useTextos } from '@/features/region/RegionProvider'
-import { TelaApagando } from './ErasingScreen'
-import { TelaBancoIndisponivel } from './DatabaseUnavailableScreen'
+import { useTexts } from '@/features/region/RegionProvider'
+import { ErasingScreen } from './ErasingScreen'
+import { DatabaseUnavailableScreen } from './DatabaseUnavailableScreen'
 
-type ApagarTudo = (aoComecar: () => void) => Promise<void>
-type Recomecar = (copia: CheckedDiary | null, aindaNaoAbre: () => Promise<boolean>) => Promise<void>
-type Aviso = { title: string; message: string }
+type EraseAllFn = (onStart: () => void) => Promise<void>
+type StartOverFn = (
+  backup: CheckedDiary | null,
+  stillWontOpen: () => Promise<boolean>,
+) => Promise<void>
+type Notice = { title: string; message: string }
 
-const ContextoDoBanco = createContext<Database | null>(null)
-const ContextoDeApagar = createContext<ApagarTudo | null>(null)
-const ContextoDeRecomecar = createContext<Recomecar | null>(null)
+const DatabaseContext = createContext<Database | null>(null)
+const EraseContext = createContext<EraseAllFn | null>(null)
+const StartOverContext = createContext<StartOverFn | null>(null)
 
 // Um erro fora dos casos previstos também vira uma tela com explicação, e não uma tela vazia.
-const abrirSemRejeitar = (): Promise<OpenResult<Database>> =>
+const openSafely = (): Promise<OpenResult<Database>> =>
   openDatabase().catch(() => ({ type: 'failure', failure: 'unreadable-database' }))
 
-const faltaApagar = (abertura: OpenResult<Database> | null) =>
-  abertura?.type === 'failure' && abertura.failure === 'erase-incomplete'
+const isErasePending = (opening: OpenResult<Database> | null) =>
+  opening?.type === 'failure' && opening.failure === 'erase-incomplete'
 
 type Props = {
   children: ReactNode
   /** Depois de cada tentativa de abrir, que pode ter terminado de apagar tudo. */
-  aoAbrir?: () => void
+  onOpen?: () => void
 }
 
-const avisarPeloSistema = ({ title: titulo, message: mensagem }: Aviso) =>
-  Alert.alert(titulo, mensagem)
+const notifyWithSystem = ({ title, message }: Notice) => Alert.alert(title, message)
 
 /**
  * Só mostra o app com o banco aberto e cifrado. Se não abrir, explica, e só apaga o que não abre depois
  * de duas confirmações da família.
  */
-export function PortaDoBanco({ children, aoAbrir }: Props) {
-  const [abertura, setAbertura] = useState<OpenResult<Database> | null>(null)
-  const [tentando, setTentando] = useState(false)
-  const [apagando, setApagando] = useState(false)
-  const { erase: apagar, database: textos, backup: textosDaCopia } = useTextos()
+export function DatabaseGate({ children, onOpen }: Props) {
+  const [opening, setOpening] = useState<OpenResult<Database> | null>(null)
+  const [retrying, setRetrying] = useState(false)
+  const [erasing, setErasing] = useState(false)
+  const { erase, database: texts, backup: backupTexts } = useTexts()
   /** Uma cópia já conferida, à espera do diário vazio. Se o app fechar antes, a família a traz de novo. */
-  const [copiaEmEspera, setCopiaEmEspera] = useState<CheckedDiary | null>(null)
-  const aberturaAtual = useRef<OpenResult<Database> | null>(null)
-  const pedidoEmCurso = useRef(false)
+  const [pendingBackup, setPendingBackup] = useState<CheckedDiary | null>(null)
+  const currentOpening = useRef<OpenResult<Database> | null>(null)
+  const requestInProgress = useRef(false)
 
-  function terminarDeAbrir(resultado: OpenResult<Database>) {
-    aberturaAtual.current = resultado
-    setAbertura(resultado)
-    aoAbrir?.()
+  function finishOpening(result: OpenResult<Database>) {
+    currentOpening.current = result
+    setOpening(result)
+    onOpen?.()
   }
-  const naPrimeiraVez = useEffectEvent(terminarDeAbrir)
+  const onFirstOpen = useEffectEvent(finishOpening)
 
   useEffect(() => {
-    let montado = true
-    void abrirSemRejeitar().then((resultado) => {
-      if (montado) naPrimeiraVez(resultado)
+    let mounted = true
+    void openSafely().then((result) => {
+      if (mounted) onFirstOpen(result)
     })
     return () => {
-      montado = false
+      mounted = false
     }
   }, [])
 
-  async function tentarDeNovo() {
-    const faltavaApagar = faltaApagar(abertura)
-    setTentando(true)
-    const aviso = await reabrir(faltavaApagar, copiaEmEspera)
-    setTentando(false)
-    if (aviso) avisarPeloSistema(aviso)
+  async function retry() {
+    const wasErasePending = isErasePending(opening)
+    setRetrying(true)
+    const notice = await reopen(wasErasePending, pendingBackup)
+    setRetrying(false)
+    if (notice) notifyWithSystem(notice)
   }
 
   /** Abre e, se havia um pedido de apagar, diz como ele terminou. A cópia entra antes de as telas lerem. */
-  async function reabrir(
-    terminaDeApagar: boolean,
-    copia: CheckedDiary | null,
-  ): Promise<Aviso | null> {
-    const resultado = await abrirSemRejeitar()
-    const aviso = await comoTerminou(resultado, terminaDeApagar, copia)
-    setCopiaEmEspera(resultado.type === 'failure' ? copia : null)
-    terminarDeAbrir(resultado)
-    return aviso
+  async function reopen(
+    finishesErase: boolean,
+    backup: CheckedDiary | null,
+  ): Promise<Notice | null> {
+    const result = await openSafely()
+    const notice = await eraseNotice(result, finishesErase, backup)
+    setPendingBackup(result.type === 'failure' ? backup : null)
+    finishOpening(result)
+    return notice
   }
 
-  async function comoTerminou(
-    resultado: OpenResult<Database>,
-    terminaDeApagar: boolean,
-    copia: CheckedDiary | null,
-  ): Promise<Aviso | null> {
-    if (faltaApagar(resultado)) return null
+  async function eraseNotice(
+    result: OpenResult<Database>,
+    finishesErase: boolean,
+    backup: CheckedDiary | null,
+  ): Promise<Notice | null> {
+    if (isErasePending(result)) return null
     // Vale também se o diário novo não abrir.
-    if (!copia) return terminaDeApagar ? apagar.erased : null
-    if (resultado.type === 'failure') return null
+    if (!backup) return finishesErase ? erase.erased : null
+    if (result.type === 'failure') return null
     try {
-      await replaceDiary(resultado.database, copia)
-      return textosDaCopia.restore.restored
+      await replaceDiary(result.database, backup)
+      return backupTexts.restore.restored
     } catch {
-      return textos.restoreFailed
+      return texts.restoreFailed
     }
   }
 
@@ -112,93 +114,93 @@ export function PortaDoBanco({ children, aoAbrir }: Props) {
    * Um pedido por vez, e só para o diário que estava na tela quando ele foi feito. Uma segunda pergunta
    * do sistema, respondida mais tarde, apagaria o diário que a primeira acabou de criar.
    */
-  async function seAindaVale(pedido: () => Promise<void>) {
-    if (pedidoEmCurso.current || abertura !== aberturaAtual.current) return
-    pedidoEmCurso.current = true
+  async function ifCurrent(request: () => Promise<void>) {
+    if (requestInProgress.current || opening !== currentOpening.current) return
+    requestInProgress.current = true
     try {
-      await pedido()
+      await request()
     } finally {
-      pedidoEmCurso.current = false
+      requestInProgress.current = false
     }
   }
 
-  async function apagarEReabrir(copia: CheckedDiary | null, aoComecar?: () => void) {
+  async function eraseAndReopen(backup: CheckedDiary | null, onStart?: () => void) {
     await requestErase()
-    aoComecar?.()
-    setApagando(true)
-    const aviso = await reabrir(true, copia)
-    setApagando(false)
+    onStart?.()
+    setErasing(true)
+    const notice = await reopen(true, backup)
+    setErasing(false)
     // Avisa pelo sistema, porque a tela que apagou já saiu.
-    if (aviso) avisarPeloSistema(aviso)
+    if (notice) notifyWithSystem(notice)
   }
 
-  const apagarTudo: ApagarTudo = (aoComecar) => seAindaVale(() => apagarEReabrir(null, aoComecar))
+  const eraseAll: EraseAllFn = (onStart) => ifCurrent(() => eraseAndReopen(null, onStart))
 
-  const recomecar: Recomecar = (copia, aindaNaoAbre) =>
-    seAindaVale(async () => {
-      if (await aindaNaoAbre()) await apagarEReabrir(copia)
+  const startOver: StartOverFn = (backup, stillWontOpen) =>
+    ifCurrent(async () => {
+      if (await stillWontOpen()) await eraseAndReopen(backup)
     })
 
   // A falha pode ter sido passageira, ou agora ser outra, em que apagar não é a saída.
-  async function aindaNaoAbre(): Promise<boolean> {
-    const resultado = await abrirSemRejeitar()
-    if (resultado.type === 'failure' && canStartOver(resultado.failure)) return true
-    terminarDeAbrir(resultado)
-    if (resultado.type === 'open') avisarPeloSistema(textos.opensAgain)
+  async function stillWontOpen(): Promise<boolean> {
+    const result = await openSafely()
+    if (result.type === 'failure' && canStartOver(result.failure)) return true
+    finishOpening(result)
+    if (result.type === 'open') notifyWithSystem(texts.opensAgain)
     return false
   }
 
-  if (abertura === null) return null
-  if (apagando) return <TelaApagando />
+  if (opening === null) return null
+  if (erasing) return <ErasingScreen />
 
-  if (abertura.type === 'failure') {
+  if (opening.type === 'failure') {
     return (
-      <TelaBancoIndisponivel
+      <DatabaseUnavailableScreen
         // Outra falha, outra tela: uma folha aberta não volta sozinha.
-        key={abertura.failure}
-        falha={abertura.failure}
-        depoisDeApagar={abertura.afterErase}
-        temCopiaEmEspera={copiaEmEspera !== null}
-        tentando={tentando}
-        aoTentarDeNovo={() => void tentarDeNovo()}
-        aoRecomecar={(copia) => recomecar(copia, aindaNaoAbre)}
+        key={opening.failure}
+        failure={opening.failure}
+        afterErase={opening.afterErase}
+        hasPendingBackup={pendingBackup !== null}
+        retrying={retrying}
+        onRetry={() => void retry()}
+        onStartOver={(backup) => startOver(backup, stillWontOpen)}
       />
     )
   }
 
   return (
-    <ContextoDeApagar value={apagarTudo}>
-      <ContextoDeRecomecar value={recomecar}>
-        <ContextoDoBanco value={abertura.database}>{children}</ContextoDoBanco>
-      </ContextoDeRecomecar>
-    </ContextoDeApagar>
+    <EraseContext value={eraseAll}>
+      <StartOverContext value={startOver}>
+        <DatabaseContext value={opening.database}>{children}</DatabaseContext>
+      </StartOverContext>
+    </EraseContext>
   )
 }
 
 /**
  * Apaga o diário, a chave, a aparência escolhida e os arquivos temporários e recomeça com um diário
  * vazio. Pergunte antes de chamar. Rejeita só se nem começou, e nesse caso nada foi apagado.
- * `aoComecar` roda logo antes de todas as telas saírem.
+ * `onStart` roda logo antes de todas as telas saírem.
  */
-export function useApagarTudo(): ApagarTudo {
-  const apagarTudo = use(ContextoDeApagar)
-  if (!apagarTudo) throw new Error('useApagarTudo precisa estar dentro de PortaDoBanco')
-  return apagarTudo
+export function useEraseAll(): EraseAllFn {
+  const eraseAll = use(EraseContext)
+  if (!eraseAll) throw new Error('useApagarTudo precisa estar dentro de PortaDoBanco')
+  return eraseAll
 }
 
 /**
  * Para quando o banco abre, mas o diário não pode ser lido. Apaga tudo e começa outro, com a cópia ou
- * vazio. `aindaNaoAbre` roda antes: se responder `false`, nada é apagado. Pergunte antes de chamar.
+ * vazio. `stillWontOpen` roda antes: se responder `false`, nada é apagado. Pergunte antes de chamar.
  */
-export function useRecomecar(): Recomecar {
-  const recomecar = use(ContextoDeRecomecar)
-  if (!recomecar) throw new Error('useRecomecar precisa estar dentro de PortaDoBanco')
-  return recomecar
+export function useStartOver(): StartOverFn {
+  const startOver = use(StartOverContext)
+  if (!startOver) throw new Error('useRecomecar precisa estar dentro de PortaDoBanco')
+  return startOver
 }
 
-/** O banco aberto. Só funciona dentro de `PortaDoBanco`. */
-export function useBanco(): Database {
-  const banco = use(ContextoDoBanco)
-  if (!banco) throw new Error('useBanco precisa estar dentro de PortaDoBanco')
-  return banco
+/** O banco aberto. Só funciona dentro de `DatabaseGate`. */
+export function useDatabase(): Database {
+  const database = use(DatabaseContext)
+  if (!database) throw new Error('useBanco precisa estar dentro de PortaDoBanco')
+  return database
 }

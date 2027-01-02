@@ -2,46 +2,45 @@ import { useState } from 'react'
 
 import { OptionList } from '@/design-system/OptionList'
 import type { SupportData } from '@/domain/plan'
-import { useTextos } from '@/features/region/RegionProvider'
-import { FolhaDoPlano } from './PlanSheet'
+import { useTexts } from '@/features/region/RegionProvider'
+import { PlanSheet } from './PlanSheet'
 
 type Props = {
   /** O apoio a editar. Sem ele, a folha cria um e oferece exemplos. */
-  apoio?: SupportData
+  support?: SupportData
   /** As frases que o plano já tem, com as arquivadas. Elas saem dos exemplos. */
-  cadastrados: readonly string[]
-  aoGuardar: (dados: SupportData) => Promise<void>
-  aoFechar: () => void
+  existing: readonly string[]
+  onSave: (data: SupportData) => Promise<void>
+  onClose: () => void
 }
 
 /** Monte só enquanto estiver aberta: o campo começa do que está guardado. */
-export function FolhaDoApoio({ apoio, cadastrados, aoGuardar, aoFechar }: Props) {
-  const { supportForm: textos } = useTextos().plan
-  const inicial = apoio?.text ?? ''
-  const [texto, setTexto] = useState(inicial)
-  const exemplos = textos.examples.filter((exemplo) => !cadastrados.includes(exemplo))
+export function SupportSheet({ support, existing, onSave, onClose }: Props) {
+  const { supportForm: texts } = useTexts().plan
+  const initial = support?.text ?? ''
+  const [text, setText] = useState(initial)
+  const examples = texts.examples.filter((example) => !existing.includes(example))
   // Somem quando a pessoa escreve a própria frase, para um toque não apagar o que ela escreveu.
-  const oferecer =
-    !apoio && exemplos.length > 0 && (texto.trim() === '' || exemplos.includes(texto))
+  const offered = !support && examples.length > 0 && (text.trim() === '' || examples.includes(text))
 
   return (
-    <FolhaDoPlano
-      titulo={apoio ? textos.edit : textos.add}
-      textos={textos}
-      texto={texto}
-      aoMudarTexto={setTexto}
-      mudou={texto.trim() !== inicial.trim()}
-      aoGuardar={() => aoGuardar({ text: texto })}
-      aoFechar={aoFechar}
+    <PlanSheet
+      title={support ? texts.edit : texts.add}
+      texts={texts}
+      text={text}
+      onChangeText={setText}
+      changed={text.trim() !== initial.trim()}
+      onSave={() => onSave({ text })}
+      onClose={onClose}
     >
-      {oferecer && (
+      {offered && (
         <OptionList
-          label={textos.startFromExample}
-          options={exemplos.map((exemplo) => ({ value: exemplo, label: exemplo }))}
-          selected={texto}
-          onSelect={setTexto}
+          label={texts.startFromExample}
+          options={examples.map((example) => ({ value: example, label: example }))}
+          selected={text}
+          onSelect={setText}
         />
       )}
-    </FolhaDoPlano>
+    </PlanSheet>
   )
 }

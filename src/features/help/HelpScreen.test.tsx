@@ -4,19 +4,19 @@ import { contraste } from '../../../tests/apoio/contraste'
 import { fundoDe } from '../../../tests/apoio/fundo'
 import { sistema } from '../../../tests/apoio/react-native'
 import { estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
-import { LocalidadeProvider } from '@/features/region/RegionProvider'
+import { RegionProvider } from '@/features/region/RegionProvider'
 import { DEFAULT_REGION } from '@/regions'
-import { TelaAjuda } from './HelpScreen'
+import { HelpScreen } from './HelpScreen'
 
 vi.mock('expo-router', () => ({ useRouter: () => ({}) }))
 
-const { terms: termos, services: canais, sources: fontes } = DEFAULT_REGION.help
+const { terms, services, sources } = DEFAULT_REGION.help
 
-const abrir = () =>
+const open = () =>
   renderizar(
-    <LocalidadeProvider>
-      <TelaAjuda />
-    </LocalidadeProvider>,
+    <RegionProvider>
+      <HelpScreen />
+    </RegionProvider>,
   )
 
 beforeEach(() => {
@@ -26,85 +26,84 @@ beforeEach(() => {
   sistema.semNavegador = false
 })
 
-it('avisa que não é orientação jurídica antes de qualquer explicação', async () => {
-  const lidos = todos(await abrir(), 'Text').map(textoDe)
-  const aviso = lidos.indexOf('Não é orientação jurídica')
-  expect(aviso).toBeGreaterThan(-1)
-  expect(aviso).toBeLessThan(lidos.indexOf(termos[0]!.explanation))
+it('says that it is not legal advice before any explanation', async () => {
+  const loaded = todos(await open(), 'Text').map(textoDe)
+  const notice = loaded.indexOf('Não é orientação jurídica')
+  expect(notice).toBeGreaterThan(-1)
+  expect(notice).toBeLessThan(loaded.indexOf(terms[0]!.explanation))
 })
 
-it.each([...termos, ...canais])('$nome mostra a fonte e a data', async (item) => {
-  const lidos = todos(await abrir(), 'Text').map(textoDe)
-  const origem = lidos
-    .slice(lidos.indexOf(item.explanation) + 1)
+it.each([...terms, ...services])('$name shows the source and the date', async (item) => {
+  const loaded = todos(await open(), 'Text').map(textoDe)
+  const citation = loaded
+    .slice(loaded.indexOf(item.explanation) + 1)
     .find((t) => t.startsWith('Fonte:'))
-  const [ano, mes, dia] = item.source.readOn.split('-')
-  expect(lidos).toContain(item.explanation)
-  expect(origem).toContain(item.source.name)
-  expect(origem).toContain(item.excerpt ?? '')
-  expect(origem).toContain(`Conferida em ${dia}/${mes}/${ano}.`)
+  const [year, month, day] = item.source.readOn.split('-')
+  expect(loaded).toContain(item.explanation)
+  expect(citation).toContain(item.source.name)
+  expect(citation).toContain(item.excerpt ?? '')
+  expect(citation).toContain(`Conferida em ${day}/${month}/${year}.`)
 })
 
-describe('sem internet', () => {
-  it('abre com tudo escrito e sem pedir nada à rede', async () => {
-    const rede = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Sem internet'))
-    const lidos = todos(await abrir(), 'Text').map(textoDe)
-    for (const { explanation: explicacao } of [...termos, ...canais])
-      expect(lidos).toContain(explicacao)
-    for (const contato of canais.flatMap(({ contacts: contatos = [] }) => contatos)) {
-      expect(lidos).toContain(contato)
+describe('offline', () => {
+  it('opens with everything written and requests nothing from the network', async () => {
+    const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Sem internet'))
+    const loaded = todos(await open(), 'Text').map(textoDe)
+    for (const { explanation } of [...terms, ...services]) expect(loaded).toContain(explanation)
+    for (const contact of services.flatMap(({ contacts = [] }) => contacts)) {
+      expect(loaded).toContain(contact)
     }
-    expect(rede).not.toHaveBeenCalled()
+    expect(network).not.toHaveBeenCalled()
     expect(sistema.linksAbertos).toEqual([])
-    rede.mockRestore()
+    network.mockRestore()
   })
 
-  it('o link que não abre mostra o endereço', async () => {
+  it('a link that does not open shows the address', async () => {
     sistema.semNavegador = true
-    await tocar(await abrir(), 'Pressable', 'Abrir o site: Fala.BR')
-    expect(sistema.alertas).toMatchObject([{ titulo: 'Não deu para abrir o link' }])
+    await tocar(await open(), 'Pressable', 'Abrir o site: Fala.BR')
+    expect(sistema.alertas).toMatchObject([{ title: 'Não deu para abrir o link' }])
     expect(sistema.alertas[0]!.mensagem).toContain('https://falabr.cgu.gov.br/')
   })
 })
 
-it('cada fonte e cada site abre o próprio endereço, e avisa que precisa de internet', async () => {
-  const tela = await abrir()
-  const links = todos(tela, 'Pressable').filter((no) => textoDe(no).startsWith('Abrir'))
+it('each source and each site opens its own address, and says that it needs internet', async () => {
+  const screen = await open()
+  const links = todos(screen, 'Pressable').filter((node) => textoDe(node).startsWith('Abrir'))
   for (const link of links) {
     expect(link.props.accessibilityHint).toContain('precisa de internet')
     ;(link.props.onPress as () => void)()
   }
-  const esperados = [...canais.flatMap(({ site }) => site ?? []), ...fontes.map(({ url }) => url)]
-  expect(sistema.linksAbertos).toEqual(esperados)
+  const expected = [...services.flatMap(({ site }) => site ?? []), ...sources.map(({ url }) => url)]
+  expect(sistema.linksAbertos).toEqual(expected)
 })
 
-it('cada link tem um nome só dele no leitor de tela, que começa pelo texto do botão', async () => {
-  const links = todos(await abrir(), 'Pressable').filter((no) => textoDe(no).startsWith('Abrir'))
-  const nomes = links.map((no) => no.props.accessibilityLabel as string)
-  links.forEach((link, i) => expect(nomes[i]).toMatch(new RegExp(`^${textoDe(link)}: .`)))
-  expect(new Set(nomes).size).toBe(links.length)
-  for (const { name: nome } of fontes) expect(nomes).toContain(`Abrir a página: ${nome}`)
+it('each link has its own name in the screen reader, which starts with the text of the button', async () => {
+  const links = todos(await open(), 'Pressable').filter((node) => textoDe(node).startsWith('Abrir'))
+  const names = links.map((node) => node.props.accessibilityLabel as string)
+  links.forEach((link, i) => expect(names[i]).toMatch(new RegExp(`^${textoDe(link)}: .`)))
+  expect(new Set(names).size).toBe(links.length)
+  for (const { name } of sources) expect(names).toContain(`Abrir a página: ${name}`)
 })
 
-it('o nome de cada palavra, canal e fonte é um cabeçalho', async () => {
-  const cabecalhos = todos(await abrir(), 'Text')
-    .filter((no) => no.props.accessibilityRole === 'header')
+it('the name of each term, service and source is a header', async () => {
+  const headers = todos(await open(), 'Text')
+    .filter((node) => node.props.accessibilityRole === 'header')
     .map(textoDe)
-  for (const { acronym: sigla, name: nome } of termos) {
-    expect(cabecalhos).toContain(sigla ? `${sigla} · ${nome}` : nome)
+  for (const { acronym, name } of terms) {
+    expect(headers).toContain(acronym ? `${acronym} · ${name}` : name)
   }
-  for (const { name: nome } of [...canais, ...fontes]) expect(cabecalhos).toContain(nome)
+  for (const { name } of [...services, ...sources]) expect(headers).toContain(name)
 })
 
-it('o Disque 100 leva ao site, onde fica o atendimento em Libras', async () => {
-  await tocar(await abrir(), 'Pressable', 'Abrir o site: Disque 100')
+it('Disque 100 leads to the site, where the service in Libras is', async () => {
+  await tocar(await open(), 'Pressable', 'Abrir o site: Disque 100')
   expect(sistema.linksAbertos).toEqual(['https://www.gov.br/mdh/pt-br/ondh'])
 })
 
-it.each(['light', 'dark'] as const)('tem contraste AA no modo %s', async (modo) => {
-  sistema.modo = modo
-  for (const texto of todos(await abrir(), 'Text')) {
-    const cor = estiloDe(texto).color as string
-    expect(contraste(cor, fundoDe(texto, false)), textoDe(texto)).toBeGreaterThanOrEqual(4.5)
+it.each(['light', 'dark'] as const)('has AA contrast in %s mode', async (scheme) => {
+  sistema.modo = scheme
+  for (const text of todos(await open(), 'Text')) {
+    const color = estiloDe(text).color as string
+    expect(contraste(color, fundoDe(text, false)), textoDe(text)).toBeGreaterThanOrEqual(4.5)
   }
 })

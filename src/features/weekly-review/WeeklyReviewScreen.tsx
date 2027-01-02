@@ -6,71 +6,71 @@ import { ErrorMessage } from '@/design-system/ErrorMessage'
 import { AppText } from '@/design-system/AppText'
 import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import type { IsoDate } from '@/domain/date'
-import { useTextos } from '@/features/region/RegionProvider'
-import { TelaEmpilhada } from '@/features/navigation/StackScreen'
-import { CartaoDoApoio } from './SupportCard'
-import { Historico } from './WeekHistory'
-import { TrocaDeSemana } from './WeekSwitcher'
-import { useSemana } from './useWeeklyReview'
+import { useTexts } from '@/features/region/RegionProvider'
+import { StackScreen } from '@/features/navigation/StackScreen'
+import { SupportCard } from './SupportCard'
+import { WeekHistory } from './WeekHistory'
+import { WeekSwitcher } from './WeekSwitcher'
+import { useWeeklyReview } from './useWeeklyReview'
 
 /** Um toque por apoio, guardado na hora. Não há soma, nota nem lembrete (ADR 0003). */
-export function TelaSemana() {
-  const { weeklyReview: textos, dates: datas } = useTextos()
-  const { hoje, semana, itens, historico, ...revisao } = useSemana()
-  const [vindasDoHistorico, setVindasDoHistorico] = useState(0)
+export function WeeklyReviewScreen() {
+  const { weeklyReview: texts, dates } = useTexts()
+  const { today, week, items, history, ...review } = useWeeklyReview()
+  const [historyVisits, setHistoryVisits] = useState(0)
 
-  const periodo = datas.week(semana, hoje)
+  const period = dates.week(week, today)
   // Ao abrir, o leitor de tela já lê o título. O aviso é só para quando a semana muda. Ele fica aqui, e
   // não na TrocaDeSemana, porque a `key` abaixo a refaz e ela não saberia que a semana mudou.
-  const [aoAbrir] = useState(periodo)
-  const [mudou, setMudou] = useState(false)
-  if (!mudou && periodo !== aoAbrir) setMudou(true)
-  useIosAnnouncement(mudou ? periodo : undefined)
+  const [onOpen] = useState(period)
+  const [changed, setChanged] = useState(false)
+  if (!changed && period !== onOpen) setChanged(true)
+  useIosAnnouncement(changed ? period : undefined)
 
-  const abrirDoHistorico = (outra: IsoDate) => {
-    revisao.irPara(outra)
-    setVindasDoHistorico((vezes) => vezes + 1)
+  const openFromHistory = (other: IsoDate) => {
+    review.goTo(other)
+    setHistoryVisits((times) => times + 1)
   }
 
   return (
     // A `key` refaz a tela no topo: o histórico fica embaixo, longe das respostas da semana aberta.
-    <TelaEmpilhada key={vindasDoHistorico} titulo={textos.title}>
-      <TrocaDeSemana
-        periodo={periodo}
-        ehAtual={revisao.ehAtual}
-        aoVoltar={revisao.irParaAnterior}
-        aoAvancar={revisao.irParaSeguinte}
-        aoVoltarParaEsta={revisao.voltarParaEsta}
+    <StackScreen key={historyVisits} title={texts.title}>
+      <WeekSwitcher
+        period={period}
+        isCurrent={review.isCurrent}
+        onBack={review.goToPrevious}
+        onNext={review.goToNext}
+        onBackToThisWeek={review.backToThisWeek}
       />
 
-      {revisao.naoLeu && (
+      {review.loadFailed && (
         <Card>
-          <ErrorMessage text={textos.loadFailed} />
-          <Button variant="secondary" label={textos.retry} onPress={() => void revisao.ler()} />
+          <ErrorMessage text={texts.loadFailed} />
+          <Button variant="secondary" label={texts.retry} onPress={() => void review.load()} />
         </Card>
       )}
 
-      {itens && itens.length > 0 && (
+      {items && items.length > 0 && (
         <>
           <AppText variant="section" header>
-            {textos.question}
+            {texts.question}
           </AppText>
-          <AppText color="textSecondary">{textos.help}</AppText>
-          {itens.map((item) => (
-            <CartaoDoApoio
+          <AppText color="textSecondary">{texts.help}</AppText>
+          {items.map((item) => (
+            <SupportCard
               key={item.support.id}
               {...item}
-              naoGuardou={revisao.naoGuardou(item.support.id)}
-              aoResponder={(resposta) => void revisao.responder(item.support.id, resposta)}
+              saveFailed={review.saveFailed(item.support.id)}
+              onAnswer={(answer) => void review.saveAnswer(item.support.id, answer)}
             />
           ))}
         </>
       )}
-      {itens?.length === 0 && <AppText>{textos.noSupports}</AppText>}
+      {items?.length === 0 && <AppText>{texts.noSupports}</AppText>}
 
-      {historico && historico.length > 0 && (
-        <Historico semanas={historico} hoje={hoje} aoRever={abrirDoHistorico} />
+      {history && history.length > 0 && (
+        <WeekHistory weeks={history} today={today} onReview={openFromHistory} />
       )}
-    </TelaEmpilhada>
+    </StackScreen>
   )
 }

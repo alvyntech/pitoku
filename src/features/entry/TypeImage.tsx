@@ -1,19 +1,19 @@
 import { Image, useWindowDimensions } from 'react-native'
 
 import type { EntryType } from '@/domain/entry'
-import { DESENHOS } from './images'
+import { IMAGES } from './images'
 
 /** Cresce com a letra, até o dobro, como o `Icon`. É enfeite: o texto ao lado diz o mesmo. */
-export function DesenhoDoTipo({ tipo, tamanho }: { tipo: EntryType; tamanho: number }) {
+export function TypeImage({ type, size }: { type: EntryType; size: number }) {
   const { fontScale } = useWindowDimensions()
-  const lado = tamanho * Math.min(Math.max(fontScale, 1), 2)
+  const side = size * Math.min(Math.max(fontScale, 1), 2)
 
   return (
     <Image
-      source={DESENHOS[tipo]}
+      source={IMAGES[type]}
       accessible={false}
       importantForAccessibility="no"
-      style={{ width: lado, height: lado }}
+      style={{ width: side, height: side }}
     />
   )
 }

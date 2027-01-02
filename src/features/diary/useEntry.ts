@@ -6,13 +6,13 @@ import type { RemovedEntry } from '@/data/repositories/entries'
 import { dateOf, type IsoDate } from '@/domain/date'
 import type { Support } from '@/domain/plan'
 import type { Entry, EntryVersion } from '@/domain/entry'
-import { useRepositorios } from '@/features/database/useRepositories'
+import { useRepositories } from '@/features/database/useRepositories'
 
-type Lido = { registro: Entry | null; versoes: EntryVersion[]; apoios: Support[] }
-type Falha = 'naoLeu' | 'markFailed' | 'undoFailed' | 'removeFailed' | 'restoreFailed'
-type Aviso = 'checked' | 'undone' | 'edited' | 'removed' | 'restored'
+type Loaded = { entry: Entry | null; versions: EntryVersion[]; supports: Support[] }
+type Failure = 'loadFailed' | 'markFailed' | 'undoFailed' | 'removeFailed' | 'restoreFailed'
+type Notice = 'checked' | 'undone' | 'edited' | 'removed' | 'restored'
 
-const AUSENTE: Lido = { registro: null, versoes: [], apoios: [] }
+const MISSING: Loaded = { entry: null, versions: [], supports: [] }
 
 /**
  * Um registro, as versões anteriores e o que dá para fazer com ele.
@@ -20,126 +20,125 @@ const AUSENTE: Lido = { registro: null, versoes: [], apoios: [] }
  * Apagar tira tudo do banco na hora. O que saiu fica só aqui, na memória, até a pessoa sair da tela
  * ou fechar o aviso. Assim, se o app fechar antes disso, também não resta nada a apagar depois.
  */
-export function useRegistro(id: string) {
-  const { entries: registros, supports: apoios } = useRepositorios()
+export function useEntry(id: string) {
+  const { entries, supports } = useRepositories()
   const router = useRouter()
   // A tela de editar volta para cá com isto quando guardou uma mudança.
-  const { editado } = useLocalSearchParams<{ editado?: string }>()
-  const [lido, setLido] = useState<Lido | null>(null)
-  const [falha, setFalha] = useState<Falha | null>(null)
-  const [aviso, setAviso] = useState<Aviso | null>(null)
-  const [apagado, setApagado] = useState<RemovedEntry | null>(null)
-  const [hoje, setHoje] = useState(() => dateOf(new Date()))
-  const escrevendo = useRef(false)
-  const ultimaLeitura = useRef(0)
+  const { edited } = useLocalSearchParams<{ edited?: string }>()
+  const [loaded, setLoaded] = useState<Loaded | null>(null)
+  const [failure, setFailure] = useState<Failure | null>(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
+  const [removed, setRemoved] = useState<RemovedEntry | null>(null)
+  const [today, setToday] = useState(() => dateOf(new Date()))
+  const writing = useRef(false)
+  const lastLoad = useRef(0)
 
-  const ler = useCallback(async () => {
-    const leitura = ++ultimaLeitura.current
+  const load = useCallback(async () => {
+    const loadId = ++lastLoad.current
     // Uma leitura mais antiga que termine depois não pode trazer de volta o que já mudou.
-    const valeAinda = () => leitura === ultimaLeitura.current
+    const isCurrent = () => loadId === lastLoad.current
     try {
-      const registro = await registros.byId(id)
-      const novo = registro
+      const entry = await entries.byId(id)
+      const next = entry
         ? {
-            registro,
-            versoes: await registros.versions(id),
+            entry,
+            versions: await entries.versions(id),
             // Com os arquivados: mesmo assim, foram eles que ajudaram.
-            apoios: await apoios.list(registro.profileId),
+            supports: await supports.list(entry.profileId),
           }
-        : AUSENTE
-      if (!valeAinda()) return
-      setLido(novo)
-      setFalha(null)
+        : MISSING
+      if (!isCurrent()) return
+      setLoaded(next)
+      setFailure(null)
     } catch {
-      if (valeAinda()) setFalha('naoLeu')
+      if (isCurrent()) setFailure('loadFailed')
     }
-  }, [apoios, id, registros])
+  }, [supports, id, entries])
 
-  const fecharAviso = useCallback(() => {
-    setAviso(null)
-    setApagado(null)
-    setFalha((atual) => (atual === 'naoLeu' ? atual : null))
+  const closeNotice = useCallback(() => {
+    setNotice(null)
+    setRemoved(null)
+    setFailure((current) => (current === 'loadFailed' ? current : null))
   }, [])
 
   // Ao voltar da edição, o registro mudou. Ao sair, o aviso e o Desfazer perdem o sentido.
   useFocusEffect(
     useCallback(() => {
-      void ler()
-      return fecharAviso
-    }, [fecharAviso, ler]),
+      void load()
+      return closeNotice
+    }, [closeNotice, load]),
   )
 
   useEffect(() => {
-    if (!editado) return
+    if (!edited) return
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAviso('edited')
+    setNotice('edited')
     // Sem isto, refazer a tela mais tarde confirmaria de novo.
-    router.setParams({ editado: undefined })
-  }, [editado, router])
+    router.setParams({ edited: undefined })
+  }, [edited, router])
 
   // Quem volta ao app no dia seguinte marca a resposta com o dia certo.
   useEffect(() => {
-    const escuta = AppState.addEventListener('change', (estado) => {
-      if (estado === 'active') setHoje(dateOf(new Date()))
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setToday(dateOf(new Date()))
     })
-    return () => escuta.remove()
+    return () => subscription.remove()
   }, [])
 
   /** O registro saiu do banco. Nenhuma leitura pode dizer o contrário, nem a que está no meio. */
-  function tirarDaTela() {
-    ultimaLeitura.current++
-    setLido(AUSENTE)
-    setFalha(null)
+  function clearScreen() {
+    lastLoad.current++
+    setLoaded(MISSING)
+    setFailure(null)
   }
 
   /** Uma escrita por vez: dois toques seguidos não criam duas versões. */
-  async function escrever(
-    acao: () => Promise<unknown>,
-    feito: Aviso,
-    seFalhar: Falha,
-    atualizar: () => void | Promise<void> = ler,
+  async function write(
+    action: () => Promise<unknown>,
+    done: Notice,
+    onFailure: Failure,
+    refresh: () => void | Promise<void> = load,
   ) {
-    if (escrevendo.current) return
-    escrevendo.current = true
-    setFalha(null)
+    if (writing.current) return
+    writing.current = true
+    setFailure(null)
     try {
-      await acao()
-      setAviso(feito)
-      await atualizar()
+      await action()
+      setNotice(done)
+      await refresh()
     } catch {
-      setFalha(seFalhar)
+      setFailure(onFailure)
     } finally {
-      escrevendo.current = false
+      writing.current = false
     }
   }
 
   return {
-    lido,
-    hoje,
-    falha,
-    aviso,
-    podeDevolver: apagado !== null,
-    fecharAviso,
-    ler,
-    marcarRespondida: (respondidaEm: IsoDate) =>
-      escrever(() => registros.edit(id, { repliedOn: respondidaEm }), 'checked', 'markFailed'),
-    desfazerResposta: () =>
-      escrever(() => registros.edit(id, { waiting: true }), 'undone', 'undoFailed'),
-    apagar: () =>
-      escrever(
-        async () => setApagado(await registros.remove(id)),
+    loaded,
+    today,
+    failure,
+    notice,
+    canRestore: removed !== null,
+    closeNotice,
+    load,
+    markReplied: (repliedOn: IsoDate) =>
+      write(() => entries.edit(id, { repliedOn }), 'checked', 'markFailed'),
+    undoReply: () => write(() => entries.edit(id, { waiting: true }), 'undone', 'undoFailed'),
+    remove: () =>
+      write(
+        async () => setRemoved(await entries.remove(id)),
         'removed',
         'removeFailed',
-        tirarDaTela,
+        clearScreen,
       ),
-    devolver: () =>
-      escrever(
+    restore: () =>
+      write(
         async () => {
-          if (!apagado) return
-          await registros.restore(apagado)
-          setApagado(null)
+          if (!removed) return
+          await entries.restore(removed)
+          setRemoved(null)
           // Até a leitura terminar, a tela não sabe o que há no banco.
-          setLido(null)
+          setLoaded(null)
         },
         'restored',
         'restoreFailed',

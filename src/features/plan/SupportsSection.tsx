@@ -1,29 +1,27 @@
-import { useTextos } from '@/features/region/RegionProvider'
-import { ConviteDaSemana } from '@/features/weekly-review/WeeklyReviewInvite'
-import { FolhaDoApoio } from './SupportSheet'
-import { SecaoDoPlano, type AvisosDaSecao } from './PlanSection'
-import { useApoios } from './useSupports'
+import { useTexts } from '@/features/region/RegionProvider'
+import { WeeklyReviewInvite } from '@/features/weekly-review/WeeklyReviewInvite'
+import { SupportSheet } from './SupportSheet'
+import { PlanSection, type SectionNotices } from './PlanSection'
+import { useSupports } from './useSupports'
 
-export function SecaoApoios(avisos: AvisosDaSecao) {
-  const { plan: plano } = useTextos()
-  const apoios = useApoios()
-  const cadastrados = Array.isArray(apoios.itens)
-    ? apoios.itens.map(({ text: texto }) => texto)
-    : []
+export function SupportsSection(notices: SectionNotices) {
+  const { plan } = useTexts()
+  const supports = useSupports()
+  const existing = Array.isArray(supports.items) ? supports.items.map(({ text }) => text) : []
 
   return (
     <>
-      <SecaoDoPlano
-        {...avisos}
-        textos={plano.supports}
-        lista={apoios}
-        estaArquivado={({ archived: arquivado }) => arquivado}
-        folha={({ item, ...folha }) => (
-          <FolhaDoApoio apoio={item} cadastrados={cadastrados} {...folha} />
+      <PlanSection
+        {...notices}
+        texts={plan.supports}
+        list={supports}
+        isArchived={({ archived }) => archived}
+        sheet={({ item, ...sheet }) => (
+          <SupportSheet support={item} existing={existing} {...sheet} />
         )}
       />
       {/* Só com arquivados, ainda há semanas para rever. */}
-      {cadastrados.length > 0 && <ConviteDaSemana />}
+      {existing.length > 0 && <WeeklyReviewInvite />}
     </>
   )
 }

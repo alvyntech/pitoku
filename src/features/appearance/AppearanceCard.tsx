@@ -5,37 +5,37 @@ import { OptionList } from '@/design-system/OptionList'
 import { ErrorMessage } from '@/design-system/ErrorMessage'
 import { AppText } from '@/design-system/AppText'
 import { MOTIONS, THEMES, type AppearancePreference } from '@/domain/appearance'
-import { useTextos } from '@/features/region/RegionProvider'
-import { useAparencia } from './AppearanceProvider'
+import { useTexts } from '@/features/region/RegionProvider'
+import { useAppearance } from './AppearanceProvider'
 
 /** Cada toque vale na hora, sem botão de guardar. */
-export function CartaoDaAparencia() {
-  const textos = useTextos().settings.appearance
-  const { aparencia, mudarAparencia } = useAparencia()
-  const [guardou, setGuardou] = useState(true)
+export function AppearanceCard() {
+  const texts = useTexts().settings.appearance
+  const { appearance, changeAppearance } = useAppearance()
+  const [saved, setSaved] = useState(true)
 
-  const mudar = (mudanca: Partial<AppearancePreference>) => setGuardou(mudarAparencia(mudanca))
+  const change = (changes: Partial<AppearancePreference>) => setSaved(changeAppearance(changes))
 
   return (
     <Card>
       <AppText variant="section" header>
-        {textos.section}
+        {texts.section}
       </AppText>
-      {!guardou && <ErrorMessage text={textos.saveFailed} />}
+      {!saved && <ErrorMessage text={texts.saveFailed} />}
       <OptionList
-        label={textos.theme}
-        options={THEMES.map((valor) => ({ value: valor, label: textos.themes[valor] }))}
-        selected={aparencia.theme}
-        onSelect={(tema) => mudar({ theme: tema })}
+        label={texts.theme}
+        options={THEMES.map((value) => ({ value, label: texts.themes[value] }))}
+        selected={appearance.theme}
+        onSelect={(theme) => change({ theme })}
       />
       <OptionList
-        label={textos.motion}
-        options={MOTIONS.map((valor) => ({ value: valor, ...textos.motions[valor] }))}
-        selected={aparencia.motion}
-        onSelect={(movimento) => mudar({ motion: movimento })}
+        label={texts.motion}
+        options={MOTIONS.map((value) => ({ value, ...texts.motions[value] }))}
+        selected={appearance.motion}
+        onSelect={(motion) => change({ motion })}
       />
-      <AppText>{textos.textSize}</AppText>
-      <AppText>{textos.noSoundOrNotices}</AppText>
+      <AppText>{texts.textSize}</AppText>
+      <AppText>{texts.noSoundOrNotices}</AppText>
     </Card>
   )
 }

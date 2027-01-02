@@ -8,46 +8,41 @@ import { AppText } from '@/design-system/AppText'
 import { SPACE, MIN_TOUCH_SIZE } from '@/design-system/tokens'
 import { ANSWERS, type Answer } from '@/domain/plan'
 import type { ReviewItem } from '@/domain/review'
-import { useTextos } from '@/features/region/RegionProvider'
+import { useTexts } from '@/features/region/RegionProvider'
 
 type Props = ReviewItem & {
-  naoGuardou: boolean
+  saveFailed: boolean
   /** Nulo tira a resposta. */
-  aoResponder: (resposta: Answer | null) => void
+  onAnswer: (answer: Answer | null) => void
 }
 
-export function CartaoDoApoio({
-  support: apoio,
-  answer: resposta,
-  naoGuardou,
-  aoResponder,
-}: Props) {
-  const { weeklyReview: textos } = useTextos()
+export function SupportCard({ support, answer, saveFailed, onAnswer }: Props) {
+  const { weeklyReview: texts } = useTexts()
 
   // Sem resposta, um arquivado sairia da semana na hora, sem volta pela tela. Ele só pode ser corrigido.
-  const situacao = apoio.archived ? textos.archived : resposta === null ? textos.unanswered : null
+  const status = support.archived ? texts.archived : answer === null ? texts.unanswered : null
 
   return (
     <Card>
       <OptionList
-        label={apoio.text}
-        options={ANSWERS.map((valor) => ({ value: valor, label: textos.answers[valor] }))}
-        selected={resposta}
-        onSelect={aoResponder}
+        label={support.text}
+        options={ANSWERS.map((value) => ({ value, label: texts.answers[value] }))}
+        selected={answer}
+        onSelect={onAnswer}
       />
-      {naoGuardou && <ErrorMessage text={textos.saveFailed} />}
+      {saveFailed && <ErrorMessage text={texts.saveFailed} />}
       {/* A linha tem a altura do botão: responder não empurra o próximo apoio sob o dedo. */}
-      <View style={estilos.rodape}>
-        {situacao === null ? (
+      <View style={styles.footer}>
+        {status === null ? (
           <Button
             variant="text"
-            label={textos.clearAnswer}
-            a11yLabel={textos.clearAnswerA11yLabel(apoio.text)}
-            onPress={() => aoResponder(null)}
+            label={texts.clearAnswer}
+            a11yLabel={texts.clearAnswerA11yLabel(support.text)}
+            onPress={() => onAnswer(null)}
           />
         ) : (
-          <AppText variant="label" color="textSecondary" style={estilos.situacao}>
-            {situacao}
+          <AppText variant="label" color="textSecondary" style={styles.status}>
+            {status}
           </AppText>
         )}
       </View>
@@ -55,7 +50,7 @@ export function CartaoDoApoio({
   )
 }
 
-const estilos = StyleSheet.create({
-  rodape: { minHeight: MIN_TOUCH_SIZE, flexDirection: 'row', alignItems: 'center' },
-  situacao: { flexShrink: 1, paddingVertical: SPACE.m, paddingHorizontal: SPACE.l },
+const styles = StyleSheet.create({
+  footer: { minHeight: MIN_TOUCH_SIZE, flexDirection: 'row', alignItems: 'center' },
+  status: { flexShrink: 1, paddingVertical: SPACE.m, paddingHorizontal: SPACE.l },
 })

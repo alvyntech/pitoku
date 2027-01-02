@@ -2,41 +2,41 @@ import { useState } from 'react'
 
 import { TextField } from '@/design-system/TextField'
 import type { GoalData } from '@/domain/plan'
-import { useTextos } from '@/features/region/RegionProvider'
-import { FolhaDoPlano } from './PlanSheet'
+import { useTexts } from '@/features/region/RegionProvider'
+import { PlanSheet } from './PlanSheet'
 
 type Props = {
   /** A meta a editar. Sem ela, a folha cria uma. */
-  meta?: GoalData
-  aoGuardar: (dados: GoalData) => Promise<void>
-  aoFechar: () => void
+  goal?: GoalData
+  onSave: (data: GoalData) => Promise<void>
+  onClose: () => void
 }
 
 /** Monte só enquanto estiver aberta: os campos começam do que está guardado. */
-export function FolhaDaMeta({ meta, aoGuardar, aoFechar }: Props) {
-  const { goalForm: textos } = useTextos().plan
-  const inicial = { texto: meta?.text ?? '', criterio: meta?.criterion ?? '' }
-  const [texto, setTexto] = useState(inicial.texto)
-  const [criterio, setCriterio] = useState(inicial.criterio)
+export function GoalSheet({ goal, onSave, onClose }: Props) {
+  const { goalForm: texts } = useTexts().plan
+  const initial = { text: goal?.text ?? '', criterion: goal?.criterion ?? '' }
+  const [text, setText] = useState(initial.text)
+  const [criterion, setCriterion] = useState(initial.criterion)
 
   return (
-    <FolhaDoPlano
-      titulo={meta ? textos.edit : textos.add}
-      textos={textos}
-      texto={texto}
-      aoMudarTexto={setTexto}
-      mudou={texto.trim() !== inicial.texto.trim() || criterio.trim() !== inicial.criterio.trim()}
-      aoGuardar={() => aoGuardar({ text: texto, criterion: criterio })}
-      aoFechar={aoFechar}
+    <PlanSheet
+      title={goal ? texts.edit : texts.add}
+      texts={texts}
+      text={text}
+      onChangeText={setText}
+      changed={text.trim() !== initial.text.trim() || criterion.trim() !== initial.criterion.trim()}
+      onSave={() => onSave({ text, criterion })}
+      onClose={onClose}
     >
       <TextField
-        label={textos.criterion}
-        value={criterio}
-        onChange={setCriterio}
-        example={textos.criterionExample}
-        help={textos.criterionHelp}
+        label={texts.criterion}
+        value={criterion}
+        onChange={setCriterion}
+        example={texts.criterionExample}
+        help={texts.criterionHelp}
         multiline
       />
-    </FolhaDoPlano>
+    </PlanSheet>
   )
 }

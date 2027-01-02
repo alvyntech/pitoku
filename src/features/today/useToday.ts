@@ -5,166 +5,166 @@ import { AppState } from 'react-native'
 import type { RemovedEntry } from '@/data/repositories/entries'
 import { dateOf, type IsoDate } from '@/domain/date'
 import type { Entry } from '@/domain/entry'
-import { useRepositorios } from '@/features/database/useRepositories'
-import { usePerfil } from '@/features/profile/ProfileGate'
+import { useRepositories } from '@/features/database/useRepositories'
+import { useProfile } from '@/features/profile/ProfileGate'
 
-const QUANTOS_ULTIMOS = 3
+const RECENT_COUNT = 3
 
-type Aviso =
-  | { tipo: 'guardado'; registro: Entry }
-  | { tipo: 'jaGuardado'; date: IsoDate }
+type Notice =
+  | { type: 'saved'; entry: Entry }
+  | { type: 'alreadySaved'; date: IsoDate }
   /** O que saiu do banco fica só aqui, na memória, até o aviso fechar ou outro registro ser guardado. */
-  | { tipo: 'desfeito'; apagado: RemovedEntry }
-  | { tipo: 'devolvido' }
-type Falha = 'naoLeu' | 'alreadySaved' | 'saveFailed' | 'undoFailed' | 'restoreFailed'
-type Listas = { aguardando: Entry[]; ultimos: Entry[] }
+  | { type: 'undone'; removed: RemovedEntry }
+  | { type: 'restored' }
+type Failure = 'loadFailed' | 'alreadySaved' | 'saveFailed' | 'undoFailed' | 'restoreFailed'
+type Lists = { waiting: Entry[]; recent: Entry[] }
 
-const diaDeAgora = () => dateOf(new Date())
+const currentDay = () => dateOf(new Date())
 
 /** O dia escolhido, os registros da tela Hoje e o Dia completo, que é guardado sem formulário. */
-export function useHoje() {
-  const { id: perfilId } = usePerfil()
-  const { entries: registros } = useRepositorios()
-  const [dia, setDia] = useState<{ hoje: IsoDate; escolhida: IsoDate | null }>(() => ({
-    hoje: diaDeAgora(),
-    escolhida: null,
+export function useToday() {
+  const { id: profileId } = useProfile()
+  const { entries } = useRepositories()
+  const [day, setDay] = useState<{ today: IsoDate; selected: IsoDate | null }>(() => ({
+    today: currentDay(),
+    selected: null,
   }))
-  const [listas, setListas] = useState<Listas | null>(null)
-  const [aviso, setAviso] = useState<Aviso | null>(null)
-  const [falha, setFalha] = useState<Falha | null>(null)
-  const ultimaLeitura = useRef(0)
-  const guardando = useRef(false)
-  const data = dia.escolhida ?? dia.hoje
+  const [lists, setLists] = useState<Lists | null>(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
+  const [failure, setFailure] = useState<Failure | null>(null)
+  const lastLoad = useRef(0)
+  const saving = useRef(false)
+  const date = day.selected ?? day.today
   // O formulário volta para cá com o id do que guardou.
-  const { guardado } = useLocalSearchParams<{ guardado?: string }>()
+  const { saved } = useLocalSearchParams<{ saved?: string }>()
   const router = useRouter()
 
-  const ler = useCallback(async () => {
-    const leitura = ++ultimaLeitura.current
+  const load = useCallback(async () => {
+    const loadId = ++lastLoad.current
     // Uma leitura mais antiga que termine depois não pode trazer de volta o que já mudou.
-    const valeAinda = () => leitura === ultimaLeitura.current
+    const isCurrent = () => loadId === lastLoad.current
     try {
-      const [aguardando, ultimos] = await Promise.all([
-        registros.list(perfilId, { waiting: true }),
-        registros.list(perfilId, { limit: QUANTOS_ULTIMOS }),
+      const [waiting, recent] = await Promise.all([
+        entries.list(profileId, { waiting: true }),
+        entries.list(profileId, { limit: RECENT_COUNT }),
       ])
-      if (!valeAinda()) return
-      setListas({ aguardando, ultimos })
-      setFalha((atual) => (atual === 'naoLeu' ? null : atual))
+      if (!isCurrent()) return
+      setLists({ waiting, recent })
+      setFailure((current) => (current === 'loadFailed' ? null : current))
     } catch {
-      if (valeAinda()) setFalha('naoLeu')
+      if (isCurrent()) setFailure('loadFailed')
     }
-  }, [perfilId, registros])
+  }, [profileId, entries])
 
   /** O erro de leitura fica: quem o tira é uma leitura que dê certo. */
-  const fecharAviso = useCallback(() => {
-    setAviso(null)
-    setFalha((atual) => (atual === 'naoLeu' ? atual : null))
+  const closeNotice = useCallback(() => {
+    setNotice(null)
+    setFailure((current) => (current === 'loadFailed' ? current : null))
   }, [])
 
   /** Se o dia virou, a data escolhida antes não vale mais. */
-  const atualizar = useCallback(() => {
-    const hoje = diaDeAgora()
-    setDia((atual) => (atual.hoje === hoje ? atual : { hoje, escolhida: null }))
-    void ler()
-  }, [ler])
+  const refresh = useCallback(() => {
+    const today = currentDay()
+    setDay((current) => (current.today === today ? current : { today, selected: null }))
+    void load()
+  }, [load])
 
   // Ao voltar para a tela, outra pode ter mudado os registros. Ao sair, o aviso perde o sentido.
   useFocusEffect(
     useCallback(() => {
-      let virada: ReturnType<typeof setTimeout>
-      const esperarVirada = () => {
-        const agora = new Date()
-        const amanha = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1)
-        virada = setTimeout(() => {
-          atualizar()
-          esperarVirada()
-        }, amanha.getTime() - agora.getTime())
+      let midnight: ReturnType<typeof setTimeout>
+      const waitForMidnight = () => {
+        const now = new Date()
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+        midnight = setTimeout(() => {
+          refresh()
+          waitForMidnight()
+        }, tomorrow.getTime() - now.getTime())
       }
-      atualizar()
-      esperarVirada()
+      refresh()
+      waitForMidnight()
       return () => {
-        clearTimeout(virada)
-        fecharAviso()
+        clearTimeout(midnight)
+        closeNotice()
       }
-    }, [atualizar, fecharAviso]),
+    }, [refresh, closeNotice]),
   )
 
   useEffect(() => {
-    const escuta = AppState.addEventListener('change', (estado) => {
-      if (estado === 'active') atualizar()
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refresh()
     })
-    return () => escuta.remove()
-  }, [atualizar])
+    return () => subscription.remove()
+  }, [refresh])
 
   useEffect(() => {
-    if (!guardado) return
-    let montado = true
-    registros.byId(guardado).then(
-      (registro) => {
-        if (!montado) return
-        if (registro) setAviso({ tipo: 'guardado', registro })
+    if (!saved) return
+    let mounted = true
+    entries.byId(saved).then(
+      (entry) => {
+        if (!mounted) return
+        if (entry) setNotice({ type: 'saved', entry })
         // Sem isto, refazer a tela mais tarde confirmaria de novo.
-        router.setParams({ guardado: undefined })
+        router.setParams({ saved: undefined })
       },
       () => undefined, // Já está guardado. Só o aviso não aparece.
     )
     return () => {
-      montado = false
+      mounted = false
     }
-  }, [guardado, registros, router])
+  }, [saved, entries, router])
 
   /** Uma escrita por vez: dois toques seguidos não guardam o mesmo dia duas vezes. */
-  async function escrever(seFalhar: Falha, acao: () => Promise<SetStateAction<Aviso | null>>) {
-    if (guardando.current) return
-    guardando.current = true
-    setFalha(null)
+  async function write(onFailure: Failure, action: () => Promise<SetStateAction<Notice | null>>) {
+    if (saving.current) return
+    saving.current = true
+    setFailure(null)
     try {
-      setAviso(await acao())
-      await ler()
+      setNotice(await action())
+      await load()
     } catch {
-      setFalha(seFalhar)
+      setFailure(onFailure)
     } finally {
-      guardando.current = false
+      saving.current = false
     }
   }
 
-  const guardarDiaCompleto = () =>
-    escrever('saveFailed', async () => {
-      if (await registros.hasFullDay(perfilId, data)) {
-        if (aviso?.tipo !== 'desfeito') return { tipo: 'jaGuardado', date: data }
+  const saveFullDay = () =>
+    write('saveFailed', async () => {
+      if (await entries.hasFullDay(profileId, date)) {
+        if (notice?.type !== 'undone') return { type: 'alreadySaved', date }
         // Nada foi guardado: o Trazer de volta continua, e a mensagem aparece junto dele.
-        setFalha('alreadySaved')
-        return (atual) => atual
+        setFailure('alreadySaved')
+        return (current) => current
       }
-      const registro = await registros.create(perfilId, { type: 'full_day', date: data })
-      return { tipo: 'guardado', registro }
+      const entry = await entries.create(profileId, { type: 'full_day', date })
+      return { type: 'saved', entry }
     })
 
-  const desfazer = (registro: Entry) =>
-    escrever('undoFailed', async () => ({
-      tipo: 'desfeito',
-      apagado: await registros.remove(registro.id),
+  const undo = (entry: Entry) =>
+    write('undoFailed', async () => ({
+      type: 'undone',
+      removed: await entries.remove(entry.id),
     }))
 
-  const devolver = (apagado: RemovedEntry) =>
-    escrever('restoreFailed', async () => {
-      await registros.restore(apagado)
-      return { tipo: 'devolvido' }
+  const restore = (removed: RemovedEntry) =>
+    write('restoreFailed', async () => {
+      await entries.restore(removed)
+      return { type: 'restored' }
     })
 
   return {
-    data,
-    hoje: dia.hoje,
-    escolherData: (escolhida: IsoDate) =>
-      setDia(({ hoje }) => ({ hoje, escolhida: escolhida < hoje ? escolhida : null })),
-    listas,
-    aviso,
-    fecharAviso,
-    falha,
-    ler,
-    guardarDiaCompleto,
-    desfazer,
-    devolver,
+    date,
+    today: day.today,
+    selectDate: (selected: IsoDate) =>
+      setDay(({ today }) => ({ today, selected: selected < today ? selected : null })),
+    lists,
+    notice,
+    closeNotice,
+    failure,
+    load,
+    saveFullDay,
+    undo,
+    restore,
   }
 }

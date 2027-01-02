@@ -1,1 +1,1 @@
-export { TelaPlano as default } from '@/features/plan/PlanScreen'
+export { PlanScreen as default } from '@/features/plan/PlanScreen'

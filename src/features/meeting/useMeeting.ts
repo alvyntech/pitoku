@@ -20,128 +20,123 @@ import {
   type SummaryData,
   type OptionalSection,
 } from '@/domain/summary'
-import { useRepositorios } from '@/features/database/useRepositories'
-import { useLocalidade } from '@/features/region/RegionProvider'
-import { usePerfil } from '@/features/profile/ProfileGate'
+import { useRepositories } from '@/features/database/useRepositories'
+import { useRegion } from '@/features/region/RegionProvider'
+import { useProfile } from '@/features/profile/ProfileGate'
 
 /** Antes de qualquer resposta possível: a tela lê tudo, e trocar o período não espera o banco. */
-const DESDE_SEMPRE: IsoDate = '1970-01-01'
+const SINCE_EVER: IsoDate = '1970-01-01'
 
-export const SECOES_OPCIONAIS = SUMMARY_SECTIONS.filter(
+export const OPTIONAL_SECTIONS = SUMMARY_SECTIONS.filter(
   (id): id is OptionalSection => id !== 'worked',
 )
 
-export type EscolhaDePeriodo = PeriodPreset | 'datas'
+export type PeriodChoice = PeriodPreset | 'dates'
 
-const diaDeAgora = () => dateOf(new Date())
+const currentDay = () => dateOf(new Date())
 
 /**
  * O resumo que a família está montando. As escolhas e os ajustes ficam só na memória: aqui o diário é
  * lido e nunca escrito.
  */
-export function useReuniao() {
-  const { id: perfilId, nickname: apelido, grade: anoEscolar } = usePerfil()
-  const { localidade, textos } = useLocalidade()
-  const {
-    entries: registros,
-    goals: metas,
-    supports: apoios,
-    reviews: revisoes,
-  } = useRepositorios()
-  const [hoje, setHoje] = useState(diaDeAgora)
-  const [lidos, setLidos] = useState<Omit<SummaryData, 'nickname' | 'grade'> | null>(null)
-  const [naoLeu, setNaoLeu] = useState(false)
-  const [escolha, setEscolha] = useState<EscolhaDePeriodo>('four_weeks')
-  const [datas, setDatas] = useState<Period>(() => presetPeriod('four_weeks', hoje))
-  const [secoes, setSecoes] = useState<readonly OptionalSection[]>(SECOES_OPCIONAIS)
-  const [ajustes, setAjustes] = useState(NO_ADJUSTMENTS)
-  const ultimaLeitura = useRef(0)
+export function useMeeting() {
+  const { id: profileId, nickname, grade } = useProfile()
+  const { region, texts } = useRegion()
+  const { entries, goals, supports, reviews } = useRepositories()
+  const [today, setToday] = useState(currentDay)
+  const [loaded, setLoaded] = useState<Omit<SummaryData, 'nickname' | 'grade'> | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [choice, setChoice] = useState<PeriodChoice>('four_weeks')
+  const [dates, setDates] = useState<Period>(() => presetPeriod('four_weeks', today))
+  const [sections, setSections] = useState<readonly OptionalSection[]>(OPTIONAL_SECTIONS)
+  const [adjustments, setAdjustments] = useState(NO_ADJUSTMENTS)
+  const lastLoad = useRef(0)
 
-  const ler = useCallback(async () => {
-    const leitura = ++ultimaLeitura.current
-    const agora = diaDeAgora()
-    setHoje(agora)
+  const load = useCallback(async () => {
+    const loadId = ++lastLoad.current
+    const now = currentDay()
+    setToday(now)
     try {
-      const [listaDeRegistros, listaDeMetas, listaDeApoios, listaDeRevisoes] = await Promise.all([
-        registros.list(perfilId),
-        metas.list(perfilId),
-        apoios.list(perfilId),
-        revisoes.list(perfilId, DESDE_SEMPRE, agora),
+      const [entryList, goalList, supportList, reviewList] = await Promise.all([
+        entries.list(profileId),
+        goals.list(profileId),
+        supports.list(profileId),
+        reviews.list(profileId, SINCE_EVER, now),
       ])
-      if (leitura !== ultimaLeitura.current) return
-      setLidos({
-        entries: listaDeRegistros,
-        goals: listaDeMetas,
-        supports: listaDeApoios,
-        reviews: listaDeRevisoes,
+      if (loadId !== lastLoad.current) return
+      setLoaded({
+        entries: entryList,
+        goals: goalList,
+        supports: supportList,
+        reviews: reviewList,
       })
-      setNaoLeu(false)
+      setLoadFailed(false)
     } catch {
-      if (leitura !== ultimaLeitura.current) return
+      if (loadId !== lastLoad.current) return
       // Uma prévia velha poderia levar à escola algo que a família já corrigiu no diário.
-      setLidos(null)
-      setNaoLeu(true)
+      setLoaded(null)
+      setLoadFailed(true)
     }
-  }, [perfilId, registros, metas, apoios, revisoes])
+  }, [profileId, entries, goals, supports, reviews])
 
   useFocusEffect(
     useCallback(() => {
-      void ler()
-    }, [ler]),
+      void load()
+    }, [load]),
   )
 
   // O dia pode ter virado com o app em segundo plano.
   useEffect(() => {
-    const escuta = AppState.addEventListener('change', (estado) => {
-      if (estado === 'active') void ler()
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void load()
     })
-    return () => escuta.remove()
-  }, [ler])
+    return () => subscription.remove()
+  }, [load])
 
-  const { start: inicio, end: fim } = escolha === 'datas' ? datas : presetPeriod(escolha, hoje)
+  const { start, end } = choice === 'dates' ? dates : presetPeriod(choice, today)
 
   const original = useMemo(
     () =>
-      lidos &&
+      loaded &&
       buildSummary(
-        { ...lidos, nickname: apelido, grade: localidade.grades[anoEscolar] ?? '' },
-        { start: inicio, end: fim, sections: secoes },
-        textos,
+        { ...loaded, nickname, grade: region.grades[grade] ?? '' },
+        { start, end, sections },
+        texts,
       ),
-    [lidos, apelido, anoEscolar, localidade, inicio, fim, secoes, textos],
+    [loaded, nickname, grade, region, start, end, sections, texts],
   )
 
-  const montado = useMemo(() => {
+  const built = useMemo(() => {
     if (!original) return null
-    const ajustado = adjustSummary(original, ajustes, textos.summary.noExamples)
-    return { ...ajustado, pagina: paginateSummary(ajustado.summary, textos.summary) }
-  }, [original, ajustes, textos])
+    const adjusted = adjustSummary(original, adjustments, texts.summary.noExamples)
+    return { ...adjusted, page: paginateSummary(adjusted.summary, texts.summary) }
+  }, [original, adjustments, texts])
 
   return {
-    hoje,
-    escolha,
-    periodo: { start: inicio, end: fim },
+    today,
+    choice,
+    period: { start, end },
     /** As datas próprias começam pelo período que já estava à vista. */
-    escolherPeriodo(nova: EscolhaDePeriodo) {
-      if (nova === 'datas') setDatas({ start: inicio, end: fim })
-      setEscolha(nova)
+    selectPeriod(next: PeriodChoice) {
+      if (next === 'dates') setDates({ start, end })
+      setChoice(next)
     },
-    mudarDatas: (mudanca: Partial<Period>) => setDatas((atuais) => ({ ...atuais, ...mudanca })),
-    secoes,
-    escolherSecoes: setSecoes,
+    changeDates: (change: Partial<Period>) => setDates((current) => ({ ...current, ...change })),
+    sections,
+    selectSections: setSections,
     /** Nulo enquanto lê, ou se não deu para ler. */
-    montado,
-    naoLeu,
-    ler,
-    esconder: (id: string) => setAjustes((atuais) => hideItem(atuais, id)),
-    mostrar: (id: string) => setAjustes((atuais) => showItem(atuais, id)),
-    voltarAoOriginal: (id: string) => setAjustes((atuais) => clearEdit(atuais, id)),
-    editar(item: AdjustedItem, texto: string) {
-      const doDiario = original?.sections
-        .flatMap(({ items: itens }) => itens)
+    built,
+    loadFailed,
+    load,
+    hide: (id: string) => setAdjustments((current) => hideItem(current, id)),
+    show: (id: string) => setAdjustments((current) => showItem(current, id)),
+    revert: (id: string) => setAdjustments((current) => clearEdit(current, id)),
+    edit(item: AdjustedItem, text: string) {
+      const fromDiary = original?.sections
+        .flatMap(({ items }) => items)
         .find(({ id }) => id === item.id)
       // Os fatos são os que a família leu ao abrir a edição: o dia pode ter virado com a folha aberta.
-      if (doDiario) setAjustes((atuais) => editItem(atuais, item, doDiario.text, texto))
+      if (fromDiary) setAdjustments((current) => editItem(current, item, fromDiary.text, text))
     },
   }
 }

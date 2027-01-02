@@ -12,48 +12,48 @@ import { Sheet } from '@/design-system/Sheet'
 import { AppText } from '@/design-system/AppText'
 import { SPACE, TYPOGRAPHY } from '@/design-system/tokens'
 import { useColors } from '@/design-system/useColors'
-import { useTextos } from '@/features/region/RegionProvider'
-import { Rodape } from './Footer'
+import { useTexts } from '@/features/region/RegionProvider'
+import { Footer } from './Footer'
 
 /** A partir daqui, o menu rola com a tela: preso no topo, deixaria pouco espaço entre ele e as abas. */
-const LETRA_GRANDE = 1.5
+const LARGE_TEXT = 1.5
 
 type Props = {
-  titulo: string
+  title: string
   /** Fica depois da área que rola, como o aviso com Desfazer. */
-  rodape?: ReactNode
+  footer?: ReactNode
 } & (
-  | { children: ReactNode; lista?: undefined }
+  | { children: ReactNode; list?: undefined }
   /** Para uma lista longa, que rola sozinha. Ela recebe o título para pôr no começo. */
-  | { lista: (titulo: ReactElement) => ReactNode; children?: undefined }
+  | { list: (title: ReactElement) => ReactNode; children?: undefined }
 )
 
 /** A moldura das quatro abas: menu no topo, título e conteúdo que rola. */
-export function TelaDeAba({ titulo, children, lista, rodape }: Props) {
-  const cores = useColors()
+export function TabScreen({ title, children, list, footer }: Props) {
+  const colors = useColors()
   const router = useRouter()
-  const { navigation: navegacao } = useTextos()
-  const topoRola = useWindowDimensions().fontScale >= LETRA_GRANDE
-  const [menuAberto, setMenuAberto] = useState(false)
+  const { navigation } = useTexts()
+  const topScrolls = useWindowDimensions().fontScale >= LARGE_TEXT
+  const [menuOpen, setMenuOpen] = useState(false)
 
-  const abrir = (rota: '/ajuda' | '/ajustes') => {
-    setMenuAberto(false)
-    router.navigate(rota)
+  const open = (route: '/ajuda' | '/ajustes') => {
+    setMenuOpen(false)
+    router.navigate(route)
   }
 
-  const topo = (
-    <View style={estilos.topo}>
-      <IconButton label={navegacao.openMenu} icon={Menu} onPress={() => setMenuAberto(true)} />
-      <AppText variant="section" style={estilos.marca}>
-        {navegacao.brand}
+  const top = (
+    <View style={styles.top}>
+      <IconButton label={navigation.openMenu} icon={Menu} onPress={() => setMenuOpen(true)} />
+      <AppText variant="section" style={styles.brand}>
+        {navigation.brand}
       </AppText>
     </View>
   )
-  const cabecalho = (
+  const header = (
     <>
-      {topoRola && topo}
+      {topScrolls && top}
       <AppText variant="title" header>
-        {titulo}
+        {title}
       </AppText>
     </>
   )
@@ -61,55 +61,55 @@ export function TelaDeAba({ titulo, children, lista, rodape }: Props) {
   return (
     <SafeAreaView
       edges={['top', 'left', 'right']}
-      style={[estilos.tela, { backgroundColor: cores.background }]}
+      style={[styles.screen, { backgroundColor: colors.background }]}
     >
-      {!topoRola && topo}
-      {lista ? (
-        lista(cabecalho)
+      {!topScrolls && top}
+      {list ? (
+        list(header)
       ) : (
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.conteudo}>
-          {cabecalho}
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+          {header}
           {children}
         </ScrollView>
       )}
-      {rodape && <Rodape>{rodape}</Rodape>}
+      {footer && <Footer>{footer}</Footer>}
 
       <Sheet
-        visible={menuAberto}
-        title={navegacao.menu}
-        closeText={navegacao.closeMenu}
-        onClose={() => setMenuAberto(false)}
+        visible={menuOpen}
+        title={navigation.menu}
+        closeText={navigation.closeMenu}
+        onClose={() => setMenuOpen(false)}
       >
         <Button
           variant="secondary"
           icon={CircleQuestionMark}
-          label={navegacao.help}
-          onPress={() => abrir('/ajuda')}
+          label={navigation.help}
+          onPress={() => open('/ajuda')}
         />
         <Button
           variant="secondary"
           icon={Settings}
-          label={navegacao.settings}
-          onPress={() => abrir('/ajustes')}
+          label={navigation.settings}
+          onPress={() => open('/ajustes')}
         />
       </Sheet>
     </SafeAreaView>
   )
 }
 
-const estilos = StyleSheet.create({
-  tela: { flex: 1 },
-  topo: {
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  top: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACE.xs,
     paddingHorizontal: SPACE.s,
     paddingVertical: SPACE.xs,
   },
-  marca: {
+  brand: {
     flexShrink: 1,
     fontFamily: TYPOGRAPHY.brand.fontFamily,
     fontWeight: TYPOGRAPHY.brand.fontWeight,
   },
-  conteudo: { padding: SPACE.l, gap: SPACE.l },
+  content: { padding: SPACE.l, gap: SPACE.l },
 })

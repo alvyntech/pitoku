@@ -6,59 +6,53 @@ import { AppText } from '@/design-system/AppText'
 import { SPACE } from '@/design-system/tokens'
 import type { IsoDate } from '@/domain/date'
 import { replyStatus, type EntryEdit, type ReplyStatus } from '@/domain/entry-edit'
-import { useTextos } from '@/features/region/RegionProvider'
+import { useTexts } from '@/features/region/RegionProvider'
 
-type Props = { edicao: EntryEdit; hoje: IsoDate; aoMudar: (mudancas: Partial<EntryEdit>) => void }
+type Props = { edit: EntryEdit; today: IsoDate; onChange: (changes: Partial<EntryEdit>) => void }
 
 /** A resposta da escola em uma conversa que já está no diário, com o dia em que chegou. */
-export function CampoDaResposta({ edicao, hoje, aoMudar }: Props) {
-  const {
-    entry: textos,
-    diary: diario,
-    dates: datas,
-    today: textosDaData,
-    navigation: navegacao,
-  } = useTextos()
-  const situacao = replyStatus(edicao)
-  const dia = edicao.repliedOn ?? hoje
+export function ReplyField({ edit, today, onChange }: Props) {
+  const { entry: texts, diary, dates, today: dateTexts, navigation } = useTexts()
+  const status = replyStatus(edit)
+  const day = edit.repliedOn ?? today
 
-  const escolher = (nova: ReplyStatus) =>
-    aoMudar(
+  const select = (next: ReplyStatus) =>
+    onChange(
       {
         none: { waiting: false, repliedOn: null },
         // O dia continua aqui, para o caso de o toque ter sido sem querer.
         waiting: { waiting: true },
-        replied: { waiting: false, repliedOn: dia },
-      }[nova],
+        replied: { waiting: false, repliedOn: day },
+      }[next],
     )
 
   return (
-    <View style={estilos.grupo}>
+    <View style={styles.group}>
       <OptionList<ReplyStatus>
-        label={textos.reply}
+        label={texts.reply}
         options={[
-          { value: 'none', label: textos.edit.noReply },
-          { value: 'waiting', label: textos.waiting },
-          { value: 'replied', label: textos.edit.replied },
+          { value: 'none', label: texts.edit.noReply },
+          { value: 'waiting', label: texts.waiting },
+          { value: 'replied', label: texts.edit.replied },
         ]}
-        selected={situacao}
-        onSelect={escolher}
+        selected={status}
+        onSelect={select}
       />
-      {situacao === 'replied' && (
+      {status === 'replied' && (
         <>
-          <AppText variant="label">{diario.entry.replyDate}</AppText>
+          <AppText variant="label">{diary.entry.replyDate}</AppText>
           <DatePicker
-            date={dia}
+            date={day}
             // A resposta não vem antes da conversa.
-            from={edicao.date < hoje ? edicao.date : hoje}
-            to={hoje}
-            onChange={(respondidaEm) => aoMudar({ repliedOn: respondidaEm })}
-            label={diario.day(datas.long(dia, hoje))}
-            hint={diario.entry.dateHint}
-            title={diario.entry.replyDate}
-            confirmText={textosDaData.useDate}
-            cancelText={textosDaData.cancel}
-            closeText={navegacao.close}
+            from={edit.date < today ? edit.date : today}
+            to={today}
+            onChange={(repliedOn) => onChange({ repliedOn })}
+            label={diary.day(dates.long(day, today))}
+            hint={diary.entry.dateHint}
+            title={diary.entry.replyDate}
+            confirmText={dateTexts.useDate}
+            cancelText={dateTexts.cancel}
+            closeText={navigation.close}
           />
         </>
       )}
@@ -66,4 +60,4 @@ export function CampoDaResposta({ edicao, hoje, aoMudar }: Props) {
   )
 }
 
-const estilos = StyleSheet.create({ grupo: { gap: SPACE.s } })
+const styles = StyleSheet.create({ group: { gap: SPACE.s } })

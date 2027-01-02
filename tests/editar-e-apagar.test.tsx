@@ -10,7 +10,7 @@ import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
 import { createRepositories, type Repositories } from '@/data/repositories'
 import type { NewEntry } from '@/domain/entry'
-import { LocalidadeProvider } from '@/features/region/RegionProvider'
+import { RegionProvider } from '@/features/region/RegionProvider'
 import TelaRegistro from '../app/registro/[id]'
 import TelaEditarRegistro from '../app/registro/[id]/editar'
 import { contraste } from './apoio/contraste'
@@ -20,7 +20,7 @@ import { mudarEstadoDoApp, Platform, sistema } from './apoio/react-native'
 import { achar, estiloDe, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
 
 // O registro e a edição, uma tela sobre a outra, com um SQLite em arquivo. A pilha é de mentira.
-type Rota = { tela: 'registro' | 'editar' | 'fora'; id: string; editado?: string }
+type Rota = { tela: 'registro' | 'editar' | 'fora'; id: string; edited?: string }
 type Bloqueio = (opcoes: { repeat: () => void }) => void
 
 const app = vi.hoisted(() => ({
@@ -56,7 +56,7 @@ vi.mock('expo-router', () => {
   }
   return {
     useRouter: () => router,
-    useLocalSearchParams: () => ({ id: rota().id, editado: rota().editado }),
+    useLocalSearchParams: () => ({ id: rota().id, edited: rota().edited }),
     useFocusEffect: (efeito: () => void | (() => void)) => {
       // Só o registro usa: na pilha, ele perde o foco para a edição.
       const comFoco = rota().tela === 'registro'
@@ -69,8 +69,8 @@ vi.mock('expo-router', () => {
     },
   }
 })
-vi.mock('@/features/database/useRepositories', () => ({ useRepositorios: () => app.repositorios }))
-vi.mock('@/features/profile/ProfileGate', () => ({ usePerfil: () => ({ id: 'id-1' }) }))
+vi.mock('@/features/database/useRepositories', () => ({ useRepositories: () => app.repositorios }))
+vi.mock('@/features/profile/ProfileGate', () => ({ useProfile: () => ({ id: 'id-1' }) }))
 
 const ouvir = (aoIr: () => void) => {
   app.aoIr = aoIr
@@ -151,9 +151,9 @@ const versoes = (id: string) => repositorios.entries.versions(id)
 async function abrir(id: string) {
   app.rota = { tela: 'registro', id }
   const tela = await renderizar(
-    <LocalidadeProvider>
+    <RegionProvider>
       <Pilha />
-    </LocalidadeProvider>,
+    </RegionProvider>,
   )
   await esperar()
   return tela
@@ -203,7 +203,7 @@ describe('editar', () => {
     await escrever(tela, NOTA, 'O sinal tocou duas vezes.')
     await guardar(tela)
 
-    expect(rota()).toMatchObject({ tela: 'registro', editado: undefined })
+    expect(rota()).toMatchObject({ tela: 'registro', edited: undefined })
     expect(textoDe(tela)).toContain('Registro atualizado.')
     expect(tem(tela, 'Desfazer')).toBe(false)
     expect(await porId(registro.id)).toEqual({ ...registro, note: 'O sinal tocou duas vezes.' })
@@ -364,7 +364,7 @@ describe('editar', () => {
     await tocarEm(tela, 'Editar')
     await escrever(tela, NOTA, 'Outra')
     await tocarEm(tela, 'Fechar')
-    expect(sistema.alertas).toMatchObject([{ titulo: 'Sair sem guardar?' }])
+    expect(sistema.alertas).toMatchObject([{ title: 'Sair sem guardar?' }])
     expect(rota().tela).toBe('editar')
     await act(async () => sistema.alertas[0]!.botoes[1]!.onPress!())
     expect(rota().tela).toBe('registro')

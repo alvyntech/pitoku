@@ -5,114 +5,114 @@ import { AppState } from 'react-native'
 import { dateOf, startOfWeek, addDays, type IsoDate } from '@/domain/date'
 import type { Support, Answer, WeeklyReview } from '@/domain/plan'
 import { withAnswer, weekHistory, weekReview } from '@/domain/review'
-import { useRepositorios } from '@/features/database/useRepositories'
-import { usePerfil } from '@/features/profile/ProfileGate'
+import { useRepositories } from '@/features/database/useRepositories'
+import { useProfile } from '@/features/profile/ProfileGate'
 
 /** Antes de qualquer resposta possível: a tela lê o histórico inteiro. */
-const DESDE_SEMPRE: IsoDate = '1970-01-01'
+const SINCE_EVER: IsoDate = '1970-01-01'
 
-const diaDeAgora = () => dateOf(new Date())
-const chaveDaFalha = (semana: IsoDate, apoioId: string) => `${semana} ${apoioId}`
+const currentDay = () => dateOf(new Date())
+const failureKey = (week: IsoDate, supportId: string) => `${week} ${supportId}`
 
 /** A semana à vista, as respostas dela e as semanas anteriores. */
-export function useSemana() {
-  const { id: perfilId } = usePerfil()
-  const { supports: repositorioDeApoios, reviews: repositorioDeRevisoes } = useRepositorios()
-  const [hoje, setHoje] = useState(diaDeAgora)
+export function useWeeklyReview() {
+  const { id: profileId } = useProfile()
+  const { supports: supportRepository, reviews: reviewRepository } = useRepositories()
+  const [today, setToday] = useState(currentDay)
   /** Nula acompanha a semana atual, mesmo quando ela vira com a tela aberta. */
-  const [escolhida, setEscolhida] = useState<IsoDate | null>(null)
-  const [dados, setDados] = useState<{ apoios: Support[]; revisoes: WeeklyReview[] } | null>(null)
-  const [naoLeu, setNaoLeu] = useState(false)
+  const [selected, setSelected] = useState<IsoDate | null>(null)
+  const [data, setData] = useState<{ supports: Support[]; reviews: WeeklyReview[] } | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
   /** As respostas que não deu para guardar, por semana e apoio. */
-  const [falhas, setFalhas] = useState<readonly string[]>([])
-  const ultimaLeitura = useRef(0)
+  const [failures, setFailures] = useState<readonly string[]>([])
+  const lastLoad = useRef(0)
 
-  const semanaAtual = startOfWeek(hoje)
-  const semana = escolhida ?? semanaAtual
+  const currentWeek = startOfWeek(today)
+  const week = selected ?? currentWeek
 
-  const ler = useCallback(async () => {
-    const leitura = ++ultimaLeitura.current
+  const load = useCallback(async () => {
+    const loadId = ++lastLoad.current
     // Uma leitura que começou antes de guardar não pode trazer de volta a resposta antiga.
-    const valeAinda = () => leitura === ultimaLeitura.current
+    const isCurrent = () => loadId === lastLoad.current
     try {
-      const [apoios, revisoes] = await Promise.all([
-        repositorioDeApoios.list(perfilId),
-        repositorioDeRevisoes.list(perfilId, DESDE_SEMPRE, diaDeAgora()),
+      const [supports, reviews] = await Promise.all([
+        supportRepository.list(profileId),
+        reviewRepository.list(profileId, SINCE_EVER, currentDay()),
       ])
-      if (!valeAinda()) return
-      setDados({ apoios, revisoes })
-      setNaoLeu(false)
+      if (!isCurrent()) return
+      setData({ supports, reviews })
+      setLoadFailed(false)
     } catch {
-      if (valeAinda()) setNaoLeu(true)
+      if (isCurrent()) setLoadFailed(true)
     }
-  }, [perfilId, repositorioDeApoios, repositorioDeRevisoes])
+  }, [profileId, supportRepository, reviewRepository])
 
-  const atualizar = useCallback(() => {
-    setHoje(diaDeAgora())
-    void ler()
-  }, [ler])
+  const refresh = useCallback(() => {
+    setToday(currentDay())
+    void load()
+  }, [load])
 
   useFocusEffect(
     useCallback(() => {
-      let virada: ReturnType<typeof setTimeout>
-      const esperarVirada = () => {
-        const agora = new Date()
-        const amanha = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1)
-        virada = setTimeout(() => {
-          setHoje(diaDeAgora())
-          esperarVirada()
-        }, amanha.getTime() - agora.getTime())
+      let midnight: ReturnType<typeof setTimeout>
+      const waitForMidnight = () => {
+        const now = new Date()
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+        midnight = setTimeout(() => {
+          setToday(currentDay())
+          waitForMidnight()
+        }, tomorrow.getTime() - now.getTime())
       }
-      atualizar()
-      esperarVirada()
-      return () => clearTimeout(virada)
-    }, [atualizar]),
+      refresh()
+      waitForMidnight()
+      return () => clearTimeout(midnight)
+    }, [refresh]),
   )
 
   useEffect(() => {
-    const escuta = AppState.addEventListener('change', (estado) => {
-      if (estado === 'active') atualizar()
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refresh()
     })
-    return () => escuta.remove()
-  }, [atualizar])
+    return () => subscription.remove()
+  }, [refresh])
 
   /** Os toques entram na fila do banco e nenhum se perde. Nulo deixa o apoio sem resposta. */
-  async function responder(apoioId: string, resposta: Answer | null) {
-    const chave = chaveDaFalha(semana, apoioId)
-    const tirarFalha = () => setFalhas((atuais) => atuais.filter((outra) => outra !== chave))
-    tirarFalha()
+  async function saveAnswer(supportId: string, answer: Answer | null) {
+    const key = failureKey(week, supportId)
+    const clearFailure = () => setFailures((current) => current.filter((other) => other !== key))
+    clearFailure()
     try {
-      if (resposta === null) await repositorioDeRevisoes.clear(apoioId, semana)
-      else await repositorioDeRevisoes.answer(apoioId, semana, resposta)
+      if (answer === null) await reviewRepository.clear(supportId, week)
+      else await reviewRepository.answer(supportId, week, answer)
       // Em toques seguidos, o anterior pode ter falhado depois que este começou.
-      tirarFalha()
-      ultimaLeitura.current++
-      setDados(
-        (atual) =>
-          atual && { ...atual, revisoes: withAnswer(atual.revisoes, apoioId, semana, resposta) },
+      clearFailure()
+      lastLoad.current++
+      setData(
+        (current) =>
+          current && { ...current, reviews: withAnswer(current.reviews, supportId, week, answer) },
       )
     } catch {
-      setFalhas((atuais) => [...atuais, chave])
+      setFailures((current) => [...current, key])
     }
   }
 
-  const irPara = (outra: IsoDate) => setEscolhida(outra < semanaAtual ? outra : null)
+  const goTo = (other: IsoDate) => setSelected(other < currentWeek ? other : null)
 
   return {
-    hoje,
-    semana,
-    ehAtual: semana === semanaAtual,
-    irPara,
-    irParaAnterior: () => irPara(addDays(semana, -7)),
-    irParaSeguinte: () => irPara(addDays(semana, 7)),
-    voltarParaEsta: () => irPara(semanaAtual),
+    today,
+    week,
+    isCurrent: week === currentWeek,
+    goTo,
+    goToPrevious: () => goTo(addDays(week, -7)),
+    goToNext: () => goTo(addDays(week, 7)),
+    backToThisWeek: () => goTo(currentWeek),
     /** Nulos enquanto lê. */
-    itens: dados && weekReview(dados.apoios, dados.revisoes, semana),
-    historico: dados && weekHistory(dados.apoios, dados.revisoes, hoje),
-    responder,
+    items: data && weekReview(data.supports, data.reviews, week),
+    history: data && weekHistory(data.supports, data.reviews, today),
+    saveAnswer,
     /** Se a última resposta deste apoio, na semana à vista, não foi guardada. */
-    naoGuardou: (apoioId: string) => falhas.includes(chaveDaFalha(semana, apoioId)),
-    naoLeu,
-    ler,
+    saveFailed: (supportId: string) => failures.includes(failureKey(week, supportId)),
+    loadFailed,
+    load,
   }
 }

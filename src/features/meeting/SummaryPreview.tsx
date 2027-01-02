@@ -13,84 +13,84 @@ import { useColors } from '@/design-system/useColors'
 import type { AdjustedSummary } from '@/domain/summary-adjustments'
 import { PAGE, type SummaryPage } from '@/domain/summary-page'
 import type { Period } from '@/domain/period'
-import { useTextos } from '@/features/region/RegionProvider'
-import { Compartilhar } from './SharePdf'
-import { FolhaDaPrevia } from './PreviewPage'
-import { TextoCompleto } from './FullText'
+import { useTexts } from '@/features/region/RegionProvider'
+import { SharePdf } from './SharePdf'
+import { PreviewPage } from './PreviewPage'
+import { FullText } from './FullText'
 
-type Props = { montado: AdjustedSummary & { pagina: SummaryPage }; periodo: Period }
+type Props = { built: AdjustedSummary & { page: SummaryPage }; period: Period }
 
 /** A folha que a escola vai receber e o que ficou fora dela. */
-export function Previa({ montado, periodo }: Props) {
-  const { meeting: reuniao, summary: textosDoResumo } = useTextos()
-  const cores = useColors()
-  const margens = useSafeAreaInsets()
+export function SummaryPreview({ built, period }: Props) {
+  const { meeting, summary: summaryTexts } = useTexts()
+  const colors = useColors()
+  const insets = useSafeAreaInsets()
   const { width, fontScale } = useWindowDimensions()
-  const [ampliada, setAmpliada] = useState(false)
-  const [verTexto, setVerTexto] = useState(false)
-  const { pagina, summary: resumo, hiddenCount: escondidos, staleCount: antigas } = montado
-  const textos = reuniao.preview
+  const [enlarged, setEnlarged] = useState(false)
+  const [showText, setShowText] = useState(false)
+  const { page, summary, hiddenCount, staleCount } = built
+  const texts = meeting.preview
 
   // Ao abrir, a tela já é lida. O aviso é só para quando algo muda.
-  const situacao = [
-    `${textosDoResumo.period(periodo.start, periodo.end)}.`,
-    pagina.notice ?? textos.allFits,
-    escondidos > 0 && textos.hiddenCount(escondidos),
-    antigas > 0 && textos.staleCount(antigas),
-  ].filter((frase) => frase !== false)
-  const paraAnunciar = situacao.join(' ')
-  const [aoAbrir] = useState(paraAnunciar)
-  const [mudou, setMudou] = useState(false)
-  if (!mudou && paraAnunciar !== aoAbrir) setMudou(true)
-  useIosAnnouncement(mudou ? paraAnunciar : undefined)
+  const status = [
+    `${summaryTexts.period(period.start, period.end)}.`,
+    page.notice ?? texts.allFits,
+    hiddenCount > 0 && texts.hiddenCount(hiddenCount),
+    staleCount > 0 && texts.staleCount(staleCount),
+  ].filter((sentence) => sentence !== false)
+  const announcement = status.join(' ')
+  const [initialAnnouncement] = useState(announcement)
+  const [changed, setChanged] = useState(false)
+  if (!changed && announcement !== initialAnnouncement) setChanged(true)
+  useIosAnnouncement(changed ? announcement : undefined)
 
-  const disponivel = width - margens.left - margens.right - 2 * SPACE.l - 2 * BORDA
-  const inteira = Math.min(disponivel / PAGE.width, 1)
+  const available = width - insets.left - insets.right - 2 * SPACE.l - 2 * BORDER
+  const whole = Math.min(available / PAGE.width, 1)
   // Ampliada, a letra do papel fica do tamanho da letra do app, com o ajuste do sistema.
-  const legivel = (TYPOGRAPHY.body.fontSize * fontScale) / PAGE.fontSize.body
-  const folha = <FolhaDaPrevia pagina={pagina} escala={ampliada ? legivel : inteira} />
+  const readable = (TYPOGRAPHY.body.fontSize * fontScale) / PAGE.fontSize.body
+  const previewPage = <PreviewPage page={page} scale={enlarged ? readable : whole} />
 
   return (
-    <View style={estilos.grupo}>
+    <View style={styles.group}>
       <AppText variant="section" header>
-        {textos.title}
+        {texts.title}
       </AppText>
-      <View accessibilityLiveRegion="polite" style={estilos.situacao}>
-        {situacao.map((frase) => (
-          <AppText key={frase}>{frase}</AppText>
+      <View accessibilityLiveRegion="polite" style={styles.status}>
+        {status.map((sentence) => (
+          <AppText key={sentence}>{sentence}</AppText>
         ))}
       </View>
       <Button
         variant="secondary"
         icon={FileText}
-        label={textos.showText}
-        onPress={() => setVerTexto(true)}
+        label={texts.showText}
+        onPress={() => setShowText(true)}
       />
       <Button
         variant="text"
-        icon={ampliada ? ZoomOut : ZoomIn}
-        label={ampliada ? textos.reduce : textos.enlarge}
-        onPress={() => setAmpliada(!ampliada)}
+        icon={enlarged ? ZoomOut : ZoomIn}
+        label={enlarged ? texts.reduce : texts.enlarge}
+        onPress={() => setEnlarged(!enlarged)}
       />
-      {ampliada && <AppText color="textSecondary">{textos.pageHint}</AppText>}
+      {enlarged && <AppText color="textSecondary">{texts.pageHint}</AppText>}
       <View
         style={[
-          estilos.moldura,
-          { alignSelf: ampliada ? 'stretch' : 'center', borderColor: cores.outline },
+          styles.frame,
+          { alignSelf: enlarged ? 'stretch' : 'center', borderColor: colors.outline },
         ]}
       >
-        {ampliada ? <ScrollView horizontal>{folha}</ScrollView> : folha}
+        {enlarged ? <ScrollView horizontal>{previewPage}</ScrollView> : previewPage}
       </View>
-      <Compartilhar pagina={pagina} />
-      {verTexto && <TextoCompleto resumo={resumo} aoFechar={() => setVerTexto(false)} />}
+      <SharePdf page={page} />
+      {showText && <FullText summary={summary} onClose={() => setShowText(false)} />}
     </View>
   )
 }
 
-const BORDA = 1
+const BORDER = 1
 
-const estilos = StyleSheet.create({
-  grupo: { gap: SPACE.m },
-  situacao: { gap: SPACE.s },
-  moldura: { borderWidth: BORDA },
+const styles = StyleSheet.create({
+  group: { gap: SPACE.m },
+  status: { gap: SPACE.s },
+  frame: { borderWidth: BORDER },
 })

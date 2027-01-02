@@ -4,23 +4,23 @@ import Info from 'lucide-react-native/icons/info'
 import { Button } from '@/design-system/Button'
 import { Card } from '@/design-system/Card'
 import { AppText } from '@/design-system/AppText'
-import { useTextos } from '@/features/region/RegionProvider'
+import { useTexts } from '@/features/region/RegionProvider'
 
 /** A entrada em Ajustes. */
-export function CartaoSobre() {
-  const { about: sobre } = useTextos()
+export function AboutCard() {
+  const { about } = useTexts()
   const router = useRouter()
 
   return (
     <Card>
       <AppText variant="section" header>
-        {sobre.title}
+        {about.title}
       </AppText>
-      <AppText>{sobre.summary}</AppText>
+      <AppText>{about.summary}</AppText>
       <Button
         variant="secondary"
         icon={Info}
-        label={sobre.open}
+        label={about.open}
         onPress={() => router.navigate('/sobre')}
       />
     </Card>

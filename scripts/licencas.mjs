@@ -141,17 +141,17 @@ const textos = []
 for (const [nome, licenca, original] of [...[...caminhos].map(licencaDe), ...DENTRO_DE_OUTROS]) {
   const texto = emParagrafos(original)
   // Duas versões do mesmo pacote só aparecem duas vezes se a licença mudou de uma para a outra.
-  itens.set(`${nome}\n${texto}`, { nome, licenca, texto })
+  itens.set(`${nome}\n${texto}`, { name: nome, license: licenca, text: texto })
 }
 const ordenados = [...itens.values()].sort((a, b) =>
-  a.nome.replace('@', '').localeCompare(b.nome.replace('@', ''), 'en', { sensitivity: 'base' }),
+  a.name.replace('@', '').localeCompare(b.name.replace('@', ''), 'en', { sensitivity: 'base' }),
 )
-const bibliotecas = ordenados.map(({ nome, licenca, texto }) => {
+const bibliotecas = ordenados.map(({ name: nome, license: licenca, text: texto }) => {
   if (!textos.includes(texto)) textos.push(texto)
-  return { nome, licenca, texto: textos.indexOf(texto) }
+  return { name: nome, license: licenca, text: textos.indexOf(texto) }
 })
 
-const conteudo = `${JSON.stringify({ bibliotecas, textos }, null, 2)}\n`
+const conteudo = `${JSON.stringify({ libraries: bibliotecas, texts: textos }, null, 2)}\n`
 if (conferir !== '--conferir') writeFileSync(DESTINO, conteudo)
 else if (readFileSync(DESTINO, 'utf8') !== conteudo) {
   console.error('A lista de licenças está velha. Rode npm run licencas e inclua o arquivo.')

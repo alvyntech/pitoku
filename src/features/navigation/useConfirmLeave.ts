@@ -2,55 +2,50 @@ import { usePreventRemove } from 'expo-router'
 import { useState } from 'react'
 import { Alert } from 'react-native'
 
-import { useTextos } from '@/features/region/RegionProvider'
+import { useTexts } from '@/features/region/RegionProvider'
 
 /**
  * Pergunta antes de descartar o que a pessoa escreveu. Use direto quando o formulário está em uma
- * folha, que se fecha sem trocar de tela. Em uma tela, use `useConfirmarSaida`.
+ * folha, que se fecha sem trocar de tela. Em uma tela, use `useConfirmLeave`.
  */
-export function usePerguntaAntesDeSair() {
-  const { navigation: navegacao } = useTextos()
-  const {
-    title: titulo,
-    message: mensagem,
-    stay: ficar,
-    leave: sair,
-  } = navegacao.leaveWithoutSaving
+export function useAskBeforeLeaving() {
+  const { navigation } = useTexts()
+  const { title, message, stay, leave } = navigation.leaveWithoutSaving
 
-  return (aoSair: () => void) =>
+  return (onLeave: () => void) =>
     Alert.alert(
-      titulo,
-      mensagem,
+      title,
+      message,
       [
-        { text: ficar, style: 'cancel' },
-        { text: sair, style: 'destructive', onPress: aoSair },
+        { text: stay, style: 'cancel' },
+        { text: leave, style: 'destructive', onPress: onLeave },
       ],
       { cancelable: true },
     )
 }
 
 /**
- * Enquanto `temTextoNaoGuardado` for verdadeiro, toda forma de fechar a tela pergunta antes: o botão
+ * Enquanto `hasUnsavedText` for verdadeiro, toda forma de fechar a tela pergunta antes: o botão
  * de voltar, o Voltar do Android e o gesto do iPhone. A tela precisa estar empilhada sobre as abas.
  *
- * `aoDescartar` roda quando a pessoa escolhe sair sem guardar.
+ * `onDiscard` roda quando a pessoa escolhe sair sem guardar.
  *
- * Devolve `liberarSaida`: chame depois de guardar e antes de navegar.
+ * Devolve `allowLeave`: chame depois de guardar e antes de navegar.
  */
-export function useConfirmarSaida(temTextoNaoGuardado: boolean, aoDescartar?: () => void) {
-  const perguntar = usePerguntaAntesDeSair()
-  const [liberada, setLiberada] = useState(false)
+export function useConfirmLeave(hasUnsavedText: boolean, onDiscard?: () => void) {
+  const ask = useAskBeforeLeaving()
+  const [allowed, setAllowed] = useState(false)
 
-  const desligar = usePreventRemove(temTextoNaoGuardado && !liberada, ({ repeat }) =>
-    perguntar(() => {
-      setLiberada(true)
-      aoDescartar?.()
+  const turnOff = usePreventRemove(hasUnsavedText && !allowed, ({ repeat }) =>
+    ask(() => {
+      setAllowed(true)
+      onDiscard?.()
       repeat()
     }),
   )
 
   return () => {
-    setLiberada(true)
-    desligar()
+    setAllowed(true)
+    turnOff()
   }
 }

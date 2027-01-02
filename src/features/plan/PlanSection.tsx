@@ -10,16 +10,16 @@ import { Card } from '@/design-system/Card'
 import { ErrorMessage } from '@/design-system/ErrorMessage'
 import { AppText } from '@/design-system/AppText'
 import { SPACE } from '@/design-system/tokens'
-import type { Tentar } from './usePlanNotices'
+import type { Attempt } from './usePlanNotices'
 
 /** O que cada seção recebe da tela. */
-export type AvisosDaSecao = {
-  tentar: Tentar
+export type SectionNotices = {
+  attempt: Attempt
   /** Chamado quando a folha guarda: ela mostra a própria falha e não passa por `attempt`. */
-  limparFalha: () => void
+  clearFailure: () => void
 }
 
-type Textos = {
+type Texts = {
   title: string
   introduction: string
   loadFailed: string
@@ -38,147 +38,142 @@ type Textos = {
   unarchiveA11yLabel: (item: string) => string
 }
 
-type Props<Item, Dados> = AvisosDaSecao & {
-  textos: Textos
-  lista: {
+type Props<Item, Data> = SectionNotices & {
+  texts: Texts
+  list: {
     /** Nulo enquanto lê. */
-    itens: Item[] | 'failure' | null
-    lerDeNovo: () => void
-    criar: (dados: Dados) => Promise<void>
-    editar: (id: string, dados: Dados) => Promise<void>
-    arquivar: (id: string, arquivado?: boolean) => Promise<void>
+    items: Item[] | 'failure' | null
+    reload: () => void
+    create: (data: Data) => Promise<void>
+    edit: (id: string, data: Data) => Promise<void>
+    archive: (id: string, archived?: boolean) => Promise<void>
   }
-  estaArquivado: (item: Item) => boolean
+  isArchived: (item: Item) => boolean
   /** O que o cartão mostra além da frase. */
-  detalhe?: (item: Item) => ReactNode
+  details?: (item: Item) => ReactNode
   /** A folha de criar, ou de editar quando vem um item. */
-  folha: (props: {
+  sheet: (props: {
     item?: Item
-    aoGuardar: (dados: Dados) => Promise<void>
-    aoFechar: () => void
+    onSave: (data: Data) => Promise<void>
+    onClose: () => void
   }) => ReactNode
 }
 
 /** Uma lista do plano, com criar, editar, arquivar e devolver. Serve às metas e aos apoios. */
-export function SecaoDoPlano<Item extends { id: string; text: string }, Dados>({
-  textos,
-  lista,
-  estaArquivado,
-  detalhe,
-  folha,
-  tentar,
-  limparFalha,
-}: Props<Item, Dados>) {
-  const { itens, lerDeNovo, criar, editar, arquivar } = lista
-  const [aberta, setAberta] = useState<Item | 'nova' | null>(null)
-  const [verArquivados, setVerArquivados] = useState(false)
+export function PlanSection<Item extends { id: string; text: string }, Data>({
+  texts,
+  list,
+  isArchived,
+  details,
+  sheet,
+  attempt,
+  clearFailure,
+}: Props<Item, Data>) {
+  const { items, reload, create, edit, archive } = list
+  const [open, setOpen] = useState<Item | 'new' | null>(null)
+  const [showArchived, setShowArchived] = useState(false)
 
-  if (itens === null) return null
+  if (items === null) return null
 
-  if (itens === 'failure') {
+  if (items === 'failure') {
     return (
-      <View style={estilos.secao}>
+      <View style={styles.section}>
         <AppText variant="section" header>
-          {textos.title}
+          {texts.title}
         </AppText>
-        <ErrorMessage text={textos.loadFailed} />
+        <ErrorMessage text={texts.loadFailed} />
         <Button
           variant="secondary"
-          label={textos.retry}
-          a11yLabel={textos.retryA11yLabel}
-          onPress={lerDeNovo}
+          label={texts.retry}
+          a11yLabel={texts.retryA11yLabel}
+          onPress={reload}
         />
       </View>
     )
   }
 
-  const ativos = itens.filter((item) => !estaArquivado(item))
-  const arquivados = itens.filter(estaArquivado)
+  const active = items.filter((item) => !isArchived(item))
+  const archived = items.filter(isArchived)
 
-  const cartao = (item: Item, acoes: ReactNode) => (
+  const card = (item: Item, actions: ReactNode) => (
     <Card key={item.id}>
       <AppText variant="label">{item.text}</AppText>
-      {detalhe?.(item)}
-      <View style={estilos.acoes}>{acoes}</View>
+      {details?.(item)}
+      <View style={styles.actions}>{actions}</View>
     </Card>
   )
 
   return (
-    <View style={estilos.secao}>
+    <View style={styles.section}>
       <AppText variant="section" header>
-        {textos.title}
+        {texts.title}
       </AppText>
-      <AppText color="textSecondary">{textos.introduction}</AppText>
+      <AppText color="textSecondary">{texts.introduction}</AppText>
 
-      {ativos.map((item) =>
-        cartao(
+      {active.map((item) =>
+        card(
           item,
           <>
             <Button
               variant="text"
               icon={Pencil}
-              label={textos.edit}
-              a11yLabel={textos.editA11yLabel(item.text)}
-              onPress={() => setAberta(item)}
+              label={texts.edit}
+              a11yLabel={texts.editA11yLabel(item.text)}
+              onPress={() => setOpen(item)}
             />
             <Button
               variant="text"
               icon={Archive}
-              label={textos.archive}
-              a11yLabel={textos.archiveA11yLabel(item.text)}
-              hint={textos.archiveHint}
+              label={texts.archive}
+              a11yLabel={texts.archiveA11yLabel(item.text)}
+              hint={texts.archiveHint}
               onPress={() =>
-                void tentar(() => arquivar(item.id), {
-                  mensagem: textos.archiveNotice,
-                  desfazer: () => arquivar(item.id, false),
+                void attempt(() => archive(item.id), {
+                  message: texts.archiveNotice,
+                  undo: () => archive(item.id, false),
                 })
               }
             />
           </>,
         ),
       )}
-      <Button
-        variant="secondary"
-        icon={Plus}
-        label={textos.add}
-        onPress={() => setAberta('nova')}
-      />
+      <Button variant="secondary" icon={Plus} label={texts.add} onPress={() => setOpen('new')} />
 
-      {arquivados.length > 0 && (
+      {archived.length > 0 && (
         <Button
           variant="text"
-          label={verArquivados ? textos.hideArchived : textos.showArchived(arquivados.length)}
-          onPress={() => setVerArquivados(!verArquivados)}
+          label={showArchived ? texts.hideArchived : texts.showArchived(archived.length)}
+          onPress={() => setShowArchived(!showArchived)}
         />
       )}
-      {verArquivados &&
-        arquivados.map((item) =>
-          cartao(
+      {showArchived &&
+        archived.map((item) =>
+          card(
             item,
             <Button
               variant="text"
               icon={ArchiveRestore}
-              label={textos.unarchive}
-              a11yLabel={textos.unarchiveA11yLabel(item.text)}
-              onPress={() => void tentar(() => arquivar(item.id, false))}
+              label={texts.unarchive}
+              a11yLabel={texts.unarchiveA11yLabel(item.text)}
+              onPress={() => void attempt(() => archive(item.id, false))}
             />,
           ),
         )}
 
-      {aberta !== null &&
-        folha({
-          item: aberta === 'nova' ? undefined : aberta,
-          aoGuardar: async (dados) => {
-            await (aberta === 'nova' ? criar(dados) : editar(aberta.id, dados))
-            limparFalha()
+      {open !== null &&
+        sheet({
+          item: open === 'new' ? undefined : open,
+          onSave: async (data) => {
+            await (open === 'new' ? create(data) : edit(open.id, data))
+            clearFailure()
           },
-          aoFechar: () => setAberta(null),
+          onClose: () => setOpen(null),
         })}
     </View>
   )
 }
 
-const estilos = StyleSheet.create({
-  secao: { gap: SPACE.l },
-  acoes: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.s },
+const styles = StyleSheet.create({
+  section: { gap: SPACE.l },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.s },
 })

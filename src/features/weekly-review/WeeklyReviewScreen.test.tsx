@@ -16,44 +16,44 @@ import type { Connection } from '@/data/database/connection'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
 import { createRepositories, type Repositories } from '@/data/repositories'
-import { LocalidadeProvider } from '@/features/region/RegionProvider'
-import { TelaSemana } from './WeeklyReviewScreen'
+import { RegionProvider } from '@/features/region/RegionProvider'
+import { WeeklyReviewScreen } from './WeeklyReviewScreen'
 
 // A tela sobre um SQLite de verdade. Só a navegação é de mentira.
 const app = vi.hoisted(() => ({
-  repositorios: undefined as unknown,
-  perfil: { id: '', nickname: 'Léo' },
+  repositories: undefined as unknown,
+  profile: { id: '', nickname: 'Léo' },
 }))
 vi.mock('expo-router', () => ({
   useRouter: () => ({}),
-  useFocusEffect: (efeito: () => () => void) => useEffect(efeito, [efeito]),
+  useFocusEffect: (effect: () => () => void) => useEffect(effect, [effect]),
 }))
-vi.mock('@/features/database/useRepositories', () => ({ useRepositorios: () => app.repositorios }))
-vi.mock('@/features/profile/ProfileGate', () => ({ usePerfil: () => app.perfil }))
+vi.mock('@/features/database/useRepositories', () => ({ useRepositories: () => app.repositories }))
+vi.mock('@/features/profile/ProfileGate', () => ({ useProfile: () => app.profile }))
 
-const NAO_GUARDOU = 'Não foi possível guardar agora. Tente de novo.'
-const ESTA = '28 de dezembro de 2026 a 3 de janeiro de 2027'
-let conexao: Connection
-let repositorios: Repositories
-let tempo: string
-let pausa: string
+const SAVE_FAILED = 'Não foi possível guardar agora. Tente de novo.'
+const THIS_WEEK = '28 de dezembro de 2026 a 3 de janeiro de 2027'
+let connection: Connection
+let repositories: Repositories
+let extraTime: string
+let pause: string
 
 beforeEach(async () => {
   // Uma sexta-feira, em uma semana que começou no ano anterior.
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 1, 15) })
-  conexao = testConnection()
-  await migrate(conexao)
-  let ultimoId = 0
-  repositorios = createRepositories(conexao, {
-    newId: () => `id-${++ultimoId}`,
+  connection = testConnection()
+  await migrate(connection)
+  let lastId = 0
+  repositories = createRepositories(connection, {
+    newId: () => `id-${++lastId}`,
     now: () => new Date(),
   })
-  const perfil = { nickname: 'Léo', grade: 8, region: 'br' }
-  const { id } = await repositorios.profiles.create(perfil)
-  app.perfil = { id, nickname: 'Léo' }
-  app.repositorios = repositorios
-  tempo = (await repositorios.supports.create(id, { text: 'Tempo extra' })).id
-  pausa = (await repositorios.supports.create(id, { text: 'Pausa' })).id
+  const profile = { nickname: 'Léo', grade: 8, region: 'br' }
+  const { id } = await repositories.profiles.create(profile)
+  app.profile = { id, nickname: 'Léo' }
+  app.repositories = repositories
+  extraTime = (await repositories.supports.create(id, { text: 'Tempo extra' })).id
+  pause = (await repositories.supports.create(id, { text: 'Pausa' })).id
   Object.assign(sistema, { anuncios: [] })
   Platform.OS = 'ios'
 })
@@ -63,276 +63,277 @@ afterEach(() => {
 })
 
 // O banco de teste responde em outra volta do laço de eventos.
-const esperar = (ms = 20) => act(async () => new Promise<void>((seguir) => setTimeout(seguir, ms)))
+const wait = (ms = 20) => act(async () => new Promise<void>((resolve) => setTimeout(resolve, ms)))
 
-async function abrir() {
-  const tela = await renderizar(
-    <LocalidadeProvider>
-      <TelaSemana />
-    </LocalidadeProvider>,
+async function open() {
+  const screen = await renderizar(
+    <RegionProvider>
+      <WeeklyReviewScreen />
+    </RegionProvider>,
   )
-  await esperar()
-  return tela
+  await wait()
+  return screen
 }
-const botao = async (tela: TestInstance, nome: string) => {
-  await tocar(tela, 'Pressable', nome)
-  await esperar()
+const button = async (screen: TestInstance, name: string) => {
+  await tocar(screen, 'Pressable', name)
+  await wait()
 }
-const grupo = (tela: TestInstance, apoio: string) =>
-  todos(tela, 'View').find(
-    (no) => no.props.accessibilityRole === 'radiogroup' && no.props.accessibilityLabel === apoio,
+const group = (screen: TestInstance, support: string) =>
+  todos(screen, 'View').find(
+    (node) =>
+      node.props.accessibilityRole === 'radiogroup' && node.props.accessibilityLabel === support,
   )!
-const responder = async (tela: TestInstance, apoio: string, resposta: string) => {
-  await tocar(grupo(tela, apoio), 'Pressable', resposta)
-  await esperar()
+const answer = async (screen: TestInstance, support: string, label: string) => {
+  await tocar(group(screen, support), 'Pressable', label)
+  await wait()
 }
-const marcadas = (tela: TestInstance, apoio: string) =>
-  todos(grupo(tela, apoio), 'Pressable').filter(estaMarcada).map(textoDe)
-const guardadas = () =>
-  conexao.getAllAsync(
+const checked = (screen: TestInstance, support: string) =>
+  todos(group(screen, support), 'Pressable').filter(estaMarcada).map(textoDe)
+const saved = () =>
+  connection.getAllAsync(
     'SELECT support_id AS id, week, answer FROM weekly_review ORDER BY week, support_id',
     [],
   )
-const tem = (tela: TestInstance, texto: string) =>
-  todos(tela, 'Text').some((no) => textoDe(no) === texto)
+const has = (screen: TestInstance, text: string) =>
+  todos(screen, 'Text').some((node) => textoDe(node) === text)
 /** O cartão de uma semana do histórico. */
-const cartao = (tela: TestInstance, periodo: string) =>
-  textoDe(achar(tela, 'Pressable', `Rever ou corrigir: ${periodo}`).parent!)
+const card = (screen: TestInstance, period: string) =>
+  textoDe(achar(screen, 'Pressable', `Rever ou corrigir: ${period}`).parent!)
 
-it('lista os apoios ativos e guarda cada resposta com um toque, na segunda-feira', async () => {
-  const antigo = await repositorios.supports.create(app.perfil.id, { text: 'Lugar na frente' })
-  await repositorios.supports.archive(antigo.id)
-  const tela = await abrir()
-  expect(tem(tela, ESTA)).toBe(true)
-  expect(tem(tela, 'Esta semana')).toBe(true)
-  expect(textoDe(tela)).not.toContain('Lugar na frente')
-  expect(todos(grupo(tela, 'Pausa'), 'Pressable').map(textoDe)).toEqual([
+it('lists the active supports and saves each answer with one press, on Monday', async () => {
+  const old = await repositories.supports.create(app.profile.id, { text: 'Lugar na frente' })
+  await repositories.supports.archive(old.id)
+  const screen = await open()
+  expect(has(screen, THIS_WEEK)).toBe(true)
+  expect(has(screen, 'Esta semana')).toBe(true)
+  expect(textoDe(screen)).not.toContain('Lugar na frente')
+  expect(todos(group(screen, 'Pausa'), 'Pressable').map(textoDe)).toEqual([
     'Sim',
     'Em parte',
     'Não',
     'Não sei',
   ])
-  expect(marcadas(tela, 'Pausa')).toEqual([])
+  expect(checked(screen, 'Pausa')).toEqual([])
 
-  await responder(tela, 'Tempo extra', 'Em parte')
-  await responder(tela, 'Pausa', 'Não sei')
-  expect(await guardadas()).toEqual([
-    { id: tempo, week: '2026-12-28', answer: 'partly' },
-    { id: pausa, week: '2026-12-28', answer: 'not_sure' },
+  await answer(screen, 'Tempo extra', 'Em parte')
+  await answer(screen, 'Pausa', 'Não sei')
+  expect(await saved()).toEqual([
+    { id: extraTime, week: '2026-12-28', answer: 'partly' },
+    { id: pause, week: '2026-12-28', answer: 'not_sure' },
   ])
-  expect(marcadas(tela, 'Tempo extra')).toEqual(['Em parte'])
-  expect(marcadas(await abrir(), 'Pausa')).toEqual(['Não sei'])
+  expect(checked(screen, 'Tempo extra')).toEqual(['Em parte'])
+  expect(checked(await open(), 'Pausa')).toEqual(['Não sei'])
 })
 
-it('outro toque troca a resposta, e dá para tirar', async () => {
-  const tela = await abrir()
-  await responder(tela, 'Pausa', 'Sim')
-  await responder(tela, 'Pausa', 'Não')
-  expect(marcadas(tela, 'Pausa')).toEqual(['Não'])
-  expect(await guardadas()).toMatchObject([{ answer: 'no' }])
+it('another press replaces the answer, and it can be cleared', async () => {
+  const screen = await open()
+  await answer(screen, 'Pausa', 'Sim')
+  await answer(screen, 'Pausa', 'Não')
+  expect(checked(screen, 'Pausa')).toEqual(['Não'])
+  expect(await saved()).toMatchObject([{ answer: 'no' }])
 
-  await botao(tela, 'Tirar resposta: Pausa')
-  expect(marcadas(tela, 'Pausa')).toEqual([])
-  expect(await guardadas()).toEqual([])
+  await button(screen, 'Tirar resposta: Pausa')
+  expect(checked(screen, 'Pausa')).toEqual([])
+  expect(await saved()).toEqual([])
 })
 
-it('toques seguidos, sem esperar, são todos guardados', async () => {
-  const tela = await abrir()
-  const toque = (apoio: string, resposta: string) =>
-    (achar(grupo(tela, apoio), 'Pressable', resposta).props.onPress as () => void)()
+it('quick presses, without waiting, are all saved', async () => {
+  const screen = await open()
+  const pressAnswer = (support: string, label: string) =>
+    (achar(group(screen, support), 'Pressable', label).props.onPress as () => void)()
   await act(async () => {
-    toque('Tempo extra', 'Sim')
-    toque('Pausa', 'Não')
-    toque('Pausa', 'Em parte')
+    pressAnswer('Tempo extra', 'Sim')
+    pressAnswer('Pausa', 'Não')
+    pressAnswer('Pausa', 'Em parte')
   })
   // São três escritas seguidas: com a máquina ocupada, uma espera fixa pode não bastar.
   await vi.waitFor(
     async () => {
-      await esperar(0)
-      expect(await guardadas()).toMatchObject([
-        { id: tempo, answer: 'yes' },
-        { id: pausa, answer: 'partly' },
+      await wait(0)
+      expect(await saved()).toMatchObject([
+        { id: extraTime, answer: 'yes' },
+        { id: pause, answer: 'partly' },
       ])
-      expect(marcadas(tela, 'Pausa')).toEqual(['Em parte'])
+      expect(checked(screen, 'Pausa')).toEqual(['Em parte'])
     },
     { timeout: 4000 },
   )
 })
 
 it.each([1, 2])(
-  'com letra %s×, responder não tira o próximo apoio de baixo do dedo',
+  'with %s× text, answering does not move the next support from under the finger',
   async (fontScale) => {
-    const tela = await abrir()
-    const topo = () => {
-      const caixa = medir(tela, { largura: 390, altura: 844, fontScale })
-      return caixa(grupo(tela, 'Pausa')).topo
+    const screen = await open()
+    const top = () => {
+      const box = medir(screen, { width: 390, height: 844, fontScale })
+      return box(group(screen, 'Pausa')).topo
     }
-    const antes = topo()
-    await responder(tela, 'Tempo extra', 'Sim')
+    const before = top()
+    await answer(screen, 'Tempo extra', 'Sim')
     // Com letra grande, a opção marcada encolhe 2 pontos: a letra dela é a de rótulo.
-    expect(Math.abs(topo() - antes)).toBeLessThanOrEqual(2)
+    expect(Math.abs(top() - before)).toBeLessThanOrEqual(2)
   },
 )
 
-it('volta e corrige outra semana, e não passa da atual', async () => {
-  await repositorios.reviews.answer(pausa, '2026-12-23', 'yes')
-  const tela = await abrir()
-  expect(achar(tela, 'Pressable', 'Semana seguinte').props.disabled).toBe(true)
+it('goes back and corrects another week, and does not go past the current one', async () => {
+  await repositories.reviews.answer(pause, '2026-12-23', 'yes')
+  const screen = await open()
+  expect(achar(screen, 'Pressable', 'Semana seguinte').props.disabled).toBe(true)
 
-  await botao(tela, 'Semana anterior')
-  expect(tem(tela, '21 a 27 de dezembro de 2026')).toBe(true)
-  expect(tem(tela, 'Esta semana')).toBe(false)
-  expect(marcadas(tela, 'Pausa')).toEqual(['Sim'])
-  await responder(tela, 'Pausa', 'Em parte')
-  expect(await guardadas()).toEqual([{ id: pausa, week: '2026-12-21', answer: 'partly' }])
-  expect(cartao(tela, '21 a 27 de dezembro de 2026')).toContain('Pausa: Em parte')
+  await button(screen, 'Semana anterior')
+  expect(has(screen, '21 a 27 de dezembro de 2026')).toBe(true)
+  expect(has(screen, 'Esta semana')).toBe(false)
+  expect(checked(screen, 'Pausa')).toEqual(['Sim'])
+  await answer(screen, 'Pausa', 'Em parte')
+  expect(await saved()).toEqual([{ id: pause, week: '2026-12-21', answer: 'partly' }])
+  expect(card(screen, '21 a 27 de dezembro de 2026')).toContain('Pausa: Em parte')
 
-  await botao(tela, 'Semana seguinte')
-  expect(marcadas(tela, 'Pausa')).toEqual([])
-  expect(tem(tela, 'Esta semana')).toBe(true)
+  await button(screen, 'Semana seguinte')
+  expect(checked(screen, 'Pausa')).toEqual([])
+  expect(has(screen, 'Esta semana')).toBe(true)
   // O VoiceOver ouve cada troca, e nada ao abrir a tela.
-  expect(sistema.anuncios).toEqual(['21 a 27 de dezembro de 2026', ESTA])
+  expect(sistema.anuncios).toEqual(['21 a 27 de dezembro de 2026', THIS_WEEK])
 
-  await botao(tela, 'Semana anterior')
-  await botao(tela, 'Semana anterior')
-  await botao(tela, 'Voltar para esta semana')
-  expect(tem(tela, 'Esta semana')).toBe(true)
+  await button(screen, 'Semana anterior')
+  await button(screen, 'Semana anterior')
+  await button(screen, 'Voltar para esta semana')
+  expect(has(screen, 'Esta semana')).toBe(true)
 })
 
-it('abrir uma semana pelo histórico também avisa no VoiceOver', async () => {
-  await repositorios.reviews.answer(tempo, '2026-12-07', 'yes')
-  const tela = await abrir()
-  await botao(tela, 'Rever ou corrigir: 7 a 13 de dezembro de 2026')
-  expect(marcadas(tela, 'Tempo extra')).toEqual(['Sim'])
+it('opening a week from the history is also announced in VoiceOver', async () => {
+  await repositories.reviews.answer(extraTime, '2026-12-07', 'yes')
+  const screen = await open()
+  await button(screen, 'Rever ou corrigir: 7 a 13 de dezembro de 2026')
+  expect(checked(screen, 'Tempo extra')).toEqual(['Sim'])
   expect(sistema.anuncios).toEqual(['7 a 13 de dezembro de 2026'])
-  await botao(tela, 'Rever ou corrigir: 14 a 20 de dezembro de 2026')
-  await botao(tela, 'Voltar para esta semana')
-  expect(sistema.anuncios.slice(1)).toEqual(['14 a 20 de dezembro de 2026', ESTA])
+  await button(screen, 'Rever ou corrigir: 14 a 20 de dezembro de 2026')
+  await button(screen, 'Voltar para esta semana')
+  expect(sistema.anuncios.slice(1)).toEqual(['14 a 20 de dezembro de 2026', THIS_WEEK])
 })
 
-it('o histórico conta em palavras, e uma semana vazia aparece como não respondida', async () => {
-  await repositorios.reviews.answer(tempo, '2026-12-07', 'yes')
-  await repositorios.reviews.answer(pausa, '2026-12-23', 'not_sure')
-  const tela = await abrir()
-  const semanas = todos(tela, 'Pressable').flatMap(
-    (no) => /^Rever ou corrigir: (.+)/.exec(String(no.props.accessibilityLabel))?.[1] ?? [],
+it('the history counts in words, and an empty week appears as not answered', async () => {
+  await repositories.reviews.answer(extraTime, '2026-12-07', 'yes')
+  await repositories.reviews.answer(pause, '2026-12-23', 'not_sure')
+  const screen = await open()
+  const weeks = todos(screen, 'Pressable').flatMap(
+    (node) => /^Rever ou corrigir: (.+)/.exec(String(node.props.accessibilityLabel))?.[1] ?? [],
   )
-  expect(semanas).toEqual([
+  expect(weeks).toEqual([
     '21 a 27 de dezembro de 2026',
     '14 a 20 de dezembro de 2026',
     '7 a 13 de dezembro de 2026',
   ])
-  expect(cartao(tela, semanas[0]!)).toBe(`${semanas[0]}Pausa: Não seiRever ou corrigir`)
-  expect(cartao(tela, semanas[1]!)).toBe(`${semanas[1]}Não respondidaRever ou corrigir`)
+  expect(card(screen, weeks[0]!)).toBe(`${weeks[0]}Pausa: Não seiRever ou corrigir`)
+  expect(card(screen, weeks[1]!)).toBe(`${weeks[1]}Não respondidaRever ou corrigir`)
 
-  await botao(tela, `Rever ou corrigir: ${semanas[1]}`)
-  await responder(tela, 'Pausa', 'Sim')
-  expect(cartao(tela, semanas[1]!)).toContain('Pausa: Sim')
+  await button(screen, `Rever ou corrigir: ${weeks[1]}`)
+  await answer(screen, 'Pausa', 'Sim')
+  expect(card(screen, weeks[1]!)).toContain('Pausa: Sim')
 })
 
-it('mostra oito semanas por vez', async () => {
-  await repositorios.reviews.answer(tempo, '2026-10-05', 'yes')
-  const tela = await abrir()
-  const quantas = () =>
-    todos(tela, 'Pressable').filter((no) => textoDe(no) === 'Rever ou corrigir').length
-  expect(quantas()).toBe(8)
-  await botao(tela, 'Ver semanas mais antigas')
-  expect(quantas()).toBe(12)
-  expect(() => achar(tela, 'Pressable', 'Ver semanas mais antigas')).toThrow()
+it('shows eight weeks at a time', async () => {
+  await repositories.reviews.answer(extraTime, '2026-10-05', 'yes')
+  const screen = await open()
+  const count = () =>
+    todos(screen, 'Pressable').filter((node) => textoDe(node) === 'Rever ou corrigir').length
+  expect(count()).toBe(8)
+  await button(screen, 'Ver semanas mais antigas')
+  expect(count()).toBe(12)
+  expect(() => achar(screen, 'Pressable', 'Ver semanas mais antigas')).toThrow()
 })
 
 // Meses sem responder: é aqui que uma cobrança ou uma nota apareceria.
-it('não cobra, não soma e não dá nota', async () => {
-  await repositorios.reviews.answer(tempo, '2026-10-05', 'yes')
-  await repositorios.reviews.answer(pausa, '2026-10-05', 'no')
-  const texto = textoDe(await abrir())
-  expect(texto).not.toMatch(
+it('does not pressure, does not add up and does not give a grade', async () => {
+  await repositories.reviews.answer(extraTime, '2026-10-05', 'yes')
+  await repositories.reviews.answer(pause, '2026-10-05', 'no')
+  const text = textoDe(await open())
+  expect(text).not.toMatch(
     /%|por cento|\d+ de \d+|\d+\/\d+|nota\b|pontu|média|faltam?\b|pendente|atrasad|esquec|cumpri|lembrete/i,
   )
 })
 
-it('um apoio arquivado continua na semana respondida e só pode ser corrigido', async () => {
-  await repositorios.reviews.answer(pausa, '2026-12-23', 'yes')
-  await repositorios.supports.archive(pausa)
-  const tela = await abrir()
-  expect(grupo(tela, 'Pausa')).toBeUndefined()
+it('an archived support stays in the answered week and can only be corrected', async () => {
+  await repositories.reviews.answer(pause, '2026-12-23', 'yes')
+  await repositories.supports.archive(pause)
+  const screen = await open()
+  expect(group(screen, 'Pausa')).toBeUndefined()
 
-  await botao(tela, 'Semana anterior')
-  expect(tem(tela, 'Apoio arquivado')).toBe(true)
-  expect(() => achar(tela, 'Pressable', 'Tirar resposta: Pausa')).toThrow()
-  await responder(tela, 'Pausa', 'Em parte')
-  expect(await guardadas()).toMatchObject([{ answer: 'partly' }])
+  await button(screen, 'Semana anterior')
+  expect(has(screen, 'Apoio arquivado')).toBe(true)
+  expect(() => achar(screen, 'Pressable', 'Tirar resposta: Pausa')).toThrow()
+  await answer(screen, 'Pausa', 'Em parte')
+  expect(await saved()).toMatchObject([{ answer: 'partly' }])
 })
 
-it('sem apoios, explica de onde eles vêm', async () => {
-  await repositorios.supports.archive(tempo)
-  await repositorios.supports.archive(pausa)
-  const tela = await abrir()
-  expect(textoDe(tela)).toContain('Nenhum apoio no plano agora.')
-  expect(tem(tela, 'Semanas anteriores')).toBe(false)
+it('without supports, explains where they come from', async () => {
+  await repositories.supports.archive(extraTime)
+  await repositories.supports.archive(pause)
+  const screen = await open()
+  expect(textoDe(screen)).toContain('Nenhum apoio no plano agora.')
+  expect(has(screen, 'Semanas anteriores')).toBe(false)
 })
 
-it('se não der para guardar, avisa no apoio, não marca, e outro toque tenta de novo', async () => {
-  const tela = await abrir()
-  vi.spyOn(repositorios.reviews, 'answer').mockRejectedValueOnce(new Error('full'))
-  await responder(tela, 'Pausa', 'Sim')
-  expect(marcadas(tela, 'Pausa')).toEqual([])
-  expect(textoDe(grupo(tela, 'Pausa').parent!)).toContain(NAO_GUARDOU)
+it('if it cannot save, says so on the support, does not mark it, and another press tries again', async () => {
+  const screen = await open()
+  vi.spyOn(repositories.reviews, 'answer').mockRejectedValueOnce(new Error('full'))
+  await answer(screen, 'Pausa', 'Sim')
+  expect(checked(screen, 'Pausa')).toEqual([])
+  expect(textoDe(group(screen, 'Pausa').parent!)).toContain(SAVE_FAILED)
 
   // Responder outro apoio não esconde a falha deste.
-  await responder(tela, 'Tempo extra', 'Sim')
-  expect(tem(tela, NAO_GUARDOU)).toBe(true)
-  await responder(tela, 'Pausa', 'Sim')
-  expect(tem(tela, NAO_GUARDOU)).toBe(false)
-  expect(marcadas(tela, 'Pausa')).toEqual(['Sim'])
+  await answer(screen, 'Tempo extra', 'Sim')
+  expect(has(screen, SAVE_FAILED)).toBe(true)
+  await answer(screen, 'Pausa', 'Sim')
+  expect(has(screen, SAVE_FAILED)).toBe(false)
+  expect(checked(screen, 'Pausa')).toEqual(['Sim'])
 })
 
-it('em toques seguidos, o aviso some se só o primeiro não foi guardado', async () => {
-  const tela = await abrir()
-  vi.spyOn(repositorios.reviews, 'answer').mockRejectedValueOnce(new Error('full'))
+it('with quick presses, the notice goes away if only the first one was not saved', async () => {
+  const screen = await open()
+  vi.spyOn(repositories.reviews, 'answer').mockRejectedValueOnce(new Error('full'))
   await act(async () => {
-    for (const resposta of ['Sim', 'Não']) {
-      const { onPress } = achar(grupo(tela, 'Pausa'), 'Pressable', resposta).props
+    for (const label of ['Sim', 'Não']) {
+      const { onPress } = achar(group(screen, 'Pausa'), 'Pressable', label).props
       ;(onPress as () => void)()
     }
   })
-  await esperar()
-  expect(marcadas(tela, 'Pausa')).toEqual(['Não'])
-  expect(await guardadas()).toMatchObject([{ answer: 'no' }])
-  expect(tem(tela, NAO_GUARDOU)).toBe(false)
+  await wait()
+  expect(checked(screen, 'Pausa')).toEqual(['Não'])
+  expect(await saved()).toMatchObject([{ answer: 'no' }])
+  expect(has(screen, SAVE_FAILED)).toBe(false)
 })
 
-it('se não der para ler, avisa em vez de parecer vazio, e deixa tentar de novo', async () => {
-  vi.spyOn(repositorios.reviews, 'list').mockRejectedValueOnce(new Error('ilegível'))
-  const tela = await abrir()
-  expect(textoDe(tela)).toContain('Não foi possível mostrar as semanas agora.')
-  expect(textoDe(tela)).not.toContain('Nenhum apoio no plano')
-  await botao(tela, 'Tentar de novo')
-  expect(textoDe(tela)).not.toContain('Não foi possível mostrar')
-  expect(grupo(tela, 'Pausa')).toBeDefined()
+it('if it cannot load, says so instead of looking empty, and allows a retry', async () => {
+  vi.spyOn(repositories.reviews, 'list').mockRejectedValueOnce(new Error('ilegível'))
+  const screen = await open()
+  expect(textoDe(screen)).toContain('Não foi possível mostrar as semanas agora.')
+  expect(textoDe(screen)).not.toContain('Nenhum apoio no plano')
+  await button(screen, 'Tentar de novo')
+  expect(textoDe(screen)).not.toContain('Não foi possível mostrar')
+  expect(group(screen, 'Pausa')).toBeDefined()
 })
 
-it('na virada de domingo para segunda com a tela aberta, passa para a nova semana', async () => {
+it('when Sunday turns into Monday with the screen open, moves to the new week', async () => {
   // Só a data é de mentira: o temporizador da tela corre no relógio de verdade.
   vi.setSystemTime(new Date(2027, 0, 3, 23, 59, 59, 800))
-  const tela = await abrir()
-  await responder(tela, 'Pausa', 'Sim')
+  const screen = await open()
+  await answer(screen, 'Pausa', 'Sim')
   vi.setSystemTime(new Date(2027, 0, 4))
-  await esperar(300)
-  expect(tem(tela, '4 a 10 de janeiro')).toBe(true)
-  expect(marcadas(tela, 'Pausa')).toEqual([])
-  expect(cartao(tela, ESTA)).toContain('Pausa: Sim')
-  await responder(tela, 'Pausa', 'Não')
-  expect(await guardadas()).toMatchObject([{ week: '2026-12-28' }, { week: '2027-01-04' }])
+  await wait(300)
+  expect(has(screen, '4 a 10 de janeiro')).toBe(true)
+  expect(checked(screen, 'Pausa')).toEqual([])
+  expect(card(screen, THIS_WEEK)).toContain('Pausa: Sim')
+  await answer(screen, 'Pausa', 'Não')
+  expect(await saved()).toMatchObject([{ week: '2026-12-28' }, { week: '2027-01-04' }])
 })
 
-it('ao voltar ao app em outra semana, mantém a semana antiga que a pessoa estava vendo', async () => {
-  const tela = await abrir()
-  await botao(tela, 'Semana anterior')
+it('when coming back to the app in another week, keeps the older week that the person was viewing', async () => {
+  const screen = await open()
+  await button(screen, 'Semana anterior')
   vi.setSystemTime(new Date(2027, 0, 5, 8))
   await act(async () => mudarEstadoDoApp('active'))
-  await esperar()
-  expect(tem(tela, '21 a 27 de dezembro de 2026')).toBe(true)
-  await botao(tela, 'Voltar para esta semana')
-  expect(tem(tela, '4 a 10 de janeiro')).toBe(true)
+  await wait()
+  expect(has(screen, '21 a 27 de dezembro de 2026')).toBe(true)
+  await button(screen, 'Voltar para esta semana')
+  expect(has(screen, '4 a 10 de janeiro')).toBe(true)
 })

@@ -5,62 +5,61 @@ import { AppText } from '@/design-system/AppText'
 import { SPACE, RADIUS, MIN_TOUCH_SIZE } from '@/design-system/tokens'
 import { useColors } from '@/design-system/useColors'
 import { ENTRY_TYPES, type EntryType } from '@/domain/entry'
-import { useTextos } from '@/features/region/RegionProvider'
-import { DesenhoDoTipo } from './TypeImage'
+import { useTexts } from '@/features/region/RegionProvider'
+import { TypeImage } from './TypeImage'
 
 /** Largura de “encurtado”, a palavra mais longa dos botões, com a letra no tamanho normal. */
-const PALAVRA_MAIS_LONGA = 66
-const FOLGA_DO_BOTAO = 2 * (SPACE.xs + 1)
+const LONGEST_WORD = 66
+const BUTTON_SLACK = 2 * (SPACE.xs + 1)
 
 /** Só divisores de seis, para a última linha ficar completa. A base deixa espaço para os vãos. */
-const COLUNAS = [
-  { quantas: 6, base: '14%', larguraMinima: 600 },
-  { quantas: 3, base: '30%', larguraMinima: 0 },
-  { quantas: 2, base: '45%', larguraMinima: 0 },
+const COLUMNS = [
+  { count: 6, basis: '14%', minWidth: 600 },
+  { count: 3, basis: '30%', minWidth: 0 },
+  { count: 2, basis: '45%', minWidth: 0 },
 ] as const
 
 type Props = {
-  aoEscolher: (tipo: EntryType) => void
+  onSelect: (type: EntryType) => void
   /** O que acontece ao tocar em um tipo, para o leitor de tela. */
-  dicas: Record<EntryType, string>
+  hints: Record<EntryType, string>
 }
 
-export function BotoesDeRegistro({ aoEscolher, dicas }: Props) {
-  const cores = useColors()
-  const { entry: registro } = useTextos()
+export function EntryButtons({ onSelect, hints }: Props) {
+  const colors = useColors()
+  const { entry } = useTexts()
   const { width, fontScale } = useWindowDimensions()
-  const margens = useSafeAreaInsets()
-  const largura = width - margens.left - margens.right - 2 * SPACE.l
+  const insets = useSafeAreaInsets()
+  const availableWidth = width - insets.left - insets.right - 2 * SPACE.l
 
   // Com letra grande há menos colunas, para não partir as palavras.
-  const base =
-    COLUNAS.find(
-      ({ quantas, larguraMinima }) =>
-        largura >= larguraMinima &&
-        (largura - (quantas - 1) * SPACE.s) / quantas >=
-          PALAVRA_MAIS_LONGA * fontScale + FOLGA_DO_BOTAO,
-    )?.base ?? '100%'
+  const basis =
+    COLUMNS.find(
+      ({ count, minWidth }) =>
+        availableWidth >= minWidth &&
+        (availableWidth - (count - 1) * SPACE.s) / count >= LONGEST_WORD * fontScale + BUTTON_SLACK,
+    )?.basis ?? '100%'
 
   return (
-    <View style={estilos.botoes}>
-      {ENTRY_TYPES.map((tipo) => (
+    <View style={styles.buttons}>
+      {ENTRY_TYPES.map((type) => (
         <Pressable
-          key={tipo}
+          key={type}
           accessibilityRole="button"
-          accessibilityHint={dicas[tipo]}
-          onPress={() => aoEscolher(tipo)}
+          accessibilityHint={hints[type]}
+          onPress={() => onSelect(type)}
           style={({ pressed }) => [
-            estilos.botao,
+            styles.button,
             {
-              flexBasis: base,
-              backgroundColor: pressed ? cores.accentSubtle : cores.card,
-              borderColor: cores.outline,
+              flexBasis: basis,
+              backgroundColor: pressed ? colors.accentSubtle : colors.card,
+              borderColor: colors.outline,
             },
           ]}
         >
-          <DesenhoDoTipo tipo={tipo} tamanho={40} />
-          <AppText variant="tag" style={estilos.nome}>
-            {registro.types[tipo].name}
+          <TypeImage type={type} size={40} />
+          <AppText variant="tag" style={styles.name}>
+            {entry.types[type].name}
           </AppText>
         </Pressable>
       ))}
@@ -68,9 +67,9 @@ export function BotoesDeRegistro({ aoEscolher, dicas }: Props) {
   )
 }
 
-const estilos = StyleSheet.create({
-  botoes: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.s },
-  botao: {
+const styles = StyleSheet.create({
+  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.s },
+  button: {
     flexGrow: 1,
     minHeight: MIN_TOUCH_SIZE,
     minWidth: MIN_TOUCH_SIZE,
@@ -82,5 +81,5 @@ const estilos = StyleSheet.create({
     borderWidth: 1,
     borderRadius: RADIUS.button,
   },
-  nome: { textAlign: 'center' },
+  name: { textAlign: 'center' },
 })

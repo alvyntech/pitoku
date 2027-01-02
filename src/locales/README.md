@@ -14,7 +14,7 @@ export const plan = ({ plan: { acronym } }: Terms) => ({
 A tela lê o texto pronto:
 
 ```tsx
-const { plan } = useTextos()
+const { plan } = useTexts()
 ```
 
 ## Acrescentar textos

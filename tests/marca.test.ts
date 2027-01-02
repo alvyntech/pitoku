@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { Resvg } from '@resvg/resvg-js'
 import { describe, expect, it } from 'vitest'
 
-import { FUNDO } from '@/features/splash/background'
+import { BACKGROUND } from '@/features/splash/background'
 
 const LADO = 1024
 const raiz = fileURLToPath(new URL('..', import.meta.url))
@@ -134,6 +134,6 @@ describe('iOS', () => {
 })
 
 it('a abertura tem o mesmo fundo do app nos dois modos', () => {
-  expect(abertura.backgroundColor).toBe(FUNDO.claro)
-  expect(abertura.dark.backgroundColor).toBe(FUNDO.escuro)
+  expect(abertura.backgroundColor).toBe(BACKGROUND.light)
+  expect(abertura.dark.backgroundColor).toBe(BACKGROUND.dark)
 })

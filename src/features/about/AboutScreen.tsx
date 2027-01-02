@@ -7,63 +7,63 @@ import { Platform } from 'react-native'
 import { Button } from '@/design-system/Button'
 import { Card } from '@/design-system/Card'
 import { AppText } from '@/design-system/AppText'
-import { LinkExterno } from '@/features/help/ExternalLink'
-import { useTextos } from '@/features/region/RegionProvider'
-import { TelaEmpilhada } from '@/features/navigation/StackScreen'
-import { EMAIL, POLITICA } from './links'
+import { ExternalLink } from '@/features/help/ExternalLink'
+import { useTexts } from '@/features/region/RegionProvider'
+import { StackScreen } from '@/features/navigation/StackScreen'
+import { EMAIL, POLICY_URL } from './links'
 
 /** Tudo o que está aqui vem no app. Só a política e o e-mail saem dele, com um toque. */
-export function TelaSobre() {
-  const { about: sobre } = useTextos()
+export function AboutScreen() {
+  const { about } = useTexts()
   const router = useRouter()
   // O app.json vai dentro do app ao compilar, e é dele que sai também a versão que a loja mostra.
-  const versao = Constants.expoConfig?.version
+  const version = Constants.expoConfig?.version
 
   return (
-    <TelaEmpilhada titulo={sobre.title}>
-      <Parte titulo={sobre.where.title}>
-        <AppText>{sobre.where.text}</AppText>
-      </Parte>
-      <Parte titulo={sobre.onUninstall.title}>
-        <AppText>{sobre.onUninstall.text}</AppText>
-        {Platform.OS === 'ios' && <AppText>{sobre.onUninstall.iphoneKey}</AppText>}
-      </Parte>
-      <Parte titulo={sobre.doesNot.title}>
-        <AppText>{sobre.doesNot.text}</AppText>
-      </Parte>
+    <StackScreen title={about.title}>
+      <Part title={about.where.title}>
+        <AppText>{about.where.text}</AppText>
+      </Part>
+      <Part title={about.onUninstall.title}>
+        <AppText>{about.onUninstall.text}</AppText>
+        {Platform.OS === 'ios' && <AppText>{about.onUninstall.iphoneKey}</AppText>}
+      </Part>
+      <Part title={about.doesNot.title}>
+        <AppText>{about.doesNot.text}</AppText>
+      </Part>
 
-      <Parte titulo={sobre.policy.title}>
-        <AppText>{sobre.policy.text}</AppText>
-        <LinkExterno rotulo={sobre.policy.open} destino={sobre.policy.title} url={POLITICA} />
-      </Parte>
-      <Parte titulo={sobre.contact.title}>
-        <AppText>{sobre.contact.text(EMAIL)}</AppText>
-        <LinkExterno
-          rotulo={sobre.contact.open}
-          destino={EMAIL}
+      <Part title={about.policy.title}>
+        <AppText>{about.policy.text}</AppText>
+        <ExternalLink label={about.policy.open} destination={about.policy.title} url={POLICY_URL} />
+      </Part>
+      <Part title={about.contact.title}>
+        <AppText>{about.contact.text(EMAIL)}</AppText>
+        <ExternalLink
+          label={about.contact.open}
+          destination={EMAIL}
           url={`mailto:${EMAIL}`}
-          icone={Mail}
-          dica={sobre.contact.hint}
-          seNaoAbrir={sobre.contact.openFailed(EMAIL)}
+          icon={Mail}
+          hint={about.contact.hint}
+          ifItWontOpen={about.contact.openFailed(EMAIL)}
         />
-      </Parte>
-      <Parte titulo={sobre.app.title}>
-        {versao && <AppText>{sobre.app.version(versao)}</AppText>}
+      </Part>
+      <Part title={about.app.title}>
+        {version && <AppText>{about.app.version(version)}</AppText>}
         <Button
           variant="secondary"
-          label={sobre.app.licenses}
+          label={about.app.licenses}
           onPress={() => router.navigate('/licencas')}
         />
-      </Parte>
-    </TelaEmpilhada>
+      </Part>
+    </StackScreen>
   )
 }
 
-function Parte({ titulo, children }: { titulo: string; children: ReactNode }) {
+function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Card>
       <AppText variant="label" header>
-        {titulo}
+        {title}
       </AppText>
       {children}
     </Card>

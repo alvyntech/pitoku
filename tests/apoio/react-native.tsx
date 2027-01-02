@@ -63,7 +63,7 @@ export const StyleSheet = {
 }
 
 type BotaoDoAlerta = { text: string; style?: string; onPress?: () => void }
-type Alerta = { titulo: string; mensagem?: string; botoes: BotaoDoAlerta[] }
+type Alerta = { title: string; mensagem?: string; botoes: BotaoDoAlerta[] }
 
 export const sistema = {
   modo: 'light' as 'light' | 'dark',
@@ -107,7 +107,7 @@ export const useColorScheme = () =>
 export const useWindowDimensions = () => ({ width: sistema.largura, fontScale: sistema.fontScale })
 export const Alert = {
   alert: (titulo: string, mensagem?: string, botoes: BotaoDoAlerta[] = []) =>
-    void sistema.alertas.push({ titulo, mensagem, botoes }),
+    void sistema.alertas.push({ title: titulo, mensagem, botoes }),
 }
 export const Linking = {
   openURL: async (url: string) => {

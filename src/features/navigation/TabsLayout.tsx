@@ -1,18 +1,18 @@
 import { Tabs } from 'expo-router/js-tabs'
 
-import { ABAS } from './tabs'
-import { BarraDeAbas } from './TabBar'
+import { TABS } from './tabs'
+import { TabBar } from './TabBar'
 
 /** Em outra aba, o Voltar do Android leva a Hoje antes de sair do app. */
-export function LayoutDasAbas() {
+export function TabsLayout() {
   return (
     <Tabs
       backBehavior="firstRoute"
       screenOptions={{ headerShown: false }}
-      tabBar={(barra) => <BarraDeAbas {...barra} />}
+      tabBar={(bar) => <TabBar {...bar} />}
     >
-      {ABAS.map(({ rota }) => (
-        <Tabs.Screen key={rota} name={rota} />
+      {TABS.map(({ route }) => (
+        <Tabs.Screen key={route} name={route} />
       ))}
     </Tabs>
   )

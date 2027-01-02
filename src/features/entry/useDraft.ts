@@ -3,120 +3,120 @@ import { useEffect, useRef, useState } from 'react'
 import type { IsoDate } from '@/domain/date'
 import { isValidHours, newDraft, usesField, entryFromDraft, type Draft } from '@/domain/draft'
 import type { Entry, EntryType } from '@/domain/entry'
-import { useRepositorios } from '@/features/database/useRepositories'
-import { usePerfil } from '@/features/profile/ProfileGate'
-import { criarGravador } from './draftWriter'
+import { useRepositories } from '@/features/database/useRepositories'
+import { useProfile } from '@/features/profile/ProfileGate'
+import { createDraftWriter } from './draftWriter'
 
-export type Problema = 'horas' | 'jaGuardado' | 'naoGuardou'
+export type Problem = 'hours' | 'alreadySaved' | 'saveFailed'
 
 /** `draft` é nulo enquanto falta escolher o tipo. */
-type Estado = { rascunho: Draft | null; recuperado: boolean }
+type State = { draft: Draft | null; recovered: boolean }
 
 /** O registro que está sendo escrito: começa do que ficou no banco ou, sem isso, do tipo pedido. */
-export function useRascunho(tipo: EntryType | null, data: IsoDate, hoje: IsoDate) {
-  const { id: perfilId } = usePerfil()
-  const { drafts: rascunhos, entries: registros } = useRepositorios()
-  const [gravador] = useState(() => criarGravador(rascunhos, perfilId))
-  const [estado, setEstado] = useState<Estado | null>(null)
-  const [problema, setProblema] = useState<Problema | null>(null)
-  const [guardando, setGuardando] = useState(false)
-  const [naoLeu, setNaoLeu] = useState(false)
-  const [tentativa, setTentativa] = useState(0)
-  const ocupado = useRef(false)
-  const rascunho = estado?.rascunho ?? null
+export function useDraft(type: EntryType | null, date: IsoDate, today: IsoDate) {
+  const { id: profileId } = useProfile()
+  const { drafts, entries } = useRepositories()
+  const [draftWriter] = useState(() => createDraftWriter(drafts, profileId))
+  const [state, setState] = useState<State | null>(null)
+  const [problem, setProblem] = useState<Problem | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const busy = useRef(false)
+  const draft = state?.draft ?? null
 
   useEffect(() => {
-    let montado = true
-    rascunhos.load(perfilId).then(
-      (lido) => {
-        if (!montado) return
-        setNaoLeu(false)
-        if (!lido) {
-          return setEstado({ rascunho: tipo && newDraft(tipo, data), recuperado: false })
+    let mounted = true
+    drafts.load(profileId).then(
+      (loaded) => {
+        if (!mounted) return
+        setLoadFailed(false)
+        if (!loaded) {
+          return setState({ draft: type && newDraft(type, date), recovered: false })
         }
         // O relógio do aparelho pode ter voltado, e o calendário só vai até hoje.
-        const rascunho = { ...lido, date: lido.date < hoje ? lido.date : hoje }
-        gravador.recuperar(rascunho)
-        setEstado({ rascunho, recuperado: true })
+        const draft = { ...loaded, date: loaded.date < today ? loaded.date : today }
+        draftWriter.recover(draft)
+        setState({ draft, recovered: true })
       },
       // Uma falha não é “sem rascunho”: um formulário vazio gravaria por cima do que já existe.
-      () => montado && setNaoLeu(true),
+      () => mounted && setLoadFailed(true),
     )
     return () => {
-      montado = false
+      mounted = false
     }
-  }, [rascunhos, gravador, perfilId, tipo, data, hoje, tentativa])
+  }, [drafts, draftWriter, profileId, type, date, today, attempt])
 
-  useEffect(() => () => gravador.fechar(), [gravador])
+  useEffect(() => () => draftWriter.close(), [draftWriter])
 
-  function mudar(mudancas: Partial<Draft>) {
-    if (!rascunho || ocupado.current) return
-    const novo = { ...rascunho, ...mudancas }
-    setProblema(null)
+  function change(changes: Partial<Draft>) {
+    if (!draft || busy.current) return
+    const next = { ...draft, ...changes }
+    setProblem(null)
     // O aviso de rascunho recuperado continua: sumir ao digitar mudaria tudo de lugar.
-    setEstado({ rascunho: novo, recuperado: estado?.recuperado ?? false })
-    gravador.guardar(novo)
+    setState({ draft: next, recovered: state?.recovered ?? false })
+    draftWriter.save(next)
   }
 
-  function escolherTipo(escolhido: EntryType) {
-    if (rascunho) mudar({ type: escolhido })
-    else setEstado({ rascunho: newDraft(escolhido, data), recuperado: false })
+  function selectType(selected: EntryType) {
+    if (draft) change({ type: selected })
+    else setState({ draft: newDraft(selected, date), recovered: false })
   }
 
-  function descartar() {
-    gravador.parar()
+  function discard() {
+    draftWriter.stop()
     // Se falhar, o rascunho aparece na próxima vez, e a pessoa pode descartar de novo.
-    void rascunhos.remove(perfilId).catch(() => undefined)
+    void drafts.remove(profileId).catch(() => undefined)
   }
 
-  function comecarOutro() {
-    descartar()
-    setProblema(null)
-    setEstado({ rascunho: tipo && newDraft(tipo, data), recuperado: false })
+  function startAnother() {
+    discard()
+    setProblem(null)
+    setState({ draft: type && newDraft(type, date), recovered: false })
   }
 
   /** Devolve o registro, ou nulo quando algo impediu. O motivo fica em `problem`. */
-  async function guardar(): Promise<Entry | null> {
+  async function save(): Promise<Entry | null> {
     // Dois toques seguidos não guardam duas vezes.
-    if (!rascunho || ocupado.current) return null
-    if (usesField(rascunho, 'hoursOut') && !isValidHours(rascunho.hoursOut)) {
-      setProblema('horas')
+    if (!draft || busy.current) return null
+    if (usesField(draft, 'hoursOut') && !isValidHours(draft.hoursOut)) {
+      setProblem('hours')
       return null
     }
-    ocupado.current = true
-    setGuardando(true)
-    setProblema(null)
-    let motivo: Problema = 'naoGuardou'
+    busy.current = true
+    setSaving(true)
+    setProblem(null)
+    let reason: Problem = 'saveFailed'
     try {
-      if (rascunho.type === 'full_day' && (await registros.hasFullDay(perfilId, rascunho.date))) {
-        motivo = 'jaGuardado'
+      if (draft.type === 'full_day' && (await entries.hasFullDay(profileId, draft.date))) {
+        reason = 'alreadySaved'
       } else {
-        gravador.parar()
-        const novo = entryFromDraft(rascunho)
-        return await registros.create(perfilId, novo, { fromDraft: true })
+        draftWriter.stop()
+        const next = entryFromDraft(draft)
+        return await entries.create(profileId, next, { fromDraft: true })
       }
     } catch {
       // Nada mudou no diário. O rascunho volta a ser gravado abaixo.
     }
-    ocupado.current = false
-    setGuardando(false)
-    setProblema(motivo)
-    gravador.guardar(rascunho)
+    busy.current = false
+    setSaving(false)
+    setProblem(reason)
+    draftWriter.save(draft)
     return null
   }
 
   return {
-    lendo: estado === null,
-    naoLeu: estado === null && naoLeu,
-    lerDeNovo: () => setTentativa((anterior) => anterior + 1),
-    rascunho,
-    recuperado: estado?.recuperado ?? false,
-    problema,
-    guardando,
-    mudar,
-    escolherTipo,
-    descartar,
-    comecarOutro,
-    guardar,
+    loading: state === null,
+    loadFailed: state === null && loadFailed,
+    reload: () => setAttempt((previous) => previous + 1),
+    draft,
+    recovered: state?.recovered ?? false,
+    problem,
+    saving,
+    change,
+    selectType,
+    discard,
+    startAnother,
+    save,
   }
 }

@@ -5,92 +5,90 @@ import { Card } from '@/design-system/Card'
 import { AppText } from '@/design-system/AppText'
 import { SPACE } from '@/design-system/tokens'
 import type { Citation } from '@/domain/region'
-import { useLocalidade, useTextos } from '@/features/region/RegionProvider'
-import { TelaEmpilhada } from '@/features/navigation/StackScreen'
-import { LinkExterno } from './ExternalLink'
+import { useRegion, useTexts } from '@/features/region/RegionProvider'
+import { StackScreen } from '@/features/navigation/StackScreen'
+import { ExternalLink } from './ExternalLink'
 
 /** Tudo o que está aqui vem no app. A internet só entra quando a família toca em um link. */
-export function TelaAjuda() {
-  const { localidade, textos } = useLocalidade()
-  const { help: ajuda } = textos
-  const { terms: termos, services: canais, sources: fontes } = localidade.help
+export function HelpScreen() {
+  const { region, texts } = useRegion()
+  const { help } = texts
+  const { terms, services, sources } = region.help
 
   return (
-    <TelaEmpilhada titulo={ajuda.title}>
+    <StackScreen title={help.title}>
       <Card>
-        <AppText variant="label">{ajuda.notice.title}</AppText>
-        <AppText>{ajuda.notice.text}</AppText>
+        <AppText variant="label">{help.notice.title}</AppText>
+        <AppText>{help.notice.text}</AppText>
       </Card>
 
-      <Secao titulo={ajuda.terms.title} descricao={ajuda.terms.description}>
-        {termos.map(({ acronym: sigla, name: nome, explanation: explicacao, ...origem }) => (
-          <Card key={nome}>
+      <Section title={help.terms.title} description={help.terms.description}>
+        {terms.map(({ acronym, name, explanation, ...citation }) => (
+          <Card key={name}>
             <AppText variant="label" header>
-              {sigla ? `${sigla} · ${nome}` : nome}
+              {acronym ? `${acronym} · ${name}` : name}
             </AppText>
-            <AppText>{explicacao}</AppText>
-            <DeOndeVeio {...origem} />
+            <AppText>{explanation}</AppText>
+            <CitationLine {...citation} />
           </Card>
         ))}
-      </Secao>
+      </Section>
 
-      <Secao titulo={ajuda.services.title} descricao={ajuda.services.description}>
-        {canais.map(
-          ({ name: nome, explanation: explicacao, contacts: contatos, site, ...origem }) => (
-            <Card key={nome}>
-              <AppText variant="label" header>
-                {nome}
-              </AppText>
-              <AppText>{explicacao}</AppText>
-              {contatos?.map((contato) => (
-                <AppText key={contato}>{contato}</AppText>
-              ))}
-              <DeOndeVeio {...origem} />
-              {site && <LinkExterno rotulo={ajuda.services.open} destino={nome} url={site} />}
-            </Card>
-          ),
-        )}
-      </Secao>
+      <Section title={help.services.title} description={help.services.description}>
+        {services.map(({ name, explanation, contacts, site, ...citation }) => (
+          <Card key={name}>
+            <AppText variant="label" header>
+              {name}
+            </AppText>
+            <AppText>{explanation}</AppText>
+            {contacts?.map((contact) => (
+              <AppText key={contact}>{contact}</AppText>
+            ))}
+            <CitationLine {...citation} />
+            {site && <ExternalLink label={help.services.open} destination={name} url={site} />}
+          </Card>
+        ))}
+      </Section>
 
-      <Secao titulo={ajuda.sources.title} descricao={ajuda.sources.description}>
-        {fontes.map(({ name: nome, url, readOn: consultadaEm }) => (
+      <Section title={help.sources.title} description={help.sources.description}>
+        {sources.map(({ name, url, readOn }) => (
           <Card key={url}>
             <AppText variant="label" header>
-              {nome}
+              {name}
             </AppText>
             <AppText variant="caption" color="textSecondary">
-              {`${url.split('/')[2]}\n${ajuda.checkedOn(consultadaEm)}`}
+              {`${url.split('/')[2]}\n${help.checkedOn(readOn)}`}
             </AppText>
-            <LinkExterno rotulo={ajuda.sources.open} destino={nome} url={url} />
+            <ExternalLink label={help.sources.open} destination={name} url={url} />
           </Card>
         ))}
-      </Secao>
-    </TelaEmpilhada>
+      </Section>
+    </StackScreen>
   )
 }
 
-function Secao(props: { titulo: string; descricao: string; children: ReactNode }) {
+function Section(props: { title: string; description: string; children: ReactNode }) {
   return (
-    <View style={estilos.secao}>
+    <View style={styles.section}>
       <AppText variant="section" header>
-        {props.titulo}
+        {props.title}
       </AppText>
-      <AppText color="textSecondary">{props.descricao}</AppText>
+      <AppText color="textSecondary">{props.description}</AppText>
       {props.children}
     </View>
   )
 }
 
-function DeOndeVeio({ source: fonte, excerpt: trecho }: Citation) {
-  const { help: ajuda } = useTextos()
+function CitationLine({ source, excerpt }: Citation) {
+  const { help } = useTexts()
 
   return (
     <AppText variant="caption" color="textSecondary">
-      {`${ajuda.source(fonte.name, trecho)} ${ajuda.checkedOn(fonte.readOn)}`}
+      {`${help.source(source.name, excerpt)} ${help.checkedOn(source.readOn)}`}
     </AppText>
   )
 }
 
-const estilos = StyleSheet.create({
-  secao: { gap: SPACE.m, marginTop: SPACE.s },
+const styles = StyleSheet.create({
+  section: { gap: SPACE.m, marginTop: SPACE.s },
 })

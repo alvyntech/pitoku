@@ -1,21 +1,21 @@
-import { CartaoDeApagar } from '@/features/erase/EraseCard'
-import { CartaoDaAparencia } from '@/features/appearance/AppearanceCard'
-import { CartaoDaCopia } from '@/features/backup/BackupCard'
-import { useTextos } from '@/features/region/RegionProvider'
-import { TelaEmpilhada } from '@/features/navigation/StackScreen'
-import { CartaoDoPerfil } from '@/features/profile/ProfileCard'
-import { CartaoSobre } from '@/features/about/AboutCard'
+import { EraseCard } from '@/features/erase/EraseCard'
+import { AppearanceCard } from '@/features/appearance/AppearanceCard'
+import { BackupCard } from '@/features/backup/BackupCard'
+import { useTexts } from '@/features/region/RegionProvider'
+import { StackScreen } from '@/features/navigation/StackScreen'
+import { ProfileCard } from '@/features/profile/ProfileCard'
+import { AboutCard } from '@/features/about/AboutCard'
 
-export function TelaAjustes() {
-  const { settings: ajustes } = useTextos()
+export function SettingsScreen() {
+  const { settings } = useTexts()
 
   return (
-    <TelaEmpilhada titulo={ajustes.title}>
-      <CartaoDoPerfil />
-      <CartaoDaAparencia />
-      <CartaoDaCopia />
-      <CartaoDeApagar />
-      <CartaoSobre />
-    </TelaEmpilhada>
+    <StackScreen title={settings.title}>
+      <ProfileCard />
+      <AppearanceCard />
+      <BackupCard />
+      <EraseCard />
+      <AboutCard />
+    </StackScreen>
   )
 }

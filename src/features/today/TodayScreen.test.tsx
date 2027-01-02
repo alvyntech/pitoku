@@ -15,34 +15,34 @@ import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
 import { createRepositories, type Repositories } from '@/data/repositories'
 import type { NewEntry } from '@/domain/entry'
-import { LocalidadeProvider } from '@/features/region/RegionProvider'
-import { ABAS } from '@/features/navigation/tabs'
-import { BarraDeAbas } from '@/features/navigation/TabBar'
-import { TelaHoje } from './TodayScreen'
+import { RegionProvider } from '@/features/region/RegionProvider'
+import { TABS } from '@/features/navigation/tabs'
+import { TabBar } from '@/features/navigation/TabBar'
+import { TodayScreen } from './TodayScreen'
 
 // A tela sobre um SQLite de verdade. A navegação e o calendário do sistema são de mentira.
 const app = vi.hoisted(() => ({
   navigate: vi.fn(),
   setParams: vi.fn(),
-  guardado: undefined as string | undefined,
-  foco: undefined as undefined | (() => () => void),
-  repositorios: undefined as unknown,
-  perfil: { id: '', nickname: 'Léo' },
+  saved: undefined as string | undefined,
+  focus: undefined as undefined | (() => () => void),
+  repositories: undefined as unknown,
+  profile: { id: '', nickname: 'Léo' },
 }))
 vi.mock('expo-router', () => ({
   useRouter: () => app,
-  useLocalSearchParams: () => ({ guardado: app.guardado }),
-  useFocusEffect: (efeito: () => () => void) => {
-    app.foco = efeito
-    useEffect(efeito, [efeito])
+  useLocalSearchParams: () => ({ saved: app.saved }),
+  useFocusEffect: (effect: () => () => void) => {
+    app.focus = effect
+    useEffect(effect, [effect])
   },
 }))
-vi.mock('@/features/database/useRepositories', () => ({ useRepositorios: () => app.repositorios }))
-vi.mock('@/features/profile/ProfileGate', () => ({ usePerfil: () => app.perfil }))
+vi.mock('@/features/database/useRepositories', () => ({ useRepositories: () => app.repositories }))
+vi.mock('@/features/profile/ProfileGate', () => ({ useProfile: () => app.profile }))
 
-let conexao: Connection
-let repositorios: Repositories
-const NOMES = [
+let connection: Connection
+let repositories: Repositories
+const NAMES = [
   'Dia completo',
   'Dia encurtado',
   'Ficar em casa',
@@ -54,21 +54,21 @@ const NOMES = [
 beforeEach(async () => {
   vi.clearAllMocks()
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 25, 15) })
-  conexao = testConnection()
-  await migrate(conexao)
-  let ultimoId = 0
-  repositorios = createRepositories(conexao, {
-    newId: () => `id-${++ultimoId}`,
+  connection = testConnection()
+  await migrate(connection)
+  let lastId = 0
+  repositories = createRepositories(connection, {
+    newId: () => `id-${++lastId}`,
     now: () => new Date(),
   })
-  const { id } = await repositorios.profiles.create({
+  const { id } = await repositories.profiles.create({
     nickname: 'Léo',
     grade: 8,
     region: 'br',
   })
-  app.perfil = { id, nickname: 'Léo' }
-  app.repositorios = repositorios
-  app.guardado = undefined
+  app.profile = { id, nickname: 'Léo' }
+  app.repositories = repositories
+  app.saved = undefined
   aberturas.length = 0
   Object.assign(sistema, { modo: 'light', fontScale: 1, largura: 390, anuncios: [] })
   Object.assign(margens, { top: 47, right: 0, bottom: 34, left: 0 })
@@ -77,447 +77,449 @@ beforeEach(async () => {
 afterEach(() => vi.useRealTimers())
 
 // O banco de teste responde em outra volta do laço de eventos.
-const esperar = () => act(async () => new Promise<void>((seguir) => setTimeout(seguir, 20)))
+const wait = () => act(async () => new Promise<void>((resolve) => setTimeout(resolve, 20)))
 
-async function abrir() {
-  const tela = await renderizar(
-    <LocalidadeProvider>
-      <TelaHoje />
-    </LocalidadeProvider>,
+async function open() {
+  const screen = await renderizar(
+    <RegionProvider>
+      <TodayScreen />
+    </RegionProvider>,
   )
-  await esperar()
-  return tela
+  await wait()
+  return screen
 }
-const tocarEm = async (tela: TestInstance, nome: string) => {
-  await tocar(tela, 'Pressable', nome)
-  await esperar()
+const pressOn = async (screen: TestInstance, name: string) => {
+  await tocar(screen, 'Pressable', name)
+  await wait()
 }
-const criar = (...novos: NewEntry[]) =>
-  novos.reduce(
-    (antes, novo) =>
-      antes.then(() => repositorios.entries.create(app.perfil.id, novo)).then(() => undefined),
+const create = (...newEntries: NewEntry[]) =>
+  newEntries.reduce(
+    (before, next) =>
+      before.then(() => repositories.entries.create(app.profile.id, next)).then(() => undefined),
     Promise.resolve(),
   )
-const guardados = async () =>
-  (await repositorios.entries.list(app.perfil.id)).map(({ type: tipo, date: data }) => [tipo, data])
-const tem = (tela: TestInstance, texto: string) =>
-  todos(tela, 'Text').some((no) => textoDe(no) === texto)
-const cartao = (tela: TestInstance, titulo: string) =>
-  textoDe(todos(tela, 'Text').find((no) => textoDe(no) === titulo)!.parent!)
+const saved = async () =>
+  (await repositories.entries.list(app.profile.id)).map(({ type, date }) => [type, date])
+const has = (screen: TestInstance, text: string) =>
+  todos(screen, 'Text').some((node) => textoDe(node) === text)
+const card = (screen: TestInstance, title: string) =>
+  textoDe(todos(screen, 'Text').find((node) => textoDe(node) === title)!.parent!)
 
-describe('Dia completo', () => {
-  it('é guardado com um toque e pode ser desfeito', async () => {
-    const tela = await abrir()
-    await tocarEm(tela, 'Dia completo')
-    expect(await guardados()).toEqual([['full_day', '2026-12-25']])
+describe('full day', () => {
+  it('is saved with one press and can be undone', async () => {
+    const screen = await open()
+    await pressOn(screen, 'Dia completo')
+    expect(await saved()).toEqual([['full_day', '2026-12-25']])
     expect(app.navigate).not.toHaveBeenCalled()
-    expect(tem(tela, 'Dia completo guardado.')).toBe(true)
-    expect(cartao(tela, 'Últimos registros')).toContain('Dia completoHoje')
+    expect(has(screen, 'Dia completo guardado.')).toBe(true)
+    expect(card(screen, 'Últimos registros')).toContain('Dia completoHoje')
 
-    await tocarEm(tela, 'Desfazer')
-    expect(await guardados()).toEqual([])
-    expect(tem(tela, 'Registro desfeito.')).toBe(true)
-    expect(tem(tela, 'O diário está pronto')).toBe(true)
-    expect(() => achar(tela, 'Pressable', 'Desfazer')).toThrow()
+    await pressOn(screen, 'Desfazer')
+    expect(await saved()).toEqual([])
+    expect(has(screen, 'Registro desfeito.')).toBe(true)
+    expect(has(screen, 'O diário está pronto')).toBe(true)
+    expect(() => achar(screen, 'Pressable', 'Desfazer')).toThrow()
     expect(sistema.anuncios).toEqual(['Dia completo guardado.', 'Registro desfeito.'])
 
-    await tocarEm(tela, 'Fechar aviso')
-    expect(tem(tela, 'Registro desfeito.')).toBe(false)
+    await pressOn(screen, 'Fechar aviso')
+    expect(has(screen, 'Registro desfeito.')).toBe(false)
   })
 
-  it('dois toques seguidos guardam um registro só', async () => {
-    const tela = await abrir()
-    const botao = achar(tela, 'Pressable', 'Dia completo')
+  it('two quick presses save only one entry', async () => {
+    const screen = await open()
+    const button = achar(screen, 'Pressable', 'Dia completo')
     await act(async () => {
-      ;(botao.props.onPress as () => void)()
-      ;(botao.props.onPress as () => void)()
+      ;(button.props.onPress as () => void)()
+      ;(button.props.onPress as () => void)()
     })
-    await esperar()
-    expect(await guardados()).toHaveLength(1)
+    await wait()
+    expect(await saved()).toHaveLength(1)
   })
 
-  it('não repete o dia que já está no diário nem oferece desfazer o que não fez', async () => {
-    await criar({ type: 'full_day', date: '2026-12-25' })
-    const tela = await abrir()
-    await tocarEm(tela, 'Dia completo')
-    expect(await guardados()).toHaveLength(1)
-    expect(tem(tela, 'Este dia já está no diário como dia completo.')).toBe(true)
-    expect(() => achar(tela, 'Pressable', 'Desfazer')).toThrow()
+  it('does not repeat a day that is already in the diary, nor offer to undo what it did not do', async () => {
+    await create({ type: 'full_day', date: '2026-12-25' })
+    const screen = await open()
+    await pressOn(screen, 'Dia completo')
+    expect(await saved()).toHaveLength(1)
+    expect(has(screen, 'Este dia já está no diário como dia completo.')).toBe(true)
+    expect(() => achar(screen, 'Pressable', 'Desfazer')).toThrow()
   })
 
-  it('se não der para guardar, avisa e o toque seguinte tenta de novo', async () => {
-    const tela = await abrir()
-    const falha = vi.spyOn(repositorios.entries, 'create').mockRejectedValueOnce(new Error('full'))
-    await tocarEm(tela, 'Dia completo')
-    expect(tem(tela, 'Não foi possível guardar agora. Tente de novo.')).toBe(true)
-    expect(tem(tela, 'Dia completo guardado.')).toBe(false)
+  it('if it cannot save, says so and the next press tries again', async () => {
+    const screen = await open()
+    const failure = vi
+      .spyOn(repositories.entries, 'create')
+      .mockRejectedValueOnce(new Error('full'))
+    await pressOn(screen, 'Dia completo')
+    expect(has(screen, 'Não foi possível guardar agora. Tente de novo.')).toBe(true)
+    expect(has(screen, 'Dia completo guardado.')).toBe(false)
 
-    falha.mockRestore()
-    await tocarEm(tela, 'Dia completo')
-    expect(await guardados()).toHaveLength(1)
-    expect(tem(tela, 'Não foi possível guardar agora. Tente de novo.')).toBe(false)
+    failure.mockRestore()
+    await pressOn(screen, 'Dia completo')
+    expect(await saved()).toHaveLength(1)
+    expect(has(screen, 'Não foi possível guardar agora. Tente de novo.')).toBe(false)
   })
 
-  it('se não der para desfazer, avisa e mantém o Desfazer', async () => {
-    const tela = await abrir()
-    await tocarEm(tela, 'Dia completo')
-    vi.spyOn(repositorios.entries, 'remove').mockRejectedValueOnce(new Error('ocupado'))
-    await tocarEm(tela, 'Desfazer')
-    expect(textoDe(tela)).toContain('Não foi possível desfazer.')
-    await tocarEm(tela, 'Desfazer')
-    expect(await guardados()).toEqual([])
+  it('if it cannot undo, says so and keeps the undo button', async () => {
+    const screen = await open()
+    await pressOn(screen, 'Dia completo')
+    vi.spyOn(repositories.entries, 'remove').mockRejectedValueOnce(new Error('busy'))
+    await pressOn(screen, 'Desfazer')
+    expect(textoDe(screen)).toContain('Não foi possível desfazer.')
+    await pressOn(screen, 'Desfazer')
+    expect(await saved()).toEqual([])
   })
 
   it.each(['fechar o aviso', 'sair da aba'])(
-    'o erro ao desfazer não fica na tela depois de %s',
-    async (caminho) => {
-      const tela = await abrir()
-      await tocarEm(tela, 'Dia completo')
-      vi.spyOn(repositorios.entries, 'remove').mockRejectedValueOnce(new Error('ocupado'))
-      await tocarEm(tela, 'Desfazer')
-      expect(textoDe(tela)).toContain('Não foi possível desfazer.')
+    'the undo error does not stay on the screen after %s',
+    async (path) => {
+      const screen = await open()
+      await pressOn(screen, 'Dia completo')
+      vi.spyOn(repositories.entries, 'remove').mockRejectedValueOnce(new Error('busy'))
+      await pressOn(screen, 'Desfazer')
+      expect(textoDe(screen)).toContain('Não foi possível desfazer.')
 
-      if (caminho === 'fechar o aviso') await tocarEm(tela, 'Fechar aviso')
+      if (path === 'fechar o aviso') await pressOn(screen, 'Fechar aviso')
       else {
-        let sair: () => void
-        await act(async () => void (sair = app.foco!()))
-        await act(async () => sair())
-        await esperar()
+        let leave: () => void
+        await act(async () => void (leave = app.focus!()))
+        await act(async () => leave())
+        await wait()
       }
-      expect(textoDe(tela)).not.toContain('Não foi possível desfazer.')
-      expect(() => achar(tela, 'Pressable', 'Desfazer')).toThrow()
+      expect(textoDe(screen)).not.toContain('Não foi possível desfazer.')
+      expect(() => achar(screen, 'Pressable', 'Desfazer')).toThrow()
     },
   )
 })
 
-it('os outros cinco tipos abrem o formulário com o tipo e a data, sem guardar nada', async () => {
-  const tela = await abrir()
-  const tipos = ['short_day', 'stay_home', 'incident', 'chat', 'worked']
-  for (const [i, tipo] of tipos.entries()) {
-    await tocarEm(tela, NOMES[i + 1]!)
+it('the other five types open the form with the type and the date, without saving anything', async () => {
+  const screen = await open()
+  const types = ['short_day', 'stay_home', 'incident', 'chat', 'worked']
+  for (const [i, type] of types.entries()) {
+    await pressOn(screen, NAMES[i + 1]!)
     expect(app.navigate).toHaveBeenLastCalledWith({
       pathname: '/novo-registro',
-      params: { tipo, data: '2026-12-25' },
+      params: { type, date: '2026-12-25' },
     })
   }
-  expect(await guardados()).toEqual([])
+  expect(await saved()).toEqual([])
 })
 
-describe('ao voltar do formulário', () => {
+describe('when coming back from the form', () => {
   it.each([
     ['2026-12-25', 'Registro guardado.'],
     ['2026-12-23', 'Registro de 23 de dez guardado.'],
-  ])('confirma o registro de %s e oferece Desfazer', async (data, mensagem) => {
-    const { id } = await repositorios.entries.create(app.perfil.id, {
+  ])('confirms the entry of %s and offers to undo', async (date, message) => {
+    const { id } = await repositories.entries.create(app.profile.id, {
       type: 'incident',
-      date: data,
+      date,
     })
-    app.guardado = id
-    const tela = await abrir()
-    expect(tem(tela, mensagem)).toBe(true)
-    expect(app.setParams).toHaveBeenCalledExactlyOnceWith({ guardado: undefined })
+    app.saved = id
+    const screen = await open()
+    expect(has(screen, message)).toBe(true)
+    expect(app.setParams).toHaveBeenCalledExactlyOnceWith({ saved: undefined })
 
-    await tocarEm(tela, 'Desfazer')
-    expect(await guardados()).toEqual([])
-    expect(tem(tela, 'Registro desfeito.')).toBe(true)
+    await pressOn(screen, 'Desfazer')
+    expect(await saved()).toEqual([])
+    expect(has(screen, 'Registro desfeito.')).toBe(true)
   })
 
-  const NOTA = 'Contou o que combinamos na entrada. '.repeat(40).trim()
-  async function desfazerNotaLonga() {
-    const registro = await repositorios.entries.create(app.perfil.id, {
+  const NOTE = 'Contou o que combinamos na entrada. '.repeat(40).trim()
+  async function undoLongNote() {
+    const entry = await repositories.entries.create(app.profile.id, {
       type: 'incident',
       date: '2026-12-25',
-      note: NOTA,
+      note: NOTE,
     })
-    app.guardado = registro.id
-    const tela = await abrir()
-    await tocarEm(tela, 'Desfazer')
-    expect(await repositorios.entries.byId(registro.id)).toBeNull()
-    return { tela, registro }
+    app.saved = entry.id
+    const screen = await open()
+    await pressOn(screen, 'Desfazer')
+    expect(await repositories.entries.byId(entry.id)).toBeNull()
+    return { screen, entry }
   }
 
-  it('desfazer não perde o texto: dá para trazer o registro de volta igual', async () => {
-    const { tela, registro } = await desfazerNotaLonga()
-    await tocarEm(tela, 'Trazer de volta')
-    expect(await repositorios.entries.byId(registro.id)).toEqual(registro)
-    expect(tem(tela, 'O registro voltou ao diário.')).toBe(true)
-    expect(cartao(tela, 'Últimos registros')).toContain('Incidente')
-    expect(() => achar(tela, 'Pressable', 'Trazer de volta')).toThrow()
+  it('undo does not lose the text: the entry can be restored exactly as it was', async () => {
+    const { screen, entry } = await undoLongNote()
+    await pressOn(screen, 'Trazer de volta')
+    expect(await repositories.entries.byId(entry.id)).toEqual(entry)
+    expect(has(screen, 'O registro voltou ao diário.')).toBe(true)
+    expect(card(screen, 'Últimos registros')).toContain('Incidente')
+    expect(() => achar(screen, 'Pressable', 'Trazer de volta')).toThrow()
   })
 
-  it('se não der para trazer de volta, avisa e deixa tentar de novo', async () => {
-    const { tela, registro } = await desfazerNotaLonga()
-    vi.spyOn(repositorios.entries, 'restore').mockRejectedValueOnce(new Error('full'))
-    await tocarEm(tela, 'Trazer de volta')
-    expect(textoDe(tela)).toContain('Não foi possível trazer o registro de volta.')
-    await tocarEm(tela, 'Trazer de volta')
-    expect(await repositorios.entries.byId(registro.id)).toEqual(registro)
-    expect(textoDe(tela)).not.toContain('Não foi possível')
+  it('if it cannot restore, says so and allows a retry', async () => {
+    const { screen, entry } = await undoLongNote()
+    vi.spyOn(repositories.entries, 'restore').mockRejectedValueOnce(new Error('full'))
+    await pressOn(screen, 'Trazer de volta')
+    expect(textoDe(screen)).toContain('Não foi possível trazer o registro de volta.')
+    await pressOn(screen, 'Trazer de volta')
+    expect(await repositories.entries.byId(entry.id)).toEqual(entry)
+    expect(textoDe(screen)).not.toContain('Não foi possível')
   })
 
-  it('fechar o aviso encerra o prazo, e o registro não volta', async () => {
-    const { tela } = await desfazerNotaLonga()
-    await tocarEm(tela, 'Fechar aviso')
-    expect(() => achar(tela, 'Pressable', 'Trazer de volta')).toThrow()
-    expect(await guardados()).toEqual([])
+  it('closing the notice ends the time limit, and the entry does not come back', async () => {
+    const { screen } = await undoLongNote()
+    await pressOn(screen, 'Fechar aviso')
+    expect(() => achar(screen, 'Pressable', 'Trazer de volta')).toThrow()
+    expect(await saved()).toEqual([])
   })
 
-  it('tocar em Dia completo num dia já guardado avisa e não tira o Trazer de volta', async () => {
-    await criar({ type: 'full_day', date: '2026-12-25' })
-    const { tela, registro } = await desfazerNotaLonga()
-    await tocarEm(tela, 'Dia completo')
-    expect(tem(tela, 'Este dia já está no diário como dia completo.')).toBe(true)
-    expect(await guardados()).toHaveLength(1)
+  it('pressing the full day on a day that is already saved shows a notice and does not remove the restore button', async () => {
+    await create({ type: 'full_day', date: '2026-12-25' })
+    const { screen, entry } = await undoLongNote()
+    await pressOn(screen, 'Dia completo')
+    expect(has(screen, 'Este dia já está no diário como dia completo.')).toBe(true)
+    expect(await saved()).toHaveLength(1)
 
-    await tocarEm(tela, 'Trazer de volta')
-    expect(await repositorios.entries.byId(registro.id)).toEqual(registro)
-    expect(tem(tela, 'Este dia já está no diário como dia completo.')).toBe(false)
+    await pressOn(screen, 'Trazer de volta')
+    expect(await repositories.entries.byId(entry.id)).toEqual(entry)
+    expect(has(screen, 'Este dia já está no diário como dia completo.')).toBe(false)
   })
 
-  it('guardar outro registro encerra o prazo: o Desfazer passa a ser do novo', async () => {
-    const { tela, registro } = await desfazerNotaLonga()
-    await tocarEm(tela, 'Dia completo')
-    expect(tem(tela, 'Dia completo guardado.')).toBe(true)
-    achar(tela, 'Pressable', 'Desfazer')
-    expect(() => achar(tela, 'Pressable', 'Trazer de volta')).toThrow()
-    expect(await repositorios.entries.byId(registro.id)).toBeNull()
+  it('saving another entry ends the time limit: undo now belongs to the new one', async () => {
+    const { screen, entry } = await undoLongNote()
+    await pressOn(screen, 'Dia completo')
+    expect(has(screen, 'Dia completo guardado.')).toBe(true)
+    achar(screen, 'Pressable', 'Desfazer')
+    expect(() => achar(screen, 'Pressable', 'Trazer de volta')).toThrow()
+    expect(await repositories.entries.byId(entry.id)).toBeNull()
   })
 
-  it('um endereço com um id que não existe não confirma nada', async () => {
-    app.guardado = 'nenhum'
-    const tela = await abrir()
-    expect(() => achar(tela, 'Pressable', 'Fechar aviso')).toThrow()
+  it('an address with an id that does not exist confirms nothing', async () => {
+    app.saved = 'nenhum'
+    const screen = await open()
+    expect(() => achar(screen, 'Pressable', 'Fechar aviso')).toThrow()
   })
 })
 
-describe('outra data', () => {
-  it('no Android, o diálogo muda o dia do registro e vai até hoje', async () => {
+describe('another date', () => {
+  it('on Android, the dialog changes the day of the entry and goes up to today', async () => {
     Platform.OS = 'android'
-    const tela = await abrir()
-    await tocarEm(tela, 'Sexta-feira, 25 de dezembro')
+    const screen = await open()
+    await pressOn(screen, 'Sexta-feira, 25 de dezembro')
     expect(aberturas[0]!.maximumDate.toDateString()).toBe(new Date(2026, 11, 25).toDateString())
     await act(async () => aberturas[0]!.onValueChange(null, new Date(2026, 11, 23, 0, 30)))
-    achar(tela, 'Pressable', 'Quarta-feira, 23 de dezembro')
+    achar(screen, 'Pressable', 'Quarta-feira, 23 de dezembro')
 
-    await tocarEm(tela, 'Dia completo')
-    expect(await guardados()).toEqual([['full_day', '2026-12-23']])
-    expect(tem(tela, 'Dia completo de 23 de dez guardado.')).toBe(true)
-    await tocarEm(tela, 'Conversa')
-    expect(app.navigate.mock.lastCall?.[0]).toMatchObject({ params: { data: '2026-12-23' } })
+    await pressOn(screen, 'Dia completo')
+    expect(await saved()).toEqual([['full_day', '2026-12-23']])
+    expect(has(screen, 'Dia completo de 23 de dez guardado.')).toBe(true)
+    await pressOn(screen, 'Conversa')
+    expect(app.navigate.mock.lastCall?.[0]).toMatchObject({ params: { date: '2026-12-23' } })
 
-    await tocarEm(tela, 'Voltar para hoje')
-    achar(tela, 'Pressable', 'Sexta-feira, 25 de dezembro')
-    expect(() => achar(tela, 'Pressable', 'Voltar para hoje')).toThrow()
+    await pressOn(screen, 'Voltar para hoje')
+    achar(screen, 'Pressable', 'Sexta-feira, 25 de dezembro')
+    expect(() => achar(screen, 'Pressable', 'Voltar para hoje')).toThrow()
   })
 
-  it('no iPhone, a data só muda ao confirmar', async () => {
-    const tela = await abrir()
-    const girarPara = (dia: number) =>
+  it('on iPhone, the date only changes when confirmed', async () => {
+    const screen = await open()
+    const rotateTo = (day: number) =>
       act(async () =>
-        (todos(tela, 'DateTimePicker')[0]!.props.onValueChange as (e: null, d: Date) => void)(
+        (todos(screen, 'DateTimePicker')[0]!.props.onValueChange as (e: null, d: Date) => void)(
           null,
-          new Date(2026, 11, dia, 12),
+          new Date(2026, 11, day, 12),
         ),
       )
-    await tocarEm(tela, 'Sexta-feira, 25 de dezembro')
-    await girarPara(20)
-    await tocarEm(tela, 'Fechar')
-    achar(tela, 'Pressable', 'Sexta-feira, 25 de dezembro')
+    await pressOn(screen, 'Sexta-feira, 25 de dezembro')
+    await rotateTo(20)
+    await pressOn(screen, 'Fechar')
+    achar(screen, 'Pressable', 'Sexta-feira, 25 de dezembro')
 
-    await tocarEm(tela, 'Sexta-feira, 25 de dezembro')
-    await girarPara(23)
-    await tocarEm(tela, 'Usar esta data')
-    achar(tela, 'Pressable', 'Quarta-feira, 23 de dezembro')
-    expect(todos(tela, 'Modal')).toEqual([])
+    await pressOn(screen, 'Sexta-feira, 25 de dezembro')
+    await rotateTo(23)
+    await pressOn(screen, 'Usar esta data')
+    achar(screen, 'Pressable', 'Quarta-feira, 23 de dezembro')
+    expect(todos(screen, 'Modal')).toEqual([])
   })
 
-  it('ao voltar ao app no dia seguinte, a data é a do novo dia', async () => {
+  it('when coming back to the app on the next day, the date is the new day', async () => {
     Platform.OS = 'android'
-    const tela = await abrir()
-    await tocarEm(tela, 'Sexta-feira, 25 de dezembro')
+    const screen = await open()
+    await pressOn(screen, 'Sexta-feira, 25 de dezembro')
     await act(async () => aberturas[0]!.onValueChange(null, new Date(2026, 11, 23)))
 
     await act(async () => mudarEstadoDoApp('active'))
-    achar(tela, 'Pressable', 'Quarta-feira, 23 de dezembro')
+    achar(screen, 'Pressable', 'Quarta-feira, 23 de dezembro')
 
     vi.setSystemTime(new Date(2026, 11, 26, 8))
     await act(async () => mudarEstadoDoApp('active'))
-    await esperar()
-    achar(tela, 'Pressable', 'Sábado, 26 de dezembro')
+    await wait()
+    achar(screen, 'Pressable', 'Sábado, 26 de dezembro')
   })
 
-  it('com a tela aberta na virada da meia-noite, a data passa para o novo dia', async () => {
+  it('with the screen open at midnight, the date moves to the new day', async () => {
     // Só a data é de mentira: o temporizador da tela corre no relógio de verdade.
     vi.setSystemTime(new Date(2026, 11, 25, 23, 59, 59, 800))
-    const tela = await abrir()
-    achar(tela, 'Pressable', 'Sexta-feira, 25 de dezembro')
+    const screen = await open()
+    achar(screen, 'Pressable', 'Sexta-feira, 25 de dezembro')
 
     vi.setSystemTime(new Date(2026, 11, 26))
-    await act(async () => new Promise<void>((seguir) => setTimeout(seguir, 300)))
-    achar(tela, 'Pressable', 'Sábado, 26 de dezembro')
-    await tocarEm(tela, 'Dia completo')
-    expect(await guardados()).toEqual([['full_day', '2026-12-26']])
+    await act(async () => new Promise<void>((resolve) => setTimeout(resolve, 300)))
+    achar(screen, 'Pressable', 'Sábado, 26 de dezembro')
+    await pressOn(screen, 'Dia completo')
+    expect(await saved()).toEqual([['full_day', '2026-12-26']])
   })
 })
 
-describe('os registros na tela', () => {
-  it('lista o que espera resposta e os três últimos', async () => {
-    await criar(
+describe('the entries on the screen', () => {
+  it('lists what is waiting for a reply and the last three', async () => {
+    await create(
       { type: 'chat', date: '2026-11-02', note: 'Pedi a ata.', waiting: true },
       { type: 'chat', date: '2026-12-01', note: 'Combinado.', repliedOn: '2026-12-02' },
       { type: 'incident', date: '2026-12-10', note: 'O sinal tocou na leitura.' },
       { type: 'full_day', date: '2026-12-23' },
       { type: 'worked', date: '2026-12-24', note: 'O roteiro visual ajudou.' },
     )
-    const tela = await abrir()
+    const screen = await open()
 
-    const aguardando = cartao(tela, 'Aguardando resposta')
-    expect(aguardando).toContain('Conversa com a escola2 de novPedi a ata.')
-    expect(aguardando).not.toContain('Combinado.')
-    const ultimos = cartao(tela, 'Últimos registros')
-    expect(ultimos).toContain('Algo que funcionouOntemO roteiro visual ajudou.')
-    expect(ultimos).toContain('23 de dez')
-    expect(ultimos).toContain('10 de dez')
-    expect(ultimos).not.toContain('Combinado.')
-    expect(tem(tela, 'O diário está pronto')).toBe(false)
+    const waiting = card(screen, 'Aguardando resposta')
+    expect(waiting).toContain('Conversa com a escola2 de novPedi a ata.')
+    expect(waiting).not.toContain('Combinado.')
+    const recent = card(screen, 'Últimos registros')
+    expect(recent).toContain('Algo que funcionouOntemO roteiro visual ajudou.')
+    expect(recent).toContain('23 de dez')
+    expect(recent).toContain('10 de dez')
+    expect(recent).not.toContain('Combinado.')
+    expect(has(screen, 'O diário está pronto')).toBe(false)
 
-    await tocarEm(tela, 'Ver diário')
+    await pressOn(screen, 'Ver diário')
     expect(app.navigate).toHaveBeenCalledWith('/diario')
   })
 
-  it('tocar em um registro abre o detalhe dele', async () => {
-    const { id } = await repositorios.entries.create(app.perfil.id, {
+  it('pressing an entry opens its details', async () => {
+    const { id } = await repositories.entries.create(app.profile.id, {
       type: 'incident',
       date: '2026-12-24',
     })
-    const tela = await abrir()
-    await tocarEm(tela, 'IncidenteOntem')
+    const screen = await open()
+    await pressOn(screen, 'IncidenteOntem')
     expect(app.navigate).toHaveBeenCalledExactlyOnceWith({
       pathname: '/registro/[id]',
       params: { id },
     })
   })
 
-  it('no primeiro dia, explica como começar', async () => {
-    const tela = await abrir()
-    expect(cartao(tela, 'O diário está pronto')).toContain('Só a data é obrigatória')
-    expect(tem(tela, 'Últimos registros')).toBe(false)
-    expect(tem(tela, 'Aguardando resposta')).toBe(false)
+  it('on the first day, explains how to start', async () => {
+    const screen = await open()
+    expect(card(screen, 'O diário está pronto')).toContain('Só a data é obrigatória')
+    expect(has(screen, 'Últimos registros')).toBe(false)
+    expect(has(screen, 'Aguardando resposta')).toBe(false)
   })
 
-  it('ao voltar de outra tela, mostra o que mudou e fecha o aviso', async () => {
-    const tela = await abrir()
-    await tocarEm(tela, 'Dia completo')
-    await criar({ type: 'incident', date: '2026-12-25' })
-    let sair: () => void
-    await act(async () => void (sair = app.foco!()))
-    await act(async () => sair())
-    await esperar()
-    expect(cartao(tela, 'Últimos registros')).toContain('Incidente')
-    expect(tem(tela, 'Dia completo guardado.')).toBe(false)
+  it('when coming back from another screen, shows what changed and closes the notice', async () => {
+    const screen = await open()
+    await pressOn(screen, 'Dia completo')
+    await create({ type: 'incident', date: '2026-12-25' })
+    let leave: () => void
+    await act(async () => void (leave = app.focus!()))
+    await act(async () => leave())
+    await wait()
+    expect(card(screen, 'Últimos registros')).toContain('Incidente')
+    expect(has(screen, 'Dia completo guardado.')).toBe(false)
   })
 
-  it('se não der para ler, avisa em vez de parecer vazio, e deixa tentar de novo', async () => {
-    await criar({ type: 'incident', date: '2026-12-25' })
-    vi.spyOn(repositorios.entries, 'list').mockRejectedValueOnce(new Error('ilegível'))
-    const tela = await abrir()
-    expect(textoDe(tela)).toContain('Não foi possível abrir os registros agora.')
-    expect(tem(tela, 'O diário está pronto')).toBe(false)
-    await tocarEm(tela, 'Tentar de novo')
-    expect(tem(tela, 'Últimos registros')).toBe(true)
-    expect(textoDe(tela)).not.toContain('Não foi possível abrir')
+  it('if it cannot load, says so instead of looking empty, and allows a retry', async () => {
+    await create({ type: 'incident', date: '2026-12-25' })
+    vi.spyOn(repositories.entries, 'list').mockRejectedValueOnce(new Error('ilegível'))
+    const screen = await open()
+    expect(textoDe(screen)).toContain('Não foi possível abrir os registros agora.')
+    expect(has(screen, 'O diário está pronto')).toBe(false)
+    await pressOn(screen, 'Tentar de novo')
+    expect(has(screen, 'Últimos registros')).toBe(true)
+    expect(textoDe(screen)).not.toContain('Não foi possível abrir')
   })
 })
 
 // O último registro é de meses atrás: é aqui que uma cobrança apareceria.
-it('não mostra sequência de dias nem cobra os dias sem registro', async () => {
-  await criar(
+it('does not show a streak of days nor ask about the days without an entry', async () => {
+  await create(
     { type: 'full_day', date: '2026-08-03' },
     { type: 'full_day', date: '2026-08-04' },
     { type: 'chat', date: '2026-08-05', waiting: true },
   )
-  const texto = textoDe(await abrir())
-  expect(texto).not.toMatch(
+  const text = textoDe(await open())
+  expect(text).not.toMatch(
     /sequência|seguidos|\d+ dias?\b|sem registr|atrasad|não registr|faz tempo/i,
   )
 })
 
-describe('layout calculado com o Yoga', () => {
+describe('layout calculated with Yoga', () => {
   /** A tela inteira, com a barra de abas, e a parte dela que rola. */
-  async function abrirComBarra(largura: number, altura: number, fontScale = 1) {
-    Object.assign(sistema, { largura, fontScale })
-    const routes = ABAS.map(({ rota }) => ({ key: rota, name: rota }))
-    const raiz = await renderizar(
-      <LocalidadeProvider>
+  async function openWithBar(width: number, height: number, fontScale = 1) {
+    Object.assign(sistema, { largura: width, fontScale })
+    const routes = TABS.map(({ route }) => ({ key: route, name: route }))
+    const root = await renderizar(
+      <RegionProvider>
         <View style={{ flex: 1 }}>
-          <TelaHoje />
-          <BarraDeAbas state={{ index: 0, routes }} emitter={{} as never} navigateToTab={vi.fn()} />
+          <TodayScreen />
+          <TabBar state={{ index: 0, routes }} emitter={{} as never} navigateToTab={vi.fn()} />
         </View>
-      </LocalidadeProvider>,
+      </RegionProvider>,
     )
-    await esperar()
-    const calcular = () => {
-      const caixa = medir(todos(raiz, 'View')[0]!, { largura, altura, fontScale })
-      const rolagem = caixa(todos(raiz, 'ScrollView')[0]!)
-      const botoes = NOMES.map((nome) => caixa(achar(raiz, 'Pressable', nome)))
-      return { rolagem, botoes, fim: Math.max(...botoes.map(({ base }) => base)), caixa }
+    await wait()
+    const calculate = () => {
+      const box = medir(todos(root, 'View')[0]!, { width, height, fontScale })
+      const scroll = box(todos(root, 'ScrollView')[0]!)
+      const buttons = NAMES.map((name) => box(achar(root, 'Pressable', name)))
+      return { scroll, buttons, end: Math.max(...buttons.map(({ base: bottom }) => bottom)), box }
     }
-    return { raiz, calcular }
+    return { root, calculate }
   }
 
   it.each([
-    ['iPhone, 47 em cima e 34 embaixo', { top: 47, bottom: 34 }],
-    ['Android com três botões, 24 em cima e 48 embaixo', { top: 24, bottom: 48 }],
-  ])('em 390 × 844, os seis tipos aparecem sem rolar: %s', async (_nome, bordas) => {
-    Object.assign(margens, bordas)
+    ['iPhone, 47 at the top and 34 at the bottom', { top: 47, bottom: 34 }],
+    ['Android with three buttons, 24 at the top and 48 at the bottom', { top: 24, bottom: 48 }],
+  ])('at 390 × 844, the six types appear without scrolling: %s', async (_name, borders) => {
+    Object.assign(margens, borders)
     // O apelido mais longo que o campo aceita, para a pergunta ocupar mais linhas.
-    app.perfil.nickname = 'Maria Clara Wandaw'
-    const { raiz, calcular } = await abrirComBarra(390, 844)
-    const { rolagem, botoes, fim } = calcular()
-    expect(fim).toBeLessThanOrEqual(rolagem.base)
+    app.profile.nickname = 'Maria Clara Wandaw'
+    const { root, calculate } = await openWithBar(390, 844)
+    const { scroll, buttons, end } = calculate()
+    expect(end).toBeLessThanOrEqual(scroll.base)
     // Três por linha, sem sobrepor nem passar da borda.
-    expect(new Set(botoes.map(({ topo }) => topo)).size).toBe(2)
-    for (const { esquerda, direita, topo, base } of botoes) {
-      expect(esquerda).toBeGreaterThanOrEqual(0)
-      expect(direita).toBeLessThanOrEqual(390)
-      expect(Math.min(direita - esquerda, base - topo)).toBeGreaterThanOrEqual(48)
+    expect(new Set(buttons.map(({ topo: top }) => top)).size).toBe(2)
+    for (const { esquerda: left, direita: right, topo: top, base: bottom } of buttons) {
+      expect(left).toBeGreaterThanOrEqual(0)
+      expect(right).toBeLessThanOrEqual(390)
+      expect(Math.min(right - left, bottom - top)).toBeGreaterThanOrEqual(48)
     }
 
     // O aviso encolhe a área que rola, e mesmo assim os seis continuam à vista.
-    await tocarEm(raiz, 'Dia completo')
-    const comAviso = calcular()
-    expect(comAviso.rolagem.base).toBeLessThan(rolagem.base)
-    expect(comAviso.fim).toBeLessThanOrEqual(comAviso.rolagem.base)
+    await pressOn(root, 'Dia completo')
+    const withNotice = calculate()
+    expect(withNotice.scroll.base).toBeLessThan(scroll.base)
+    expect(withNotice.end).toBeLessThanOrEqual(withNotice.scroll.base)
   })
 
   it.each([
-    ['iPhone, 47 em cima', { top: 47, bottom: 34 }],
-    ['iPhone, 59 em cima', { top: 59, bottom: 34 }],
-    ['Android com três botões', { top: 24, bottom: 48 }],
-  ])('com outra data e o aviso, os seis tipos ainda cabem: %s', async (_nome, bordas) => {
-    Object.assign(margens, bordas)
-    app.perfil.nickname = 'Maria Clara Wandaw'
+    ['iPhone, 47 at the top', { top: 47, bottom: 34 }],
+    ['iPhone, 59 at the top', { top: 59, bottom: 34 }],
+    ['Android with three buttons', { top: 24, bottom: 48 }],
+  ])('with another date and the notice, the six types still fit: %s', async (_name, borders) => {
+    Object.assign(margens, borders)
+    app.profile.nickname = 'Maria Clara Wandaw'
     Platform.OS = 'android'
-    const { raiz, calcular } = await abrirComBarra(390, 844)
-    await tocarEm(raiz, 'Sexta-feira, 25 de dezembro')
+    const { root, calculate } = await openWithBar(390, 844)
+    await pressOn(root, 'Sexta-feira, 25 de dezembro')
     await act(async () => aberturas[0]!.onValueChange(null, new Date(2025, 11, 24)))
     // Com o ano, a mensagem é a mais longa possível.
-    await tocarEm(raiz, 'Dia completo')
-    expect(tem(raiz, 'Dia completo de 24 de dez de 2025 guardado.')).toBe(true)
-    achar(raiz, 'Pressable', 'Voltar para hoje')
-    const { rolagem, fim } = calcular()
-    expect(fim).toBeLessThanOrEqual(rolagem.base)
+    await pressOn(root, 'Dia completo')
+    expect(has(root, 'Dia completo de 24 de dez de 2025 guardado.')).toBe(true)
+    achar(root, 'Pressable', 'Voltar para hoje')
+    const { scroll, end } = calculate()
+    expect(end).toBeLessThanOrEqual(scroll.base)
 
-    await tocarEm(raiz, 'Desfazer')
-    achar(raiz, 'Pressable', 'Trazer de volta')
-    const desfeito = calcular()
-    expect(desfeito.fim).toBeLessThanOrEqual(desfeito.rolagem.base)
+    await pressOn(root, 'Desfazer')
+    achar(root, 'Pressable', 'Trazer de volta')
+    const undone = calculate()
+    expect(undone.end).toBeLessThanOrEqual(undone.scroll.base)
   })
 
-  it('a conta acusa quando não cabe', async () => {
-    const { calcular } = await abrirComBarra(390, 480)
-    const { rolagem, fim } = calcular()
-    expect(fim).toBeGreaterThan(rolagem.base)
+  it('the calculation reports when they do not fit', async () => {
+    const { calculate } = await openWithBar(390, 480)
+    const { scroll, end } = calculate()
+    expect(end).toBeGreaterThan(scroll.base)
   })
 
   it.each([
@@ -526,35 +528,35 @@ describe('layout calculado com o Yoga', () => {
     [390, 2],
     [390, 3.1],
     [844, 1],
-  ])('em %i de largura e letra %f, nenhuma palavra passa do botão', async (largura, fontScale) => {
-    const { raiz, calcular } = await abrirComBarra(largura, 844, fontScale)
-    const { caixa } = calcular()
-    for (const nome of NOMES) {
-      const botao = achar(raiz, 'Pressable', nome)
-      const texto = todos(botao, 'Text')[0]!
-      const maiorPalavra = Math.max(
-        ...nome.split(' ').map((palavra) => larguraDe(palavra, texto, fontScale)),
+  ])('at %i of width and text scale %f, no word goes past the button', async (width, fontScale) => {
+    const { root, calculate } = await openWithBar(width, 844, fontScale)
+    const { box } = calculate()
+    for (const name of NAMES) {
+      const button = achar(root, 'Pressable', name)
+      const text = todos(button, 'Text')[0]!
+      const longestWord = Math.max(
+        ...name.split(' ').map((word) => larguraDe(word, text, fontScale)),
       )
-      const { esquerda, direita } = caixa(botao)
-      expect(maiorPalavra + 10, nome).toBeLessThanOrEqual(direita - esquerda)
+      const { esquerda: left, direita: right } = box(button)
+      expect(longestWord + 10, name).toBeLessThanOrEqual(right - left)
     }
   })
 })
 
-describe.each(['light', 'dark'] as const)('modo %s', (modo) => {
-  it.each([false, true])('contraste AA, com os botões pressionados: %s', async (pressed) => {
-    sistema.modo = modo
-    await criar({
+describe.each(['light', 'dark'] as const)('%s mode', (scheme) => {
+  it.each([false, true])('AA contrast, with the buttons pressed: %s', async (pressed) => {
+    sistema.modo = scheme
+    await create({
       type: 'chat',
       date: '2026-12-24',
       note: 'Exemplo.',
       waiting: true,
     })
-    const tela = await abrir()
-    await tocarEm(tela, 'Dia completo')
-    for (const texto of todos(tela, 'Text')) {
-      const cor = estiloDe(texto).color as string
-      expect(contraste(cor, fundoDe(texto, pressed)), textoDe(texto)).toBeGreaterThanOrEqual(4.5)
+    const screen = await open()
+    await pressOn(screen, 'Dia completo')
+    for (const text of todos(screen, 'Text')) {
+      const color = estiloDe(text).color as string
+      expect(contraste(color, fundoDe(text, pressed)), textoDe(text)).toBeGreaterThanOrEqual(4.5)
     }
   })
 })

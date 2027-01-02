@@ -1,1 +1,1 @@
-export { LayoutDasAbas as default } from '@/features/navigation/TabsLayout'
+export { TabsLayout as default } from '@/features/navigation/TabsLayout'

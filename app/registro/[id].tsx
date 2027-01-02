@@ -1,1 +1,1 @@
-export { TelaRegistro as default } from '@/features/diary/EntryScreen'
+export { EntryScreen as default } from '@/features/diary/EntryScreen'

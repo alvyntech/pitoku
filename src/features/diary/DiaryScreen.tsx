@@ -9,53 +9,53 @@ import { AppText } from '@/design-system/AppText'
 import { SPACE } from '@/design-system/tokens'
 import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import type { Entry } from '@/domain/entry'
-import { useTextos } from '@/features/region/RegionProvider'
-import { TelaDeAba } from '@/features/navigation/TabScreen'
-import { LinhaDoRegistro } from '@/features/entry/EntryRow'
-import { Filtros } from './DiaryFilters'
-import { useDiario, type Filtro } from './useDiary'
+import { useTexts } from '@/features/region/RegionProvider'
+import { TabScreen } from '@/features/navigation/TabScreen'
+import { EntryRow } from '@/features/entry/EntryRow'
+import { DiaryFilters } from './DiaryFilters'
+import { useDiary, type DiaryFilter } from './useDiary'
 
 /** O diário inteiro, por dia. A lista só monta o que está perto da tela. */
-export function TelaDiario() {
+export function DiaryScreen() {
   const router = useRouter()
-  const { diary: textos, dates: datas } = useTextos()
-  const { filtro, filtrar, limpar, lido, dias, naoLeu, ler } = useDiario()
+  const { diary: texts, dates } = useTexts()
+  const { filter, applyFilter, clear, loaded, days, loadFailed, load } = useDiary()
 
-  const abrir = useCallback(
+  const open = useCallback(
     (id: string) => router.navigate({ pathname: '/registro/[id]', params: { id } }),
     [router],
   )
 
   return (
-    <TelaDeAba
-      titulo={textos.title}
-      lista={(titulo) => (
+    <TabScreen
+      title={texts.title}
+      list={(title) => (
         <SectionList
-          sections={dias}
+          sections={days}
           keyExtractor={({ id }) => id}
-          renderItem={({ item }) => <Item registro={item} aoAbrir={abrir} />}
-          renderSectionHeader={({ section: { dia } }) => (
-            <View style={estilos.dia}>
+          renderItem={({ item }) => <Item entry={item} onOpen={open} />}
+          renderSectionHeader={({ section: { day } }) => (
+            <View style={styles.day}>
               <AppText variant="label" color="textSecondary" header>
-                {textos.day(datas.long(dia, lido!.hoje))}
+                {texts.day(dates.long(day, loaded!.today))}
               </AppText>
             </View>
           )}
           // Preso no topo, o dia cobriria os registros com letra grande.
           stickySectionHeadersEnabled={false}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={estilos.conteudo}
+          contentContainerStyle={styles.content}
           ListHeaderComponent={
-            <View style={estilos.topo}>
-              {titulo}
-              <Filtros filtro={filtro} aoFiltrar={filtrar} aoLimpar={limpar} />
-              {naoLeu && (
+            <View style={styles.top}>
+              {title}
+              <DiaryFilters filter={filter} onFilter={applyFilter} onClear={clear} />
+              {loadFailed && (
                 <Card>
-                  <ErrorMessage text={textos.loadFailed} />
-                  <Button variant="secondary" label={textos.retry} onPress={() => void ler()} />
+                  <ErrorMessage text={texts.loadFailed} />
+                  <Button variant="secondary" label={texts.retry} onPress={() => void load()} />
                 </Card>
               )}
-              {lido && <Resultado quantos={lido.registros.length} filtro={lido.filtro} />}
+              {loaded && <ResultCount count={loaded.entries.length} filter={loaded.filter} />}
             </View>
           }
         />
@@ -64,41 +64,39 @@ export function TelaDiario() {
   )
 }
 
-type PropsDoItem = { registro: Entry; aoAbrir: (id: string) => void }
+type ItemProps = { entry: Entry; onOpen: (id: string) => void }
 
-const Item = memo(function Item({ registro, aoAbrir }: PropsDoItem) {
+const Item = memo(function Item({ entry, onOpen }: ItemProps) {
   return (
-    <View style={estilos.item}>
+    <View style={styles.item}>
       <Card>
-        <LinhaDoRegistro registro={registro} aoTocar={() => aoAbrir(registro.id)} />
+        <EntryRow entry={entry} onPress={() => onOpen(entry.id)} />
       </Card>
     </View>
   )
 })
 
 /** Quantos registros o filtro achou, ou o que fazer quando não há nenhum. */
-function Resultado({ quantos, filtro }: { quantos: number; filtro: Filtro }) {
+function ResultCount({ count, filter }: { count: number; filter: DiaryFilter }) {
   const router = useRouter()
-  const { diary: textos, entry: registro } = useTextos()
-  const { aguardando } = filtro
-  const tipo = filtro.tipo && registro.types[filtro.tipo].title
-  const filtrado = tipo !== null || aguardando
+  const { diary: texts, entry } = useTexts()
+  const { waiting } = filter
+  const type = filter.type && entry.types[filter.type].title
+  const filtered = type !== null || waiting
   // Só conversas aguardam resposta: com esse tipo, o que falta são pendências, e não outro tipo.
-  const soPendencias = aguardando && (filtro.tipo === null || filtro.tipo === 'chat')
-  const vazio =
-    textos.empty[
-      soPendencias ? 'waiting' : aguardando ? 'together' : filtro.tipo ? 'type' : 'diary'
-    ]
-  const mensagem = quantos === 0 ? vazio.title(tipo) : textos.found(quantos, tipo, aguardando)
+  const onlyWaiting = waiting && (filter.type === null || filter.type === 'chat')
+  const empty =
+    texts.empty[onlyWaiting ? 'waiting' : waiting ? 'together' : filter.type ? 'type' : 'diary']
+  const message = count === 0 ? empty.title(type) : texts.found(count, type, waiting)
   // Quem usa leitor de tela sabe o que o filtro fez sem percorrer a lista.
-  useIosAnnouncement(filtrado ? mensagem : undefined)
+  useIosAnnouncement(filtered ? message : undefined)
 
-  if (quantos > 0) {
+  if (count > 0) {
     return (
       <View accessibilityLiveRegion="polite">
-        {filtrado && (
+        {filtered && (
           <AppText variant="caption" color="textSecondary">
-            {mensagem}
+            {message}
           </AppText>
         )}
       </View>
@@ -109,21 +107,21 @@ function Resultado({ quantos, filtro }: { quantos: number; filtro: Filtro }) {
     <Card>
       <View accessibilityLiveRegion="polite">
         <AppText variant="section" header>
-          {mensagem}
+          {message}
         </AppText>
       </View>
-      <AppText>{vazio.description}</AppText>
-      {!filtrado && (
-        <Button label={textos.start} onPress={() => router.navigate('/novo-registro')} />
+      <AppText>{empty.description}</AppText>
+      {!filtered && (
+        <Button label={texts.start} onPress={() => router.navigate('/novo-registro')} />
       )}
     </Card>
   )
 }
 
 // Sem `gap` no conteúdo: a lista calcula a posição de cada item pela altura dele.
-const estilos = StyleSheet.create({
-  conteudo: { padding: SPACE.l },
-  topo: { gap: SPACE.l },
-  dia: { paddingTop: SPACE.l, paddingBottom: SPACE.s },
+const styles = StyleSheet.create({
+  content: { padding: SPACE.l },
+  top: { gap: SPACE.l },
+  day: { paddingTop: SPACE.l, paddingBottom: SPACE.s },
   item: { paddingBottom: SPACE.s },
 })

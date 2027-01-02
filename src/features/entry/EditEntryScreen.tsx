@@ -7,64 +7,64 @@ import { AppText } from '@/design-system/AppText'
 import { dateOf } from '@/domain/date'
 import { editFromEntry, editChanged } from '@/domain/entry-edit'
 import type { EntryType } from '@/domain/entry'
-import { useTextos } from '@/features/region/RegionProvider'
-import { TelaEmpilhada } from '@/features/navigation/StackScreen'
-import { useConfirmarSaida } from '@/features/navigation/useConfirmLeave'
-import { CampoDaResposta } from './ReplyField'
-import { EscolhaDoTipo } from './TypePicker'
-import { FormularioDoRegistro } from './EntryForm'
-import { useEdicao } from './useEditEntry'
+import { useTexts } from '@/features/region/RegionProvider'
+import { StackScreen } from '@/features/navigation/StackScreen'
+import { useConfirmLeave } from '@/features/navigation/useConfirmLeave'
+import { ReplyField } from './ReplyField'
+import { TypePicker } from './TypePicker'
+import { EntryForm } from './EntryForm'
+import { useEditEntry } from './useEditEntry'
 
 /** O mesmo formulário de um registro novo, já preenchido. Guardar mantém a versão anterior. */
-export function TelaEditarRegistro() {
+export function EditEntryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
-  const { entry: textos, diary: diario } = useTextos()
-  const [hoje] = useState(() => dateOf(new Date()))
-  const [trocando, setTrocando] = useState(false)
-  const { estado, naoLeu, problema, guardando, ...acoes } = useEdicao(id)
-  const aberto = estado?.original ? estado : null
-  const liberarSaida = useConfirmarSaida(
-    aberto !== null && editChanged(editFromEntry(aberto.original), aberto.edicao),
+  const { entry: texts, diary } = useTexts()
+  const [today] = useState(() => dateOf(new Date()))
+  const [replacing, setReplacing] = useState(false)
+  const { state, loadFailed, problem, saving, ...actions } = useEditEntry(id)
+  const open = state?.original ? state : null
+  const allowLeave = useConfirmLeave(
+    open !== null && editChanged(editFromEntry(open.original), open.edit),
   )
 
-  const escolher = (tipo: EntryType) => {
-    acoes.mudar({ type: tipo })
-    setTrocando(false)
+  const select = (type: EntryType) => {
+    actions.change({ type })
+    setReplacing(false)
   }
 
-  async function guardar() {
-    const resultado = await acoes.guardar()
-    if (!resultado) return
-    liberarSaida()
+  async function save() {
+    const result = await actions.save()
+    if (!result) return
+    allowLeave()
     // O registro confirma que mudou. Sem mudança, não há o que confirmar.
-    const editado = resultado === 'mudou' ? 'sim' : undefined
-    router.dismissTo({ pathname: '/registro/[id]', params: { id, editado } })
+    const edited = result === 'changed' ? 'yes' : undefined
+    router.dismissTo({ pathname: '/registro/[id]', params: { id, edited } })
   }
 
   return (
-    <TelaEmpilhada modal titulo={textos.edit.title}>
-      {naoLeu && (
+    <StackScreen modal title={texts.edit.title}>
+      {loadFailed && (
         <>
-          <ErrorMessage text={textos.edit.loadFailed} />
-          <Button variant="secondary" label={textos.retry} onPress={acoes.lerDeNovo} />
+          <ErrorMessage text={texts.edit.loadFailed} />
+          <Button variant="secondary" label={texts.retry} onPress={actions.reload} />
         </>
       )}
-      {estado?.original === null && <AppText>{diario.entry.missing}</AppText>}
-      {aberto && trocando && <EscolhaDoTipo pergunta={textos.edit.type} aoEscolher={escolher} />}
-      {aberto && !trocando && (
-        <FormularioDoRegistro
-          rascunho={aberto.edicao}
-          hoje={hoje}
-          problema={problema}
-          guardando={guardando}
-          textoGuardar={textos.edit.save}
-          resposta={<CampoDaResposta edicao={aberto.edicao} hoje={hoje} aoMudar={acoes.mudar} />}
-          aoMudar={acoes.mudar}
-          aoTrocarTipo={() => setTrocando(true)}
-          aoGuardar={() => void guardar()}
+      {state?.original === null && <AppText>{diary.entry.missing}</AppText>}
+      {open && replacing && <TypePicker question={texts.edit.type} onSelect={select} />}
+      {open && !replacing && (
+        <EntryForm
+          draft={open.edit}
+          today={today}
+          problem={problem}
+          saving={saving}
+          saveText={texts.edit.save}
+          reply={<ReplyField edit={open.edit} today={today} onChange={actions.change} />}
+          onChange={actions.change}
+          onChangeType={() => setReplacing(true)}
+          onSave={() => void save()}
         />
       )}
-    </TelaEmpilhada>
+    </StackScreen>
   )
 }

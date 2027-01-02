@@ -1,1 +1,1 @@
-export { TelaGuardarCopia as default } from '@/features/backup/SaveBackupScreen'
+export { SaveBackupScreen as default } from '@/features/backup/SaveBackupScreen'

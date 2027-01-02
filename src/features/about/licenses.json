@@ -1,627 +1,627 @@
 {
-  "bibliotecas": [
+  "libraries": [
     {
-      "nome": "abort-controller",
-      "licenca": "MIT",
-      "texto": 0
+      "name": "abort-controller",
+      "license": "MIT",
+      "text": 0
     },
     {
-      "nome": "available-typed-arrays",
-      "licenca": "MIT",
-      "texto": 1
+      "name": "available-typed-arrays",
+      "license": "MIT",
+      "text": 1
     },
     {
-      "nome": "await-lock",
-      "licenca": "MIT",
-      "texto": 2
+      "name": "await-lock",
+      "license": "MIT",
+      "text": 2
     },
     {
-      "nome": "@babel/runtime",
-      "licenca": "MIT",
-      "texto": 3
+      "name": "@babel/runtime",
+      "license": "MIT",
+      "text": 3
     },
     {
-      "nome": "base64-js",
-      "licenca": "MIT",
-      "texto": 4
+      "name": "base64-js",
+      "license": "MIT",
+      "text": 4
     },
     {
-      "nome": "BLAKE3",
-      "licenca": "Apache-2.0",
-      "texto": 5
+      "name": "BLAKE3",
+      "license": "Apache-2.0",
+      "text": 5
     },
     {
-      "nome": "buffer",
-      "licenca": "MIT",
-      "texto": 6
+      "name": "buffer",
+      "license": "MIT",
+      "text": 6
     },
     {
-      "nome": "call-bind",
-      "licenca": "MIT",
-      "texto": 7
+      "name": "call-bind",
+      "license": "MIT",
+      "text": 7
     },
     {
-      "nome": "call-bind-apply-helpers",
-      "licenca": "MIT",
-      "texto": 8
+      "name": "call-bind-apply-helpers",
+      "license": "MIT",
+      "text": 8
     },
     {
-      "nome": "call-bound",
-      "licenca": "MIT",
-      "texto": 8
+      "name": "call-bound",
+      "license": "MIT",
+      "text": 8
     },
     {
-      "nome": "@craftzdog/react-native-buffer",
-      "licenca": "MIT",
-      "texto": 9
+      "name": "@craftzdog/react-native-buffer",
+      "license": "MIT",
+      "text": 9
     },
     {
-      "nome": "define-data-property",
-      "licenca": "MIT",
-      "texto": 10
+      "name": "define-data-property",
+      "license": "MIT",
+      "text": 10
     },
     {
-      "nome": "dunder-proto",
-      "licenca": "MIT",
-      "texto": 11
+      "name": "dunder-proto",
+      "license": "MIT",
+      "text": 11
     },
     {
-      "nome": "es-define-property",
-      "licenca": "MIT",
-      "texto": 8
+      "name": "es-define-property",
+      "license": "MIT",
+      "text": 8
     },
     {
-      "nome": "es-errors",
-      "licenca": "MIT",
-      "texto": 8
+      "name": "es-errors",
+      "license": "MIT",
+      "text": 8
     },
     {
-      "nome": "es-object-atoms",
-      "licenca": "MIT",
-      "texto": 8
+      "name": "es-object-atoms",
+      "license": "MIT",
+      "text": 8
     },
     {
-      "nome": "events",
-      "licenca": "MIT",
-      "texto": 12
+      "name": "events",
+      "license": "MIT",
+      "text": 12
     },
     {
-      "nome": "expo",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-asset",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-asset",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-clipboard",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-clipboard",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-constants",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-constants",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-crypto",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-crypto",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-dev-client",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-dev-client",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-dev-launcher",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-dev-launcher",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-dev-menu",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-dev-menu",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-dev-menu-interface",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-dev-menu-interface",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-file-system",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-file-system",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-font",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-font",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-glass-effect",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-glass-effect",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "@expo-google-fonts/inter",
-      "licenca": "MIT AND OFL-1.1",
-      "texto": 14
+      "name": "@expo-google-fonts/inter",
+      "license": "MIT AND OFL-1.1",
+      "text": 14
     },
     {
-      "nome": "@expo-google-fonts/montserrat",
-      "licenca": "MIT AND OFL-1.1",
-      "texto": 14
+      "name": "@expo-google-fonts/montserrat",
+      "license": "MIT AND OFL-1.1",
+      "text": 14
     },
     {
-      "nome": "expo-json-utils",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-json-utils",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-keep-awake",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-keep-awake",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-linking",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-linking",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-manifests",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-manifests",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-modules-core",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-modules-core",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-modules-jsi",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-modules-jsi",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-print",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-print",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-router",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-router",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-secure-store",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-secure-store",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-sharing",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-sharing",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-splash-screen",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-splash-screen",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-sqlite",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-sqlite",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-status-bar",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-status-bar",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-system-ui",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-system-ui",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "expo-updates-interface",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "expo-updates-interface",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "@expo/cli",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "@expo/cli",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "@expo/devtools",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "@expo/devtools",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "@expo/dom-webview",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "@expo/dom-webview",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "@expo/log-box",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "@expo/log-box",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "@expo/metro-runtime",
-      "licenca": "MIT",
-      "texto": 13
+      "name": "@expo/metro-runtime",
+      "license": "MIT",
+      "text": 13
     },
     {
-      "nome": "fastpbkdf2",
-      "licenca": "CC0-1.0",
-      "texto": 15
+      "name": "fastpbkdf2",
+      "license": "CC0-1.0",
+      "text": 15
     },
     {
-      "nome": "flow-enums-runtime",
-      "licenca": "MIT",
-      "texto": 16
+      "name": "flow-enums-runtime",
+      "license": "MIT",
+      "text": 16
     },
     {
-      "nome": "for-each",
-      "licenca": "MIT",
-      "texto": 17
+      "name": "for-each",
+      "license": "MIT",
+      "text": 17
     },
     {
-      "nome": "function-bind",
-      "licenca": "MIT",
-      "texto": 18
+      "name": "function-bind",
+      "license": "MIT",
+      "text": 18
     },
     {
-      "nome": "generator-function",
-      "licenca": "MIT",
-      "texto": 19
+      "name": "generator-function",
+      "license": "MIT",
+      "text": 19
     },
     {
-      "nome": "get-intrinsic",
-      "licenca": "MIT",
-      "texto": 7
+      "name": "get-intrinsic",
+      "license": "MIT",
+      "text": 7
     },
     {
-      "nome": "get-proto",
-      "licenca": "MIT",
-      "texto": 20
+      "name": "get-proto",
+      "license": "MIT",
+      "text": 20
     },
     {
-      "nome": "gopd",
-      "licenca": "MIT",
-      "texto": 21
+      "name": "gopd",
+      "license": "MIT",
+      "text": 21
     },
     {
-      "nome": "has-property-descriptors",
-      "licenca": "MIT",
-      "texto": 22
+      "name": "has-property-descriptors",
+      "license": "MIT",
+      "text": 22
     },
     {
-      "nome": "has-symbols",
-      "licenca": "MIT",
-      "texto": 23
+      "name": "has-symbols",
+      "license": "MIT",
+      "text": 23
     },
     {
-      "nome": "has-tostringtag",
-      "licenca": "MIT",
-      "texto": 24
+      "name": "has-tostringtag",
+      "license": "MIT",
+      "text": 24
     },
     {
-      "nome": "hasown",
-      "licenca": "MIT",
-      "texto": 25
+      "name": "hasown",
+      "license": "MIT",
+      "text": 25
     },
     {
-      "nome": "Hermes",
-      "licenca": "MIT",
-      "texto": 26
+      "name": "Hermes",
+      "license": "MIT",
+      "text": 26
     },
     {
-      "nome": "ieee754",
-      "licenca": "BSD-3-Clause",
-      "texto": 27
+      "name": "ieee754",
+      "license": "BSD-3-Clause",
+      "text": 27
     },
     {
-      "nome": "inherits",
-      "licenca": "ISC",
-      "texto": 28
+      "name": "inherits",
+      "license": "ISC",
+      "text": 28
     },
     {
-      "nome": "Inter",
-      "licenca": "OFL-1.1",
-      "texto": 29
+      "name": "Inter",
+      "license": "OFL-1.1",
+      "text": 29
     },
     {
-      "nome": "invariant",
-      "licenca": "MIT",
-      "texto": 30
+      "name": "invariant",
+      "license": "MIT",
+      "text": 30
     },
     {
-      "nome": "is-arguments",
-      "licenca": "MIT",
-      "texto": 31
+      "name": "is-arguments",
+      "license": "MIT",
+      "text": 31
     },
     {
-      "nome": "is-callable",
-      "licenca": "MIT",
-      "texto": 32
+      "name": "is-callable",
+      "license": "MIT",
+      "text": 32
     },
     {
-      "nome": "is-generator-function",
-      "licenca": "MIT",
-      "texto": 31
+      "name": "is-generator-function",
+      "license": "MIT",
+      "text": 31
     },
     {
-      "nome": "is-regex",
-      "licenca": "MIT",
-      "texto": 31
+      "name": "is-regex",
+      "license": "MIT",
+      "text": 31
     },
     {
-      "nome": "is-typed-array",
-      "licenca": "MIT",
-      "texto": 32
+      "name": "is-typed-array",
+      "license": "MIT",
+      "text": 32
     },
     {
-      "nome": "lucide-react-native",
-      "licenca": "ISC",
-      "texto": 33
+      "name": "lucide-react-native",
+      "license": "ISC",
+      "text": 33
     },
     {
-      "nome": "math-intrinsics",
-      "licenca": "MIT",
-      "texto": 11
+      "name": "math-intrinsics",
+      "license": "MIT",
+      "text": 11
     },
     {
-      "nome": "memoize-one",
-      "licenca": "MIT",
-      "texto": 34
+      "name": "memoize-one",
+      "license": "MIT",
+      "text": 34
     },
     {
-      "nome": "Montserrat",
-      "licenca": "OFL-1.1",
-      "texto": 35
+      "name": "Montserrat",
+      "license": "OFL-1.1",
+      "text": 35
     },
     {
-      "nome": "nanoid",
-      "licenca": "MIT",
-      "texto": 36
+      "name": "nanoid",
+      "license": "MIT",
+      "text": 36
     },
     {
-      "nome": "ncrypto",
-      "licenca": "MIT",
-      "texto": 37
+      "name": "ncrypto",
+      "license": "MIT",
+      "text": 37
     },
     {
-      "nome": "nullthrows",
-      "licenca": "MIT",
-      "texto": 38
+      "name": "nullthrows",
+      "license": "MIT",
+      "text": 38
     },
     {
-      "nome": "OpenSSL",
-      "licenca": "Apache-2.0",
-      "texto": 39
+      "name": "OpenSSL",
+      "license": "Apache-2.0",
+      "text": 39
     },
     {
-      "nome": "possible-typed-array-names",
-      "licenca": "MIT",
-      "texto": 8
+      "name": "possible-typed-array-names",
+      "license": "MIT",
+      "text": 8
     },
     {
-      "nome": "process",
-      "licenca": "MIT",
-      "texto": 40
+      "name": "process",
+      "license": "MIT",
+      "text": 40
     },
     {
-      "nome": "promise",
-      "licenca": "MIT",
-      "texto": 41
+      "name": "promise",
+      "license": "MIT",
+      "text": 41
     },
     {
-      "nome": "PyTorch",
-      "licenca": "BSD-3-Clause",
-      "texto": 42
+      "name": "PyTorch",
+      "license": "BSD-3-Clause",
+      "text": 42
     },
     {
-      "nome": "@radix-ui/react-compose-refs",
-      "licenca": "MIT",
-      "texto": 43
+      "name": "@radix-ui/react-compose-refs",
+      "license": "MIT",
+      "text": 43
     },
     {
-      "nome": "@radix-ui/react-slot",
-      "licenca": "MIT",
-      "texto": 43
+      "name": "@radix-ui/react-slot",
+      "license": "MIT",
+      "text": 43
     },
     {
-      "nome": "@radix-ui/utils",
-      "licenca": "MIT",
-      "texto": 43
+      "name": "@radix-ui/utils",
+      "license": "MIT",
+      "text": 43
     },
     {
-      "nome": "react",
-      "licenca": "MIT",
-      "texto": 26
+      "name": "react",
+      "license": "MIT",
+      "text": 26
     },
     {
-      "nome": "React Navigation",
-      "licenca": "MIT",
-      "texto": 44
+      "name": "React Navigation",
+      "license": "MIT",
+      "text": 44
     },
     {
-      "nome": "react-fast-compare",
-      "licenca": "MIT",
-      "texto": 45
+      "name": "react-fast-compare",
+      "license": "MIT",
+      "text": 45
     },
     {
-      "nome": "react-freeze",
-      "licenca": "MIT",
-      "texto": 46
+      "name": "react-freeze",
+      "license": "MIT",
+      "text": 46
     },
     {
-      "nome": "react-native",
-      "licenca": "MIT",
-      "texto": 26
+      "name": "react-native",
+      "license": "MIT",
+      "text": 26
     },
     {
-      "nome": "@react-native-community/datetimepicker",
-      "licenca": "MIT",
-      "texto": 47
+      "name": "@react-native-community/datetimepicker",
+      "license": "MIT",
+      "text": 47
     },
     {
-      "nome": "react-native-gesture-handler",
-      "licenca": "MIT",
-      "texto": 48
+      "name": "react-native-gesture-handler",
+      "license": "MIT",
+      "text": 48
     },
     {
-      "nome": "react-native-nitro-modules",
-      "licenca": "MIT",
-      "texto": 49
+      "name": "react-native-nitro-modules",
+      "license": "MIT",
+      "text": 49
     },
     {
-      "nome": "react-native-quick-base64",
-      "licenca": "MIT",
-      "texto": 50
+      "name": "react-native-quick-base64",
+      "license": "MIT",
+      "text": 50
     },
     {
-      "nome": "react-native-quick-crypto",
-      "licenca": "MIT",
-      "texto": 51
+      "name": "react-native-quick-crypto",
+      "license": "MIT",
+      "text": 51
     },
     {
-      "nome": "react-native-reanimated",
-      "licenca": "MIT",
-      "texto": 48
+      "name": "react-native-reanimated",
+      "license": "MIT",
+      "text": 48
     },
     {
-      "nome": "react-native-safe-area-context",
-      "licenca": "MIT",
-      "texto": 52
+      "name": "react-native-safe-area-context",
+      "license": "MIT",
+      "text": 52
     },
     {
-      "nome": "react-native-screens",
-      "licenca": "MIT",
-      "texto": 53
+      "name": "react-native-screens",
+      "license": "MIT",
+      "text": 53
     },
     {
-      "nome": "react-native-svg",
-      "licenca": "MIT",
-      "texto": 54
+      "name": "react-native-svg",
+      "license": "MIT",
+      "text": 54
     },
     {
-      "nome": "react-native-worklets",
-      "licenca": "MIT",
-      "texto": 55
+      "name": "react-native-worklets",
+      "license": "MIT",
+      "text": 55
     },
     {
-      "nome": "@react-native/asset-utils",
-      "licenca": "MIT",
-      "texto": 26
+      "name": "@react-native/asset-utils",
+      "license": "MIT",
+      "text": 26
     },
     {
-      "nome": "@react-native/js-polyfills",
-      "licenca": "MIT",
-      "texto": 26
+      "name": "@react-native/js-polyfills",
+      "license": "MIT",
+      "text": 26
     },
     {
-      "nome": "@react-native/normalize-colors",
-      "licenca": "MIT",
-      "texto": 26
+      "name": "@react-native/normalize-colors",
+      "license": "MIT",
+      "text": 26
     },
     {
-      "nome": "@react-native/virtualized-lists",
-      "licenca": "MIT",
-      "texto": 26
+      "name": "@react-native/virtualized-lists",
+      "license": "MIT",
+      "text": 26
     },
     {
-      "nome": "readable-stream",
-      "licenca": "MIT",
-      "texto": 56
+      "name": "readable-stream",
+      "license": "MIT",
+      "text": 56
     },
     {
-      "nome": "regenerator-runtime",
-      "licenca": "MIT",
-      "texto": 57
+      "name": "regenerator-runtime",
+      "license": "MIT",
+      "text": 57
     },
     {
-      "nome": "safe-buffer",
-      "licenca": "MIT",
-      "texto": 58
+      "name": "safe-buffer",
+      "license": "MIT",
+      "text": 58
     },
     {
-      "nome": "safe-regex-test",
-      "licenca": "MIT",
-      "texto": 21
+      "name": "safe-regex-test",
+      "license": "MIT",
+      "text": 21
     },
     {
-      "nome": "scheduler",
-      "licenca": "MIT",
-      "texto": 26
+      "name": "scheduler",
+      "license": "MIT",
+      "text": 26
     },
     {
-      "nome": "set-function-length",
-      "licenca": "MIT",
-      "texto": 25
+      "name": "set-function-length",
+      "license": "MIT",
+      "text": 25
     },
     {
-      "nome": "simdutf",
-      "licenca": "MIT",
-      "texto": 59
+      "name": "simdutf",
+      "license": "MIT",
+      "text": 59
     },
     {
-      "nome": "SQLCipher",
-      "licenca": "BSD-3-Clause",
-      "texto": 60
+      "name": "SQLCipher",
+      "license": "BSD-3-Clause",
+      "text": 60
     },
     {
-      "nome": "stacktrace-parser",
-      "licenca": "MIT",
-      "texto": 61
+      "name": "stacktrace-parser",
+      "license": "MIT",
+      "text": 61
     },
     {
-      "nome": "standard-navigation",
-      "licenca": "MIT",
-      "texto": 62
+      "name": "standard-navigation",
+      "license": "MIT",
+      "text": 62
     },
     {
-      "nome": "string_decoder",
-      "licenca": "MIT",
-      "texto": 56
+      "name": "string_decoder",
+      "license": "MIT",
+      "text": 56
     },
     {
-      "nome": "@ungap/structured-clone",
-      "licenca": "ISC",
-      "texto": 63
+      "name": "@ungap/structured-clone",
+      "license": "ISC",
+      "text": 63
     },
     {
-      "nome": "util",
-      "licenca": "MIT",
-      "texto": 64
+      "name": "util",
+      "license": "MIT",
+      "text": 64
     },
     {
-      "nome": "warn-once",
-      "licenca": "MIT",
-      "texto": 65
+      "name": "warn-once",
+      "license": "MIT",
+      "text": 65
     },
     {
-      "nome": "whatwg-fetch",
-      "licenca": "MIT",
-      "texto": 66
+      "name": "whatwg-fetch",
+      "license": "MIT",
+      "text": 66
     },
     {
-      "nome": "whatwg-url-minimum",
-      "licenca": "MIT",
-      "texto": 67
+      "name": "whatwg-url-minimum",
+      "license": "MIT",
+      "text": 67
     },
     {
-      "nome": "which-typed-array",
-      "licenca": "MIT",
-      "texto": 32
+      "name": "which-typed-array",
+      "license": "MIT",
+      "text": 32
     }
   ],
-  "textos": [
+  "texts": [
     "MIT License\n\nCopyright (c) 2017 Toru Nagashima\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
     "MIT License\n\nCopyright (c) 2020 Inspect JS\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
     "The MIT License (MIT)\n\nCopyright (c) 2015-present James Ide\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",

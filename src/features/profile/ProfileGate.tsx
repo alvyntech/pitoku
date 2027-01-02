@@ -2,125 +2,125 @@ import { createContext, Fragment, use, useEffect, useState, type ReactNode } fro
 import { Alert } from 'react-native'
 
 import type { ProfileData, Profile } from '@/domain/profile'
-import { useRecomecar } from '@/features/database/DatabaseGate'
-import { TelaBancoIndisponivel } from '@/features/database/DatabaseUnavailableScreen'
-import { useRepositorios } from '@/features/database/useRepositories'
-import { BoasVindasComCopia } from '@/features/backup/OnboardingWithBackup'
-import { useTextos } from '@/features/region/RegionProvider'
+import { useStartOver } from '@/features/database/DatabaseGate'
+import { DatabaseUnavailableScreen } from '@/features/database/DatabaseUnavailableScreen'
+import { useRepositories } from '@/features/database/useRepositories'
+import { OnboardingWithBackup } from '@/features/backup/OnboardingWithBackup'
+import { useTexts } from '@/features/region/RegionProvider'
 
-const ContextoDoPerfil = createContext<Profile | null>(null)
-const ContextoDeRecarregar = createContext<(() => void) | null>(null)
+const ProfileContext = createContext<Profile | null>(null)
+const ReloadContext = createContext<(() => void) | null>(null)
 
-type EditarPerfil = (mudanca: Partial<ProfileData>) => Promise<void>
-const ContextoDeEditar = createContext<EditarPerfil | null>(null)
+type EditProfileFn = (change: Partial<ProfileData>) => Promise<void>
+const EditProfileContext = createContext<EditProfileFn | null>(null)
 
-type Leitura = { tipo: 'lida'; perfil: Profile | null; tentativa: number } | { tipo: 'failure' }
+type Load = { type: 'loaded'; profile: Profile | null; attempt: number } | { type: 'failure' }
 
 /** Só mostra o app quando há um perfil. Sem nenhum, mostra as boas-vindas. */
-export function PortaDoPerfil({ children }: { children: ReactNode }) {
-  const { profiles: perfis } = useRepositorios()
-  const recomecar = useRecomecar()
-  const { database: textos } = useTextos()
-  const [leitura, setLeitura] = useState<Leitura | null>(null)
-  const [tentativa, setTentativa] = useState(0)
-  const [tentando, setTentando] = useState(false)
+export function ProfileGate({ children }: { children: ReactNode }) {
+  const { profiles } = useRepositories()
+  const startOver = useStartOver()
+  const { database: texts } = useTexts()
+  const [load, setLoadId] = useState<Load | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const [retrying, setRetrying] = useState(false)
 
   useEffect(() => {
-    let montado = true
-    const terminar = (resultado: Leitura) => {
-      if (!montado) return
-      setLeitura(resultado)
-      setTentando(false)
+    let mounted = true
+    const finish = (result: Load) => {
+      if (!mounted) return
+      setLoadId(result)
+      setRetrying(false)
     }
-    perfis.current().then(
-      (perfil) => terminar({ tipo: 'lida', perfil, tentativa }),
-      () => terminar({ tipo: 'failure' }),
+    profiles.current().then(
+      (profile) => finish({ type: 'loaded', profile, attempt }),
+      () => finish({ type: 'failure' }),
     )
     return () => {
-      montado = false
+      mounted = false
     }
-  }, [perfis, tentativa])
+  }, [profiles, attempt])
 
-  const recarregar = () => setTentativa((anterior) => anterior + 1)
+  const reload = () => setAttempt((previous) => previous + 1)
 
   /** O arquivo abriu, mas uma parte dele não pode ser lida. Pode ter sido passageiro. */
-  async function aindaNaoAbre(): Promise<boolean> {
+  async function stillWontOpen(): Promise<boolean> {
     try {
-      await perfis.current()
+      await profiles.current()
     } catch {
       return true
     }
-    recarregar()
-    Alert.alert(textos.opensAgain.title, textos.opensAgain.message)
+    reload()
+    Alert.alert(texts.opensAgain.title, texts.opensAgain.message)
     return false
   }
 
-  if (leitura === null) return null
+  if (load === null) return null
 
   // Uma falha não é “sem perfil”: as boas-vindas criariam outro diário por cima do que já existe.
-  if (leitura.tipo === 'failure') {
+  if (load.type === 'failure') {
     return (
-      <TelaBancoIndisponivel
-        falha="unreadable-database"
-        tentando={tentando}
-        aoTentarDeNovo={() => {
-          setTentando(true)
-          recarregar()
+      <DatabaseUnavailableScreen
+        failure="unreadable-database"
+        retrying={retrying}
+        onRetry={() => {
+          setRetrying(true)
+          reload()
         }}
-        aoRecomecar={(copia) => recomecar(copia, aindaNaoAbre)}
+        onStartOver={(backup) => startOver(backup, stillWontOpen)}
       />
     )
   }
 
-  if (leitura.perfil === null) {
+  if (load.profile === null) {
     return (
-      <BoasVindasComCopia
-        aoCriar={async (dados) =>
-          setLeitura({ tipo: 'lida', perfil: await perfis.create(dados), tentativa })
+      <OnboardingWithBackup
+        onCreate={async (data) =>
+          setLoadId({ type: 'loaded', profile: await profiles.create(data), attempt })
         }
-        aoRestaurar={recarregar}
+        onRestored={reload}
       />
     )
   }
 
-  const { perfil } = leitura
-  const editar: EditarPerfil = async (mudanca) => {
-    const editado = await perfis.edit(perfil.id, { ...perfil, ...mudanca })
-    setLeitura({ ...leitura, perfil: editado })
+  const { profile } = load
+  const edit: EditProfileFn = async (change) => {
+    const edited = await profiles.edit(profile.id, { ...profile, ...change })
+    setLoadId({ ...load, profile: edited })
   }
 
   return (
-    <ContextoDeRecarregar value={recarregar}>
-      <ContextoDeEditar value={editar}>
-        <ContextoDoPerfil value={perfil}>
+    <ReloadContext value={reload}>
+      <EditProfileContext value={edit}>
+        <ProfileContext value={profile}>
           {/* Depois de trocar o diário, as telas abertas são refeitas: nenhuma fica com os dados antigos. */}
-          <Fragment key={leitura.tentativa}>{children}</Fragment>
-        </ContextoDoPerfil>
-      </ContextoDeEditar>
-    </ContextoDeRecarregar>
+          <Fragment key={load.attempt}>{children}</Fragment>
+        </ProfileContext>
+      </EditProfileContext>
+    </ReloadContext>
   )
 }
 
-/** O perfil do diário aberto. Só funciona dentro de `PortaDoPerfil`. */
-export function usePerfil(): Profile {
-  const perfil = use(ContextoDoPerfil)
-  if (!perfil) throw new Error('usePerfil precisa estar dentro de PortaDoPerfil')
-  return perfil
+/** O perfil do diário aberto. Só funciona dentro de `ProfileGate`. */
+export function useProfile(): Profile {
+  const profile = use(ProfileContext)
+  if (!profile) throw new Error('usePerfil precisa estar dentro de PortaDoPerfil')
+  return profile
 }
 
 /**
  * Guarda uma mudança no perfil. As telas abertas mostram o valor novo na hora, sem serem refeitas.
  * Rejeita se não der para guardar.
  */
-export function useEditarPerfil(): EditarPerfil {
-  const editar = use(ContextoDeEditar)
-  if (!editar) throw new Error('useEditarPerfil precisa estar dentro de PortaDoPerfil')
-  return editar
+export function useEditProfile(): EditProfileFn {
+  const edit = use(EditProfileContext)
+  if (!edit) throw new Error('useEditarPerfil precisa estar dentro de PortaDoPerfil')
+  return edit
 }
 
 /** Lê tudo de novo. Chame depois de trocar o diário inteiro por outro. */
-export function useRecarregarDiario(): () => void {
-  const recarregar = use(ContextoDeRecarregar)
-  if (!recarregar) throw new Error('useRecarregarDiario precisa estar dentro de PortaDoPerfil')
-  return recarregar
+export function useReloadDiary(): () => void {
+  const reload = use(ReloadContext)
+  if (!reload) throw new Error('useRecarregarDiario precisa estar dentro de PortaDoPerfil')
+  return reload
 }

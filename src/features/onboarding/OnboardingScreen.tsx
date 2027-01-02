@@ -22,153 +22,153 @@ import { AppText } from '@/design-system/AppText'
 import { SPACE, RADIUS } from '@/design-system/tokens'
 import { useColors } from '@/design-system/useColors'
 import type { ProfileData } from '@/domain/profile'
-import { useLocalidade } from '@/features/region/RegionProvider'
-import { CampoDoApelido } from '@/features/profile/NicknameField'
-import { FolhaDoAno } from '@/features/profile/GradeSheet'
-import passarinho from '../../../assets/marca/passarinho.png'
+import { useRegion } from '@/features/region/RegionProvider'
+import { NicknameField } from '@/features/profile/NicknameField'
+import { GradeSheet } from '@/features/profile/GradeSheet'
+import bird from '../../../assets/marca/passarinho.png'
 
 type Props = {
   /** Guarda o perfil. Se rejeitar, a tela avisa e mantém o que foi escrito. */
-  aoCriar: (dados: ProfileData) => Promise<void>
+  onCreate: (data: ProfileData) => Promise<void>
   /** Para quem já tem um diário em outro aparelho. */
-  aoTrazerCopia: () => void
+  onRestoreBackup: () => void
 }
 
 /** A primeira tela, uma só: pede o apelido e o ano escolar, e nada mais. */
-export function TelaBoasVindas({ aoCriar, aoTrazerCopia }: Props) {
-  const cores = useColors()
-  const { localidade, textos } = useLocalidade()
-  const { onboarding: boasVindas } = textos
-  const [apelido, setApelido] = useState('')
-  const [anoEscolar, setAnoEscolar] = useState<number | null>(null)
-  const [escolhendoAno, setEscolhendoAno] = useState(false)
-  const [faltaApelido, setFaltaApelido] = useState(false)
-  const [situacao, setSituacao] = useState<'parada' | 'guardando' | 'falhou'>('parada')
-  const rolagem = useRef<ComponentRef<typeof ScrollView>>(null)
-  const campoApelido = useRef<ComponentRef<typeof TextInput>>(null)
-  const topoDoApelido = useRef(0)
-  const guardando = situacao === 'guardando'
+export function OnboardingScreen({ onCreate, onRestoreBackup }: Props) {
+  const colors = useColors()
+  const { region, texts } = useRegion()
+  const { onboarding } = texts
+  const [nickname, setNickname] = useState('')
+  const [grade, setGrade] = useState<number | null>(null)
+  const [selectingGrade, setSelectingGrade] = useState(false)
+  const [nicknameMissing, setNicknameMissing] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'saving' | 'failed'>('idle')
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
+  const nicknameField = useRef<ComponentRef<typeof TextInput>>(null)
+  const nicknameTop = useRef(0)
+  const saving = status === 'saving'
 
-  function escolherAno() {
+  function selectGrade() {
     Keyboard.dismiss()
-    setEscolhendoAno(true)
+    setSelectingGrade(true)
   }
 
-  function pedirApelido() {
-    setFaltaApelido(true)
-    campoApelido.current?.focus()
+  function requestNickname() {
+    setNicknameMissing(true)
+    nicknameField.current?.focus()
     // O foco sozinho não basta: em um campo já focado ele não faz nada, e o erro fica fora da vista.
-    rolagem.current?.scrollTo({ y: topoDoApelido.current, animated: false })
+    scroll.current?.scrollTo({ y: nicknameTop.current, animated: false })
   }
 
-  async function abrirDiario() {
-    if (apelido.trim() === '') return pedirApelido()
+  async function openDiary() {
+    if (nickname.trim() === '') return requestNickname()
     // Em vez de um erro, abre a lista com o que falta.
-    if (anoEscolar === null) return escolherAno()
+    if (grade === null) return selectGrade()
 
-    setSituacao('guardando')
+    setStatus('saving')
     try {
-      await aoCriar({ nickname: apelido, grade: anoEscolar, region: localidade.code })
+      await onCreate({ nickname, grade, region: region.code })
     } catch {
-      setSituacao('falhou')
+      setStatus('failed')
     }
   }
 
   return (
-    <SafeAreaView style={[estilos.tela, { backgroundColor: cores.background }]}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       {/* No iPhone, quem abre espaço para o teclado é a própria ScrollView. */}
       <KeyboardAvoidingView
         behavior="padding"
         enabled={Platform.OS === 'android'}
-        style={estilos.tela}
+        style={styles.screen}
       >
         <ScrollView
-          ref={rolagem}
+          ref={scroll}
           automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={estilos.conteudo}
+          contentContainerStyle={styles.content}
         >
           {/* Enfeite: o leitor de tela começa pelo título. */}
           <Image
-            source={passarinho}
+            source={bird}
             accessible={false}
             importantForAccessibility="no"
-            style={estilos.desenho}
+            style={styles.image}
           />
           <AppText variant="title" header>
-            {boasVindas.title}
+            {onboarding.title}
           </AppText>
-          <AppText>{boasVindas.description}</AppText>
+          <AppText>{onboarding.description}</AppText>
 
-          <View onLayout={({ nativeEvent }) => (topoDoApelido.current = nativeEvent.layout.y)}>
-            <CampoDoApelido
-              ref={campoApelido}
-              valor={apelido}
-              aoMudar={(valor) => {
-                setApelido(valor)
-                setFaltaApelido(false)
+          <View onLayout={({ nativeEvent }) => (nicknameTop.current = nativeEvent.layout.y)}>
+            <NicknameField
+              ref={nicknameField}
+              value={nickname}
+              onChange={(value) => {
+                setNickname(value)
+                setNicknameMissing(false)
               }}
-              erro={faltaApelido ? boasVindas.nicknameMissing : undefined}
+              error={nicknameMissing ? onboarding.nicknameMissing : undefined}
             />
           </View>
           <Button
             variant="secondary"
             icon={GraduationCap}
             label={
-              anoEscolar === null
-                ? boasVindas.selectGrade
-                : boasVindas.selectedGrade(localidade.grades[anoEscolar] ?? '')
+              grade === null
+                ? onboarding.selectGrade
+                : onboarding.selectedGrade(region.grades[grade] ?? '')
             }
-            onPress={escolherAno}
+            onPress={selectGrade}
           />
 
-          <View style={estilos.avisos}>
+          <View style={styles.notices}>
             {[
-              { texto: boasVindas.notices.device, icone: LockKeyhole },
-              { texto: boasVindas.notices.limits, icone: Info },
-              { texto: boasVindas.notices.plan, icone: ClipboardList },
-            ].map(({ texto, icone }) => (
-              <View key={texto} style={estilos.aviso}>
-                <Icon glyph={icone} color="accent" />
-                <AppText variant="caption" color="textSecondary" style={estilos.textoDoAviso}>
-                  {texto}
+              { text: onboarding.notices.device, icon: LockKeyhole },
+              { text: onboarding.notices.limits, icon: Info },
+              { text: onboarding.notices.plan, icon: ClipboardList },
+            ].map(({ text, icon }) => (
+              <View key={text} style={styles.notice}>
+                <Icon glyph={icon} color="accent" />
+                <AppText variant="caption" color="textSecondary" style={styles.noticeText}>
+                  {text}
                 </AppText>
               </View>
             ))}
           </View>
 
-          {situacao === 'falhou' && <ErrorMessage text={boasVindas.saveFailed} />}
+          {status === 'failed' && <ErrorMessage text={onboarding.saveFailed} />}
           <Button
-            label={guardando ? boasVindas.opening : boasVindas.open}
-            busy={guardando}
-            onPress={() => void abrirDiario()}
+            label={saving ? onboarding.opening : onboarding.open}
+            busy={saving}
+            onPress={() => void openDiary()}
           />
           <Button
             variant="text"
-            label={boasVindas.restoreBackup}
-            disabled={guardando}
-            onPress={aoTrazerCopia}
+            label={onboarding.restoreBackup}
+            disabled={saving}
+            onPress={onRestoreBackup}
           />
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <FolhaDoAno
-        visivel={escolhendoAno}
-        escolhido={anoEscolar}
-        aoFechar={() => setEscolhendoAno(false)}
-        aoEscolher={(ano) => {
-          setAnoEscolar(ano)
-          setEscolhendoAno(false)
+      <GradeSheet
+        visible={selectingGrade}
+        selected={grade}
+        onClose={() => setSelectingGrade(false)}
+        onSelect={(next) => {
+          setGrade(next)
+          setSelectingGrade(false)
         }}
       />
     </SafeAreaView>
   )
 }
 
-const estilos = StyleSheet.create({
-  tela: { flex: 1 },
-  conteudo: { padding: SPACE.l, gap: SPACE.l },
-  desenho: {
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  content: { padding: SPACE.l, gap: SPACE.l },
+  image: {
     width: '100%',
     maxWidth: 480,
     height: undefined,
@@ -176,7 +176,7 @@ const estilos = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: RADIUS.card,
   },
-  avisos: { gap: SPACE.m },
-  aviso: { flexDirection: 'row', gap: SPACE.m },
-  textoDoAviso: { flex: 1 },
+  notices: { gap: SPACE.m },
+  notice: { flexDirection: 'row', gap: SPACE.m },
+  noticeText: { flex: 1 },
 })

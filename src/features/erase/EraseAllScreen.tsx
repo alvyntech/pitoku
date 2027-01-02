@@ -8,70 +8,70 @@ import { Button } from '@/design-system/Button'
 import { Card } from '@/design-system/Card'
 import { ErrorMessage } from '@/design-system/ErrorMessage'
 import { AppText } from '@/design-system/AppText'
-import { useApagarTudo } from '@/features/database/DatabaseGate'
-import { useTextos } from '@/features/region/RegionProvider'
-import { TelaEmpilhada } from '@/features/navigation/StackScreen'
-import { usePerfil } from '@/features/profile/ProfileGate'
+import { useEraseAll } from '@/features/database/DatabaseGate'
+import { useTexts } from '@/features/region/RegionProvider'
+import { StackScreen } from '@/features/navigation/StackScreen'
+import { useProfile } from '@/features/profile/ProfileGate'
 
 /** Apaga só depois de dois toques: o botão desta tela e o da pergunta do sistema. */
-export function TelaApagarTudo() {
-  const { nickname: apelido } = usePerfil()
-  const { erase: apagar } = useTextos()
+export function EraseAllScreen() {
+  const { nickname } = useProfile()
+  const { erase } = useTexts()
   const router = useRouter()
-  const apagarTudo = useApagarTudo()
-  const [apagando, setApagando] = useState(false)
-  const [naoComecou, setNaoComecou] = useState(false)
+  const eraseAll = useEraseAll()
+  const [erasing, setErasing] = useState(false)
+  const [startFailed, setStartFailed] = useState(false)
 
-  async function comecar() {
-    setApagando(true)
+  async function start() {
+    setErasing(true)
     try {
       // Volta ao início antes de as telas saírem, para o próximo diário não abrir aqui.
-      await apagarTudo(() => router.dismissTo('/'))
+      await eraseAll(() => router.dismissTo('/'))
     } catch {
-      setNaoComecou(true)
-      setApagando(false)
+      setStartFailed(true)
+      setErasing(false)
     }
   }
 
-  function confirmar() {
-    setNaoComecou(false)
+  function confirm() {
+    setStartFailed(false)
     Alert.alert(
-      apagar.confirm.title,
-      apagar.confirm.message(apelido),
+      erase.confirm.title,
+      erase.confirm.message(nickname),
       [
-        { text: apagar.keep, style: 'cancel' },
-        { text: apagar.erase, style: 'destructive', onPress: () => void comecar() },
+        { text: erase.keep, style: 'cancel' },
+        { text: erase.erase, style: 'destructive', onPress: () => void start() },
       ],
       { cancelable: true },
     )
   }
 
   return (
-    <TelaEmpilhada titulo={apagar.title}>
-      <AppText>{apagar.whatGoes(apelido)}</AppText>
-      <AppText>{apagar.noWayBack}</AppText>
-      <AppText>{apagar.whatStays}</AppText>
+    <StackScreen title={erase.title}>
+      <AppText>{erase.whatGoes(nickname)}</AppText>
+      <AppText>{erase.noWayBack}</AppText>
+      <AppText>{erase.whatStays}</AppText>
       <Card>
         <AppText variant="section" header>
-          {apagar.backupFirst}
+          {erase.backupFirst}
         </AppText>
-        <AppText>{apagar.backupExplanation}</AppText>
+        <AppText>{erase.backupExplanation}</AppText>
         <Button
           variant="secondary"
           icon={Download}
-          label={apagar.saveBackup}
-          disabled={apagando}
+          label={erase.saveBackup}
+          disabled={erasing}
           onPress={() => router.navigate('/guardar-copia')}
         />
       </Card>
-      {naoComecou && <ErrorMessage text={apagar.startFailed} />}
+      {startFailed && <ErrorMessage text={erase.startFailed} />}
       <Button
         variant="danger"
         icon={Trash}
-        label={apagando ? apagar.erasing : apagar.erase}
-        busy={apagando}
-        onPress={confirmar}
+        label={erasing ? erase.erasing : erase.erase}
+        busy={erasing}
+        onPress={confirm}
       />
-    </TelaEmpilhada>
+    </StackScreen>
   )
 }

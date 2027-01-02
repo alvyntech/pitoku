@@ -10,59 +10,59 @@ import { useColors } from '@/design-system/useColors'
 import type { IsoDate } from '@/domain/date'
 import type { Entry } from '@/domain/entry'
 import { excerpt } from '@/domain/text'
-import { useTextos } from '@/features/region/RegionProvider'
-import { DesenhoDoTipo } from './TypeImage'
+import { useTexts } from '@/features/region/RegionProvider'
+import { TypeImage } from './TypeImage'
 
-const MAXIMO_DE_LETRAS = 140
+const MAX_LETTERS = 140
 
 type Props = {
-  registro: Entry
+  entry: Entry
   /** Sem ele, a linha não mostra a data. No Diário, ela já está no título do dia. */
-  hoje?: IsoDate
-  aoTocar: () => void
+  today?: IsoDate
+  onPress: () => void
 }
 
 /** Um registro em uma lista. O leitor de tela lê a linha de uma vez, e o toque abre o detalhe. */
-export function LinhaDoRegistro({ registro, hoje, aoTocar }: Props) {
-  const cores = useColors()
-  const textos = useTextos()
-  const { type: tipo, date: data, note: nota, waiting: aguardandoResposta } = registro
+export function EntryRow({ entry, today, onPress }: Props) {
+  const colors = useColors()
+  const texts = useTexts()
+  const { type, date, note, waiting } = entry
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityHint={textos.diary.open}
-      onPress={aoTocar}
-      style={({ pressed }) => [estilos.linha, pressed && { backgroundColor: cores.accentSubtle }]}
+      accessibilityHint={texts.diary.open}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.accentSubtle }]}
     >
-      <View style={[estilos.desenho, { backgroundColor: cores.subtle }]}>
-        <DesenhoDoTipo tipo={tipo} tamanho={24} />
+      <View style={[styles.image, { backgroundColor: colors.subtle }]}>
+        <TypeImage type={type} size={24} />
       </View>
-      <View style={estilos.conteudo}>
-        <View style={estilos.topo}>
-          <AppText variant="label" style={estilos.titulo}>
-            {textos.entry.types[tipo].title}
+      <View style={styles.content}>
+        <View style={styles.top}>
+          <AppText variant="label" style={styles.title}>
+            {texts.entry.types[type].title}
           </AppText>
-          {hoje && (
+          {today && (
             <AppText variant="caption" color="textSecondary">
-              {textos.dates.short(data, hoje)}
+              {texts.dates.short(date, today)}
             </AppText>
           )}
         </View>
-        {nota && (
+        {note && (
           <AppText variant="caption" color="textSecondary">
-            {excerpt(nota, MAXIMO_DE_LETRAS)}
+            {excerpt(note, MAX_LETTERS)}
           </AppText>
         )}
-        {aguardandoResposta && <Tag tone="waiting" icon={Clock3} text={textos.entry.waiting} />}
+        {waiting && <Tag tone="waiting" icon={Clock3} text={texts.entry.waiting} />}
       </View>
       <Icon glyph={ChevronRight} color="outline" />
     </Pressable>
   )
 }
 
-const estilos = StyleSheet.create({
-  linha: {
+const styles = StyleSheet.create({
+  row: {
     minHeight: MIN_TOUCH_SIZE,
     minWidth: MIN_TOUCH_SIZE,
     flexDirection: 'row',
@@ -70,13 +70,13 @@ const estilos = StyleSheet.create({
     gap: SPACE.m,
     borderRadius: RADIUS.field,
   },
-  desenho: { alignSelf: 'flex-start', padding: SPACE.s, borderRadius: RADIUS.field },
-  conteudo: { flex: 1, gap: SPACE.xs },
-  topo: {
+  image: { alignSelf: 'flex-start', padding: SPACE.s, borderRadius: RADIUS.field },
+  content: { flex: 1, gap: SPACE.xs },
+  top: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     columnGap: SPACE.s,
   },
-  titulo: { flexShrink: 1 },
+  title: { flexShrink: 1 },
 })

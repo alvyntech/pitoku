@@ -5,12 +5,12 @@ import { Button } from '@/design-system/Button'
 import { TextField } from '@/design-system/TextField'
 import { Sheet } from '@/design-system/Sheet'
 import { ErrorMessage } from '@/design-system/ErrorMessage'
-import { useTextos } from '@/features/region/RegionProvider'
-import { usePerguntaAntesDeSair } from '@/features/navigation/useConfirmLeave'
+import { useTexts } from '@/features/region/RegionProvider'
+import { useAskBeforeLeaving } from '@/features/navigation/useConfirmLeave'
 
 type Props = {
-  titulo: string
-  textos: {
+  title: string
+  texts: {
     text: string
     textExample: string
     textMissing: string
@@ -18,77 +18,77 @@ type Props = {
     saving: string
     saveFailed: string
   }
-  texto: string
-  aoMudarTexto: (texto: string) => void
+  text: string
+  onChangeText: (text: string) => void
   /** Há algo escrito que ainda não foi guardado. */
-  mudou: boolean
+  changed: boolean
   /** Se rejeitar, a folha avisa e mantém o que foi escrito. */
-  aoGuardar: () => Promise<void>
-  aoFechar: () => void
+  onSave: () => Promise<void>
+  onClose: () => void
   /** O que vem entre a frase e o botão de guardar. */
   children?: ReactNode
 }
 
 /** O formulário de uma meta ou de um apoio. Só a frase é obrigatória. */
-export function FolhaDoPlano({
-  titulo,
-  textos,
-  texto,
-  aoMudarTexto,
-  mudou,
-  aoGuardar,
-  aoFechar,
+export function PlanSheet({
+  title,
+  texts,
+  text,
+  onChangeText,
+  changed,
+  onSave,
+  onClose,
   children,
 }: Props) {
-  const { navigation: navegacao } = useTextos()
-  const perguntarAntesDeSair = usePerguntaAntesDeSair()
-  const [tentouSemTexto, setTentouSemTexto] = useState(false)
-  const [situacao, setSituacao] = useState<'parada' | 'guardando' | 'falhou'>('parada')
-  const campoDoTexto = useRef<ComponentRef<typeof TextInput>>(null)
-  const guardando = situacao === 'guardando'
+  const { navigation } = useTexts()
+  const askBeforeLeaving = useAskBeforeLeaving()
+  const [triedWithoutText, setTriedWithoutText] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'saving' | 'failed'>('idle')
+  const textField = useRef<ComponentRef<typeof TextInput>>(null)
+  const saving = status === 'saving'
 
-  function fechar() {
-    if (guardando) return
-    if (mudou) perguntarAntesDeSair(aoFechar)
-    else aoFechar()
+  function close() {
+    if (saving) return
+    if (changed) askBeforeLeaving(onClose)
+    else onClose()
   }
 
-  async function guardar() {
-    if (texto.trim() === '') {
-      setTentouSemTexto(true)
-      campoDoTexto.current?.focus()
+  async function save() {
+    if (text.trim() === '') {
+      setTriedWithoutText(true)
+      textField.current?.focus()
       return
     }
-    setSituacao('guardando')
+    setStatus('saving')
     try {
-      await aoGuardar()
+      await onSave()
     } catch {
-      setSituacao('falhou')
+      setStatus('failed')
       return
     }
-    aoFechar()
+    onClose()
   }
 
   return (
-    <Sheet visible title={titulo} closeText={navegacao.close} onClose={fechar}>
+    <Sheet visible title={title} closeText={navigation.close} onClose={close}>
       <TextField
-        ref={campoDoTexto}
-        label={textos.text}
-        value={texto}
-        onChange={(valor) => {
-          aoMudarTexto(valor)
-          setTentouSemTexto(false)
+        ref={textField}
+        label={texts.text}
+        value={text}
+        onChange={(value) => {
+          onChangeText(value)
+          setTriedWithoutText(false)
         }}
-        example={textos.textExample}
-        error={tentouSemTexto && texto.trim() === '' ? textos.textMissing : undefined}
+        example={texts.textExample}
+        error={triedWithoutText && text.trim() === '' ? texts.textMissing : undefined}
         multiline
       />
       {children}
-      {situacao === 'falhou' && <ErrorMessage text={textos.saveFailed} />}
+      {status === 'failed' && <ErrorMessage text={texts.saveFailed} />}
       <Button
-        label={guardando ? textos.saving : textos.save}
-        busy={guardando}
-        onPress={() => void guardar()}
+        label={saving ? texts.saving : texts.save}
+        busy={saving}
+        onPress={() => void save()}
       />
     </Sheet>
   )

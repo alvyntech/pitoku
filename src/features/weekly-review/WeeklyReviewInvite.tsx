@@ -4,22 +4,22 @@ import ListChecks from 'lucide-react-native/icons/list-checks'
 import { Button } from '@/design-system/Button'
 import { Card } from '@/design-system/Card'
 import { AppText } from '@/design-system/AppText'
-import { useTextos } from '@/features/region/RegionProvider'
+import { useTexts } from '@/features/region/RegionProvider'
 
 /** A entrada da revisão, na aba do plano. Não diz se falta responder, para não cobrar. */
-export function ConviteDaSemana() {
+export function WeeklyReviewInvite() {
   const router = useRouter()
-  const { weeklyReview: semana } = useTextos()
+  const { weeklyReview } = useTexts()
 
   return (
     <Card>
       <AppText variant="section" header>
-        {semana.title}
+        {weeklyReview.title}
       </AppText>
-      <AppText>{semana.invite}</AppText>
+      <AppText>{weeklyReview.invite}</AppText>
       <Button
         icon={ListChecks}
-        label={semana.open}
+        label={weeklyReview.open}
         onPress={() => router.navigate('/apoios-da-semana')}
       />
     </Card>

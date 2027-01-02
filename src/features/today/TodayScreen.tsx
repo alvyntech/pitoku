@@ -10,63 +10,63 @@ import { AppText } from '@/design-system/AppText'
 import { SPACE, RADIUS } from '@/design-system/tokens'
 import type { IsoDate } from '@/domain/date'
 import type { Entry, EntryType } from '@/domain/entry'
-import { useTextos } from '@/features/region/RegionProvider'
-import { TelaDeAba } from '@/features/navigation/TabScreen'
-import { usePerfil } from '@/features/profile/ProfileGate'
-import { BotoesDeRegistro } from '@/features/entry/EntryButtons'
-import { LinhaDoRegistro } from '@/features/entry/EntryRow'
-import passarinho from '../../../assets/marca/passarinho.png'
-import { useHoje } from './useToday'
+import { useTexts } from '@/features/region/RegionProvider'
+import { TabScreen } from '@/features/navigation/TabScreen'
+import { useProfile } from '@/features/profile/ProfileGate'
+import { EntryButtons } from '@/features/entry/EntryButtons'
+import { EntryRow } from '@/features/entry/EntryRow'
+import bird from '../../../assets/marca/passarinho.png'
+import { useToday } from './useToday'
 
 /** Acima disto, o desenho apertaria a pergunta. */
-const LETRA_COM_DESENHO = 1.3
+const TEXT_WITH_IMAGE = 1.3
 
 /** A variante A do protótipo: os seis tipos à vista, depois o que espera resposta e os últimos. */
-export function TelaHoje() {
+export function TodayScreen() {
   const router = useRouter()
   const { fontScale } = useWindowDimensions()
-  const { nickname: apelido } = usePerfil()
-  const { today: textos, dates: datas, navigation: navegacao, entry: registro } = useTextos()
-  const { data, hoje, listas, aviso, falha, ...acoes } = useHoje()
-  const porExtenso = datas.long(data, hoje)
+  const { nickname } = useProfile()
+  const { today: texts, dates, navigation, entry } = useTexts()
+  const { date, today, lists, notice, failure, ...actions } = useToday()
+  const long = dates.long(date, today)
 
-  const escolher = (tipo: EntryType) => {
-    if (tipo === 'full_day') void acoes.guardarDiaCompleto()
-    else router.navigate({ pathname: '/novo-registro', params: { tipo, data } })
+  const select = (type: EntryType) => {
+    if (type === 'full_day') void actions.saveFullDay()
+    else router.navigate({ pathname: '/novo-registro', params: { type, date } })
   }
 
-  const mensagem = () => {
-    if (aviso?.tipo === 'jaGuardado') return textos.alreadySaved
-    if (aviso?.tipo === 'devolvido') return textos.restored
-    if (aviso?.tipo !== 'guardado') return textos.undone
-    const { type: tipo, date: dia } = aviso.registro
-    const guardado = tipo === 'full_day' ? textos.fullDay : textos.entry
-    return dia === hoje ? guardado.today : guardado.otherDay(datas.short(dia, hoje))
+  const message = () => {
+    if (notice?.type === 'alreadySaved') return texts.alreadySaved
+    if (notice?.type === 'restored') return texts.restored
+    if (notice?.type !== 'saved') return texts.undone
+    const { type, date: day } = notice.entry
+    const saved = type === 'full_day' ? texts.fullDay : texts.entry
+    return day === today ? saved.today : saved.otherDay(dates.short(day, today))
   }
 
-  const voltarAtras = () => {
-    if (aviso?.tipo === 'guardado') return () => void acoes.desfazer(aviso.registro)
-    if (aviso?.tipo === 'desfeito') return () => void acoes.devolver(aviso.apagado)
+  const undoLast = () => {
+    if (notice?.type === 'saved') return () => void actions.undo(notice.entry)
+    if (notice?.type === 'undone') return () => void actions.restore(notice.removed)
   }
 
-  const abrir = ({ id }: Entry) => router.navigate({ pathname: '/registro/[id]', params: { id } })
+  const open = ({ id }: Entry) => router.navigate({ pathname: '/registro/[id]', params: { id } })
 
-  const erroDeEscrita = falha !== null && falha !== 'naoLeu'
+  const writeError = failure !== null && failure !== 'loadFailed'
 
   return (
-    <TelaDeAba
-      titulo={textos.title}
-      rodape={
-        (aviso || erroDeEscrita) && (
-          <View style={estilos.rodape}>
-            {erroDeEscrita && <ErrorMessage text={textos[falha]} />}
-            {aviso && (
+    <TabScreen
+      title={texts.title}
+      footer={
+        (notice || writeError) && (
+          <View style={styles.footer}>
+            {writeError && <ErrorMessage text={texts[failure]} />}
+            {notice && (
               <UndoNotice
-                message={mensagem()}
-                undoText={aviso.tipo === 'desfeito' ? textos.restore : textos.undo}
-                onUndo={voltarAtras()}
-                closeText={textos.closeNotice}
-                onClose={acoes.fecharAviso}
+                message={message()}
+                undoText={notice.type === 'undone' ? texts.restore : texts.undo}
+                onUndo={undoLast()}
+                closeText={texts.closeNotice}
+                onClose={actions.closeNotice}
               />
             )}
           </View>
@@ -74,124 +74,114 @@ export function TelaHoje() {
       }
     >
       <DatePicker
-        date={data}
-        to={hoje}
-        onChange={acoes.escolherData}
-        label={textos.selectedDate(porExtenso)}
-        hint={textos.dateHint}
-        title={textos.dateTitle}
-        confirmText={textos.useDate}
-        cancelText={textos.cancel}
-        closeText={navegacao.close}
+        date={date}
+        to={today}
+        onChange={actions.selectDate}
+        label={texts.selectedDate(long)}
+        hint={texts.dateHint}
+        title={texts.dateTitle}
+        confirmText={texts.useDate}
+        cancelText={texts.cancel}
+        closeText={navigation.close}
       />
-      {data !== hoje && (
+      {date !== today && (
         <Button
           variant="text"
-          label={textos.backToToday}
-          onPress={() => acoes.escolherData(hoje)}
+          label={texts.backToToday}
+          onPress={() => actions.selectDate(today)}
         />
       )}
 
-      <View style={estilos.abertura}>
-        <View style={estilos.pergunta}>
+      <View style={styles.greeting}>
+        <View style={styles.question}>
           <AppText variant="section" header>
-            {textos.question(apelido)}
+            {texts.question(nickname)}
           </AppText>
           <AppText variant="caption" color="textSecondary">
-            {textos.oneTap}
+            {texts.oneTap}
           </AppText>
         </View>
         {/* Enfeite: o leitor de tela vai da pergunta aos botões. */}
-        {fontScale <= LETRA_COM_DESENHO && (
-          <View style={estilos.recorte}>
+        {fontScale <= TEXT_WITH_IMAGE && (
+          <View style={styles.crop}>
             <Image
-              source={passarinho}
+              source={bird}
               accessible={false}
               importantForAccessibility="no"
-              style={estilos.desenho}
+              style={styles.image}
             />
           </View>
         )}
       </View>
-      <BotoesDeRegistro
-        aoEscolher={escolher}
-        dicas={{
-          full_day: textos.fullDayHint,
-          short_day: registro.types.short_day.when,
-          stay_home: registro.types.stay_home.when,
-          incident: registro.types.incident.when,
-          chat: registro.types.chat.when,
-          worked: registro.types.worked.when,
+      <EntryButtons
+        onSelect={select}
+        hints={{
+          full_day: texts.fullDayHint,
+          short_day: entry.types.short_day.when,
+          stay_home: entry.types.stay_home.when,
+          incident: entry.types.incident.when,
+          chat: entry.types.chat.when,
+          worked: entry.types.worked.when,
         }}
       />
 
-      {falha === 'naoLeu' && (
+      {failure === 'loadFailed' && (
         <Card>
-          <ErrorMessage text={textos.loadFailed} />
-          <Button variant="secondary" label={textos.retry} onPress={() => void acoes.ler()} />
+          <ErrorMessage text={texts.loadFailed} />
+          <Button variant="secondary" label={texts.retry} onPress={() => void actions.load()} />
         </Card>
       )}
-      {listas && listas.aguardando.length > 0 && (
-        <Lista
-          titulo={registro.waiting}
-          registros={listas.aguardando}
-          hoje={hoje}
-          aoAbrir={abrir}
-        />
+      {lists && lists.waiting.length > 0 && (
+        <EntryList title={entry.waiting} entries={lists.waiting} today={today} onOpen={open} />
       )}
-      {listas && listas.ultimos.length > 0 && (
-        <Lista titulo={textos.recent} registros={listas.ultimos} hoje={hoje} aoAbrir={abrir}>
+      {lists && lists.recent.length > 0 && (
+        <EntryList title={texts.recent} entries={lists.recent} today={today} onOpen={open}>
           <Button
             variant="text"
-            label={textos.openDiary}
+            label={texts.openDiary}
             onPress={() => router.navigate('/diario')}
           />
-        </Lista>
+        </EntryList>
       )}
-      {listas?.ultimos.length === 0 && (
+      {lists?.recent.length === 0 && (
         <Card>
           <AppText variant="section" header>
-            {textos.firstDay.title}
+            {texts.firstDay.title}
           </AppText>
-          <AppText>{textos.firstDay.description}</AppText>
+          <AppText>{texts.firstDay.description}</AppText>
         </Card>
       )}
-    </TelaDeAba>
+    </TabScreen>
   )
 }
 
-type PropsDaLista = {
-  titulo: string
-  registros: Entry[]
-  hoje: IsoDate
-  aoAbrir: (registro: Entry) => void
+type ListProps = {
+  title: string
+  entries: Entry[]
+  today: IsoDate
+  onOpen: (entry: Entry) => void
   children?: React.ReactNode
 }
 
-function Lista({ titulo, registros, hoje, aoAbrir, children }: PropsDaLista) {
+function EntryList({ title, entries, today, onOpen, children }: ListProps) {
   return (
     <Card>
       <AppText variant="section" header>
-        {titulo}
+        {title}
       </AppText>
-      {registros.map((registro) => (
-        <LinhaDoRegistro
-          key={registro.id}
-          registro={registro}
-          hoje={hoje}
-          aoTocar={() => aoAbrir(registro)}
-        />
+      {entries.map((entry) => (
+        <EntryRow key={entry.id} entry={entry} today={today} onPress={() => onOpen(entry)} />
       ))}
       {children}
     </Card>
   )
 }
 
-const estilos = StyleSheet.create({
-  abertura: { flexDirection: 'row', alignItems: 'center', gap: SPACE.m },
-  pergunta: { flex: 1, gap: SPACE.xs },
+const styles = StyleSheet.create({
+  greeting: { flexDirection: 'row', alignItems: 'center', gap: SPACE.m },
+  question: { flex: 1, gap: SPACE.xs },
   // A cena é larga: aqui aparece só o passarinho, que fica entre 30% e 75% da largura.
-  recorte: { width: 124, height: 100, borderRadius: RADIUS.card, overflow: 'hidden' },
-  desenho: { position: 'absolute', left: -76, width: 262, height: 100 },
-  rodape: { gap: SPACE.s, paddingHorizontal: SPACE.l, paddingVertical: SPACE.s },
+  crop: { width: 124, height: 100, borderRadius: RADIUS.card, overflow: 'hidden' },
+  image: { position: 'absolute', left: -76, width: 262, height: 100 },
+  footer: { gap: SPACE.s, paddingHorizontal: SPACE.l, paddingVertical: SPACE.s },
 })

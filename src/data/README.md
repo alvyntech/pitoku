@@ -6,10 +6,10 @@ O banco só é aberto por `openDatabase()`, em `database/database.ts`, que confe
 
 ## Ler e guardar
 
-As telas usam `useRepositorios()`, de `src/features/database/useRepositories.ts`:
+As telas usam `useRepositories()`, de `src/features/database/useRepositories.ts`:
 
 ```ts
-const { entries } = useRepositorios()
+const { entries } = useRepositories()
 await entries.create(profileId, { type: 'full_day', date: '2026-03-02' })
 ```
 
@@ -33,13 +33,13 @@ Uma tabela ou coluna nova entra na cópia sozinha. As cópias antigas passam pel
 
 ## Apagar tudo
 
-Em `erase/`. A tela usa `useApagarTudo()`, de `src/features/database/DatabaseGate.tsx`, que chama `requestErase()`, tira todas as telas e abre um diário vazio. Se o app fechar no meio, `openDatabase()` termina na próxima vez. A ordem e o motivo estão no [ADR 0009](../../docs/adr/0009-apagar-tudo-com-marca.md).
+Em `erase/`. A tela usa `useEraseAll()`, de `src/features/database/DatabaseGate.tsx`, que chama `requestErase()`, tira todas as telas e abre um diário vazio. Se o app fechar no meio, `openDatabase()` termina na próxima vez. A ordem e o motivo estão no [ADR 0009](../../docs/adr/0009-apagar-tudo-com-marca.md).
 
 Guardou um dado fora do banco? Confira se o apagar tudo alcança. A pasta do banco e as de arquivos temporários já entram.
 
 ## A aparência
 
-Em `appearance/`. O modo e o movimento escolhidos em Ajustes ficam em um arquivo sem cifra, na pasta do banco, porque valem antes de o diário abrir. As telas usam `useAparencia()`, de `src/features/appearance/`. Não guarde ali nada do perfil nem do diário.
+Em `appearance/`. O modo e o movimento escolhidos em Ajustes ficam em um arquivo sem cifra, na pasta do banco, porque valem antes de o diário abrir. As telas usam `useAppearance()`, de `src/features/appearance/`. Não guarde ali nada do perfil nem do diário.
 
 ## Mudar as tabelas
 

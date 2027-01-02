@@ -8,45 +8,45 @@ import { Tag } from '@/design-system/Tag'
 import { AppText } from '@/design-system/AppText'
 import type { IsoDate } from '@/domain/date'
 import type { EntryVersion } from '@/domain/entry'
-import { useTextos } from '@/features/region/RegionProvider'
-import { Fatos } from './EntryFacts'
+import { useTexts } from '@/features/region/RegionProvider'
+import { EntryFacts } from './EntryFacts'
 
 type Props = {
-  versoes: EntryVersion[]
+  versions: EntryVersion[]
   /** O texto do apoio, pelo id. */
-  apoioDe: (id: string | null) => string | null
-  hoje: IsoDate
+  supportOf: (id: string | null) => string | null
+  today: IsoDate
 }
 
 /** Como o registro estava antes de cada edição, da mais recente para a mais antiga. */
-export function VersoesAnteriores({ versoes, apoioDe, hoje }: Props) {
-  const { diary: diario, entry: registro, dates: datas } = useTextos()
-  const textos = diario.entry
-  const [aberta, setAberta] = useState(false)
+export function PreviousVersions({ versions, supportOf, today }: Props) {
+  const { diary, entry, dates } = useTexts()
+  const texts = diary.entry
+  const [open, setOpen] = useState(false)
 
-  if (versoes.length === 0) return null
+  if (versions.length === 0) return null
 
   return (
     <>
       <Button
         variant="text"
         icon={History}
-        label={aberta ? textos.hideVersions : textos.showVersions(versoes.length)}
-        onPress={() => setAberta(!aberta)}
+        label={open ? texts.hideVersions : texts.showVersions(versions.length)}
+        onPress={() => setOpen(!open)}
       />
-      {aberta && (
+      {open && (
         <>
           <AppText variant="section" header>
-            {textos.versions}
+            {texts.versions}
           </AppText>
-          {versoes.map(({ id, changedAt: alteradoEm, data: dados }) => (
+          {versions.map(({ id, changedAt, data }) => (
             <Card key={id}>
               <AppText variant="label" header>
-                {textos.until(datas.withTime(alteradoEm, hoje))}
+                {texts.until(dates.withTime(changedAt, today))}
               </AppText>
-              <AppText>{registro.types[dados.type].title}</AppText>
-              <Fatos dados={dados} apoio={apoioDe(dados.supportId)} hoje={hoje} />
-              {dados.waiting && <Tag tone="waiting" icon={Clock3} text={registro.waiting} />}
+              <AppText>{entry.types[data.type].title}</AppText>
+              <EntryFacts data={data} support={supportOf(data.supportId)} today={today} />
+              {data.waiting && <Tag tone="waiting" icon={Clock3} text={entry.waiting} />}
             </Card>
           ))}
         </>

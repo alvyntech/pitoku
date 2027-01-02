@@ -3,36 +3,36 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 
 import { useReduceMotion } from '@/design-system/useReduceMotion'
-import { useTemaDoFundo } from '@/features/splash/useBackgroundTheme'
-import { AparenciaProvider, useAparencia } from '@/features/appearance/AppearanceProvider'
-import { PortaDoBanco } from '@/features/database/DatabaseGate'
-import { LocalidadeProvider } from '@/features/region/RegionProvider'
-import { PortaDoPerfil } from '@/features/profile/ProfileGate'
-import { apagarPdfs } from '@/features/meeting/pdf'
+import { useBackgroundTheme } from '@/features/splash/useBackgroundTheme'
+import { AppearanceProvider, useAppearance } from '@/features/appearance/AppearanceProvider'
+import { DatabaseGate } from '@/features/database/DatabaseGate'
+import { RegionProvider } from '@/features/region/RegionProvider'
+import { ProfileGate } from '@/features/profile/ProfileGate'
+import { erasePdfs } from '@/features/meeting/pdf'
 
 // Quem chega por um link direto, como pitoku://ajuda, também encontra as abas ao voltar.
 export const unstable_settings = { anchor: '(abas)' }
 
 export default function Layout() {
   return (
-    <AparenciaProvider>
+    <AppearanceProvider>
       <App />
-    </AparenciaProvider>
+    </AppearanceProvider>
   )
 }
 
 function App() {
-  const { relerAparencia } = useAparencia()
+  const { reloadAppearance: relerAparencia } = useAppearance()
   const reduzirMovimento = useReduceMotion()
   // O app pode ter fechado logo depois de compartilhar um resumo.
-  useEffect(apagarPdfs, [])
+  useEffect(erasePdfs, [])
 
   return (
-    <ThemeProvider value={useTemaDoFundo()}>
-      <LocalidadeProvider>
+    <ThemeProvider value={useBackgroundTheme()}>
+      <RegionProvider>
         <StatusBar style="auto" />
-        <PortaDoBanco aoAbrir={relerAparencia}>
-          <PortaDoPerfil>
+        <DatabaseGate onOpen={relerAparencia}>
+          <ProfileGate>
             <Stack
               screenOptions={{
                 headerShown: false,
@@ -43,9 +43,9 @@ function App() {
               <Stack.Screen name="novo-registro" options={{ presentation: 'modal' }} />
               <Stack.Screen name="registro/[id]/editar" options={{ presentation: 'modal' }} />
             </Stack>
-          </PortaDoPerfil>
-        </PortaDoBanco>
-      </LocalidadeProvider>
+          </ProfileGate>
+        </DatabaseGate>
+      </RegionProvider>
     </ThemeProvider>
   )
 }

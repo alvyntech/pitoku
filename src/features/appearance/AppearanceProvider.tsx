@@ -5,42 +5,46 @@ import { saveAppearance, loadAppearance } from '@/data/appearance/file'
 import { ReducedMotionContext } from '@/design-system/useReduceMotion'
 import type { AppearancePreference } from '@/domain/appearance'
 
-type Valor = {
-  aparencia: AppearancePreference
+type ContextValue = {
+  appearance: AppearancePreference
   /** Vale na hora. Devolve `false` se não deu para guardar para a próxima abertura. */
-  mudarAparencia: (mudanca: Partial<AppearancePreference>) => boolean
+  changeAppearance: (change: Partial<AppearancePreference>) => boolean
   /** Lê de novo o que está no aparelho. Depois de apagar tudo, volta ao padrão. */
-  relerAparencia: () => void
+  reloadAppearance: () => void
 }
 
-const Contexto = createContext<Valor | null>(null)
+const Context = createContext<ContextValue | null>(null)
 
-const MODO = { system: 'auto', light: 'light', dark: 'dark' } as const
+const SCHEMES = { system: 'auto', light: 'light', dark: 'dark' } as const
 
-export function AparenciaProvider({ children }: { children: ReactNode }) {
-  const [aparencia, setAparencia] = useState(loadAppearance)
-  const { theme: tema, motion: movimento } = aparencia
+export function AppearanceProvider({ children }: { children: ReactNode }) {
+  const [appearance, setAppearance] = useState(loadAppearance)
+  const { theme, motion } = appearance
 
   // Muda o modo do app inteiro: as nossas cores, o teclado, o calendário e as perguntas do sistema.
-  useLayoutEffect(() => Appearance.setColorScheme(MODO[tema]), [tema])
+  useLayoutEffect(() => Appearance.setColorScheme(SCHEMES[theme]), [theme])
 
-  function mudarAparencia(mudanca: Partial<AppearancePreference>) {
-    const nova = { ...aparencia, ...mudanca }
-    setAparencia(nova)
-    return saveAppearance(nova)
+  function changeAppearance(change: Partial<AppearancePreference>) {
+    const next = { ...appearance, ...change }
+    setAppearance(next)
+    return saveAppearance(next)
   }
 
   return (
-    <Contexto
-      value={{ aparencia, mudarAparencia, relerAparencia: () => setAparencia(loadAppearance()) }}
+    <Context
+      value={{
+        appearance,
+        changeAppearance,
+        reloadAppearance: () => setAppearance(loadAppearance()),
+      }}
     >
-      <ReducedMotionContext value={movimento === 'reduced'}>{children}</ReducedMotionContext>
-    </Contexto>
+      <ReducedMotionContext value={motion === 'reduced'}>{children}</ReducedMotionContext>
+    </Context>
   )
 }
 
-export function useAparencia(): Valor {
-  const valor = use(Contexto)
-  if (!valor) throw new Error('Falta o AparenciaProvider em volta da tela')
-  return valor
+export function useAppearance(): ContextValue {
+  const value = use(Context)
+  if (!value) throw new Error('Falta o AparenciaProvider em volta da tela')
+  return value
 }

@@ -6,51 +6,51 @@ import { TextField } from '@/design-system/TextField'
 import { Sheet } from '@/design-system/Sheet'
 import { AppText } from '@/design-system/AppText'
 import type { AdjustedItem } from '@/domain/summary-adjustments'
-import { useTextos } from '@/features/region/RegionProvider'
-import { usePerguntaAntesDeSair } from '@/features/navigation/useConfirmLeave'
+import { useTexts } from '@/features/region/RegionProvider'
+import { useAskBeforeLeaving } from '@/features/navigation/useConfirmLeave'
 
-type Props = { item: AdjustedItem; aoUsar: (texto: string) => void; aoFechar: () => void }
+type Props = { item: AdjustedItem; onUse: (text: string) => void; onClose: () => void }
 
 /** Muda como um item aparece no resumo. Não recebe o registro, e por isso não tem como mudá-lo. */
-export function FolhaDaEdicao({ item, aoUsar, aoFechar }: Props) {
-  const { meeting: reuniao, navigation: navegacao } = useTextos()
-  const perguntarAntesDeSair = usePerguntaAntesDeSair()
-  const [texto, setTexto] = useState(item.text)
-  const [falta, setFalta] = useState(false)
-  const campo = useRef<ComponentRef<typeof TextInput>>(null)
-  const textos = reuniao.edit
+export function EditItemSheet({ item, onUse, onClose }: Props) {
+  const { meeting, navigation } = useTexts()
+  const askBeforeLeaving = useAskBeforeLeaving()
+  const [text, setText] = useState(item.text)
+  const [missing, setMissing] = useState(false)
+  const field = useRef<ComponentRef<typeof TextInput>>(null)
+  const texts = meeting.edit
 
-  function usar() {
-    if (texto.trim() === '') {
-      setFalta(true)
-      campo.current?.focus()
+  function applyText() {
+    if (text.trim() === '') {
+      setMissing(true)
+      field.current?.focus()
       return
     }
-    aoUsar(texto)
-    aoFechar()
+    onUse(text)
+    onClose()
   }
 
   return (
     <Sheet
       visible
-      title={textos.title}
-      closeText={navegacao.close}
-      onClose={() => (texto === item.text ? aoFechar() : perguntarAntesDeSair(aoFechar))}
+      title={texts.title}
+      closeText={navigation.close}
+      onClose={() => (text === item.text ? onClose() : askBeforeLeaving(onClose))}
     >
       <TextField
-        ref={campo}
+        ref={field}
         multiline
-        label={textos.text}
-        value={texto}
-        onChange={(novo) => {
-          setTexto(novo)
-          setFalta(false)
+        label={texts.text}
+        value={text}
+        onChange={(next) => {
+          setText(next)
+          setMissing(false)
         }}
-        help={textos.help}
-        error={falta ? textos.missing : undefined}
+        help={texts.help}
+        error={missing ? texts.missing : undefined}
       />
       {item.question !== null && <AppText color="textSecondary">{item.question}</AppText>}
-      <Button label={textos.use} onPress={usar} />
+      <Button label={texts.use} onPress={applyText} />
     </Sheet>
   )
 }

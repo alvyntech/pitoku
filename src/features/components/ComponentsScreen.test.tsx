@@ -4,8 +4,8 @@ import { contraste } from '../../../tests/apoio/contraste'
 import { ancestrais, ehVeu, fundoDe } from '../../../tests/apoio/fundo'
 import { Platform, sistema } from '../../../tests/apoio/react-native'
 import { estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
-import { AparenciaProvider } from '@/features/appearance/AppearanceProvider'
-import { TelaDeComponentes } from './ComponentsScreen'
+import { AppearanceProvider } from '@/features/appearance/AppearanceProvider'
+import { ComponentsScreen } from './ComponentsScreen'
 
 // A tela interna tem todos os componentes e estados, então as regras de docs/design/conventions/interface.md
 // são conferidas aqui de uma vez. Componente novo entra na tela e já nasce coberto.
@@ -16,112 +16,114 @@ beforeEach(() => {
   Platform.OS = 'ios'
 })
 
-const abrir = () =>
+const open = () =>
   renderizar(
-    <AparenciaProvider>
-      <TelaDeComponentes />
-    </AparenciaProvider>,
+    <AppearanceProvider>
+      <ComponentsScreen />
+    </AppearanceProvider>,
   )
 
-async function abrirTudo() {
-  const tela = await abrir()
-  await tocar(tela, 'Pressable', 'Abrir folha')
-  return tela
+async function openAll() {
+  const screen = await open()
+  await tocar(screen, 'Pressable', 'Abrir folha')
+  return screen
 }
 
-it('a tela mostra todos os componentes', async () => {
+it('the screen shows all the components', async () => {
   Platform.OS = 'android'
-  const tela = await abrirTudo()
-  expect(todos(tela, 'TextInput')).toHaveLength(4)
-  expect(todos(tela, 'Modal')).toHaveLength(1)
-  expect(todos(tela, 'Pressable').length).toBeGreaterThan(15)
-  const estados = todos(tela, 'Pressable').map(({ props }) => props.accessibilityState)
-  expect(estados).toContainEqual({ disabled: true, busy: false })
-  expect(estados).toContainEqual({ disabled: true, busy: true })
+  const screen = await openAll()
+  expect(todos(screen, 'TextInput')).toHaveLength(4)
+  expect(todos(screen, 'Modal')).toHaveLength(1)
+  expect(todos(screen, 'Pressable').length).toBeGreaterThan(15)
+  const states = todos(screen, 'Pressable').map(({ props }) => props.accessibilityState)
+  expect(states).toContainEqual({ disabled: true, busy: false })
+  expect(states).toContainEqual({ disabled: true, busy: true })
 })
 
-it('todo alvo de toque tem pelo menos 48 de lado', async () => {
-  const tela = await abrirTudo()
-  const alvos = todos(tela, 'Pressable', 'TextInput').filter((alvo) => !ehVeu(alvo))
-  for (const alvo of alvos) {
-    const { minHeight, minWidth, height, width } = estiloDe(alvo)
-    const nome = (alvo.props.accessibilityLabel as string | undefined) ?? textoDe(alvo)
-    expect(minHeight, nome).toBeGreaterThanOrEqual(48)
-    expect(minWidth, nome).toBeGreaterThanOrEqual(48)
-    expect([height, width], nome).toEqual([undefined, undefined])
+it('every touch target has at least 48 on each side', async () => {
+  const screen = await openAll()
+  const targets = todos(screen, 'Pressable', 'TextInput').filter((target) => !ehVeu(target))
+  for (const target of targets) {
+    const { minHeight, minWidth, height, width } = estiloDe(target)
+    const name = (target.props.accessibilityLabel as string | undefined) ?? textoDe(target)
+    expect(minHeight, name).toBeGreaterThanOrEqual(48)
+    expect(minWidth, name).toBeGreaterThanOrEqual(48)
+    expect([height, width], name).toEqual([undefined, undefined])
   }
 })
 
-describe.each(['light', 'dark'] as const)('modo %s', (modo) => {
-  it.each([false, true])('contraste AA, com os botões pressionados: %s', async (pressed) => {
-    sistema.modo = modo
-    const tela = await abrirTudo()
+describe.each(['light', 'dark'] as const)('%s mode', (scheme) => {
+  it.each([false, true])('AA contrast, with the buttons pressed: %s', async (pressed) => {
+    sistema.modo = scheme
+    const screen = await openAll()
 
-    for (const texto of todos(tela, 'Text')) {
-      const cor = estiloDe(texto).color as string
-      expect(contraste(cor, fundoDe(texto, pressed)), textoDe(texto)).toBeGreaterThanOrEqual(4.5)
+    for (const text of todos(screen, 'Text')) {
+      const color = estiloDe(text).color as string
+      expect(contraste(color, fundoDe(text, pressed)), textoDe(text)).toBeGreaterThanOrEqual(4.5)
     }
-    for (const icone of todos(tela, 'Svg')) {
-      const cor = icone.props.stroke as string
-      expect(contraste(cor, fundoDe(icone, pressed)), 'ícone').toBeGreaterThanOrEqual(3)
+    for (const icon of todos(screen, 'Svg')) {
+      const color = icon.props.stroke as string
+      expect(contraste(color, fundoDe(icon, pressed)), 'ícone').toBeGreaterThanOrEqual(3)
     }
-    for (const campo of todos(tela, 'TextInput')) {
-      const { color, backgroundColor, borderColor } = estiloDe(campo) as Record<string, string>
-      const exemplo = campo.props.placeholderTextColor as string
+    for (const field of todos(screen, 'TextInput')) {
+      const { color, backgroundColor, borderColor } = estiloDe(field) as Record<string, string>
+      const example = field.props.placeholderTextColor as string
       expect(contraste(color!, backgroundColor!)).toBeGreaterThanOrEqual(4.5)
-      expect(contraste(exemplo, backgroundColor!)).toBeGreaterThanOrEqual(4.5)
-      expect(contraste(borderColor!, fundoDe(campo, pressed))).toBeGreaterThanOrEqual(3)
+      expect(contraste(example, backgroundColor!)).toBeGreaterThanOrEqual(4.5)
+      expect(contraste(borderColor!, fundoDe(field, pressed))).toBeGreaterThanOrEqual(3)
       expect(contraste(borderColor!, backgroundColor!)).toBeGreaterThanOrEqual(3)
     }
   })
 })
 
-describe('letra grande', () => {
-  it('nenhum texto limita o tamanho nem corta linhas', async () => {
-    const tela = await abrirTudo()
-    for (const texto of todos(tela, 'Text', 'TextInput')) {
-      expect(texto.props.allowFontScaling).not.toBe(false)
-      expect(texto.props.maxFontSizeMultiplier).toBeUndefined()
-      expect(texto.props.numberOfLines).toBeUndefined()
+describe('large text', () => {
+  it('no text limits its size or cuts lines', async () => {
+    const screen = await openAll()
+    for (const text of todos(screen, 'Text', 'TextInput')) {
+      expect(text.props.allowFontScaling).not.toBe(false)
+      expect(text.props.maxFontSizeMultiplier).toBeUndefined()
+      expect(text.props.numberOfLines).toBeUndefined()
     }
   })
 
-  it('nada em volta de um texto tem altura fixa', async () => {
-    const tela = await abrirTudo()
-    for (const texto of todos(tela, 'Text', 'TextInput')) {
-      for (const item of [texto, ...ancestrais(texto)]) {
+  it('nothing around a text has a fixed height', async () => {
+    const screen = await openAll()
+    for (const text of todos(screen, 'Text', 'TextInput')) {
+      for (const item of [text, ...ancestrais(text)]) {
         const { height, maxHeight } = estiloDe(item)
-        expect([height, maxHeight], textoDe(texto)).toEqual([undefined, undefined])
+        expect([height, maxHeight], textoDe(text)).toEqual([undefined, undefined])
       }
     }
   })
 
   // Sem isto, o texto em uma linha com ícone empurra o resto para fora da tela.
-  it('todo texto ao lado de outro elemento pode quebrar', async () => {
-    const tela = await abrirTudo()
-    for (const texto of todos(tela, 'Text')) {
-      const pai = texto.parent!
-      if (estiloDe(pai).flexDirection !== 'row') continue
-      const { flex, flexShrink } = estiloDe(texto)
-      expect(flex ?? flexShrink, textoDe(texto)).toBe(1)
+  it('every text beside another element can wrap', async () => {
+    const screen = await openAll()
+    for (const text of todos(screen, 'Text')) {
+      const parent = text.parent!
+      if (estiloDe(parent).flexDirection !== 'row') continue
+      const { flex, flexShrink } = estiloDe(text)
+      expect(flex ?? flexShrink, textoDe(text)).toBe(1)
     }
   })
 
   // Com `alignSelf`, o elemento fica do tamanho do texto e passaria da borda da tela.
-  it('o que se ajusta ao texto não passa da largura disponível', async () => {
-    const tela = await abrirTudo()
-    const ajustados = todos(tela, 'View').filter((no) => estiloDe(no).alignSelf === 'flex-start')
-    expect(ajustados).toHaveLength(3)
-    for (const no of ajustados) expect(estiloDe(no).maxWidth, textoDe(no)).toBe('100%')
+  it('what adjusts to the text does not go past the available width', async () => {
+    const screen = await openAll()
+    const adjusted = todos(screen, 'View').filter(
+      (node) => estiloDe(node).alignSelf === 'flex-start',
+    )
+    expect(adjusted).toHaveLength(3)
+    for (const node of adjusted) expect(estiloDe(node).maxWidth, textoDe(node)).toBe('100%')
   })
 
-  it('o ícone cresce com a letra, até o dobro', async () => {
-    const tamanhos = async (fontScale: number) => {
+  it('the icon grows with the text, up to double', async () => {
+    const sizes = async (fontScale: number) => {
       sistema.fontScale = fontScale
-      return todos(await abrir(), 'Svg').map(({ props }) => props.width)
+      return todos(await open(), 'Svg').map(({ props }) => props.width)
     }
-    const normal = (await tamanhos(1)) as number[]
-    expect(await tamanhos(1.5)).toEqual(normal.map((lado) => lado * 1.5))
-    expect(await tamanhos(3.1)).toEqual(normal.map((lado) => lado * 2))
+    const normal = (await sizes(1)) as number[]
+    expect(await sizes(1.5)).toEqual(normal.map((side) => side * 1.5))
+    expect(await sizes(3.1)).toEqual(normal.map((side) => side * 2))
   })
 })

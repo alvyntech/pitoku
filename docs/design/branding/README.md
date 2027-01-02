@@ -24,7 +24,7 @@ O `app.json` aponta para `assets/marca/`. Depois de mudar uma imagem, gere os pr
 - **Android:** toda máscara mostra ao menos o círculo central de 66 dp dos 108 dp do ícone. O símbolo cabe nele.
 - **iOS escuro:** o fundo é transparente, porque o sistema põe o dele.
 - **iOS tingido:** tons de cinza sobre preto. O sistema aplica a cor pela claridade, então as páginas são claras e a capa, apagada.
-- **Tela de abertura:** só o símbolo, com 160 dp, sobre o fundo do app em cada modo. O Android 12 recorta essa imagem em um círculo de 192 dp. O fundo precisa ser igual ao de [`fundo.ts`](../../../src/features/splash/background.ts), senão a tela pisca ao entrar no app.
+- **Tela de abertura:** só o símbolo, com 160 dp, sobre o fundo do app em cada modo. O Android 12 recorta essa imagem em um círculo de 192 dp. O fundo precisa ser igual ao de [`background.ts`](../../../src/features/splash/background.ts), senão a tela pisca ao entrar no app.
 
 Os testes em [`marca.test.ts`](../../../tests/marca.test.ts) conferem essas regras e avisam quando um PNG não corresponde ao SVG.
 

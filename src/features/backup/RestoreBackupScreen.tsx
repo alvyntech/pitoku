@@ -1,26 +1,26 @@
 import { useRouter } from 'expo-router'
 
-import { useTextos } from '@/features/region/RegionProvider'
-import { TelaEmpilhada } from '@/features/navigation/StackScreen'
-import { useRecarregarDiario } from '@/features/profile/ProfileGate'
-import { TrazerCopia, useAvisoDeRestaurada } from './RestoreBackup'
+import { useTexts } from '@/features/region/RegionProvider'
+import { StackScreen } from '@/features/navigation/StackScreen'
+import { useReloadDiary } from '@/features/profile/ProfileGate'
+import { RestoreBackup, useRestoredNotice } from './RestoreBackup'
 
-// Não usa `useConfirmarSaida`: a senha já existe, e sair daqui não perde nada.
-export function TelaTrazerCopia() {
-  const { backup: copia } = useTextos()
+// Não usa `useConfirmLeave`: a senha já existe, e sair daqui não perde nada.
+export function RestoreBackupScreen() {
+  const { backup } = useTexts()
   const router = useRouter()
-  const recarregar = useRecarregarDiario()
-  const avisar = useAvisoDeRestaurada()
+  const reload = useReloadDiary()
+  const notify = useRestoredNotice()
 
   return (
-    <TelaEmpilhada titulo={copia.restore.title}>
-      <TrazerCopia
-        aoRestaurar={() => {
+    <StackScreen title={backup.restore.title}>
+      <RestoreBackup
+        onRestored={() => {
           router.dismissTo('/')
-          recarregar()
-          avisar()
+          reload()
+          notify()
         }}
       />
-    </TelaEmpilhada>
+    </StackScreen>
   )
 }

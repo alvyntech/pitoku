@@ -9,63 +9,63 @@ import { IconButton } from '@/design-system/IconButton'
 import { AppText } from '@/design-system/AppText'
 import { SPACE } from '@/design-system/tokens'
 import { useColors } from '@/design-system/useColors'
-import { useTextos } from '@/features/region/RegionProvider'
-import { Rodape } from './Footer'
+import { useTexts } from '@/features/region/RegionProvider'
+import { Footer } from './Footer'
 
 type Props = {
-  titulo: string
+  title: string
   children: ReactNode
   /** Para a tela que sobe por cima das outras: troca a seta por um X. */
   modal?: boolean
   /** Fica depois da área que rola, como o aviso com Desfazer. */
-  rodape?: ReactNode
+  footer?: ReactNode
 }
 
 /** A moldura das telas que abrem por cima das abas, com o botão de voltar. */
-export function TelaEmpilhada({ titulo, children, modal = false, rodape }: Props) {
-  const cores = useColors()
+export function StackScreen({ title, children, modal = false, footer }: Props) {
+  const colors = useColors()
   const router = useRouter()
-  const { navigation: navegacao } = useTextos()
+  const { navigation } = useTexts()
 
-  const voltar = () => (router.canGoBack() ? router.back() : router.replace('/'))
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/'))
 
   return (
-    <SafeAreaView style={[estilos.tela, { backgroundColor: cores.background }]}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       {/* No iPhone, quem abre espaço para o teclado é a própria ScrollView. */}
       <KeyboardAvoidingView
         behavior="padding"
         enabled={Platform.OS === 'android'}
         // O gesto de voltar do VoiceOver, um Z com dois dedos. A saída com texto não guardado pergunta antes.
-        onAccessibilityEscape={voltar}
+        onAccessibilityEscape={back}
         // Sem fundo nem borda, o React Native descartaria esta view no iPhone, e o gesto junto.
         collapsable={false}
-        style={estilos.tela}
+        style={styles.screen}
       >
-        <View style={estilos.topo}>
+        <View style={styles.top}>
           <IconButton
-            label={modal ? navegacao.close : navegacao.back}
+            label={modal ? navigation.close : navigation.back}
             icon={modal ? X : ArrowLeft}
-            onPress={voltar}
+            onPress={back}
           />
         </View>
         <ScrollView
           automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={estilos.conteudo}
+          contentContainerStyle={styles.content}
         >
           <AppText variant="title" header>
-            {titulo}
+            {title}
           </AppText>
           {children}
         </ScrollView>
-        {rodape && <Rodape>{rodape}</Rodape>}
+        {footer && <Footer>{footer}</Footer>}
       </KeyboardAvoidingView>
     </SafeAreaView>
   )
 }
 
-const estilos = StyleSheet.create({
-  tela: { flex: 1 },
-  topo: { flexDirection: 'row', paddingHorizontal: SPACE.s, paddingVertical: SPACE.xs },
-  conteudo: { padding: SPACE.l, gap: SPACE.l },
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  top: { flexDirection: 'row', paddingHorizontal: SPACE.s, paddingVertical: SPACE.xs },
+  content: { padding: SPACE.l, gap: SPACE.l },
 })

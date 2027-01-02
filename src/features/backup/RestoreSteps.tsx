@@ -14,177 +14,174 @@ import { SPACE } from '@/design-system/tokens'
 import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import { InvalidBackupError, type BackupFailure, type DiarySummary } from '@/domain/backup'
 import { dateOf } from '@/domain/date'
-import { useTextos } from '@/features/region/RegionProvider'
-import { escolherArquivo } from './files'
-import { CampoDeSenha } from './PasswordField'
+import { useTexts } from '@/features/region/RegionProvider'
+import { pickFile } from './files'
+import { PasswordField } from './PasswordField'
 
 /** O que está no aparelho. Nulo se ainda não há diário, e `wont-open` se há um que o app não consegue ler. */
-type DiarioAtual = DiarySummary | 'nao-abre' | null
+type CurrentDiary = DiarySummary | 'wont-open' | null
 
-type Etapa =
-  | { tipo: 'arquivo' }
-  | { tipo: 'senha'; arquivo: Uint8Array }
-  | { tipo: 'conferir'; diario: CheckedDiary; atual: DiarioAtual }
+type Stage =
+  | { type: 'file' }
+  | { type: 'password'; file: Uint8Array }
+  | { type: 'check'; diary: CheckedDiary; current: CurrentDiary }
 
 type Props = {
-  lerAtual: () => Promise<DiarioAtual>
+  loadCurrent: () => Promise<CurrentDiary>
   /** Põe a cópia no lugar do que está no aparelho. Se rejeitar, nada mudou. */
-  aoTrocar: (diario: CheckedDiary) => Promise<void>
+  onReplace: (diary: CheckedDiary) => Promise<void>
 }
 
 /**
  * Traz uma cópia em três passos: escolher o arquivo, escrever a senha e conferir. O diário deste aparelho
  * só muda no último toque. Não usa o banco, porque a tela de falha também mostra estes passos.
  */
-export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
-  const { backup: textos, dates: datas } = useTextos()
-  const { restore: trazer, failures: falhas } = textos
-  const [etapa, setEtapa] = useState<Etapa>({ tipo: 'arquivo' })
-  const [senha, setSenha] = useState('')
-  const [visivel, setVisivel] = useState(false)
-  const [ocupado, setOcupado] = useState(false)
-  const [erro, setErro] = useState<BackupFailure | 'load-failed' | 'replace-failed' | null>(null)
-  useIosAnnouncement(etapa.tipo === 'conferir' ? trazer.check : undefined)
+export function RestoreSteps({ loadCurrent, onReplace }: Props) {
+  const { backup: texts, dates } = useTexts()
+  const { restore, failures } = texts
+  const [stage, setStage] = useState<Stage>({ type: 'file' })
+  const [password, setPassword] = useState('')
+  const [visible, setVisible] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<BackupFailure | 'load-failed' | 'replace-failed' | null>(null)
+  useIosAnnouncement(stage.type === 'check' ? restore.check : undefined)
 
-  async function tentar(semMotivo: 'load-failed' | 'replace-failed', acao: () => Promise<void>) {
-    setErro(null)
-    setOcupado(true)
+  async function attempt(fallback: 'load-failed' | 'replace-failed', action: () => Promise<void>) {
+    setError(null)
+    setBusy(true)
     try {
-      await acao()
-    } catch (motivo) {
-      setErro(motivo instanceof InvalidBackupError ? motivo.failure : semMotivo)
+      await action()
+    } catch (reason) {
+      setError(reason instanceof InvalidBackupError ? reason.failure : fallback)
     }
-    setOcupado(false)
+    setBusy(false)
   }
 
-  const escolher = () =>
-    tentar('load-failed', async () => {
-      const arquivo = await escolherArquivo()
-      if (!arquivo) return
+  const select = () =>
+    attempt('load-failed', async () => {
+      const file = await pickFile()
+      if (!file) return
       // Avisa já que o arquivo não serve, antes de pedir a senha.
-      parseHeader(arquivo)
-      setSenha('')
-      setEtapa({ tipo: 'senha', arquivo })
+      parseHeader(file)
+      setPassword('')
+      setStage({ type: 'password', file })
     })
 
-  const abrir = (arquivo: Uint8Array) =>
-    tentar('load-failed', async () => {
-      const diario = await openBackup(arquivo, senha, openMemory)
-      setEtapa({ tipo: 'conferir', diario, atual: await lerAtual() })
-      setSenha('')
+  const open = (file: Uint8Array) =>
+    attempt('load-failed', async () => {
+      const diary = await openBackup(file, password, openMemory)
+      setStage({ type: 'check', diary, current: await loadCurrent() })
+      setPassword('')
     })
 
-  const trocar = (diario: CheckedDiary) => tentar('replace-failed', () => aoTrocar(diario))
+  const replace = (diary: CheckedDiary) => attempt('replace-failed', () => onReplace(diary))
 
-  function confirmarTroca(diario: CheckedDiary, sai: DiarySummary | 'nao-abre') {
+  function confirmReplace(diary: CheckedDiary, leaves: DiarySummary | 'wont-open') {
     Alert.alert(
-      trazer.confirm.title,
-      sai === 'nao-abre' ? trazer.confirm.unopenable : trazer.confirm.message(sai.nickname),
+      restore.confirm.title,
+      leaves === 'wont-open'
+        ? restore.confirm.unopenable
+        : restore.confirm.message(leaves.nickname),
       [
-        { text: sai === 'nao-abre' ? trazer.keepCurrent : trazer.keep, style: 'cancel' },
+        { text: leaves === 'wont-open' ? restore.keepCurrent : restore.keep, style: 'cancel' },
         {
-          text: trazer.confirm.replace,
+          text: restore.confirm.replace,
           style: 'destructive',
-          onPress: () => void trocar(diario),
+          onPress: () => void replace(diary),
         },
       ],
       { cancelable: true },
     )
   }
 
-  const recomecar = () => {
-    setErro(null)
-    setSenha('')
-    setEtapa({ tipo: 'arquivo' })
+  const startOver = () => {
+    setError(null)
+    setPassword('')
+    setStage({ type: 'file' })
   }
 
-  const mensagemDeErro = erro && <ErrorMessage text={falhas[erro]} />
+  const errorMessage = error && <ErrorMessage text={failures[error]} />
 
-  if (etapa.tipo === 'arquivo') {
+  if (stage.type === 'file') {
     return (
       <View style={{ gap: SPACE.l }}>
-        <AppText>{trazer.description}</AppText>
-        {mensagemDeErro}
-        <Button
-          label={trazer.select}
-          icon={FileDown}
-          busy={ocupado}
-          onPress={() => void escolher()}
-        />
+        <AppText>{restore.description}</AppText>
+        {errorMessage}
+        <Button label={restore.select} icon={FileDown} busy={busy} onPress={() => void select()} />
       </View>
     )
   }
 
-  if (etapa.tipo === 'senha') {
+  if (stage.type === 'password') {
     return (
       <View style={{ gap: SPACE.l }}>
-        <CampoDeSenha
-          label={trazer.password}
-          value={senha}
-          onChange={(valor) => {
-            setSenha(valor)
-            setErro(null)
+        <PasswordField
+          label={restore.password}
+          value={password}
+          onChange={(value) => {
+            setPassword(value)
+            setError(null)
           }}
-          visivel={visivel}
-          help={trazer.passwordHelp}
+          visible={visible}
+          help={restore.passwordHelp}
         />
         <Button
           variant="text"
-          label={visivel ? textos.hidePassword : textos.showPassword}
-          onPress={() => setVisivel(!visivel)}
+          label={visible ? texts.hidePassword : texts.showPassword}
+          onPress={() => setVisible(!visible)}
         />
-        {mensagemDeErro}
+        {errorMessage}
         <Button
-          label={ocupado ? trazer.opening : trazer.open}
-          busy={ocupado}
-          disabled={senha === ''}
-          onPress={() => void abrir(etapa.arquivo)}
+          label={busy ? restore.opening : restore.open}
+          busy={busy}
+          disabled={password === ''}
+          onPress={() => void open(stage.file)}
         />
         <Button
           variant="secondary"
-          label={trazer.selectAnother}
-          disabled={ocupado}
-          onPress={recomecar}
+          label={restore.selectAnother}
+          disabled={busy}
+          onPress={startOver}
         />
       </View>
     )
   }
 
-  const { diario, atual } = etapa
+  const { diary, current } = stage
   return (
     <View style={{ gap: SPACE.l }}>
       <Card>
         <View accessibilityLiveRegion="polite">
           <AppText variant="section" header>
-            {trazer.check}
+            {restore.check}
           </AppText>
         </View>
         <AppText>
-          {trazer.madeOn(datas.long(dateOf(new Date(diario.createdAt)), dateOf(new Date())))}
+          {restore.madeOn(dates.long(dateOf(new Date(diary.createdAt)), dateOf(new Date())))}
         </AppText>
-        <AppText>{trazer.summary(diario.summary)}</AppText>
+        <AppText>{restore.summary(diary.summary)}</AppText>
       </Card>
-      {atual && (
+      {current && (
         <Card>
           <AppText variant="section" header>
-            {trazer.onThisDevice}
+            {restore.onThisDevice}
           </AppText>
-          <AppText>{atual === 'nao-abre' ? trazer.wontOpen : trazer.summary(atual)}</AppText>
-          <AppText>{atual === 'nao-abre' ? trazer.leavesUnopened : trazer.leaves}</AppText>
+          <AppText>{current === 'wont-open' ? restore.wontOpen : restore.summary(current)}</AppText>
+          <AppText>{current === 'wont-open' ? restore.leavesUnopened : restore.leaves}</AppText>
         </Card>
       )}
-      {mensagemDeErro}
+      {errorMessage}
       <Button
-        variant={atual ? 'danger' : 'primary'}
-        label={ocupado ? trazer.replacing : atual ? trazer.replace : trazer.restore}
-        busy={ocupado}
-        onPress={() => (atual ? confirmarTroca(diario, atual) : void trocar(diario))}
+        variant={current ? 'danger' : 'primary'}
+        label={busy ? restore.replacing : current ? restore.replace : restore.restore}
+        busy={busy}
+        onPress={() => (current ? confirmReplace(diary, current) : void replace(diary))}
       />
       <Button
         variant="secondary"
-        label={atual && atual !== 'nao-abre' ? trazer.keep : trazer.selectAnother}
-        disabled={ocupado}
-        onPress={recomecar}
+        label={current && current !== 'wont-open' ? restore.keep : restore.selectAnother}
+        disabled={busy}
+        onPress={startOver}
       />
     </View>
   )

@@ -2,34 +2,34 @@ import { useState } from 'react'
 
 import { Sheet } from '@/design-system/Sheet'
 import type { ProfileData } from '@/domain/profile'
-import { TelaBoasVindas } from '@/features/onboarding/OnboardingScreen'
-import { useTextos } from '@/features/region/RegionProvider'
-import { TrazerCopia, useAvisoDeRestaurada } from './RestoreBackup'
+import { OnboardingScreen } from '@/features/onboarding/OnboardingScreen'
+import { useTexts } from '@/features/region/RegionProvider'
+import { RestoreBackup, useRestoredNotice } from './RestoreBackup'
 
 type Props = {
-  aoCriar: (dados: ProfileData) => Promise<void>
-  aoRestaurar: () => void
+  onCreate: (data: ProfileData) => Promise<void>
+  onRestored: () => void
 }
 
 /** As boas-vindas, com o caminho de quem trocou de aparelho. Uma folha, porque aqui não há rotas. */
-export function BoasVindasComCopia({ aoCriar, aoRestaurar }: Props) {
-  const { backup: copia, navigation: navegacao } = useTextos()
-  const [trazendo, setTrazendo] = useState(false)
-  const avisar = useAvisoDeRestaurada()
+export function OnboardingWithBackup({ onCreate, onRestored }: Props) {
+  const { backup, navigation } = useTexts()
+  const [restoring, setRestoring] = useState(false)
+  const notify = useRestoredNotice()
 
   return (
     <>
-      <TelaBoasVindas aoCriar={aoCriar} aoTrazerCopia={() => setTrazendo(true)} />
+      <OnboardingScreen onCreate={onCreate} onRestoreBackup={() => setRestoring(true)} />
       <Sheet
-        visible={trazendo}
-        title={copia.restore.title}
-        closeText={navegacao.close}
-        onClose={() => setTrazendo(false)}
+        visible={restoring}
+        title={backup.restore.title}
+        closeText={navigation.close}
+        onClose={() => setRestoring(false)}
       >
-        <TrazerCopia
-          aoRestaurar={() => {
-            aoRestaurar()
-            avisar()
+        <RestoreBackup
+          onRestored={() => {
+            onRestored()
+            notify()
           }}
         />
       </Sheet>

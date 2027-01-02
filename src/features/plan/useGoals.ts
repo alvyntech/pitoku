@@ -1,29 +1,29 @@
 import { prepareGoal, type GoalData, type Goal } from '@/domain/plan'
-import { useRepositorios } from '@/features/database/useRepositories'
-import { useListaDoPlano } from './usePlanList'
+import { useRepositories } from '@/features/database/useRepositories'
+import { usePlanList } from './usePlanList'
 
 /** As metas do perfil, com as arquivadas. */
-export function useMetas() {
-  const { goals: repositorio } = useRepositorios()
-  const { perfilId, itens, lerDeNovo, acrescentar, trocar } = useListaDoPlano<Goal>(repositorio)
+export function useGoals() {
+  const { goals: repository } = useRepositories()
+  const { profileId, items, reload, add, replace } = usePlanList<Goal>(repository)
 
   return {
-    itens,
-    lerDeNovo,
+    items,
+    reload,
 
-    async criar(dados: GoalData) {
-      acrescentar(await repositorio.create(perfilId, dados))
+    async create(data: GoalData) {
+      add(await repository.create(profileId, data))
     },
 
-    async editar(id: string, dados: GoalData) {
-      await repositorio.edit(id, dados)
-      trocar(id, prepareGoal(dados))
+    async edit(id: string, data: GoalData) {
+      await repository.edit(id, data)
+      replace(id, prepareGoal(data))
     },
 
     /** `false` devolve a meta ao plano. */
-    async arquivar(id: string, arquivada = true) {
-      await repositorio.archive(id, arquivada)
-      trocar(id, { archived: arquivada })
+    async archive(id: string, archived = true) {
+      await repository.archive(id, archived)
+      replace(id, { archived })
     },
   }
 }

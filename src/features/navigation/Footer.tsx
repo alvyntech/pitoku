@@ -6,19 +6,19 @@ import { ScrollView, StyleSheet } from 'react-native'
  * passa da altura da tela: aqui ele ocupa no máximo metade dela e rola por dentro, para o conteúdo não
  * sumir nem o Desfazer ficar atrás das abas.
  */
-export function Rodape({ children }: { children: ReactNode }) {
+export function Footer({ children }: { children: ReactNode }) {
   return (
     <ScrollView
       // No Android, a barra de rolagem sempre à vista mostra que há mais para baixo.
       persistentScrollbar
       keyboardShouldPersistTaps="handled"
-      style={estilos.rodape}
+      style={styles.footer}
     >
       {children}
     </ScrollView>
   )
 }
 
-const estilos = StyleSheet.create({
-  rodape: { flexGrow: 0, flexShrink: 0, maxHeight: '50%' },
+const styles = StyleSheet.create({
+  footer: { flexGrow: 0, flexShrink: 0, maxHeight: '50%' },
 })

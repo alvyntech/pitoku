@@ -7,58 +7,58 @@ import { Sheet } from '@/design-system/Sheet'
 import { OptionList } from '@/design-system/OptionList'
 import { SPACE } from '@/design-system/tokens'
 import { ENTRY_TYPES, type EntryType } from '@/domain/entry'
-import { useTextos } from '@/features/region/RegionProvider'
-import type { Filtro } from './useDiary'
+import { useTexts } from '@/features/region/RegionProvider'
+import type { DiaryFilter } from './useDiary'
 
-const TODOS = ''
+const ALL = ''
 
 type Props = {
-  filtro: Filtro
-  aoFiltrar: (mudanca: Partial<Filtro>) => void
-  aoLimpar: () => void
+  filter: DiaryFilter
+  onFilter: (change: Partial<DiaryFilter>) => void
+  onClear: () => void
 }
 
 /** Os dois filtros valem juntos. O tipo abre em uma folha, para a lista não ficar longe do topo. */
-export function Filtros({ filtro, aoFiltrar, aoLimpar }: Props) {
-  const { diary: diario, entry: registro, navigation: navegacao } = useTextos()
-  const [aberta, setAberta] = useState(false)
-  const tipo = filtro.tipo ? registro.types[filtro.tipo].title : diario.allTypes
+export function DiaryFilters({ filter, onFilter, onClear }: Props) {
+  const { diary, entry, navigation } = useTexts()
+  const [open, setOpen] = useState(false)
+  const type = filter.type ? entry.types[filter.type].title : diary.allTypes
 
   return (
-    <View style={estilos.filtros}>
+    <View style={styles.filters}>
       <OptionList
         multiple
-        label={diario.filter}
-        options={[{ value: 'waiting', label: registro.waiting }]}
-        selectedValues={filtro.aguardando ? ['waiting'] : []}
-        onSelect={(marcadas) => aoFiltrar({ aguardando: marcadas.length > 0 })}
+        label={diary.filter}
+        options={[{ value: 'waiting', label: entry.waiting }]}
+        selectedValues={filter.waiting ? ['waiting'] : []}
+        onSelect={(checked) => onFilter({ waiting: checked.length > 0 })}
       />
       <Button
         variant="secondary"
         icon={ChevronDown}
-        label={tipo}
-        a11yLabel={`${tipo}. ${diario.type}`}
-        onPress={() => setAberta(true)}
+        label={type}
+        a11yLabel={`${type}. ${diary.type}`}
+        onPress={() => setOpen(true)}
       />
-      {(filtro.tipo || filtro.aguardando) && (
-        <Button variant="text" label={diario.clear} onPress={aoLimpar} />
+      {(filter.type || filter.waiting) && (
+        <Button variant="text" label={diary.clear} onPress={onClear} />
       )}
       <Sheet
-        visible={aberta}
-        title={diario.filter}
-        closeText={navegacao.close}
-        onClose={() => setAberta(false)}
+        visible={open}
+        title={diary.filter}
+        closeText={navigation.close}
+        onClose={() => setOpen(false)}
       >
-        <OptionList<EntryType | typeof TODOS>
-          label={diario.type}
+        <OptionList<EntryType | typeof ALL>
+          label={diary.type}
           options={[
-            { value: TODOS, label: diario.allTypes },
-            ...ENTRY_TYPES.map((valor) => ({ value: valor, label: registro.types[valor].title })),
+            { value: ALL, label: diary.allTypes },
+            ...ENTRY_TYPES.map((value) => ({ value, label: entry.types[value].title })),
           ]}
-          selected={filtro.tipo ?? TODOS}
-          onSelect={(novo) => {
-            setAberta(false)
-            aoFiltrar({ tipo: novo === TODOS ? null : novo })
+          selected={filter.type ?? ALL}
+          onSelect={(next) => {
+            setOpen(false)
+            onFilter({ type: next === ALL ? null : next })
           }}
         />
       </Sheet>
@@ -66,4 +66,4 @@ export function Filtros({ filtro, aoFiltrar, aoLimpar }: Props) {
   )
 }
 
-const estilos = StyleSheet.create({ filtros: { gap: SPACE.s } })
+const styles = StyleSheet.create({ filters: { gap: SPACE.s } })

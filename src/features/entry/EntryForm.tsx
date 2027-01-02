@@ -11,151 +11,151 @@ import { SPACE } from '@/design-system/tokens'
 import type { IsoDate } from '@/domain/date'
 import { isValidHours, usesField, type Draft } from '@/domain/draft'
 import { CHANNELS, ROLES } from '@/domain/entry'
-import { useTextos } from '@/features/region/RegionProvider'
-import { CampoDeEscolha } from './ChoiceField'
-import { CampoDoApoio } from './SupportField'
-import { DesenhoDoTipo } from './TypeImage'
-import type { Problema } from './useDraft'
+import { useTexts } from '@/features/region/RegionProvider'
+import { ChoiceField } from './ChoiceField'
+import { SupportField } from './SupportField'
+import { TypeImage } from './TypeImage'
+import type { Problem } from './useDraft'
 
 type Props = {
-  rascunho: Draft
-  hoje: IsoDate
+  draft: Draft
+  today: IsoDate
   /** `replyBeforeChat` só acontece ao editar: um registro novo não tem o dia da resposta. */
-  problema: Problema | 'respostaAntes' | null
-  guardando: boolean
+  problem: Problem | 'replyBeforeChat' | null
+  saving: boolean
   /** Sem ele, “Guardar no diário”. */
-  textoGuardar?: string
+  saveText?: string
   /** Entra no lugar de “Aguardando resposta”, quando dá para dizer mais que isso. */
-  resposta?: ReactNode
-  aoMudar: (mudancas: Partial<Draft>) => void
-  aoTrocarTipo: () => void
-  aoGuardar: () => void
+  reply?: ReactNode
+  onChange: (changes: Partial<Draft>) => void
+  onChangeType: () => void
+  onSave: () => void
 }
 
 /** Os campos que o tipo pede, e só eles. Quem decide é `FIELDS_BY_TYPE`, no domínio. */
-export function FormularioDoRegistro({
-  rascunho,
-  hoje,
-  problema,
-  guardando,
-  textoGuardar,
-  resposta,
-  aoMudar,
-  aoTrocarTipo,
-  aoGuardar,
+export function EntryForm({
+  draft,
+  today,
+  problem,
+  saving,
+  saveText,
+  reply,
+  onChange,
+  onChangeType,
+  onSave,
 }: Props) {
-  const { entry: textos, today: textosDaData, dates: datas, navigation: navegacao } = useTextos()
-  const campoDasHoras = useRef<ComponentRef<typeof TextInput>>(null)
-  const { type: tipo, date: data } = rascunho
-  const erroDasHoras = !isValidHours(rascunho.hoursOut)
+  const { entry: texts, today: dateTexts, dates, navigation } = useTexts()
+  const hoursField = useRef<ComponentRef<typeof TextInput>>(null)
+  const { type, date } = draft
+  const hoursError = !isValidHours(draft.hoursOut)
 
-  const mensagens = {
-    horas: textos.checkHours,
-    jaGuardado: textosDaData.alreadySaved,
-    naoGuardou: textos.saveFailed,
-    respostaAntes: textos.edit.replyBeforeChat,
+  const messages = {
+    hours: texts.checkHours,
+    alreadySaved: dateTexts.alreadySaved,
+    saveFailed: texts.saveFailed,
+    replyBeforeChat: texts.edit.replyBeforeChat,
   }
 
   return (
     <>
-      <View style={estilos.tipo}>
-        <DesenhoDoTipo tipo={tipo} tamanho={40} />
-        <View style={estilos.nomeDoTipo}>
+      <View style={styles.type}>
+        <TypeImage type={type} size={40} />
+        <View style={styles.typeName}>
           <AppText variant="section" header>
-            {textos.types[tipo].title}
+            {texts.types[type].title}
           </AppText>
           <AppText variant="caption" color="textSecondary">
-            {textos.types[tipo].when}
+            {texts.types[type].when}
           </AppText>
         </View>
       </View>
-      <Button variant="text" label={textos.changeType} onPress={aoTrocarTipo} />
+      <Button variant="text" label={texts.changeType} onPress={onChangeType} />
 
-      <View style={estilos.grupo}>
-        <AppText variant="label">{textos.date}</AppText>
+      <View style={styles.group}>
+        <AppText variant="label">{texts.date}</AppText>
         <DatePicker
-          date={data}
-          to={hoje}
-          onChange={(nova) => aoMudar({ date: nova < hoje ? nova : hoje })}
-          label={textosDaData.selectedDate(datas.long(data, hoje))}
-          hint={textosDaData.dateHint}
-          title={textosDaData.dateTitle}
-          confirmText={textosDaData.useDate}
-          cancelText={textosDaData.cancel}
-          closeText={navegacao.close}
+          date={date}
+          to={today}
+          onChange={(next) => onChange({ date: next < today ? next : today })}
+          label={dateTexts.selectedDate(dates.long(date, today))}
+          hint={dateTexts.dateHint}
+          title={dateTexts.dateTitle}
+          confirmText={dateTexts.useDate}
+          cancelText={dateTexts.cancel}
+          closeText={navigation.close}
         />
         <AppText variant="caption" color="textSecondary">
-          {textos.onlyDateRequired}
+          {texts.onlyDateRequired}
         </AppText>
       </View>
 
-      {usesField(rascunho, 'hoursOut') && (
+      {usesField(draft, 'hoursOut') && (
         <TextField
-          ref={campoDasHoras}
-          label={textos.hoursOut}
-          value={rascunho.hoursOut}
-          onChange={(horasFora) => aoMudar({ hoursOut: horasFora })}
-          example={textos.hoursExample}
-          error={erroDasHoras ? textos.invalidHours : undefined}
+          ref={hoursField}
+          label={texts.hoursOut}
+          value={draft.hoursOut}
+          onChange={(hoursOut) => onChange({ hoursOut })}
+          example={texts.hoursExample}
+          error={hoursError ? texts.invalidHours : undefined}
           keyboard={{ inputMode: 'decimal' }}
         />
       )}
-      {usesField(rascunho, 'channel') && (
-        <CampoDeEscolha
-          rotulo={textos.channel}
-          opcoes={CHANNELS.map((valor) => ({ value: valor, label: textos.channels[valor] }))}
-          escolhida={rascunho.channel}
-          aoEscolher={(meio) => aoMudar({ channel: meio })}
+      {usesField(draft, 'channel') && (
+        <ChoiceField
+          label={texts.channel}
+          options={CHANNELS.map((value) => ({ value, label: texts.channels[value] }))}
+          selected={draft.channel}
+          onSelect={(channel) => onChange({ channel })}
         />
       )}
-      {usesField(rascunho, 'supportId') && (
-        <CampoDoApoio
-          escolhido={rascunho.supportId}
-          aoEscolher={(apoioId) => aoMudar({ supportId: apoioId })}
+      {usesField(draft, 'supportId') && (
+        <SupportField
+          selected={draft.supportId}
+          onSelect={(supportId) => onChange({ supportId })}
         />
       )}
-      {usesField(rascunho, 'role') && (
-        <CampoDeEscolha
-          rotulo={tipo === 'stay_home' ? textos.whoAsked : textos.whoTookPart}
-          opcoes={ROLES.map((valor) => ({ value: valor, label: textos.roles[valor] }))}
-          escolhida={rascunho.role}
-          aoEscolher={(papel) => aoMudar({ role: papel })}
+      {usesField(draft, 'role') && (
+        <ChoiceField
+          label={type === 'stay_home' ? texts.whoAsked : texts.whoTookPart}
+          options={ROLES.map((value) => ({ value, label: texts.roles[value] }))}
+          selected={draft.role}
+          onSelect={(role) => onChange({ role })}
         />
       )}
       <TextField
-        label={textos.questions[tipo]}
-        value={rascunho.note}
-        onChange={(nota) => aoMudar({ note: nota })}
-        example={textos.example}
-        help={textos.namesReminder}
+        label={texts.questions[type]}
+        value={draft.note}
+        onChange={(note) => onChange({ note })}
+        example={texts.example}
+        help={texts.namesReminder}
         multiline
       />
-      {usesField(rascunho, 'waiting') &&
-        (resposta ?? (
+      {usesField(draft, 'waiting') &&
+        (reply ?? (
           <OptionList
             multiple
-            label={textos.reply}
-            options={[{ value: 'waiting', label: textos.waiting }]}
-            selectedValues={rascunho.waiting ? ['waiting'] : []}
-            onSelect={(marcadas) => aoMudar({ waiting: marcadas.length > 0 })}
+            label={texts.reply}
+            options={[{ value: 'waiting', label: texts.waiting }]}
+            selectedValues={draft.waiting ? ['waiting'] : []}
+            onSelect={(checked) => onChange({ waiting: checked.length > 0 })}
           />
         ))}
 
-      {problema && <ErrorMessage text={mensagens[problema]} />}
+      {problem && <ErrorMessage text={messages[problem]} />}
       <Button
-        label={guardando ? textos.saving : (textoGuardar ?? textos.save)}
-        busy={guardando}
+        label={saving ? texts.saving : (saveText ?? texts.save)}
+        busy={saving}
         onPress={() => {
-          if (usesField(rascunho, 'hoursOut') && erroDasHoras) campoDasHoras.current?.focus()
-          aoGuardar()
+          if (usesField(draft, 'hoursOut') && hoursError) hoursField.current?.focus()
+          onSave()
         }}
       />
     </>
   )
 }
 
-const estilos = StyleSheet.create({
-  tipo: { flexDirection: 'row', alignItems: 'center', gap: SPACE.m },
-  nomeDoTipo: { flex: 1, gap: SPACE.xs },
-  grupo: { gap: SPACE.s },
+const styles = StyleSheet.create({
+  type: { flexDirection: 'row', alignItems: 'center', gap: SPACE.m },
+  typeName: { flex: 1, gap: SPACE.xs },
+  group: { gap: SPACE.s },
 })

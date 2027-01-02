@@ -35,4 +35,4 @@ Ela não existe na versão de produção: a rota volta ao início, e o código n
 
 O modo escolhido ali é o mesmo de Ajustes, e fica guardado no aparelho.
 
-Componente novo ou estado novo entra em [`TelaDeComponentes.tsx`](../features/components/ComponentsScreen.tsx). O teste percorre essa tela e confere contraste, toque e letra grande em tudo o que estiver nela.
+Componente novo ou estado novo entra em [`ComponentsScreen.tsx`](../features/components/ComponentsScreen.tsx). O teste percorre essa tela e confere contraste, toque e letra grande em tudo o que estiver nela.

@@ -79,7 +79,7 @@ export type Summary = {
   signature: string
 }
 
-/** O que o resumo usa dos textos da interface. `useTextos()` já tem este formato. */
+/** O que o resumo usa dos textos da interface. `useTexts()` já tem este formato. */
 export type SummaryTexts = {
   summary: {
     title: string

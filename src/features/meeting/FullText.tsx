@@ -11,52 +11,52 @@ import { AppText } from '@/design-system/AppText'
 import { SPACE } from '@/design-system/tokens'
 import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import { summaryText, type Summary } from '@/domain/summary'
-import { useTextos } from '@/features/region/RegionProvider'
+import { useTexts } from '@/features/region/RegionProvider'
 
 /** Tudo o que o resumo tem, com a letra do sistema e sem os cortes da folha. */
-export function TextoCompleto({ resumo, aoFechar }: { resumo: Summary; aoFechar: () => void }) {
-  const { meeting: reuniao, navigation: navegacao } = useTextos()
-  const { copy: copiar } = reuniao
-  const texto = summaryText(resumo)
+export function FullText({ summary, onClose }: { summary: Summary; onClose: () => void }) {
+  const { meeting, navigation } = useTexts()
+  const { copy } = meeting
+  const text = summaryText(summary)
   // Se o diário mudar com a folha aberta, o que está copiado já não é este texto.
-  const [copiado, setCopiado] = useState<string | null>(null)
-  const [falhou, setFalhou] = useState(false)
-  const jaCopiou = copiado === texto
-  useIosAnnouncement(jaCopiou ? copiar.copied : undefined)
+  const [copied, setCopied] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+  const alreadyCopied = copied === text
+  useIosAnnouncement(alreadyCopied ? copy.copied : undefined)
 
-  async function aoCopiar() {
-    setFalhou(false)
+  async function onCopy() {
+    setFailed(false)
     try {
       // Sem mostrar o texto no aviso do Android nem mandar para os outros aparelhos da Apple.
-      await setStringAsync(texto, { android: { isSensitive: true }, ios: { localOnly: true } })
-      setCopiado(texto)
+      await setStringAsync(text, { android: { isSensitive: true }, ios: { localOnly: true } })
+      setCopied(text)
     } catch {
-      setCopiado(null)
-      setFalhou(true)
+      setCopied(null)
+      setFailed(true)
     }
   }
 
   return (
-    <Sheet visible title={reuniao.preview.fullText} closeText={navegacao.close} onClose={aoFechar}>
-      <AppText color="textSecondary">{copiar.before}</AppText>
-      {falhou && <ErrorMessage text={copiar.failed} />}
+    <Sheet visible title={meeting.preview.fullText} closeText={navigation.close} onClose={onClose}>
+      <AppText color="textSecondary">{copy.before}</AppText>
+      {failed && <ErrorMessage text={copy.failed} />}
       <View accessibilityLiveRegion="polite">
         <Button
           variant="secondary"
-          icon={jaCopiou ? Check : Copy}
-          label={jaCopiou ? copiar.copied : copiar.copy}
-          onPress={() => void aoCopiar()}
+          icon={alreadyCopied ? Check : Copy}
+          label={alreadyCopied ? copy.copied : copy.copy}
+          onPress={() => void onCopy()}
         />
       </View>
       {/* Os itens têm uma linha só. No texto, uma linha em branco sempre separa duas partes. */}
-      {texto.split('\n\n').map((parte, i) => {
-        const [titulo, ...linhas] = parte.split('\n')
+      {text.split('\n\n').map((part, i) => {
+        const [title, ...lines] = part.split('\n')
         return (
-          <View key={i} style={estilos.parte}>
-            <AppText variant={linhas.length > 0 ? 'label' : 'body'} header={linhas.length > 0}>
-              {titulo}
+          <View key={i} style={styles.part}>
+            <AppText variant={lines.length > 0 ? 'label' : 'body'} header={lines.length > 0}>
+              {title}
             </AppText>
-            {linhas.length > 0 && <AppText>{linhas.join('\n')}</AppText>}
+            {lines.length > 0 && <AppText>{lines.join('\n')}</AppText>}
           </View>
         )
       })}
@@ -64,4 +64,4 @@ export function TextoCompleto({ resumo, aoFechar }: { resumo: Summary; aoFechar:
   )
 }
 
-const estilos = StyleSheet.create({ parte: { gap: SPACE.xs } })
+const styles = StyleSheet.create({ part: { gap: SPACE.xs } })

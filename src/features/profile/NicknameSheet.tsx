@@ -4,61 +4,61 @@ import type { TextInput } from 'react-native'
 import { Button } from '@/design-system/Button'
 import { Sheet } from '@/design-system/Sheet'
 import { ErrorMessage } from '@/design-system/ErrorMessage'
-import { useTextos } from '@/features/region/RegionProvider'
-import { usePerguntaAntesDeSair } from '@/features/navigation/useConfirmLeave'
-import { CampoDoApelido } from './NicknameField'
-import { useEditarPerfil, usePerfil } from './ProfileGate'
+import { useTexts } from '@/features/region/RegionProvider'
+import { useAskBeforeLeaving } from '@/features/navigation/useConfirmLeave'
+import { NicknameField } from './NicknameField'
+import { useEditProfile, useProfile } from './ProfileGate'
 
-export function FolhaDoApelido({ aoFechar }: { aoFechar: () => void }) {
-  const { settings: ajustes, navigation: navegacao } = useTextos()
-  const rotulos = ajustes.profile
-  const atual = usePerfil().nickname
-  const editarPerfil = useEditarPerfil()
-  const perguntarAntesDeSair = usePerguntaAntesDeSair()
-  const [apelido, setApelido] = useState(atual)
-  const [falta, setFalta] = useState(false)
-  const [situacao, setSituacao] = useState<'parada' | 'guardando' | 'falhou'>('parada')
-  const campo = useRef<ComponentRef<typeof TextInput>>(null)
-  const guardando = situacao === 'guardando'
+export function NicknameSheet({ onClose }: { onClose: () => void }) {
+  const { settings, navigation } = useTexts()
+  const labels = settings.profile
+  const current = useProfile().nickname
+  const editProfile = useEditProfile()
+  const askBeforeLeaving = useAskBeforeLeaving()
+  const [nickname, setNickname] = useState(current)
+  const [missing, setMissing] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'saving' | 'failed'>('idle')
+  const field = useRef<ComponentRef<typeof TextInput>>(null)
+  const saving = status === 'saving'
 
-  function fechar() {
-    if (guardando) return
-    if (apelido.trim() === atual) aoFechar()
-    else perguntarAntesDeSair(aoFechar)
+  function close() {
+    if (saving) return
+    if (nickname.trim() === current) onClose()
+    else askBeforeLeaving(onClose)
   }
 
-  async function guardar() {
-    if (apelido.trim() === '') {
-      setFalta(true)
-      campo.current?.focus()
+  async function save() {
+    if (nickname.trim() === '') {
+      setMissing(true)
+      field.current?.focus()
       return
     }
-    setSituacao('guardando')
+    setStatus('saving')
     try {
-      await editarPerfil({ nickname: apelido })
+      await editProfile({ nickname })
     } catch {
-      setSituacao('falhou')
+      setStatus('failed')
       return
     }
-    aoFechar()
+    onClose()
   }
 
   return (
-    <Sheet visible title={rotulos.changeNickname} closeText={navegacao.close} onClose={fechar}>
-      <CampoDoApelido
-        ref={campo}
-        valor={apelido}
-        aoMudar={(valor) => {
-          setApelido(valor)
-          setFalta(false)
+    <Sheet visible title={labels.changeNickname} closeText={navigation.close} onClose={close}>
+      <NicknameField
+        ref={field}
+        value={nickname}
+        onChange={(value) => {
+          setNickname(value)
+          setMissing(false)
         }}
-        erro={falta ? rotulos.nicknameMissing : undefined}
+        error={missing ? labels.nicknameMissing : undefined}
       />
-      {situacao === 'falhou' && <ErrorMessage text={rotulos.saveNicknameFailed} />}
+      {status === 'failed' && <ErrorMessage text={labels.saveNicknameFailed} />}
       <Button
-        label={guardando ? rotulos.saving : rotulos.save}
-        busy={guardando}
-        onPress={() => void guardar()}
+        label={saving ? labels.saving : labels.save}
+        busy={saving}
+        onPress={() => void save()}
       />
     </Sheet>
   )

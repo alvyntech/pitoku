@@ -1,1 +1,1 @@
-export { TelaDiario as default } from '@/features/diary/DiaryScreen'
+export { DiaryScreen as default } from '@/features/diary/DiaryScreen'

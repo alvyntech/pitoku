@@ -9,77 +9,77 @@ import { AppText } from '@/design-system/AppText'
 import { dateOf, isValidDate } from '@/domain/date'
 import { isEntryType, hasContent } from '@/domain/draft'
 import type { EntryType } from '@/domain/entry'
-import { useTextos } from '@/features/region/RegionProvider'
-import { TelaEmpilhada } from '@/features/navigation/StackScreen'
-import { useConfirmarSaida } from '@/features/navigation/useConfirmLeave'
-import { EscolhaDoTipo } from './TypePicker'
-import { FormularioDoRegistro } from './EntryForm'
-import { useRascunho } from './useDraft'
+import { useTexts } from '@/features/region/RegionProvider'
+import { StackScreen } from '@/features/navigation/StackScreen'
+import { useConfirmLeave } from '@/features/navigation/useConfirmLeave'
+import { TypePicker } from './TypePicker'
+import { EntryForm } from './EntryForm'
+import { useDraft } from './useDraft'
 
 /** Escolher o tipo, contar o que quiser e guardar. Quem vem de Hoje já chega com o tipo e a data. */
-export function TelaNovoRegistro() {
+export function NewEntryScreen() {
   const router = useRouter()
-  const { entry: textos } = useTextos()
-  const pedido = useLocalSearchParams<{ tipo?: string; data?: string }>()
-  const [hoje] = useState(() => dateOf(new Date()))
+  const { entry: texts } = useTexts()
+  const request = useLocalSearchParams<{ type?: string; date?: string }>()
+  const [today] = useState(() => dateOf(new Date()))
   // O endereço também pode vir de um link, com qualquer coisa escrita.
-  const tipoPedido = isEntryType(pedido.tipo) ? pedido.tipo : null
-  const dataPedida =
-    pedido.data && isValidDate(pedido.data) && pedido.data < hoje ? pedido.data : hoje
+  const requestedType = isEntryType(request.type) ? request.type : null
+  const requestedDate =
+    request.date && isValidDate(request.date) && request.date < today ? request.date : today
 
-  const { rascunho, ...acoes } = useRascunho(tipoPedido, dataPedida, hoje)
-  const [trocando, setTrocando] = useState(false)
-  const liberarSaida = useConfirmarSaida(rascunho !== null && hasContent(rascunho), acoes.descartar)
+  const { draft, ...actions } = useDraft(requestedType, requestedDate, today)
+  const [replacing, setReplacing] = useState(false)
+  const allowLeave = useConfirmLeave(draft !== null && hasContent(draft), actions.discard)
 
-  const escolher = (tipo: EntryType) => {
-    acoes.escolherTipo(tipo)
-    setTrocando(false)
+  const select = (type: EntryType) => {
+    actions.selectType(type)
+    setReplacing(false)
   }
 
-  const comecarOutro = () =>
-    Alert.alert(textos.discard.title, textos.discard.message, [
-      { text: textos.discard.stay, style: 'cancel' },
-      { text: textos.discard.leave, style: 'destructive', onPress: acoes.comecarOutro },
+  const startAnother = () =>
+    Alert.alert(texts.discard.title, texts.discard.message, [
+      { text: texts.discard.stay, style: 'cancel' },
+      { text: texts.discard.leave, style: 'destructive', onPress: actions.startAnother },
     ])
 
-  async function guardar() {
-    const registro = await acoes.guardar()
-    if (!registro) return
-    liberarSaida()
+  async function save() {
+    const entry = await actions.save()
+    if (!entry) return
+    allowLeave()
     // Volta sempre para Hoje, que confirma e oferece Desfazer.
-    router.dismissTo({ pathname: '/', params: { guardado: registro.id } })
+    router.dismissTo({ pathname: '/', params: { saved: entry.id } })
   }
 
   return (
-    <TelaEmpilhada modal titulo={textos.title}>
-      {acoes.naoLeu && (
+    <StackScreen modal title={texts.title}>
+      {actions.loadFailed && (
         <>
-          <ErrorMessage text={textos.loadFailed} />
-          <Button variant="secondary" label={textos.retry} onPress={acoes.lerDeNovo} />
+          <ErrorMessage text={texts.loadFailed} />
+          <Button variant="secondary" label={texts.retry} onPress={actions.reload} />
         </>
       )}
-      {!acoes.lendo && (rascunho === null || trocando) && (
-        <EscolhaDoTipo pergunta={textos.selectType} aoEscolher={escolher} />
+      {!actions.loading && (draft === null || replacing) && (
+        <TypePicker question={texts.selectType} onSelect={select} />
       )}
-      {rascunho !== null && !trocando && (
+      {draft !== null && !replacing && (
         <>
-          {acoes.recuperado && (
+          {actions.recovered && (
             <Card>
-              <AppText>{textos.recovered}</AppText>
-              <Button variant="text" label={textos.startAnother} onPress={comecarOutro} />
+              <AppText>{texts.recovered}</AppText>
+              <Button variant="text" label={texts.startAnother} onPress={startAnother} />
             </Card>
           )}
-          <FormularioDoRegistro
-            rascunho={rascunho}
-            hoje={hoje}
-            problema={acoes.problema}
-            guardando={acoes.guardando}
-            aoMudar={acoes.mudar}
-            aoTrocarTipo={() => setTrocando(true)}
-            aoGuardar={() => void guardar()}
+          <EntryForm
+            draft={draft}
+            today={today}
+            problem={actions.problem}
+            saving={actions.saving}
+            onChange={actions.change}
+            onChangeType={() => setReplacing(true)}
+            onSave={() => void save()}
           />
         </>
       )}
-    </TelaEmpilhada>
+    </StackScreen>
   )
 }

@@ -12,139 +12,139 @@ import { ErrorMessage } from '@/design-system/ErrorMessage'
 import { AppText } from '@/design-system/AppText'
 import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import { checkNewPassword, backupFileName, type PasswordProblem } from '@/domain/backup'
-import { useBanco } from '@/features/database/DatabaseGate'
-import { useTextos } from '@/features/region/RegionProvider'
-import { TelaEmpilhada } from '@/features/navigation/StackScreen'
-import { useConfirmarSaida } from '@/features/navigation/useConfirmLeave'
-import { compartilhar, salvarEmPasta } from './files'
-import { Aviso } from './Notice'
-import { CampoDeSenha } from './PasswordField'
+import { useDatabase } from '@/features/database/DatabaseGate'
+import { useTexts } from '@/features/region/RegionProvider'
+import { StackScreen } from '@/features/navigation/StackScreen'
+import { useConfirmLeave } from '@/features/navigation/useConfirmLeave'
+import { share, saveToFolder } from './files'
+import { Notice } from './Notice'
+import { PasswordField } from './PasswordField'
 
-type Copia = { bytes: Uint8Array; nome: string }
-type Situacao = 'parada' | 'criando' | 'entregando' | 'nao-criou' | 'nao-entregou'
+type Backup = { bytes: Uint8Array; name: string }
+type Status = 'idle' | 'creating' | 'delivering' | 'create-failed' | 'deliver-failed'
 
-export function TelaGuardarCopia() {
-  const banco = useBanco()
-  const { backup: textos } = useTextos()
-  const { save: guardar } = textos
-  const [senha, setSenha] = useState('')
-  const [repetida, setRepetida] = useState('')
-  const [visivel, setVisivel] = useState(false)
-  const [problema, setProblema] = useState<PasswordProblem | null>(null)
-  const [situacao, setSituacao] = useState<Situacao>('parada')
-  const [copia, setCopia] = useState<Copia | null>(null)
+export function SaveBackupScreen() {
+  const database = useDatabase()
+  const { backup: texts } = useTexts()
+  const { save } = texts
+  const [password, setPassword] = useState('')
+  const [repeated, setRepeated] = useState('')
+  const [visible, setVisible] = useState(false)
+  const [problem, setProblem] = useState<PasswordProblem | null>(null)
+  const [status, setStatus] = useState<Status>('idle')
+  const [backup, setBackup] = useState<Backup | null>(null)
   // Compartilhar ou desistir depois não desfaz o que já está na pasta.
-  const [salva, setSalva] = useState(false)
-  useConfirmarSaida(senha !== '' || repetida !== '')
-  const mensagem = salva ? guardar.saved : copia ? guardar.ready : undefined
-  useIosAnnouncement(mensagem)
+  const [saved, setSaved] = useState(false)
+  useConfirmLeave(password !== '' || repeated !== '')
+  const message = saved ? save.saved : backup ? save.ready : undefined
+  useIosAnnouncement(message)
 
-  async function criar() {
-    const encontrado = checkNewPassword(senha, repetida)
-    setProblema(encontrado)
-    if (encontrado) return
-    setSituacao('criando')
+  async function create() {
+    const found = checkNewPassword(password, repeated)
+    setProblem(found)
+    if (found) return
+    setStatus('creating')
     try {
-      const agora = new Date()
-      setCopia({ bytes: await createBackup(banco, senha, agora), nome: backupFileName(agora) })
-      setSenha('')
-      setRepetida('')
-      setSituacao('parada')
+      const now = new Date()
+      setBackup({ bytes: await createBackup(database, password, now), name: backupFileName(now) })
+      setPassword('')
+      setRepeated('')
+      setStatus('idle')
     } catch {
-      setSituacao('nao-criou')
+      setStatus('create-failed')
     }
   }
 
-  async function entregar(acao: () => Promise<void>) {
-    setSituacao('entregando')
+  async function deliver(action: () => Promise<void>) {
+    setStatus('delivering')
     try {
-      await acao()
-      setSituacao('parada')
+      await action()
+      setStatus('idle')
     } catch {
-      setSituacao('nao-entregou')
+      setStatus('deliver-failed')
     }
   }
 
-  if (copia) {
-    const entregando = situacao === 'entregando'
+  if (backup) {
+    const delivering = status === 'delivering'
     return (
-      <TelaEmpilhada titulo={guardar.title}>
+      <StackScreen title={save.title}>
         <Card>
           <View accessibilityLiveRegion="polite">
-            <AppText variant="section">{mensagem}</AppText>
+            <AppText variant="section">{message}</AppText>
           </View>
-          {!salva && <AppText>{guardar.whereToSave}</AppText>}
+          {!saved && <AppText>{save.whereToSave}</AppText>}
           <AppText variant="caption" color="textSecondary">
-            {copia.nome}
+            {backup.name}
           </AppText>
-          {situacao === 'nao-entregou' && <ErrorMessage text={guardar.deliverFailed} />}
+          {status === 'deliver-failed' && <ErrorMessage text={save.deliverFailed} />}
           {/* No Android, a folha de compartilhamento pode não ter onde salvar sem internet. */}
           {Platform.OS === 'android' && (
             <Button
-              label={guardar.saveToFolder}
+              label={save.saveToFolder}
               icon={FolderDown}
-              busy={entregando}
+              busy={delivering}
               onPress={() =>
-                void entregar(async () => {
-                  if (await salvarEmPasta(copia.bytes, copia.nome)) setSalva(true)
+                void deliver(async () => {
+                  if (await saveToFolder(backup.bytes, backup.name)) setSaved(true)
                 })
               }
             />
           )}
           <Button
             variant={Platform.OS === 'android' ? 'secondary' : 'primary'}
-            label={Platform.OS === 'android' ? guardar.share : guardar.shareOrSave}
+            label={Platform.OS === 'android' ? save.share : save.shareOrSave}
             icon={Share}
-            busy={entregando}
-            onPress={() => void entregar(() => compartilhar(copia.bytes, copia.nome))}
+            busy={delivering}
+            onPress={() => void deliver(() => share(backup.bytes, backup.name))}
           />
         </Card>
-      </TelaEmpilhada>
+      </StackScreen>
     )
   }
 
-  const criando = situacao === 'criando'
+  const creating = status === 'creating'
   return (
-    <TelaEmpilhada titulo={guardar.title}>
-      <AppText>{guardar.description}</AppText>
+    <StackScreen title={save.title}>
+      <AppText>{save.description}</AppText>
       <Card>
-        <Aviso icone={KeyRound} texto={guardar.noRecovery} />
-        <Aviso icone={Smartphone} texto={guardar.offDevice} />
+        <Notice icon={KeyRound} text={save.noRecovery} />
+        <Notice icon={Smartphone} text={save.offDevice} />
       </Card>
 
-      <CampoDeSenha
-        label={guardar.password}
-        value={senha}
-        onChange={(valor) => {
-          setSenha(valor)
-          setProblema(null)
+      <PasswordField
+        label={save.password}
+        value={password}
+        onChange={(value) => {
+          setPassword(value)
+          setProblem(null)
         }}
-        visivel={visivel}
-        help={guardar.passwordHelp}
-        error={problema === 'short' ? guardar.passwordTooShort : undefined}
+        visible={visible}
+        help={save.passwordHelp}
+        error={problem === 'short' ? save.passwordTooShort : undefined}
       />
-      <CampoDeSenha
-        label={guardar.repeat}
-        value={repetida}
-        onChange={(valor) => {
-          setRepetida(valor)
-          setProblema(null)
+      <PasswordField
+        label={save.repeat}
+        value={repeated}
+        onChange={(value) => {
+          setRepeated(value)
+          setProblem(null)
         }}
-        visivel={visivel}
-        error={problema === 'mismatch' ? guardar.passwordMismatch : undefined}
+        visible={visible}
+        error={problem === 'mismatch' ? save.passwordMismatch : undefined}
       />
       <Button
         variant="text"
-        label={visivel ? textos.hidePassword : textos.showPassword}
-        onPress={() => setVisivel(!visivel)}
+        label={visible ? texts.hidePassword : texts.showPassword}
+        onPress={() => setVisible(!visible)}
       />
 
-      {situacao === 'nao-criou' && <ErrorMessage text={guardar.createFailed} />}
+      {status === 'create-failed' && <ErrorMessage text={save.createFailed} />}
       <Button
-        label={criando ? guardar.creating : guardar.create}
-        busy={criando}
-        onPress={() => void criar()}
+        label={creating ? save.creating : save.create}
+        busy={creating}
+        onPress={() => void create()}
       />
-    </TelaEmpilhada>
+    </StackScreen>
   )
 }

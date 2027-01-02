@@ -7,34 +7,34 @@ import { ErrorMessage } from '@/design-system/ErrorMessage'
 import { AppText } from '@/design-system/AppText'
 import type { SummaryPage } from '@/domain/summary-page'
 import { pdfFileName } from '@/domain/summary'
-import { useTextos } from '@/features/region/RegionProvider'
-import { compartilharPdf } from './pdf'
+import { useTexts } from '@/features/region/RegionProvider'
+import { sharePdf } from './pdf'
 
 /** Leva a folha da prévia, como ela está, para fora do aparelho. */
-export function Compartilhar({ pagina }: { pagina: SummaryPage }) {
-  const textos = useTextos().meeting.pdf
-  const [situacao, setSituacao] = useState<'parada' | 'gerando' | 'falhou'>('parada')
-  const gerando = situacao === 'gerando'
+export function SharePdf({ page }: { page: SummaryPage }) {
+  const texts = useTexts().meeting.pdf
+  const [status, setStatus] = useState<'idle' | 'generating' | 'failed'>('idle')
+  const generating = status === 'generating'
 
-  async function compartilhar() {
-    setSituacao('gerando')
+  async function share() {
+    setStatus('generating')
     try {
-      await compartilharPdf(pagina, pdfFileName(new Date()))
-      setSituacao('parada')
+      await sharePdf(page, pdfFileName(new Date()))
+      setStatus('idle')
     } catch {
-      setSituacao('falhou')
+      setStatus('failed')
     }
   }
 
   return (
     <Card>
-      <AppText>{textos.before}</AppText>
-      {situacao === 'falhou' && <ErrorMessage text={textos.failed} />}
+      <AppText>{texts.before}</AppText>
+      {status === 'failed' && <ErrorMessage text={texts.failed} />}
       <Button
         icon={Share}
-        label={gerando ? textos.generating : textos.share}
-        busy={gerando}
-        onPress={() => void compartilhar()}
+        label={generating ? texts.generating : texts.share}
+        busy={generating}
+        onPress={() => void share()}
       />
     </Card>
   )

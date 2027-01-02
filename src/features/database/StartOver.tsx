@@ -5,33 +5,33 @@ import { Alert } from 'react-native'
 import { Button } from '@/design-system/Button'
 import { ErrorMessage } from '@/design-system/ErrorMessage'
 import { AppText } from '@/design-system/AppText'
-import { useTextos } from '@/features/region/RegionProvider'
+import { useTexts } from '@/features/region/RegionProvider'
 
 /** Explica o que se perde. O diário só sai depois de dois toques: este botão e o da pergunta do sistema. */
-export function ComecarDeNovo({ aoConfirmar }: { aoConfirmar: () => Promise<void> }) {
-  const { erase: apagar, database: banco } = useTextos()
-  const { startOver: recomecar } = banco
-  const [apagando, setApagando] = useState(false)
-  const [naoComecou, setNaoComecou] = useState(false)
+export function StartOver({ onConfirm }: { onConfirm: () => Promise<void> }) {
+  const { erase, database } = useTexts()
+  const { startOver } = database
+  const [erasing, setErasing] = useState(false)
+  const [startFailed, setStartFailed] = useState(false)
 
-  async function comecar() {
-    setApagando(true)
+  async function start() {
+    setErasing(true)
     try {
-      await aoConfirmar()
+      await onConfirm()
     } catch {
-      setNaoComecou(true)
+      setStartFailed(true)
     }
-    setApagando(false)
+    setErasing(false)
   }
 
-  function confirmar() {
-    setNaoComecou(false)
+  function confirm() {
+    setStartFailed(false)
     Alert.alert(
-      recomecar.confirm.title,
-      recomecar.confirm.message,
+      startOver.confirm.title,
+      startOver.confirm.message,
       [
-        { text: recomecar.confirm.keep, style: 'cancel' },
-        { text: recomecar.erase, style: 'destructive', onPress: () => void comecar() },
+        { text: startOver.confirm.keep, style: 'cancel' },
+        { text: startOver.erase, style: 'destructive', onPress: () => void start() },
       ],
       { cancelable: true },
     )
@@ -39,16 +39,16 @@ export function ComecarDeNovo({ aoConfirmar }: { aoConfirmar: () => Promise<void
 
   return (
     <>
-      <AppText>{recomecar.whatGoes}</AppText>
-      <AppText>{recomecar.noWayBack}</AppText>
-      <AppText>{recomecar.withBackup}</AppText>
-      {naoComecou && <ErrorMessage text={apagar.startFailed} />}
+      <AppText>{startOver.whatGoes}</AppText>
+      <AppText>{startOver.noWayBack}</AppText>
+      <AppText>{startOver.withBackup}</AppText>
+      {startFailed && <ErrorMessage text={erase.startFailed} />}
       <Button
         variant="danger"
         icon={Trash}
-        label={apagando ? apagar.erasing : recomecar.erase}
-        busy={apagando}
-        onPress={confirmar}
+        label={erasing ? erase.erasing : startOver.erase}
+        busy={erasing}
+        onPress={confirm}
       />
     </>
   )

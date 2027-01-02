@@ -6,63 +6,63 @@ import { Button } from '@/design-system/Button'
 import { Card } from '@/design-system/Card'
 import { ErrorMessage } from '@/design-system/ErrorMessage'
 import { AppText } from '@/design-system/AppText'
-import { useLocalidade } from '@/features/region/RegionProvider'
-import { FolhaDoAno } from './GradeSheet'
-import { FolhaDoApelido } from './NicknameSheet'
-import { useEditarPerfil, usePerfil } from './ProfileGate'
+import { useRegion } from '@/features/region/RegionProvider'
+import { GradeSheet } from './GradeSheet'
+import { NicknameSheet } from './NicknameSheet'
+import { useEditProfile, useProfile } from './ProfileGate'
 
 /** O perfil em Ajustes. A localidade só aparece: a v1 tem uma, e não há o que escolher. */
-export function CartaoDoPerfil() {
-  const { localidade, textos } = useLocalidade()
-  const { profile: rotulos } = textos.settings
-  const { nickname: apelido, grade: anoEscolar } = usePerfil()
-  const editarPerfil = useEditarPerfil()
-  const [aberta, setAberta] = useState<'apelido' | 'ano' | null>(null)
-  const [anoFalhou, setAnoFalhou] = useState(false)
+export function ProfileCard() {
+  const { region, texts } = useRegion()
+  const { profile: labels } = texts.settings
+  const { nickname, grade } = useProfile()
+  const editProfile = useEditProfile()
+  const [open, setOpen] = useState<'nickname' | 'grade' | null>(null)
+  const [gradeFailed, setGradeFailed] = useState(false)
 
-  const fechar = () => setAberta(null)
+  const close = () => setOpen(null)
 
-  async function mudarAno(novo: number) {
-    fechar()
-    setAnoFalhou(false)
+  async function changeGrade(next: number) {
+    close()
+    setGradeFailed(false)
     try {
-      await editarPerfil({ grade: novo })
+      await editProfile({ grade: next })
     } catch {
-      setAnoFalhou(true)
+      setGradeFailed(true)
     }
   }
 
   return (
     <Card>
       <AppText variant="section" header>
-        {rotulos.section}
+        {labels.section}
       </AppText>
-      <AppText>{rotulos.nickname(apelido)}</AppText>
+      <AppText>{labels.nickname(nickname)}</AppText>
       <Button
         variant="secondary"
         icon={Pencil}
-        label={rotulos.changeNickname}
-        onPress={() => setAberta('apelido')}
+        label={labels.changeNickname}
+        onPress={() => setOpen('nickname')}
       />
-      <AppText>{rotulos.grade(localidade.grades[anoEscolar] ?? '')}</AppText>
-      {anoFalhou && <ErrorMessage text={rotulos.saveGradeFailed} />}
+      <AppText>{labels.grade(region.grades[grade] ?? '')}</AppText>
+      {gradeFailed && <ErrorMessage text={labels.saveGradeFailed} />}
       <Button
         variant="secondary"
         icon={GraduationCap}
-        label={rotulos.changeGrade}
-        onPress={() => setAberta('ano')}
+        label={labels.changeGrade}
+        onPress={() => setOpen('grade')}
       />
-      <AppText>{rotulos.region(localidade.place)}</AppText>
+      <AppText>{labels.region(region.place)}</AppText>
       <AppText variant="caption" color="textSecondary">
-        {rotulos.regionExplanation(localidade.place)}
+        {labels.regionExplanation(region.place)}
       </AppText>
 
-      {aberta === 'apelido' && <FolhaDoApelido aoFechar={fechar} />}
-      <FolhaDoAno
-        visivel={aberta === 'ano'}
-        escolhido={anoEscolar}
-        aoEscolher={(ano) => void mudarAno(ano)}
-        aoFechar={fechar}
+      {open === 'nickname' && <NicknameSheet onClose={close} />}
+      <GradeSheet
+        visible={open === 'grade'}
+        selected={grade}
+        onSelect={(next) => void changeGrade(next)}
+        onClose={close}
       />
     </Card>
   )

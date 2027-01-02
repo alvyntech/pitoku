@@ -16,27 +16,27 @@ import { DatePicker } from '@/design-system/DatePicker'
 import { AppText } from '@/design-system/AppText'
 import { SPACE } from '@/design-system/tokens'
 import { useColors } from '@/design-system/useColors'
-import { useAparencia } from '@/features/appearance/AppearanceProvider'
+import { useAppearance } from '@/features/appearance/AppearanceProvider'
 
-type Apoio = 'roteiro' | 'tempo' | 'pausa'
+type Support = 'visualSchedule' | 'extraTime' | 'pause'
 
-const semAcao = () => {}
+const noAction = () => {}
 
 /** Só para desenvolvimento: mostra cada componente em cada estado. A rota é app/componentes.tsx. */
-export function TelaDeComponentes() {
-  const cores = useColors()
+export function ComponentsScreen() {
+  const colors = useColors()
   const { fontScale } = useWindowDimensions()
-  const { aparencia, mudarAparencia } = useAparencia()
-  const [apoios, setApoios] = useState<Apoio[]>(['roteiro'])
-  const [nota, setNota] = useState('')
-  const [papel, setPapel] = useState('Direção')
-  const [data, setData] = useState('2026-12-25')
-  const [folhaAberta, setFolhaAberta] = useState(false)
-  const [avisoAberto, setAvisoAberto] = useState(true)
+  const { appearance, changeAppearance } = useAppearance()
+  const [supports, setSupports] = useState<Support[]>(['visualSchedule'])
+  const [note, setNote] = useState('')
+  const [role, setRole] = useState('Direção')
+  const [date, setDate] = useState('2026-12-25')
+  const [openSheet, setOpenSheet] = useState(false)
+  const [noticeOpen, setNoticeOpen] = useState(true)
 
   return (
-    <SafeAreaView style={[estilos.tela, { backgroundColor: cores.background }]}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.conteudo}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <AppText variant="title" header>
           Componentes
         </AppText>
@@ -50,8 +50,8 @@ export function TelaDeComponentes() {
             { value: 'light', label: 'Claro' },
             { value: 'dark', label: 'Escuro' },
           ]}
-          selected={aparencia.theme}
-          onSelect={(tema) => mudarAparencia({ theme: tema })}
+          selected={appearance.theme}
+          onSelect={(theme) => changeAppearance({ theme })}
         />
 
         <Card>
@@ -75,32 +75,32 @@ export function TelaDeComponentes() {
           <AppText variant="section" header>
             Botões
           </AppText>
-          <Button label="Guardar no diário" icon={Check} onPress={semAcao} />
-          <Button variant="secondary" label="Adicionar meta" icon={Plus} onPress={semAcao} />
-          <Button variant="text" label="Ver diário" onPress={semAcao} />
-          <Button variant="danger" label="Apagar registro" onPress={semAcao} />
-          <Button disabled label="Guardar no diário" icon={Check} onPress={semAcao} />
-          <Button busy label="Guardando…" onPress={semAcao} />
+          <Button label="Guardar no diário" icon={Check} onPress={noAction} />
+          <Button variant="secondary" label="Adicionar meta" icon={Plus} onPress={noAction} />
+          <Button variant="text" label="Ver diário" onPress={noAction} />
+          <Button variant="danger" label="Apagar registro" onPress={noAction} />
+          <Button disabled label="Guardar no diário" icon={Check} onPress={noAction} />
+          <Button busy label="Guardando…" onPress={noAction} />
         </Card>
 
         <Card>
           <AppText variant="section" header>
             Campos
           </AppText>
-          <TextField label="Quem participou" value={papel} onChange={setPapel} />
+          <TextField label="Quem participou" value={role} onChange={setRole} />
           <TextField
             label="O que ajudou?"
-            value={nota}
-            onChange={setNota}
+            value={note}
+            onChange={setNote}
             example="Uma frase já basta."
             help="Use funções, como “direção” ou “colega A”. Evite nomes de outras crianças."
             multiline
           />
           <DatePicker
-            date={data}
+            date={date}
             to="2026-12-25"
-            onChange={setData}
-            label={data}
+            onChange={setDate}
+            label={date}
             hint="Abre o calendário"
             title="Dia do registro"
             confirmText="Usar esta data"
@@ -110,7 +110,7 @@ export function TelaDeComponentes() {
           <TextField
             label="Horas fora da escola"
             value="27"
-            onChange={semAcao}
+            onChange={noAction}
             error="Use um número de 0 a 24."
             keyboard={{ inputMode: 'numeric' }}
           />
@@ -121,12 +121,16 @@ export function TelaDeComponentes() {
             multiple
             label="Quais apoios ajudaram?"
             options={[
-              { value: 'roteiro', label: 'Roteiro visual', help: 'Combinado no plano escolar' },
-              { value: 'tempo', label: 'Tempo extra', help: 'Nas provas e nas tarefas' },
-              { value: 'pausa', label: 'Pausa em local tranquilo' },
+              {
+                value: 'visualSchedule',
+                label: 'Roteiro visual',
+                help: 'Combinado no plano escolar',
+              },
+              { value: 'extraTime', label: 'Tempo extra', help: 'Nas provas e nas tarefas' },
+              { value: 'pause', label: 'Pausa em local tranquilo' },
             ]}
-            selectedValues={apoios}
-            onSelect={setApoios}
+            selectedValues={supports}
+            onSelect={setSupports}
           />
         </Card>
 
@@ -134,7 +138,7 @@ export function TelaDeComponentes() {
           <AppText variant="section" header>
             Etiquetas
           </AppText>
-          <View style={estilos.etiquetas}>
+          <View style={styles.tags}>
             <Tag text="Só eu" />
             <Tag tone="positive" icon={Check} text="Respondida" />
             <Tag tone="waiting" icon={Clock3} text="Aguardando resposta" />
@@ -145,45 +149,45 @@ export function TelaDeComponentes() {
           <AppText variant="section" header>
             Aviso e folha
           </AppText>
-          <Button variant="secondary" label="Mostrar aviso" onPress={() => setAvisoAberto(true)} />
-          <Button variant="secondary" label="Abrir folha" onPress={() => setFolhaAberta(true)} />
+          <Button variant="secondary" label="Mostrar aviso" onPress={() => setNoticeOpen(true)} />
+          <Button variant="secondary" label="Abrir folha" onPress={() => setOpenSheet(true)} />
         </Card>
       </ScrollView>
 
-      {avisoAberto && (
-        <View style={estilos.aviso}>
+      {noticeOpen && (
+        <View style={styles.notice}>
           <UndoNotice
             message="Dia completo guardado."
             undoText="Desfazer"
-            onUndo={() => setAvisoAberto(false)}
+            onUndo={() => setNoticeOpen(false)}
             closeText="Fechar aviso"
-            onClose={() => setAvisoAberto(false)}
+            onClose={() => setNoticeOpen(false)}
           />
         </View>
       )}
 
       <Sheet
-        visible={folhaAberta}
+        visible={openSheet}
         title="Novo registro"
         closeText="Fechar"
-        onClose={() => setFolhaAberta(false)}
+        onClose={() => setOpenSheet(false)}
       >
         <TextField
           label="O que aconteceu?"
-          value={nota}
-          onChange={setNota}
+          value={note}
+          onChange={setNote}
           example="Uma frase já basta."
           multiline
         />
-        <Button label="Guardar no diário" onPress={() => setFolhaAberta(false)} />
+        <Button label="Guardar no diário" onPress={() => setOpenSheet(false)} />
       </Sheet>
     </SafeAreaView>
   )
 }
 
-const estilos = StyleSheet.create({
-  tela: { flex: 1 },
-  conteudo: { padding: SPACE.l, gap: SPACE.l },
-  etiquetas: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.s },
-  aviso: { padding: SPACE.s },
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  content: { padding: SPACE.l, gap: SPACE.l },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.s },
+  notice: { padding: SPACE.s },
 })
