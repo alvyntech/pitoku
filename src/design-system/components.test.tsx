@@ -1,7 +1,9 @@
 import Trash2 from 'lucide-react-native/icons/trash-2'
-import { act, useState } from 'react'
+import { act, useState, type ReactElement } from 'react'
+import type { TestInstance } from 'test-renderer'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { InTab } from '../../tests/helpers/in-tab'
 import { measure } from '../../tests/helpers/measure'
 import { Platform, fakeSystem } from '../../tests/helpers/react-native'
 import {
@@ -410,6 +412,19 @@ describe('Sheet', () => {
   it('only appears when visible', async () => {
     expect(findAll(await build(false), 'Modal')).toEqual([])
     expect(findAll(await build(true), 'Modal')).toHaveLength(1)
+  })
+
+  it('covers the tab bar, so it does not leave room for it', async () => {
+    const sheet = (
+      <Sheet visible title="Novo registro" closeText="Fechar" onClose={() => {}}>
+        {null}
+      </Sheet>
+    )
+    const bottomOf = async (screen: ReactElement) => {
+      const [modal] = findAll(await render(screen), 'Modal')
+      return styleOf(findAll(modal!, 'ScrollView')[0]!.children[0] as TestInstance).paddingBottom
+    }
+    expect(await bottomOf(<InTab>{sheet}</InTab>)).toBe(await bottomOf(sheet))
   })
 
   it('closes with the button, with a press outside and with Back on Android', async () => {
