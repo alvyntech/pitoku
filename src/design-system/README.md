@@ -8,7 +8,7 @@ Cores, espaços, raios, textos e os componentes que todas as telas usam. Seguem 
 | `useColors.ts` | As cores do modo atual |
 | `useReduceMotion.ts` | Diz se é para ficar sem animação, pelo aparelho ou pelos Ajustes. Toda animação consulta |
 | `useIosAnnouncement.ts` | Faz o VoiceOver ler uma mensagem que surge na tela |
-| `AppText` | Todo texto. Escolhe a fonte, o peso e a cor |
+| `AppText` | Todo texto. Escolhe a fonte do aparelho, o peso e a cor |
 | `Button`, `IconButton` | Ações. O de ícone pede um rótulo para o leitor de tela |
 | `Card` | Agrupa conteúdo |
 | `TextField` | Texto digitado, com ajuda e erro |

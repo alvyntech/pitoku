@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
 
 import { TYPOGRAPHY } from '@/design-system/tokens'
+import { PreviewPage } from '@/features/meeting/PreviewPage'
+import { findAll, render, styleOf } from './helpers/render'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 
@@ -43,18 +45,52 @@ function identity(file: string) {
   return `${families.get(16) ?? families.get(1)} ${data.readUInt16BE(table('OS/2') + 4)}`
 }
 
-const used = new Set(Object.values(TYPOGRAPHY).map((t) => `${t.fontFamily} ${t.fontWeight}`))
+/** The page of the meeting stays in Inter on both systems, like the PDF. */
+async function fontsOfThePage() {
+  const page = {
+    title: 'Reunião escolar',
+    subtitle: [],
+    sections: [
+      {
+        id: 'worked' as const,
+        title: 'O que funcionou',
+        empty: ['Nada.'],
+        items: [],
+        more: null,
+        omitted: 0,
+      },
+    ],
+    notice: null,
+    signature: 'Registro da família',
+    omitted: 0,
+    truncated: 0,
+  }
+  return findAll(await render(<PreviewPage page={page} scale={1} />), 'Text').map((text) =>
+    styleOf(text),
+  )
+}
 
-it('iOS embeds every font in use, and only those', () => {
+/** What has no family uses the font of the system, which does not go in the app. */
+const fontsIn = (texts: { fontFamily?: unknown; fontWeight?: unknown }[]) =>
+  new Set(
+    texts
+      .filter(({ fontFamily }) => fontFamily)
+      .map(({ fontFamily, fontWeight }) => `${fontFamily as string} ${fontWeight as string}`),
+  )
+
+it('iOS embeds every font in use, and only those', async () => {
+  const used = fontsIn([...Object.values(TYPOGRAPHY.ios), ...(await fontsOfThePage())])
+  expect(used).toEqual(new Set(['Montserrat 600', 'Inter 400', 'Inter 700']))
   expect(new Set(ios.fonts.map(identity))).toEqual(used)
 })
 
-it('Android embeds every font in use, with the right family and weight', () => {
+it('Android embeds every font in use, with the right family and weight', async () => {
   const declared = android.fonts.flatMap(({ fontFamily, fontDefinitions }) =>
     fontDefinitions.map(({ path, weight }) => {
       expect(identity(path)).toBe(`${fontFamily} ${weight}`)
       return `${fontFamily} ${weight}`
     }),
   )
+  const used = fontsIn([...Object.values(TYPOGRAPHY.android), ...(await fontsOfThePage())])
   expect(new Set(declared)).toEqual(used)
 })

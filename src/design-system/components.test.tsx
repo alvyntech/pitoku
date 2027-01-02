@@ -12,6 +12,7 @@ import {
   press,
   findAll,
 } from '../../tests/helpers/render'
+import { AppText } from './AppText'
 import { UndoNotice } from './UndoNotice'
 import { Button } from './Button'
 import { TextField } from './TextField'
@@ -24,6 +25,23 @@ beforeEach(() => {
   fakeSystem.reduceMotion = false
   fakeSystem.announcements = []
   Platform.OS = 'ios'
+})
+
+it.each([
+  ['ios', { fontFamily: undefined, fontSize: 17 }],
+  ['android', { fontFamily: 'Inter', fontSize: 16 }],
+] as const)('on %s, the text uses the font of that system', async (platform, expected) => {
+  Platform.OS = platform
+  const screen = await render(
+    <>
+      <AppText>Foi um dia bom.</AppText>
+      <TextField label="Nota" value="" onChange={() => {}} />
+    </>,
+  )
+  for (const node of [findAll(screen, 'Text')[0]!, findAll(screen, 'TextInput')[0]!]) {
+    const { fontFamily, fontSize } = styleOf(node)
+    expect({ fontFamily, fontSize }).toEqual(expected)
+  }
 })
 
 describe('Button', () => {

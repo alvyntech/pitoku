@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Button } from '@/design-system/Button'
 import { AppText } from '@/design-system/AppText'
-import { SPACE, TYPOGRAPHY } from '@/design-system/tokens'
+import { SPACE, typography } from '@/design-system/tokens'
 import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import { useColors } from '@/design-system/useColors'
 import type { AdjustedSummary } from '@/domain/summary-adjustments'
@@ -47,7 +47,7 @@ export function SummaryPreview({ built, period }: Props) {
   const available = width - insets.left - insets.right - 2 * SPACE.l - 2 * BORDER
   const whole = Math.min(available / PAGE.width, 1)
   // When enlarged, the text on the paper is the same size as the app text, with the system setting.
-  const readable = (TYPOGRAPHY.body.fontSize * fontScale) / PAGE.fontSize.body
+  const readable = (typography().body.fontSize * fontScale) / PAGE.fontSize.body
   const previewPage = <PreviewPage page={page} scale={enlarged ? readable : whole} />
 
   return (

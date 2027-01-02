@@ -296,18 +296,25 @@ describe('the page', () => {
     },
   )
 
-  it('when enlarged, the text has the same size as in the app and follows the system setting', async () => {
-    fakeSystem.fontScale = 2
-    await createExamples()
-    const screen = await open()
-    const size = () =>
-      styleOf(lines(screen).find((node) => textOf(node).includes('O roteiro ajudou.'))!).fontSize
-    expect(size()).toBeLessThan(11)
-    await pressOn(screen, 'Ampliar a folha')
-    expect(size()).toBeCloseTo(32)
-    await pressOn(screen, 'Ver a folha inteira')
-    expect(size()).toBeLessThan(11)
-  })
+  it.each([
+    ['ios', 17],
+    ['android', 16],
+  ] as const)(
+    'when enlarged, the text has the same size as in the app, on %s',
+    async (os, body) => {
+      Platform.OS = os
+      fakeSystem.fontScale = 2
+      await createExamples()
+      const screen = await open()
+      const size = () =>
+        styleOf(lines(screen).find((node) => textOf(node).includes('O roteiro ajudou.'))!).fontSize
+      expect(size()).toBeLessThan(11)
+      await pressOn(screen, 'Ampliar a folha')
+      expect(size()).toBeCloseTo(body * 2)
+      await pressOn(screen, 'Ver a folha inteira')
+      expect(size()).toBeLessThan(11)
+    },
+  )
 
   it('the screen reader reads each section at once', async () => {
     await createExamples()

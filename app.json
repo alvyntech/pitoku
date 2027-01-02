@@ -93,7 +93,6 @@
           "ios": {
             "fonts": [
               "node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",
-              "node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
               "node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf",
               "node_modules/@expo-google-fonts/montserrat/600SemiBold/Montserrat_600SemiBold.ttf"
             ]

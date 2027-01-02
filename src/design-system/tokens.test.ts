@@ -57,18 +57,35 @@ it('converts sp like Android 14', () => {
   expect(spToDp(26, 2)).toBeCloseTo(36.67, 2)
 })
 
+it('on iPhone, the text uses the system font with a 17 pt body, and only the brand keeps its own', () => {
+  const { brand, ...others } = TYPOGRAPHY.ios
+  expect(others.body.fontSize).toBe(17)
+  expect(Object.values(others).filter(({ fontFamily }) => fontFamily)).toEqual([])
+  expect(brand.fontFamily).toBe('Montserrat')
+})
+
+it('on Android, the text stays in Inter', () => {
+  const { brand: _, ...others } = TYPOGRAPHY.android
+  for (const { fontFamily } of Object.values(others)) expect(fontFamily).toBe('Inter')
+})
+
 // Natural height of Inter: ascent 1984 and descent 494, in 2048 units. Without lineHeight, it is the one used.
+// San Francisco is lower, so this also covers the iPhone.
 const INTER_LINE_HEIGHT = (1984 + 494) / 2048
 
-it.each(Object.entries(TYPOGRAPHY))(
-  'the line of the %s text fits the letters at every scale',
-  (_name, text) => {
-    if (!('lineHeight' in text)) return
-    const { fontSize, lineHeight } = text
-    expect(lineHeight / fontSize).toBeGreaterThanOrEqual(INTER_LINE_HEIGHT)
-    for (const scale of ANDROID_SCALES) {
-      const ratio = spToDp(lineHeight, scale) / spToDp(fontSize, scale)
-      expect(ratio, `font scale ${scale}`).toBeGreaterThanOrEqual(INTER_LINE_HEIGHT)
-    }
-  },
-)
+describe.each(['ios', 'android'] as const)('on %s', (os) => {
+  it.each(Object.entries(TYPOGRAPHY[os]))(
+    'the line of the %s text fits the letters',
+    (_name, text) => {
+      const { fontSize, lineHeight } = text
+      if (lineHeight === undefined) return
+      expect(lineHeight / fontSize).toBeGreaterThanOrEqual(INTER_LINE_HEIGHT)
+      // The iPhone scales both by the same amount.
+      if (os === 'ios') return
+      for (const scale of ANDROID_SCALES) {
+        const ratio = spToDp(lineHeight, scale) / spToDp(fontSize, scale)
+        expect(ratio, `font scale ${scale}`).toBeGreaterThanOrEqual(INTER_LINE_HEIGHT)
+      }
+    },
+  )
+})

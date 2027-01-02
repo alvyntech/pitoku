@@ -3,7 +3,7 @@ import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'reac
 
 import { ErrorMessage } from './ErrorMessage'
 import { AppText } from './AppText'
-import { SPACE, RADIUS, TYPOGRAPHY, MIN_TOUCH_SIZE } from './tokens'
+import { SPACE, RADIUS, MIN_TOUCH_SIZE, typography } from './tokens'
 import { useColors } from './useColors'
 
 type Props = {
@@ -44,6 +44,7 @@ export function TextField({
   const colors = useColors()
   const labelId = useId()
   const [focused, setFocused] = useState(false)
+  const { fontFamily, fontWeight, fontSize } = typography().body
   const border = error ? colors.danger : focused ? colors.accent : colors.outline
 
   return (
@@ -70,6 +71,7 @@ export function TextField({
         style={[
           styles.field,
           multiline && styles.multiline,
+          { fontFamily, fontWeight, fontSize },
           { color: colors.text, backgroundColor: colors.card, borderColor: border },
         ]}
       />
@@ -86,9 +88,6 @@ export function TextField({
 const styles = StyleSheet.create({
   group: { gap: SPACE.s },
   field: {
-    fontFamily: TYPOGRAPHY.body.fontFamily,
-    fontWeight: TYPOGRAPHY.body.fontWeight,
-    fontSize: TYPOGRAPHY.body.fontSize,
     minHeight: MIN_TOUCH_SIZE,
     minWidth: MIN_TOUCH_SIZE,
     paddingVertical: SPACE.m,
