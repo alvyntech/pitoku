@@ -68,7 +68,7 @@ O comando gera a pasta `android/` ou `ios/`, compila, instala o app e abre o ser
 
 `npm run letras` separa da Inter as letras que o PDF da reunião leva dentro. Rode depois de atualizar `@expo-google-fonts/inter`. Um teste avisa.
 
-Cada pull request roda o `npm run check`, gera o bundle de iOS e Android, confere se a lista de licenças está em dia e, quando `site/` muda, confere o site. Está em [`verificar.yml`](.github/workflows/verificar.yml). Por enquanto ele está desativado, por um problema de cobrança na conta do GitHub ([#9](https://github.com/alvyntech/pitoku/issues/9)): rode os comandos no seu computador antes de abrir o pull request.
+Cada pull request roda o `npm run check`, gera o bundle de iOS e Android, confere se a lista de licenças está em dia e, quando `site/` muda, confere o site. Está em [`verificar.yml`](.github/workflows/check.yml). Por enquanto ele está desativado, por um problema de cobrança na conta do GitHub ([#9](https://github.com/alvyntech/pitoku/issues/9)): rode os comandos no seu computador antes de abrir o pull request.
 
 Para instalar uma biblioteca nativa, use `npx expo install <pacote>`. Depois, rode `npm run licencas` e inclua o arquivo que mudar.
 
@@ -84,8 +84,8 @@ Para instalar uma biblioteca nativa, use `npx expo install <pacote>`. Depois, ro
 | `plugins/` | Ajustes nos projetos nativos, aplicados pelo `expo prebuild` |
 | [`src/locales/`](src/locales/README.md) | Os textos da interface, por idioma |
 | [`src/regions/`](src/regions/README.md) | Os termos, as siglas e as fontes de cada lugar. A v1 tem só o Brasil |
-| `assets/marca/` | Ícones, imagem de abertura e passarinho, gerados por `npm run icones` |
-| `assets/registros/` | O desenho de cada tipo de registro, também gerado por `npm run icones` |
+| `assets/brand/` | Ícones, imagem de abertura e passarinho, gerados por `npm run icones` |
+| `assets/entries/` | O desenho de cada tipo de registro, também gerado por `npm run icones` |
 | `tests/` | Testes do projeto como um todo. Os das regras ficam ao lado delas |
 
 ### Builds no EAS

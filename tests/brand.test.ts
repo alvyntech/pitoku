@@ -86,7 +86,7 @@ describe('brand images', () => {
 })
 
 it.each([
-  ['assets/marca/passarinho.png', 'docs/design/assets/passarinho-diario.svg', 1360],
+  ['assets/brand/bird.png', 'docs/design/assets/passarinho-diario.svg', 1360],
   ...['dia-completo', 'dia-encurtado', 'ficar-em-casa', 'incidente', 'conversa', 'funcionou'].map(
     (type) => [`assets/registros/${type}.png`, `site/desenhos/${type}.svg`, 240] as const,
   ),

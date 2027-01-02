@@ -1,5 +1,5 @@
 // Confere as promessas da landing que ninguém perceberia quebradas: sem script, sem nada
-// de fora, sem link morto e sem promessa de resultado. Uso: node scripts/conferir-site.mjs
+// de fora, sem link morto e sem promessa de resultado. Uso: node scripts/check-site.mjs
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'

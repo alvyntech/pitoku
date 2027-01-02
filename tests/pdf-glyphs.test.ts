@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 
-import { gerarLetras } from '../scripts/letras.mjs'
+import { gerarLetras } from '../scripts/pdf-glyphs.mjs'
 
 it('the PDF glyphs are those of the installed Inter', async () => {
   const file = new URL('../src/features/meeting/pdfGlyphs.json', import.meta.url)

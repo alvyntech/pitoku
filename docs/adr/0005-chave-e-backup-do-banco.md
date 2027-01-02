@@ -12,7 +12,7 @@ O banco cifrado do [ADR 0002](0002-banco-cifrado-com-sqlcipher.md) depende de um
 **O backup**
 
 - **Android:** `allowBackup` fica desligado, e regras de extração excluem tudo da nuvem e da passagem direta entre aparelhos. No Android 12 ou mais novo, só o `allowBackup` [não impede a passagem direta](https://developer.android.com/about/versions/12/behavior-changes-12#backup-restore) em algumas marcas.
-- **iPhone:** a pasta do banco é marcada como fora do backup a cada abertura do app, no código nativo que `plugins/banco-fora-do-backup.js` gera.
+- **iPhone:** a pasta do banco é marcada como fora do backup a cada abertura do app, no código nativo que `plugins/database-outside-backup.js` gera.
 
 **O que acontece em cada caso**
 

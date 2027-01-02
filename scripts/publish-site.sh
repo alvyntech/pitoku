@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publica site/ em pitoku.alvyntech.com. Exige `gcloud auth login`. Uso: bash scripts/publicar-site.sh
+# Publica site/ em pitoku.alvyntech.com. Exige `gcloud auth login`. Uso: bash scripts/publish-site.sh
 # O servidor é configurado em deploy/, no repositório alvyntech/site.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -9,7 +9,7 @@ if [ -n "$(git status --porcelain -- site)" ]; then
   exit 1
 fi
 
-node scripts/conferir-site.mjs
+node scripts/check-site.mjs
 SHA=$(git rev-parse HEAD)
 # As instruções são para quem mexe no código, não para quem visita.
 tar -cz -C site --exclude=./README.md . |

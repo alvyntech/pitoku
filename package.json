@@ -13,8 +13,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "icones": "node docs/design/branding/exportar-icones.mjs",
-    "letras": "node scripts/letras.mjs",
-    "licencas": "expo export --platform ios --platform android --source-maps --output-dir .expo/licencas && node scripts/licencas.mjs .expo/licencas",
+    "letras": "node scripts/pdf-glyphs.mjs",
+    "licencas": "expo export --platform ios --platform android --source-maps --output-dir .expo/licencas && node scripts/licenses.mjs .expo/licencas",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
     "prebuild:ios": "expo prebuild --platform ios"
   },

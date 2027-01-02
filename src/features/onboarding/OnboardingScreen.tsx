@@ -25,7 +25,7 @@ import type { ProfileData } from '@/domain/profile'
 import { useRegion } from '@/features/region/RegionProvider'
 import { NicknameField } from '@/features/profile/NicknameField'
 import { GradeSheet } from '@/features/profile/GradeSheet'
-import bird from '../../../assets/marca/passarinho.png'
+import bird from '../../../assets/brand/bird.png'
 
 type Props = {
   /** Guarda o perfil. Se rejeitar, a tela avisa e mantém o que foi escrito. */

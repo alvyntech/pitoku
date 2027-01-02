@@ -15,9 +15,9 @@ const ler = (caminho) => readFileSync(join(RAIZ, caminho), 'utf8')
 const SEM_ARQUIVO = [
   [/^@react-native\//, 'node_modules/react-native/LICENSE'],
   [/^expo-router$/, 'node_modules/expo/LICENSE'],
-  [/^react-native-nitro-modules$/, 'scripts/licencas/nitro-modules.txt'],
-  [/^react-native-quick-crypto$/, 'scripts/licencas/quick-crypto.txt'],
-  [/^standard-navigation$/, 'scripts/licencas/standard-navigation.txt'],
+  [/^react-native-nitro-modules$/, 'scripts/licenses/nitro-modules.txt'],
+  [/^react-native-quick-crypto$/, 'scripts/licenses/quick-crypto.txt'],
+  [/^standard-navigation$/, 'scripts/licenses/standard-navigation.txt'],
 ]
 
 // O que vem dentro de um pacote, ou é baixado por ele ao compilar, e tem licença própria.
@@ -25,11 +25,11 @@ const CIFRA = 'node_modules/react-native-quick-crypto/deps'
 const DENTRO_DE_OUTROS = [
   ['BLAKE3', 'Apache-2.0', ler(`${CIFRA}/blake3/LICENSE_A2`)],
   ['fastpbkdf2', 'CC0-1.0', comentario(`${CIFRA}/fastpbkdf2/fastpbkdf2.c`, 'fast-pbkdf2')],
-  ['Hermes', 'MIT', ler('scripts/licencas/hermes.txt')],
+  ['Hermes', 'MIT', ler('scripts/licenses/hermes.txt')],
   ['Inter', 'OFL-1.1', ler('node_modules/@expo-google-fonts/inter/LICENSE_FONT')],
   ['Montserrat', 'OFL-1.1', ler('node_modules/@expo-google-fonts/montserrat/LICENSE_FONT')],
   ['ncrypto', 'MIT', ler(`${CIFRA}/ncrypto/LICENSE`)],
-  ['OpenSSL', 'Apache-2.0', ler('scripts/licencas/openssl.txt')],
+  ['OpenSSL', 'Apache-2.0', ler('scripts/licenses/openssl.txt')],
   // O simdutf traz um trecho dele.
   [
     'PyTorch',
@@ -37,7 +37,7 @@ const DENTRO_DE_OUTROS = [
     comentario(`${CIFRA}/simdutf/include/simdutf/internal/isadetection.h`, 'Adam Paszke'),
   ],
   // Vai copiado dentro do expo-router, que não traz a licença dele.
-  ['React Navigation', 'MIT', ler('scripts/licencas/react-navigation.txt')],
+  ['React Navigation', 'MIT', ler('scripts/licenses/react-navigation.txt')],
   ['simdutf', 'MIT', ler(`${CIFRA}/simdutf/LICENSE-MIT`)],
   [
     'SQLCipher',

@@ -46,7 +46,7 @@ jobs:
 
       # Uma biblioteca que entra por meio de outra só aparece no bundle.
       - name: Lista de licenças em dia
-        run: node scripts/licencas.mjs dist --conferir
+        run: node scripts/licenses.mjs dist --conferir
 
       # É um passo, e não um workflow com `paths`: um workflow pulado deixaria a verificação
       # obrigatória esperando para sempre. Se a comparação falhar, o site é conferido.
@@ -55,8 +55,8 @@ jobs:
           # No pull request, HEAD é a mescla com a main, e HEAD^1 é a main.
           ANTES: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
         run: |
-          if git diff --quiet "$ANTES" HEAD -- site scripts/conferir-site.mjs docs/design/branding/simbolo.svg; then
+          if git diff --quiet "$ANTES" HEAD -- site scripts/check-site.mjs docs/design/branding/simbolo.svg; then
             echo "O site não mudou."
           else
-            node scripts/conferir-site.mjs
+            node scripts/check-site.mjs
           fi

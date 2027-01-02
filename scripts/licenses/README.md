@@ -1,6 +1,6 @@
 # Textos de licença
 
-Licenças que não vêm nos pacotes instalados, copiadas do repositório de cada projeto em dezembro de 2026. O [`licencas.mjs`](../licencas.mjs) as junta às outras. Ao trocar a versão de uma destas bibliotecas, confira se o texto mudou.
+Licenças que não vêm nos pacotes instalados, copiadas do repositório de cada projeto em dezembro de 2026. O [`licencas.mjs`](../licenses.mjs) as junta às outras. Ao trocar a versão de uma destas bibliotecas, confira se o texto mudou.
 
 | Arquivo | Origem |
 |---|---|
