@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { contraste } from '../../../tests/apoio/contraste'
-import { fundoDe } from '../../../tests/apoio/fundo'
-import { medir } from '../../../tests/apoio/medir'
-import { Platform, sistema } from '../../../tests/apoio/react-native'
-import { margens } from '../../../tests/apoio/react-native-safe-area-context'
-import { achar, estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
+import { contrast } from '../../../tests/helpers/contrast'
+import { backgroundOf } from '../../../tests/helpers/background'
+import { measure } from '../../../tests/helpers/measure'
+import { Platform, fakeSystem } from '../../../tests/helpers/react-native'
+import { insets } from '../../../tests/helpers/react-native-safe-area-context'
+import { find, styleOf, render, textOf, press, findAll } from '../../../tests/helpers/render'
 import { Sheet } from '@/design-system/Sheet'
 import { RegionProvider } from '@/features/region/RegionProvider'
 import { AboutCard } from './AboutCard'
@@ -23,7 +23,7 @@ vi.mock('expo-constants', () => ({ default: app }))
 
 const root = fileURLToPath(new URL('../../..', import.meta.url))
 const open = (ScreenComponent: () => React.ReactNode) =>
-  renderizar(
+  render(
     <RegionProvider>
       <ScreenComponent />
     </RegionProvider>,
@@ -32,44 +32,44 @@ const open = (ScreenComponent: () => React.ReactNode) =>
 beforeEach(() => {
   vi.clearAllMocks()
   Platform.OS = 'ios'
-  Object.assign(margens, { top: 47, right: 0, bottom: 34, left: 0 })
-  Object.assign(sistema, { modo: 'light', alertas: [], linksAbertos: [], semNavegador: false })
+  Object.assign(insets, { top: 47, right: 0, bottom: 34, left: 0 })
+  Object.assign(fakeSystem, { scheme: 'light', alerts: [], openedLinks: [], noBrowser: false })
 })
 
 it('the card in Settings opens the screen', async () => {
-  await tocar(await open(AboutCard), 'Pressable', 'Ver sobre o Pitoku')
+  await press(await open(AboutCard), 'Pressable', 'Ver sobre o Pitoku')
   expect(app.navigate).toHaveBeenCalledExactlyOnceWith('/about')
 })
 
 it('offline, tells where the data stays, what happens when it is erased and what the app does not do', async () => {
   const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Sem internet'))
-  const text = textoDe(await open(AboutScreen))
+  const text = textOf(await open(AboutScreen))
   expect(text).toContain('Só neste aparelho, cifrado.')
   expect(text).toContain('O diário vai junto.')
   expect(text).toContain('Não faz diagnóstico, não dá parecer e não dá nota à escola.')
   expect(network).not.toHaveBeenCalled()
-  expect(sistema.linksAbertos).toEqual([])
+  expect(fakeSystem.openedLinks).toEqual([])
   network.mockRestore()
 })
 
 it('only on iPhone warns that the key may remain', async () => {
   const notice = 'A chave do diário pode continuar no iPhone'
-  expect(textoDe(await open(AboutScreen))).toContain(notice)
+  expect(textOf(await open(AboutScreen))).toContain(notice)
   Platform.OS = 'android'
-  expect(textoDe(await open(AboutScreen))).not.toContain(notice)
+  expect(textOf(await open(AboutScreen))).not.toContain(notice)
 })
 
 it('at 390 × 844, the explanation fits without scrolling', async () => {
   const screen = await open(AboutScreen)
-  const box = medir(todos(screen, 'SafeAreaView')[0]!, { width: 390, height: 844 })
-  const last = todos(screen, 'Text').find((node) =>
-    textoDe(node).startsWith('Não faz diagnóstico'),
+  const box = measure(findAll(screen, 'SafeAreaView')[0]!, { width: 390, height: 844 })
+  const last = findAll(screen, 'Text').find((node) =>
+    textOf(node).startsWith('Não faz diagnóstico'),
   )!
-  expect(box(last).base).toBeLessThanOrEqual(box(todos(screen, 'ScrollView')[0]!).base)
+  expect(box(last).bottom).toBeLessThanOrEqual(box(findAll(screen, 'ScrollView')[0]!).bottom)
 })
 
 it('shows the version from the app configuration', async () => {
-  achar(await open(AboutScreen), 'Text', 'Versão 7.8.9')
+  find(await open(AboutScreen), 'Text', 'Versão 7.8.9')
 })
 
 describe('policy and contact', () => {
@@ -81,48 +81,48 @@ describe('policy and contact', () => {
 
   it('open only with a press', async () => {
     const screen = await open(AboutScreen)
-    await tocar(screen, 'Pressable', 'Ler a política: Política de privacidade')
-    await tocar(screen, 'Pressable', `Escrever um e-mail: ${EMAIL}`)
-    expect(sistema.linksAbertos).toEqual([POLICY_URL, `mailto:${EMAIL}`])
+    await press(screen, 'Pressable', 'Ler a política: Política de privacidade')
+    await press(screen, 'Pressable', `Escrever um e-mail: ${EMAIL}`)
+    expect(fakeSystem.openedLinks).toEqual([POLICY_URL, `mailto:${EMAIL}`])
   })
 
   it('if they do not open, the address appears in writing', async () => {
-    sistema.semNavegador = true
+    fakeSystem.noBrowser = true
     const screen = await open(AboutScreen)
-    await tocar(screen, 'Pressable', 'Ler a política: Política de privacidade')
-    await tocar(screen, 'Pressable', `Escrever um e-mail: ${EMAIL}`)
-    const [policy, email] = sistema.alertas
-    expect(policy!.mensagem).toContain(POLICY_URL)
+    await press(screen, 'Pressable', 'Ler a política: Política de privacidade')
+    await press(screen, 'Pressable', `Escrever um e-mail: ${EMAIL}`)
+    const [policy, email] = fakeSystem.alerts
+    expect(policy!.message).toContain(POLICY_URL)
     expect(email!.title).toBe('Não deu para abrir o e-mail')
-    expect(email!.mensagem).toContain(EMAIL)
-    expect(email!.mensagem).not.toContain('mailto:')
+    expect(email!.message).toContain(EMAIL)
+    expect(email!.message).not.toContain('mailto:')
   })
 })
 
 describe('licenses', () => {
   it('open from the About screen', async () => {
-    await tocar(await open(AboutScreen), 'Pressable', 'Ver as licenças')
+    await press(await open(AboutScreen), 'Pressable', 'Ver as licenças')
     expect(app.navigate).toHaveBeenCalledExactlyOnceWith('/licenses')
   })
 
   it('pressing a name shows its license', async () => {
     const screen = await open(LicensesScreen)
-    expect(todos(screen, 'Modal')).toEqual([])
-    await tocar(screen, 'Pressable', 'SQLCipherBSD-3-Clause')
-    const sheet = textoDe(todos(screen, 'Modal')[0]!)
+    expect(findAll(screen, 'Modal')).toEqual([])
+    await press(screen, 'Pressable', 'SQLCipherBSD-3-Clause')
+    const sheet = textOf(findAll(screen, 'Modal')[0]!)
     expect(sheet).toContain('ZETETIC LLC')
     expect(sheet).toContain('Redistributions in binary form must reproduce')
-    await tocar(screen, 'Pressable', 'Fechar')
-    expect(todos(screen, 'Modal')).toEqual([])
+    await press(screen, 'Pressable', 'Fechar')
+    expect(findAll(screen, 'Modal')).toEqual([])
   })
 
   it('when it closes, the text stays on the sheet until the sheet is gone', async () => {
     const screen = await open(LicensesScreen)
-    await tocar(screen, 'Pressable', 'SQLCipherBSD-3-Clause')
-    await tocar(screen, 'Pressable', 'Fechar')
+    await press(screen, 'Pressable', 'SQLCipherBSD-3-Clause')
+    await press(screen, 'Pressable', 'Fechar')
     const { visible, title, children } = vi.mocked(Sheet).mock.lastCall![0]
     expect({ visible, title }).toEqual({ visible: false, title: 'SQLCipher' })
-    expect(textoDe(await renderizar(<>{children}</>))).toContain('ZETETIC LLC')
+    expect(textOf(await render(<>{children}</>))).toContain('ZETETIC LLC')
   })
 
   it('include the code of others copied inside the libraries', () => {
@@ -152,12 +152,14 @@ describe('licenses', () => {
 
 describe.each([AboutScreen, LicensesScreen])('AA contrast: %o', (ScreenComponent) => {
   it.each(['light', 'dark'] as const)('%s mode', async (scheme) => {
-    sistema.modo = scheme
+    fakeSystem.scheme = scheme
     const screen = await open(ScreenComponent)
     for (const pressed of [false, true]) {
-      for (const text of todos(screen, 'Text')) {
-        const color = estiloDe(text).color as string
-        expect(contraste(color, fundoDe(text, pressed)), textoDe(text)).toBeGreaterThanOrEqual(4.5)
+      for (const text of findAll(screen, 'Text')) {
+        const color = styleOf(text).color as string
+        expect(contrast(color, backgroundOf(text, pressed)), textOf(text)).toBeGreaterThanOrEqual(
+          4.5,
+        )
       }
     }
   })

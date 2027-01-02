@@ -1,0 +1,197 @@
+import { execFileSync } from 'node:child_process'
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+// Gera os projetos nativos como o build faz, em uma cópia, e lê o resultado. É aqui que aparece um
+// app.json sem SQLCipher ou uma atualização do Expo que mude o caminho até o compilador.
+const root = fileURLToPath(new URL('..', import.meta.url))
+const DO_NOT_COPY = ['.git', '.claude', '.expo', 'node_modules', 'android', 'ios', 'dist']
+let project: string
+/** O que cada comando respondeu. Eles rodam na preparação: cada um abre um Node, que demora com a máquina ocupada. */
+let fromExpo: Record<'android' | 'ios', Linked>
+let fromReactNative: LinkedToReactNative
+let loadedVersion: string
+const read = (path: string) => readFileSync(join(project, path), 'utf8')
+
+type Linked = {
+  configuration: { buildFromSource: string[] }
+  modules: { projects: { sourceDir: string }[] }[]
+}
+type LinkedToReactNative = {
+  dependencies: Record<string, { platforms: { android?: { sourceDir: string } | null } }>
+}
+const linked = (command: 'resolve' | 'react-native-config', platform: string) =>
+  JSON.parse(
+    execFileSync(
+      process.execPath,
+      [
+        join(root, 'node_modules/expo-modules-autolinking/bin/expo-modules-autolinking.js'),
+        ...[command, '--platform', platform, '--json'],
+      ],
+      { cwd: project, encoding: 'utf8' },
+    ),
+  )
+
+/** A versão que o expo-constants põe no app. */
+function readVersion() {
+  const folder = mkdtempSync(join(tmpdir(), 'pitoku-config-'))
+  try {
+    execFileSync(
+      process.execPath,
+      [join(root, 'node_modules/expo-constants/scripts/getAppConfig.js'), project, folder],
+      { cwd: project, stdio: 'pipe' },
+    )
+    const { version } = JSON.parse(readFileSync(join(folder, 'app.config'), 'utf8'))
+    return version as string
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+}
+
+beforeAll(() => {
+  project = mkdtempSync(join(tmpdir(), 'pitoku-native-'))
+  for (const item of readdirSync(root)) {
+    if (DO_NOT_COPY.includes(item)) continue
+    cpSync(join(root, item), join(project, item), { recursive: true })
+  }
+  symlinkSync(join(root, 'node_modules'), join(project, 'node_modules'))
+  execFileSync(
+    process.execPath,
+    [join(root, 'node_modules/expo/bin/cli'), 'prebuild', '--no-install'],
+    { cwd: project, env: { ...process.env, CI: '1', EXPO_NO_TELEMETRY: '1' }, stdio: 'pipe' },
+  )
+  fromExpo = { android: linked('resolve', 'android'), ios: linked('resolve', 'ios') }
+  fromReactNative = linked('react-native-config', 'android')
+  loadedVersion = readVersion()
+}, 180_000)
+
+afterAll(() => rmSync(project, { recursive: true, force: true }))
+
+describe('SQLCipher', () => {
+  it('is turned on for Android', () => {
+    expect(read('android/gradle.properties')).toMatch(/^expo\.sqlite\.useSQLCipher=true$/m)
+  })
+
+  it('is turned on for iOS', () => {
+    expect(JSON.parse(read('ios/Podfile.properties.json'))).toMatchObject({
+      'expo.sqlite.useSQLCipher': 'true',
+    })
+  })
+
+  // O binário pronto que vem no pacote usa o SQLite comum.
+  it.each(['android', 'ios'] as const)('expo-sqlite is built from source on %s', (platform) => {
+    expect(fromExpo[platform].configuration.buildFromSource).toContain('expo-sqlite')
+  })
+})
+
+describe('system backup', () => {
+  it('is turned off on Android', () => {
+    const manifest = read('android/app/src/main/AndroidManifest.xml')
+    expect(manifest).toContain('android:allowBackup="false"')
+    expect(manifest).toContain('android:dataExtractionRules="@xml/regras_de_extracao"')
+  })
+
+  it('does not take the database or the key to another Android device', () => {
+    const rules = read('android/app/src/main/res/xml/regras_de_extracao.xml')
+    expect(rules).not.toContain('<include')
+    for (const section of ['cloud-backup', 'device-transfer']) {
+      const content = rules.split(`<${section}>`)[1]?.split(`</${section}>`)[0]
+      for (const domain of ['root', 'file', 'database', 'sharedpref', 'external']) {
+        expect(content).toContain(`<exclude domain="${domain}" path="."/>`)
+      }
+    }
+  })
+
+  it('does not take the database folder on iPhone', () => {
+    const appDelegate = read('ios/Pitoku/AppDelegate.swift')
+    const mark = appDelegate.indexOf('foraDoBackup.isExcludedFromBackup = true')
+    expect(mark).toBeGreaterThan(-1)
+    expect(mark).toBeLessThan(appDelegate.indexOf('let delegate = ReactNativeDelegate()'))
+    expect(appDelegate).toContain('.appendingPathComponent("SQLite", isDirectory: true)')
+  })
+})
+
+it('does not ask to send notifications, even if a library asks', () => {
+  expect(read('android/app/src/main/AndroidManifest.xml')).toMatch(
+    /<uses-permission android:name="android\.permission\.POST_NOTIFICATIONS" tools:node="remove"\/>/,
+  )
+  // No iPhone, a pergunta só existe se algum código chamar. Nada aqui instala um que chame.
+  const { dependencies } = JSON.parse(read('package.json')) as { dependencies: object }
+  expect(Object.keys(dependencies).filter((name) => /notif|push/i.test(name))).toEqual([])
+})
+
+// É a versão que as lojas mostram. A tela Sobre lê a do app.config, que o expo-constants põe no app.
+it('the version of the native project is the same that the app reads', () => {
+  const { expo } = JSON.parse(read('app.json')) as { expo: { version: string } }
+  expect(loadedVersion).toBe(expo.version)
+  expect(read('android/app/build.gradle')).toContain(`versionName "${expo.version}"`)
+  expect(read('ios/Pitoku/Info.plist').replace(/\s+/g, '')).toContain(
+    `<key>CFBundleShortVersionString</key><string>${expo.version}</string>`,
+  )
+})
+
+it('does not ask for Face ID, which the app does not use', () => {
+  expect(read('ios/Pitoku/Info.plist')).not.toContain('NSFaceIDUsageDescription')
+})
+
+// Mudou? Reveja docs/privacidade/bibliotecas.md. Isto lê o projeto gerado e os pacotes ligados a ele.
+// As bibliotecas que o Gradle baixa também trazem permissões, que só aparecem no APK ou no AAB.
+describe('Android permissions', () => {
+  const page = readFileSync(join(root, 'docs/privacidade/bibliotecas.md'), 'utf8')
+  const explained = (title: string) => {
+    const section = page.split(`\n### ${title}\n`)[1]?.split(/\n##+ /)[0] ?? ''
+    return [...section.matchAll(/^\| `([A-Z_]+)`/gm)].map(([, name]) => name!)
+  }
+
+  it('the project and the packages ask only for those that the libraries page explains', () => {
+    const folders = [
+      ...fromExpo.android.modules.flatMap(({ projects }) =>
+        projects.map(({ sourceDir }) => sourceDir),
+      ),
+      ...Object.values(fromReactNative.dependencies).flatMap(
+        ({ platforms }) => platforms.android?.sourceDir ?? [],
+      ),
+    ]
+    const manifests = folders
+      .flatMap((folder) => ['main', 'release'].map((type) => join(folder, 'src', type)))
+      .map((folder) => join(folder, 'AndroidManifest.xml'))
+      .filter((path) => existsSync(path))
+    // Sem isto, uma mudança no autolinking deixaria o teste passar sem ler nenhum pacote.
+    expect(manifests.some((path) => path.includes('expo-file-system'))).toBe(true)
+
+    const permissions = [
+      read('android/app/src/main/AndroidManifest.xml'),
+      ...manifests.map((path) => readFileSync(path, 'utf8')),
+    ].flatMap((manifest) =>
+      [...manifest.matchAll(/<uses-permission[^>]*?android:name="([^"]+)"[^>]*>/g)]
+        // As barradas em blockedPermissions aparecem no manifesto só para sair dele.
+        .filter(([request]) => !request.includes('tools:node="remove"'))
+        .map(([, name]) => name!.replace(/^android\.permission\./, '')),
+    )
+    expect([...new Set(permissions)].toSorted()).toEqual(
+      explained('Do projeto e dos pacotes').toSorted(),
+    )
+  })
+
+  it('the page explains the biometric ones while the secure store brings that library', () => {
+    const gradle = readFileSync(
+      join(root, 'node_modules/expo-secure-store/android/build.gradle'),
+      'utf8',
+    )
+    const fromGradle = explained('Das bibliotecas que o Gradle baixa')
+    for (const permission of ['USE_BIOMETRIC', 'USE_FINGERPRINT']) {
+      expect(fromGradle.includes(permission)).toBe(gradle.includes('androidx.biometric:biometric:'))
+    }
+  })
+})

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { Platform } from '../../../tests/apoio/react-native'
+import { Platform } from '../../../tests/helpers/react-native'
 import { PAGE, type SummaryPage } from '@/domain/summary-page'
 import { pageHtml } from './pageHtml'
 import { erasePdfs, sharePdf } from './pdf'

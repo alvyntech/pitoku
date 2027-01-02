@@ -3,13 +3,13 @@ import { View } from 'react-native'
 import type { TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { contraste } from '../../../tests/apoio/contraste'
-import { aberturas } from '../../../tests/apoio/datetimepicker'
-import { fundoDe } from '../../../tests/apoio/fundo'
-import { larguraDe, medir } from '../../../tests/apoio/medir'
-import { mudarEstadoDoApp, Platform, sistema } from '../../../tests/apoio/react-native'
-import { margens } from '../../../tests/apoio/react-native-safe-area-context'
-import { achar, estiloDe, renderizar, textoDe, tocar, todos } from '../../../tests/apoio/renderizar'
+import { contrast } from '../../../tests/helpers/contrast'
+import { openCalls } from '../../../tests/helpers/datetimepicker'
+import { backgroundOf } from '../../../tests/helpers/background'
+import { widthOf, measure } from '../../../tests/helpers/measure'
+import { changeAppState, Platform, fakeSystem } from '../../../tests/helpers/react-native'
+import { insets } from '../../../tests/helpers/react-native-safe-area-context'
+import { find, styleOf, render, textOf, press, findAll } from '../../../tests/helpers/render'
 import type { Connection } from '@/data/database/connection'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
@@ -69,9 +69,9 @@ beforeEach(async () => {
   app.profile = { id, nickname: 'Léo' }
   app.repositories = repositories
   app.saved = undefined
-  aberturas.length = 0
-  Object.assign(sistema, { modo: 'light', fontScale: 1, largura: 390, anuncios: [] })
-  Object.assign(margens, { top: 47, right: 0, bottom: 34, left: 0 })
+  openCalls.length = 0
+  Object.assign(fakeSystem, { scheme: 'light', fontScale: 1, width: 390, announcements: [] })
+  Object.assign(insets, { top: 47, right: 0, bottom: 34, left: 0 })
   Platform.OS = 'ios'
 })
 afterEach(() => vi.useRealTimers())
@@ -80,7 +80,7 @@ afterEach(() => vi.useRealTimers())
 const wait = () => act(async () => new Promise<void>((resolve) => setTimeout(resolve, 20)))
 
 async function open() {
-  const screen = await renderizar(
+  const screen = await render(
     <RegionProvider>
       <TodayScreen />
     </RegionProvider>,
@@ -89,7 +89,7 @@ async function open() {
   return screen
 }
 const pressOn = async (screen: TestInstance, name: string) => {
-  await tocar(screen, 'Pressable', name)
+  await press(screen, 'Pressable', name)
   await wait()
 }
 const create = (...newEntries: NewEntry[]) =>
@@ -101,9 +101,9 @@ const create = (...newEntries: NewEntry[]) =>
 const saved = async () =>
   (await repositories.entries.list(app.profile.id)).map(({ type, date }) => [type, date])
 const has = (screen: TestInstance, text: string) =>
-  todos(screen, 'Text').some((node) => textoDe(node) === text)
+  findAll(screen, 'Text').some((node) => textOf(node) === text)
 const card = (screen: TestInstance, title: string) =>
-  textoDe(todos(screen, 'Text').find((node) => textoDe(node) === title)!.parent!)
+  textOf(findAll(screen, 'Text').find((node) => textOf(node) === title)!.parent!)
 
 describe('full day', () => {
   it('is saved with one press and can be undone', async () => {
@@ -118,8 +118,8 @@ describe('full day', () => {
     expect(await saved()).toEqual([])
     expect(has(screen, 'Registro desfeito.')).toBe(true)
     expect(has(screen, 'O diário está pronto')).toBe(true)
-    expect(() => achar(screen, 'Pressable', 'Desfazer')).toThrow()
-    expect(sistema.anuncios).toEqual(['Dia completo guardado.', 'Registro desfeito.'])
+    expect(() => find(screen, 'Pressable', 'Desfazer')).toThrow()
+    expect(fakeSystem.announcements).toEqual(['Dia completo guardado.', 'Registro desfeito.'])
 
     await pressOn(screen, 'Fechar aviso')
     expect(has(screen, 'Registro desfeito.')).toBe(false)
@@ -127,7 +127,7 @@ describe('full day', () => {
 
   it('two quick presses save only one entry', async () => {
     const screen = await open()
-    const button = achar(screen, 'Pressable', 'Dia completo')
+    const button = find(screen, 'Pressable', 'Dia completo')
     await act(async () => {
       ;(button.props.onPress as () => void)()
       ;(button.props.onPress as () => void)()
@@ -142,7 +142,7 @@ describe('full day', () => {
     await pressOn(screen, 'Dia completo')
     expect(await saved()).toHaveLength(1)
     expect(has(screen, 'Este dia já está no diário como dia completo.')).toBe(true)
-    expect(() => achar(screen, 'Pressable', 'Desfazer')).toThrow()
+    expect(() => find(screen, 'Pressable', 'Desfazer')).toThrow()
   })
 
   it('if it cannot save, says so and the next press tries again', async () => {
@@ -165,7 +165,7 @@ describe('full day', () => {
     await pressOn(screen, 'Dia completo')
     vi.spyOn(repositories.entries, 'remove').mockRejectedValueOnce(new Error('busy'))
     await pressOn(screen, 'Desfazer')
-    expect(textoDe(screen)).toContain('Não foi possível desfazer.')
+    expect(textOf(screen)).toContain('Não foi possível desfazer.')
     await pressOn(screen, 'Desfazer')
     expect(await saved()).toEqual([])
   })
@@ -177,7 +177,7 @@ describe('full day', () => {
       await pressOn(screen, 'Dia completo')
       vi.spyOn(repositories.entries, 'remove').mockRejectedValueOnce(new Error('busy'))
       await pressOn(screen, 'Desfazer')
-      expect(textoDe(screen)).toContain('Não foi possível desfazer.')
+      expect(textOf(screen)).toContain('Não foi possível desfazer.')
 
       if (path === 'fechar o aviso') await pressOn(screen, 'Fechar aviso')
       else {
@@ -186,8 +186,8 @@ describe('full day', () => {
         await act(async () => leave())
         await wait()
       }
-      expect(textoDe(screen)).not.toContain('Não foi possível desfazer.')
-      expect(() => achar(screen, 'Pressable', 'Desfazer')).toThrow()
+      expect(textOf(screen)).not.toContain('Não foi possível desfazer.')
+      expect(() => find(screen, 'Pressable', 'Desfazer')).toThrow()
     },
   )
 })
@@ -244,23 +244,23 @@ describe('when coming back from the form', () => {
     expect(await repositories.entries.byId(entry.id)).toEqual(entry)
     expect(has(screen, 'O registro voltou ao diário.')).toBe(true)
     expect(card(screen, 'Últimos registros')).toContain('Incidente')
-    expect(() => achar(screen, 'Pressable', 'Trazer de volta')).toThrow()
+    expect(() => find(screen, 'Pressable', 'Trazer de volta')).toThrow()
   })
 
   it('if it cannot restore, says so and allows a retry', async () => {
     const { screen, entry } = await undoLongNote()
     vi.spyOn(repositories.entries, 'restore').mockRejectedValueOnce(new Error('full'))
     await pressOn(screen, 'Trazer de volta')
-    expect(textoDe(screen)).toContain('Não foi possível trazer o registro de volta.')
+    expect(textOf(screen)).toContain('Não foi possível trazer o registro de volta.')
     await pressOn(screen, 'Trazer de volta')
     expect(await repositories.entries.byId(entry.id)).toEqual(entry)
-    expect(textoDe(screen)).not.toContain('Não foi possível')
+    expect(textOf(screen)).not.toContain('Não foi possível')
   })
 
   it('closing the notice ends the time limit, and the entry does not come back', async () => {
     const { screen } = await undoLongNote()
     await pressOn(screen, 'Fechar aviso')
-    expect(() => achar(screen, 'Pressable', 'Trazer de volta')).toThrow()
+    expect(() => find(screen, 'Pressable', 'Trazer de volta')).toThrow()
     expect(await saved()).toEqual([])
   })
 
@@ -280,15 +280,15 @@ describe('when coming back from the form', () => {
     const { screen, entry } = await undoLongNote()
     await pressOn(screen, 'Dia completo')
     expect(has(screen, 'Dia completo guardado.')).toBe(true)
-    achar(screen, 'Pressable', 'Desfazer')
-    expect(() => achar(screen, 'Pressable', 'Trazer de volta')).toThrow()
+    find(screen, 'Pressable', 'Desfazer')
+    expect(() => find(screen, 'Pressable', 'Trazer de volta')).toThrow()
     expect(await repositories.entries.byId(entry.id)).toBeNull()
   })
 
   it('an address with an id that does not exist confirms nothing', async () => {
     app.saved = 'nenhum'
     const screen = await open()
-    expect(() => achar(screen, 'Pressable', 'Fechar aviso')).toThrow()
+    expect(() => find(screen, 'Pressable', 'Fechar aviso')).toThrow()
   })
 })
 
@@ -297,9 +297,9 @@ describe('another date', () => {
     Platform.OS = 'android'
     const screen = await open()
     await pressOn(screen, 'Sexta-feira, 25 de dezembro')
-    expect(aberturas[0]!.maximumDate.toDateString()).toBe(new Date(2026, 11, 25).toDateString())
-    await act(async () => aberturas[0]!.onValueChange(null, new Date(2026, 11, 23, 0, 30)))
-    achar(screen, 'Pressable', 'Quarta-feira, 23 de dezembro')
+    expect(openCalls[0]!.maximumDate.toDateString()).toBe(new Date(2026, 11, 25).toDateString())
+    await act(async () => openCalls[0]!.onValueChange(null, new Date(2026, 11, 23, 0, 30)))
+    find(screen, 'Pressable', 'Quarta-feira, 23 de dezembro')
 
     await pressOn(screen, 'Dia completo')
     expect(await saved()).toEqual([['full_day', '2026-12-23']])
@@ -308,15 +308,15 @@ describe('another date', () => {
     expect(app.navigate.mock.lastCall?.[0]).toMatchObject({ params: { date: '2026-12-23' } })
 
     await pressOn(screen, 'Voltar para hoje')
-    achar(screen, 'Pressable', 'Sexta-feira, 25 de dezembro')
-    expect(() => achar(screen, 'Pressable', 'Voltar para hoje')).toThrow()
+    find(screen, 'Pressable', 'Sexta-feira, 25 de dezembro')
+    expect(() => find(screen, 'Pressable', 'Voltar para hoje')).toThrow()
   })
 
   it('on iPhone, the date only changes when confirmed', async () => {
     const screen = await open()
     const rotateTo = (day: number) =>
       act(async () =>
-        (todos(screen, 'DateTimePicker')[0]!.props.onValueChange as (e: null, d: Date) => void)(
+        (findAll(screen, 'DateTimePicker')[0]!.props.onValueChange as (e: null, d: Date) => void)(
           null,
           new Date(2026, 11, day, 12),
         ),
@@ -324,39 +324,39 @@ describe('another date', () => {
     await pressOn(screen, 'Sexta-feira, 25 de dezembro')
     await rotateTo(20)
     await pressOn(screen, 'Fechar')
-    achar(screen, 'Pressable', 'Sexta-feira, 25 de dezembro')
+    find(screen, 'Pressable', 'Sexta-feira, 25 de dezembro')
 
     await pressOn(screen, 'Sexta-feira, 25 de dezembro')
     await rotateTo(23)
     await pressOn(screen, 'Usar esta data')
-    achar(screen, 'Pressable', 'Quarta-feira, 23 de dezembro')
-    expect(todos(screen, 'Modal')).toEqual([])
+    find(screen, 'Pressable', 'Quarta-feira, 23 de dezembro')
+    expect(findAll(screen, 'Modal')).toEqual([])
   })
 
   it('when coming back to the app on the next day, the date is the new day', async () => {
     Platform.OS = 'android'
     const screen = await open()
     await pressOn(screen, 'Sexta-feira, 25 de dezembro')
-    await act(async () => aberturas[0]!.onValueChange(null, new Date(2026, 11, 23)))
+    await act(async () => openCalls[0]!.onValueChange(null, new Date(2026, 11, 23)))
 
-    await act(async () => mudarEstadoDoApp('active'))
-    achar(screen, 'Pressable', 'Quarta-feira, 23 de dezembro')
+    await act(async () => changeAppState('active'))
+    find(screen, 'Pressable', 'Quarta-feira, 23 de dezembro')
 
     vi.setSystemTime(new Date(2026, 11, 26, 8))
-    await act(async () => mudarEstadoDoApp('active'))
+    await act(async () => changeAppState('active'))
     await wait()
-    achar(screen, 'Pressable', 'Sábado, 26 de dezembro')
+    find(screen, 'Pressable', 'Sábado, 26 de dezembro')
   })
 
   it('with the screen open at midnight, the date moves to the new day', async () => {
     // Só a data é de mentira: o temporizador da tela corre no relógio de verdade.
     vi.setSystemTime(new Date(2026, 11, 25, 23, 59, 59, 800))
     const screen = await open()
-    achar(screen, 'Pressable', 'Sexta-feira, 25 de dezembro')
+    find(screen, 'Pressable', 'Sexta-feira, 25 de dezembro')
 
     vi.setSystemTime(new Date(2026, 11, 26))
     await act(async () => new Promise<void>((resolve) => setTimeout(resolve, 300)))
-    achar(screen, 'Pressable', 'Sábado, 26 de dezembro')
+    find(screen, 'Pressable', 'Sábado, 26 de dezembro')
     await pressOn(screen, 'Dia completo')
     expect(await saved()).toEqual([['full_day', '2026-12-26']])
   })
@@ -423,11 +423,11 @@ describe('the entries on the screen', () => {
     await create({ type: 'incident', date: '2026-12-25' })
     vi.spyOn(repositories.entries, 'list').mockRejectedValueOnce(new Error('ilegível'))
     const screen = await open()
-    expect(textoDe(screen)).toContain('Não foi possível abrir os registros agora.')
+    expect(textOf(screen)).toContain('Não foi possível abrir os registros agora.')
     expect(has(screen, 'O diário está pronto')).toBe(false)
     await pressOn(screen, 'Tentar de novo')
     expect(has(screen, 'Últimos registros')).toBe(true)
-    expect(textoDe(screen)).not.toContain('Não foi possível abrir')
+    expect(textOf(screen)).not.toContain('Não foi possível abrir')
   })
 })
 
@@ -438,7 +438,7 @@ it('does not show a streak of days nor ask about the days without an entry', asy
     { type: 'full_day', date: '2026-08-04' },
     { type: 'chat', date: '2026-08-05', waiting: true },
   )
-  const text = textoDe(await open())
+  const text = textOf(await open())
   expect(text).not.toMatch(
     /sequência|seguidos|\d+ dias?\b|sem registr|atrasad|não registr|faz tempo/i,
   )
@@ -447,9 +447,9 @@ it('does not show a streak of days nor ask about the days without an entry', asy
 describe('layout calculated with Yoga', () => {
   /** A tela inteira, com a barra de abas, e a parte dela que rola. */
   async function openWithBar(width: number, height: number, fontScale = 1) {
-    Object.assign(sistema, { largura: width, fontScale })
+    Object.assign(fakeSystem, { width, fontScale })
     const routes = TABS.map(({ route }) => ({ key: route, name: route }))
-    const root = await renderizar(
+    const root = await render(
       <RegionProvider>
         <View style={{ flex: 1 }}>
           <TodayScreen />
@@ -459,10 +459,10 @@ describe('layout calculated with Yoga', () => {
     )
     await wait()
     const calculate = () => {
-      const box = medir(todos(root, 'View')[0]!, { width, height, fontScale })
-      const scroll = box(todos(root, 'ScrollView')[0]!)
-      const buttons = NAMES.map((name) => box(achar(root, 'Pressable', name)))
-      return { scroll, buttons, end: Math.max(...buttons.map(({ base: bottom }) => bottom)), box }
+      const box = measure(findAll(root, 'View')[0]!, { width, height, fontScale })
+      const scroll = box(findAll(root, 'ScrollView')[0]!)
+      const buttons = NAMES.map((name) => box(find(root, 'Pressable', name)))
+      return { scroll, buttons, end: Math.max(...buttons.map(({ bottom }) => bottom)), box }
     }
     return { root, calculate }
   }
@@ -471,15 +471,15 @@ describe('layout calculated with Yoga', () => {
     ['iPhone, 47 at the top and 34 at the bottom', { top: 47, bottom: 34 }],
     ['Android with three buttons, 24 at the top and 48 at the bottom', { top: 24, bottom: 48 }],
   ])('at 390 × 844, the six types appear without scrolling: %s', async (_name, borders) => {
-    Object.assign(margens, borders)
+    Object.assign(insets, borders)
     // O apelido mais longo que o campo aceita, para a pergunta ocupar mais linhas.
     app.profile.nickname = 'Maria Clara Wandaw'
     const { root, calculate } = await openWithBar(390, 844)
     const { scroll, buttons, end } = calculate()
-    expect(end).toBeLessThanOrEqual(scroll.base)
+    expect(end).toBeLessThanOrEqual(scroll.bottom)
     // Três por linha, sem sobrepor nem passar da borda.
-    expect(new Set(buttons.map(({ topo: top }) => top)).size).toBe(2)
-    for (const { esquerda: left, direita: right, topo: top, base: bottom } of buttons) {
+    expect(new Set(buttons.map(({ top }) => top)).size).toBe(2)
+    for (const { left, right, top, bottom } of buttons) {
       expect(left).toBeGreaterThanOrEqual(0)
       expect(right).toBeLessThanOrEqual(390)
       expect(Math.min(right - left, bottom - top)).toBeGreaterThanOrEqual(48)
@@ -488,8 +488,8 @@ describe('layout calculated with Yoga', () => {
     // O aviso encolhe a área que rola, e mesmo assim os seis continuam à vista.
     await pressOn(root, 'Dia completo')
     const withNotice = calculate()
-    expect(withNotice.scroll.base).toBeLessThan(scroll.base)
-    expect(withNotice.end).toBeLessThanOrEqual(withNotice.scroll.base)
+    expect(withNotice.scroll.bottom).toBeLessThan(scroll.bottom)
+    expect(withNotice.end).toBeLessThanOrEqual(withNotice.scroll.bottom)
   })
 
   it.each([
@@ -497,29 +497,29 @@ describe('layout calculated with Yoga', () => {
     ['iPhone, 59 at the top', { top: 59, bottom: 34 }],
     ['Android with three buttons', { top: 24, bottom: 48 }],
   ])('with another date and the notice, the six types still fit: %s', async (_name, borders) => {
-    Object.assign(margens, borders)
+    Object.assign(insets, borders)
     app.profile.nickname = 'Maria Clara Wandaw'
     Platform.OS = 'android'
     const { root, calculate } = await openWithBar(390, 844)
     await pressOn(root, 'Sexta-feira, 25 de dezembro')
-    await act(async () => aberturas[0]!.onValueChange(null, new Date(2025, 11, 24)))
+    await act(async () => openCalls[0]!.onValueChange(null, new Date(2025, 11, 24)))
     // Com o ano, a mensagem é a mais longa possível.
     await pressOn(root, 'Dia completo')
     expect(has(root, 'Dia completo de 24 de dez de 2025 guardado.')).toBe(true)
-    achar(root, 'Pressable', 'Voltar para hoje')
+    find(root, 'Pressable', 'Voltar para hoje')
     const { scroll, end } = calculate()
-    expect(end).toBeLessThanOrEqual(scroll.base)
+    expect(end).toBeLessThanOrEqual(scroll.bottom)
 
     await pressOn(root, 'Desfazer')
-    achar(root, 'Pressable', 'Trazer de volta')
+    find(root, 'Pressable', 'Trazer de volta')
     const undone = calculate()
-    expect(undone.end).toBeLessThanOrEqual(undone.scroll.base)
+    expect(undone.end).toBeLessThanOrEqual(undone.scroll.bottom)
   })
 
   it('the calculation reports when they do not fit', async () => {
     const { calculate } = await openWithBar(390, 480)
     const { scroll, end } = calculate()
-    expect(end).toBeGreaterThan(scroll.base)
+    expect(end).toBeGreaterThan(scroll.bottom)
   })
 
   it.each([
@@ -532,12 +532,10 @@ describe('layout calculated with Yoga', () => {
     const { root, calculate } = await openWithBar(width, 844, fontScale)
     const { box } = calculate()
     for (const name of NAMES) {
-      const button = achar(root, 'Pressable', name)
-      const text = todos(button, 'Text')[0]!
-      const longestWord = Math.max(
-        ...name.split(' ').map((word) => larguraDe(word, text, fontScale)),
-      )
-      const { esquerda: left, direita: right } = box(button)
+      const button = find(root, 'Pressable', name)
+      const text = findAll(button, 'Text')[0]!
+      const longestWord = Math.max(...name.split(' ').map((word) => widthOf(word, text, fontScale)))
+      const { left, right } = box(button)
       expect(longestWord + 10, name).toBeLessThanOrEqual(right - left)
     }
   })
@@ -545,7 +543,7 @@ describe('layout calculated with Yoga', () => {
 
 describe.each(['light', 'dark'] as const)('%s mode', (scheme) => {
   it.each([false, true])('AA contrast, with the buttons pressed: %s', async (pressed) => {
-    sistema.modo = scheme
+    fakeSystem.scheme = scheme
     await create({
       type: 'chat',
       date: '2026-12-24',
@@ -554,9 +552,9 @@ describe.each(['light', 'dark'] as const)('%s mode', (scheme) => {
     })
     const screen = await open()
     await pressOn(screen, 'Dia completo')
-    for (const text of todos(screen, 'Text')) {
-      const color = estiloDe(text).color as string
-      expect(contraste(color, fundoDe(text, pressed)), textoDe(text)).toBeGreaterThanOrEqual(4.5)
+    for (const text of findAll(screen, 'Text')) {
+      const color = styleOf(text).color as string
+      expect(contrast(color, backgroundOf(text, pressed)), textOf(text)).toBeGreaterThanOrEqual(4.5)
     }
   })
 })

@@ -2,16 +2,9 @@ import { act, useEffect } from 'react'
 import type { TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { mudarEstadoDoApp, Platform, sistema } from '../../../tests/apoio/react-native'
-import { medir } from '../../../tests/apoio/medir'
-import {
-  achar,
-  estaMarcada,
-  renderizar,
-  textoDe,
-  tocar,
-  todos,
-} from '../../../tests/apoio/renderizar'
+import { changeAppState, Platform, fakeSystem } from '../../../tests/helpers/react-native'
+import { measure } from '../../../tests/helpers/measure'
+import { find, isChecked, render, textOf, press, findAll } from '../../../tests/helpers/render'
 import type { Connection } from '@/data/database/connection'
 import { testConnection } from '@/data/database/test-connection'
 import { migrate } from '@/data/database/migrate'
@@ -54,7 +47,7 @@ beforeEach(async () => {
   app.repositories = repositories
   extraTime = (await repositories.supports.create(id, { text: 'Tempo extra' })).id
   pause = (await repositories.supports.create(id, { text: 'Pausa' })).id
-  Object.assign(sistema, { anuncios: [] })
+  Object.assign(fakeSystem, { announcements: [] })
   Platform.OS = 'ios'
 })
 afterEach(() => {
@@ -66,7 +59,7 @@ afterEach(() => {
 const wait = (ms = 20) => act(async () => new Promise<void>((resolve) => setTimeout(resolve, ms)))
 
 async function open() {
-  const screen = await renderizar(
+  const screen = await render(
     <RegionProvider>
       <WeeklyReviewScreen />
     </RegionProvider>,
@@ -75,30 +68,30 @@ async function open() {
   return screen
 }
 const button = async (screen: TestInstance, name: string) => {
-  await tocar(screen, 'Pressable', name)
+  await press(screen, 'Pressable', name)
   await wait()
 }
 const group = (screen: TestInstance, support: string) =>
-  todos(screen, 'View').find(
+  findAll(screen, 'View').find(
     (node) =>
       node.props.accessibilityRole === 'radiogroup' && node.props.accessibilityLabel === support,
   )!
 const answer = async (screen: TestInstance, support: string, label: string) => {
-  await tocar(group(screen, support), 'Pressable', label)
+  await press(group(screen, support), 'Pressable', label)
   await wait()
 }
 const checked = (screen: TestInstance, support: string) =>
-  todos(group(screen, support), 'Pressable').filter(estaMarcada).map(textoDe)
+  findAll(group(screen, support), 'Pressable').filter(isChecked).map(textOf)
 const saved = () =>
   connection.getAllAsync(
     'SELECT support_id AS id, week, answer FROM weekly_review ORDER BY week, support_id',
     [],
   )
 const has = (screen: TestInstance, text: string) =>
-  todos(screen, 'Text').some((node) => textoDe(node) === text)
+  findAll(screen, 'Text').some((node) => textOf(node) === text)
 /** O cartão de uma semana do histórico. */
 const card = (screen: TestInstance, period: string) =>
-  textoDe(achar(screen, 'Pressable', `Rever ou corrigir: ${period}`).parent!)
+  textOf(find(screen, 'Pressable', `Rever ou corrigir: ${period}`).parent!)
 
 it('lists the active supports and saves each answer with one press, on Monday', async () => {
   const old = await repositories.supports.create(app.profile.id, { text: 'Lugar na frente' })
@@ -106,8 +99,8 @@ it('lists the active supports and saves each answer with one press, on Monday', 
   const screen = await open()
   expect(has(screen, THIS_WEEK)).toBe(true)
   expect(has(screen, 'Esta semana')).toBe(true)
-  expect(textoDe(screen)).not.toContain('Lugar na frente')
-  expect(todos(group(screen, 'Pausa'), 'Pressable').map(textoDe)).toEqual([
+  expect(textOf(screen)).not.toContain('Lugar na frente')
+  expect(findAll(group(screen, 'Pausa'), 'Pressable').map(textOf)).toEqual([
     'Sim',
     'Em parte',
     'Não',
@@ -140,7 +133,7 @@ it('another press replaces the answer, and it can be cleared', async () => {
 it('quick presses, without waiting, are all saved', async () => {
   const screen = await open()
   const pressAnswer = (support: string, label: string) =>
-    (achar(group(screen, support), 'Pressable', label).props.onPress as () => void)()
+    (find(group(screen, support), 'Pressable', label).props.onPress as () => void)()
   await act(async () => {
     pressAnswer('Tempo extra', 'Sim')
     pressAnswer('Pausa', 'Não')
@@ -165,8 +158,8 @@ it.each([1, 2])(
   async (fontScale) => {
     const screen = await open()
     const top = () => {
-      const box = medir(screen, { width: 390, height: 844, fontScale })
-      return box(group(screen, 'Pausa')).topo
+      const box = measure(screen, { width: 390, height: 844, fontScale })
+      return box(group(screen, 'Pausa')).top
     }
     const before = top()
     await answer(screen, 'Tempo extra', 'Sim')
@@ -178,7 +171,7 @@ it.each([1, 2])(
 it('goes back and corrects another week, and does not go past the current one', async () => {
   await repositories.reviews.answer(pause, '2026-12-23', 'yes')
   const screen = await open()
-  expect(achar(screen, 'Pressable', 'Semana seguinte').props.disabled).toBe(true)
+  expect(find(screen, 'Pressable', 'Semana seguinte').props.disabled).toBe(true)
 
   await button(screen, 'Semana anterior')
   expect(has(screen, '21 a 27 de dezembro de 2026')).toBe(true)
@@ -192,7 +185,7 @@ it('goes back and corrects another week, and does not go past the current one', 
   expect(checked(screen, 'Pausa')).toEqual([])
   expect(has(screen, 'Esta semana')).toBe(true)
   // O VoiceOver ouve cada troca, e nada ao abrir a tela.
-  expect(sistema.anuncios).toEqual(['21 a 27 de dezembro de 2026', THIS_WEEK])
+  expect(fakeSystem.announcements).toEqual(['21 a 27 de dezembro de 2026', THIS_WEEK])
 
   await button(screen, 'Semana anterior')
   await button(screen, 'Semana anterior')
@@ -205,17 +198,17 @@ it('opening a week from the history is also announced in VoiceOver', async () =>
   const screen = await open()
   await button(screen, 'Rever ou corrigir: 7 a 13 de dezembro de 2026')
   expect(checked(screen, 'Tempo extra')).toEqual(['Sim'])
-  expect(sistema.anuncios).toEqual(['7 a 13 de dezembro de 2026'])
+  expect(fakeSystem.announcements).toEqual(['7 a 13 de dezembro de 2026'])
   await button(screen, 'Rever ou corrigir: 14 a 20 de dezembro de 2026')
   await button(screen, 'Voltar para esta semana')
-  expect(sistema.anuncios.slice(1)).toEqual(['14 a 20 de dezembro de 2026', THIS_WEEK])
+  expect(fakeSystem.announcements.slice(1)).toEqual(['14 a 20 de dezembro de 2026', THIS_WEEK])
 })
 
 it('the history counts in words, and an empty week appears as not answered', async () => {
   await repositories.reviews.answer(extraTime, '2026-12-07', 'yes')
   await repositories.reviews.answer(pause, '2026-12-23', 'not_sure')
   const screen = await open()
-  const weeks = todos(screen, 'Pressable').flatMap(
+  const weeks = findAll(screen, 'Pressable').flatMap(
     (node) => /^Rever ou corrigir: (.+)/.exec(String(node.props.accessibilityLabel))?.[1] ?? [],
   )
   expect(weeks).toEqual([
@@ -235,18 +228,18 @@ it('shows eight weeks at a time', async () => {
   await repositories.reviews.answer(extraTime, '2026-10-05', 'yes')
   const screen = await open()
   const count = () =>
-    todos(screen, 'Pressable').filter((node) => textoDe(node) === 'Rever ou corrigir').length
+    findAll(screen, 'Pressable').filter((node) => textOf(node) === 'Rever ou corrigir').length
   expect(count()).toBe(8)
   await button(screen, 'Ver semanas mais antigas')
   expect(count()).toBe(12)
-  expect(() => achar(screen, 'Pressable', 'Ver semanas mais antigas')).toThrow()
+  expect(() => find(screen, 'Pressable', 'Ver semanas mais antigas')).toThrow()
 })
 
 // Meses sem responder: é aqui que uma cobrança ou uma nota apareceria.
 it('does not pressure, does not add up and does not give a grade', async () => {
   await repositories.reviews.answer(extraTime, '2026-10-05', 'yes')
   await repositories.reviews.answer(pause, '2026-10-05', 'no')
-  const text = textoDe(await open())
+  const text = textOf(await open())
   expect(text).not.toMatch(
     /%|por cento|\d+ de \d+|\d+\/\d+|nota\b|pontu|média|faltam?\b|pendente|atrasad|esquec|cumpri|lembrete/i,
   )
@@ -260,7 +253,7 @@ it('an archived support stays in the answered week and can only be corrected', a
 
   await button(screen, 'Semana anterior')
   expect(has(screen, 'Apoio arquivado')).toBe(true)
-  expect(() => achar(screen, 'Pressable', 'Tirar resposta: Pausa')).toThrow()
+  expect(() => find(screen, 'Pressable', 'Tirar resposta: Pausa')).toThrow()
   await answer(screen, 'Pausa', 'Em parte')
   expect(await saved()).toMatchObject([{ answer: 'partly' }])
 })
@@ -269,7 +262,7 @@ it('without supports, explains where they come from', async () => {
   await repositories.supports.archive(extraTime)
   await repositories.supports.archive(pause)
   const screen = await open()
-  expect(textoDe(screen)).toContain('Nenhum apoio no plano agora.')
+  expect(textOf(screen)).toContain('Nenhum apoio no plano agora.')
   expect(has(screen, 'Semanas anteriores')).toBe(false)
 })
 
@@ -278,7 +271,7 @@ it('if it cannot save, says so on the support, does not mark it, and another pre
   vi.spyOn(repositories.reviews, 'answer').mockRejectedValueOnce(new Error('full'))
   await answer(screen, 'Pausa', 'Sim')
   expect(checked(screen, 'Pausa')).toEqual([])
-  expect(textoDe(group(screen, 'Pausa').parent!)).toContain(SAVE_FAILED)
+  expect(textOf(group(screen, 'Pausa').parent!)).toContain(SAVE_FAILED)
 
   // Responder outro apoio não esconde a falha deste.
   await answer(screen, 'Tempo extra', 'Sim')
@@ -293,7 +286,7 @@ it('with quick presses, the notice goes away if only the first one was not saved
   vi.spyOn(repositories.reviews, 'answer').mockRejectedValueOnce(new Error('full'))
   await act(async () => {
     for (const label of ['Sim', 'Não']) {
-      const { onPress } = achar(group(screen, 'Pausa'), 'Pressable', label).props
+      const { onPress } = find(group(screen, 'Pausa'), 'Pressable', label).props
       ;(onPress as () => void)()
     }
   })
@@ -306,10 +299,10 @@ it('with quick presses, the notice goes away if only the first one was not saved
 it('if it cannot load, says so instead of looking empty, and allows a retry', async () => {
   vi.spyOn(repositories.reviews, 'list').mockRejectedValueOnce(new Error('ilegível'))
   const screen = await open()
-  expect(textoDe(screen)).toContain('Não foi possível mostrar as semanas agora.')
-  expect(textoDe(screen)).not.toContain('Nenhum apoio no plano')
+  expect(textOf(screen)).toContain('Não foi possível mostrar as semanas agora.')
+  expect(textOf(screen)).not.toContain('Nenhum apoio no plano')
   await button(screen, 'Tentar de novo')
-  expect(textoDe(screen)).not.toContain('Não foi possível mostrar')
+  expect(textOf(screen)).not.toContain('Não foi possível mostrar')
   expect(group(screen, 'Pausa')).toBeDefined()
 })
 
@@ -331,7 +324,7 @@ it('when coming back to the app in another week, keeps the older week that the p
   const screen = await open()
   await button(screen, 'Semana anterior')
   vi.setSystemTime(new Date(2027, 0, 5, 8))
-  await act(async () => mudarEstadoDoApp('active'))
+  await act(async () => changeAppState('active'))
   await wait()
   expect(has(screen, '21 a 27 de dezembro de 2026')).toBe(true)
   await button(screen, 'Voltar para esta semana')
