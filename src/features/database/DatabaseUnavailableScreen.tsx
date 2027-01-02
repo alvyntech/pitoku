@@ -15,15 +15,18 @@ import { StartOver } from './StartOver'
 
 interface Props {
   failure: OpenFailure
-  /** O diário de antes já foi apagado, a pedido da família. O que não abriu foi o novo. */
+  /**
+   * The previous diary was already erased, at the family’s request. The one that did not open is
+   * the new one.
+   */
   afterErase?: boolean
-  /** Uma cópia já conferida, que entra assim que o diário novo abrir. */
+  /** A backup already checked, which goes in as soon as the new diary opens. */
   hasPendingBackup?: boolean
   retrying: boolean
   onRetry: () => void
   /**
-   * Apaga o diário que não abre e começa outro, com a cópia ou vazio. Só é chamada depois das duas
-   * confirmações. Se rejeitar, nada foi apagado.
+   * Erases the diary that does not open and starts another one, with the backup or empty. Only
+   * called after both confirmations. If it rejects, nothing was erased.
    */
   onStartOver: (backup: CheckedDiary | null) => Promise<void>
 }
@@ -43,10 +46,11 @@ export function DatabaseUnavailableScreen({
   const { title, paragraphs } = (afterErase ? database.failuresAfterErase : database.failures)[
     failure
   ]
-  // Se tudo já foi apagado, não há o que trocar: falta só o diário novo abrir.
+  // If everything was already erased, there is nothing to replace: only the new diary still has to
+  // open.
   const hasWayOut = canStartOver(failure) && !afterErase
 
-  // Fechada no meio, a folha levaria junto a mensagem de que não deu certo.
+  // If closed midway, the sheet would take with it the message that it did not work.
   const close = () => {
     if (!startingOver) setSheet(null)
   }
@@ -98,7 +102,7 @@ export function DatabaseUnavailableScreen({
           </>
         )}
       </ScrollView>
-      {/* Folhas, porque aqui não há rotas: elas só existem com o diário aberto. */}
+      {/* Sheets, because there are no routes here: they only exist with the diary open. */}
       <Sheet
         visible={hasWayOut && sheet === 'backup'}
         title={database.restoreBackup}

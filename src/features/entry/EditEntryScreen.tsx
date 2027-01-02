@@ -15,7 +15,7 @@ import { TypePicker } from './TypePicker'
 import { EntryForm } from './EntryForm'
 import { useEditEntry } from './useEditEntry'
 
-/** O mesmo formulário de um registro novo, já preenchido. Guardar mantém a versão anterior. */
+/** The same form as a new entry, already filled in. Saving keeps the previous version. */
 export function EditEntryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
@@ -37,7 +37,7 @@ export function EditEntryScreen() {
     const result = await actions.save()
     if (!result) return
     allowLeave()
-    // O registro confirma que mudou. Sem mudança, não há o que confirmar.
+    // The entry confirms that it changed. With no change, there is nothing to confirm.
     const edited = result === 'changed' ? 'yes' : undefined
     router.dismissTo({ pathname: '/entry/[id]', params: { id, edited } })
   }

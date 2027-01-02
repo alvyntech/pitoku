@@ -11,7 +11,7 @@ export type DiaryFilter = { type: EntryType | null; waiting: boolean }
 
 const NO_FILTER: DiaryFilter = { type: null, waiting: false }
 
-/** Os registros que passam pelos filtros. Lê de novo a cada volta para a tela. */
+/** The entries that pass the filters. Reads again each time the screen comes back. */
 export function useDiary() {
   const { id: profileId } = useProfile()
   const { entries } = useRepositories()
@@ -26,7 +26,7 @@ export function useDiary() {
 
   const load = useCallback(async () => {
     const loadId = ++lastLoad.current
-    // Uma leitura mais antiga que termine depois não pode mostrar o filtro anterior.
+    // An older read that finishes later must not show the previous filter.
     const isCurrent = () => loadId === lastLoad.current
     try {
       const list = await entries.list(profileId, {

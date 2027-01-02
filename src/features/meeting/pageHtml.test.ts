@@ -64,7 +64,7 @@ it('with too many entries, everything stays inside one page, with no line on top
   expect(lines.map(({ text }) => text)).toEqual(linesOf(page))
   expect(lines.length).toBeGreaterThan(40)
 
-  // Mais baixo que o A4 na mesma largura: o arredondamento do sistema não cria outra página.
+  // Shorter than A4 at the same width: rounding by the system does not create another page.
   const [, width, height] = /viewBox="0 0 (\d+) (\d+)"/.exec(html)!.map(Number)
   expect(width).toBe(PAGE.width)
   expect(height).toBeLessThan(PAGE.height)
@@ -90,7 +90,7 @@ it('the text of the family never becomes code', () => {
   )
   const html = pageHtml(page)
   expect(html).not.toMatch(/<(script|img|b)\b/i)
-  // As únicas marcas são as que a folha sempre tem.
+  // The only tags are the ones that the page always has.
   const tags = (text: string) =>
     new Set([...text.matchAll(/<\/?([a-z]+)/gi)].map(([, name]) => name))
   expect(tags(html)).toEqual(tags(pageHtml(paginate(summary([])))))

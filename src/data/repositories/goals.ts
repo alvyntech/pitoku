@@ -7,7 +7,7 @@ type Data = Parameters<typeof prepareGoal>[0]
 
 export function goalRepository(connection: Connection, { newId, now }: Runtime) {
   return {
-    /** Na ordem em que foram criadas, com as arquivadas. */
+    /** In creation order, including the archived ones. */
     async list(profileId: string): Promise<Goal[]> {
       const rows = await connection.getAllAsync<Row>(
         `SELECT id, profile_id AS profileId, text, criterion, archived
@@ -36,7 +36,7 @@ export function goalRepository(connection: Connection, { newId, now }: Runtime) 
       ])
     },
 
-    /** `false` devolve a meta ao plano. */
+    /** `false` returns the goal to the plan. */
     archive: (id: string, archived = true): Promise<void> =>
       writeOne(connection, 'UPDATE goal SET archived = ? WHERE id = ?', [archived ? 1 : 0, id]),
   }

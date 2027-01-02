@@ -8,7 +8,7 @@ import { MOTIONS, THEMES, type AppearancePreference } from '@/domain/appearance'
 import { useTexts } from '@/features/region/RegionProvider'
 import { useAppearance } from './AppearanceProvider'
 
-/** Cada toque vale na hora, sem botão de guardar. */
+/** Each press applies at once, with no save button. */
 export function AppearanceCard() {
   const texts = useTexts().settings.appearance
   const { appearance, changeAppearance } = useAppearance()

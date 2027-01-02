@@ -9,7 +9,7 @@ import { useTexts } from '@/features/region/RegionProvider'
 
 type Props = { data: EntryData; support: string | null; today: IsoDate }
 
-/** O que foi informado em um registro, ou em uma versão anterior dele. */
+/** What was given in an entry, or in a previous version of it. */
 export function EntryFacts({ data, support, today }: Props) {
   const { diary, entry: texts, dates } = useTexts()
   const { type, date, note, role, channel, hoursOut, repliedOn } = data

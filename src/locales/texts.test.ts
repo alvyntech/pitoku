@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { REGIONS } from '@/regions'
 import { LANGUAGES } from '.'
 
-/** Cada chave com o tipo do valor, como “inicio.titulo: string”. */
+/** Each key with the type of its value, such as “today.title: string”. */
 function keys(value: object, prefix = ''): string[] {
   return Object.entries(value).flatMap(([key, child]) =>
     typeof child === 'object' && child !== null

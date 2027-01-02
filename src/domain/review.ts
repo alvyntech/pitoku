@@ -1,20 +1,20 @@
 import { startOfWeek, addDays, type IsoDate } from './date'
 import { supportsToReview, type Support, type Answer, type WeeklyReview } from './plan'
 
-/** Um apoio em uma semana. A resposta é nula enquanto a família não responde. */
+/** A support in one week. The answer is null until the family answers. */
 export type ReviewItem = { support: Support; answer: Answer | null }
 
 export type HistoryWeek = {
-  /** A segunda-feira da semana. */
+  /** The Monday of the week. */
   week: IsoDate
-  /** Só os apoios com resposta. Vazio quando a semana inteira ficou sem nenhuma. */
+  /** Only the supports with an answer. Empty when the whole week had none. */
   items: { support: Support; answer: Answer }[]
 }
 
-/** O domingo que fecha a semana deste dia. */
+/** The Sunday that closes the week of this day. */
 export const endOfWeek = (day: IsoDate): IsoDate => addDays(startOfWeek(day), 6)
 
-/** O que a revisão da semana de um dia mostra, na ordem dos apoios no plano. */
+/** What the weekly review of a day shows, in the order of the supports in the plan. */
 export function weekReview(
   supports: readonly Support[],
   reviews: readonly WeeklyReview[],
@@ -33,9 +33,9 @@ export function weekReview(
 }
 
 /**
- * As semanas antes da atual, da mais recente até a primeira com resposta. As que ficaram sem resposta
- * no meio também entram. Um apoio sem resposta não aparece na semana: ele pode ter sido criado depois
- * dela. Só organiza o que a família marcou: não soma nem compara (ADR 0003).
+ * The weeks before the current one, from the most recent back to the first with an answer. Weeks without
+ * answers in between are included too. A support without an answer is not shown in the week: it may have
+ * been created later. It only organizes what the family marked: no totals, no comparisons (ADR 0003).
  */
 export function weekHistory(
   supports: readonly Support[],
@@ -55,7 +55,7 @@ export function weekHistory(
   return history
 }
 
-/** As revisões depois de uma resposta. Nula, tira a que havia. */
+/** The reviews after an answer. Null removes the existing one. */
 export function withAnswer(
   reviews: readonly WeeklyReview[],
   supportId: string,

@@ -1,12 +1,12 @@
-// Os termos que mudam conforme o lugar da escola. O idioma da interface é outra coisa e fica em
-// src/locales O conteúdo de cada lugar fica em src/regions
+// The terms that change with the place of the school. The language of the interface is another matter and
+// is in src/locales. The content of each place is in src/regions.
 
 export type Terms = {
-  /** O nome do plano no lugar. É o que aparece nas frases do app. */
+  /** The name of the plan in this place. It is the one used in the sentences of the app. */
   plan: { acronym: string; name: string }
-  /** Como o lugar identifica o plano em títulos, como “PEI / PAEE”. */
+  /** How the place identifies the plan in titles, such as “PEI / PAEE”. */
   planLabel: string
-  /** Papéis da escola que mudam de nome. Nunca o nome de uma pessoa. */
+  /** School roles whose name changes. Never the name of a person. */
   specialistTeacher: string
   supportStaff: string
 }
@@ -14,18 +14,18 @@ export type Terms = {
 export type Source = {
   name: string
   url: string
-  /** O dia em que alguém leu a página, em AAAA-MM-DD. */
+  /** The day someone read the page, in YYYY-MM-DD. */
   readOn: string
 }
 
-/** De onde veio um texto da ajuda. Nenhum aparece sem isto. */
+/** Where a help text came from. None is shown without it. */
 export type Citation = {
   source: Source
-  /** Onde está na fonte, como “art. 12”. */
+  /** Where it is in the source, such as “art. 12”. */
   excerpt?: string
 }
 
-/** Uma palavra que a família encontra nos papéis da escola. Nem toda tem sigla. */
+/** A word the family finds in the school papers. Not every one has an acronym. */
 export type SchoolTerm = Citation & {
   acronym?: string
   name: string
@@ -35,26 +35,26 @@ export type SchoolTerm = Citation & {
 export type PublicService = Citation & {
   name: string
   explanation: string
-  /** Telefones e outros contatos, escritos para funcionar mesmo sem internet. */
+  /** Phone numbers and other contacts, written to be useful even without internet. */
   contacts?: readonly string[]
-  /** Quando o canal atende pela internet. Pode ser o mesmo endereço da fonte. */
+  /** For when the service can be reached online. It may be the same address as the source. */
   site?: string
 }
 
 export type Region = {
-  /** O valor guardado no perfil. Não muda depois de publicado. */
+  /** The value stored in the profile. From the first invited family on, it cannot change. */
   code: string
   place: string
   terms: Terms
   /**
-   * O perfil guarda a posição, e não o texto. Por isso todas as localidades têm a mesma quantidade
-   * de anos, na mesma ordem.
+   * The profile stores the position, not the text. So every region has the same number of grades, in the
+   * same order.
    */
   grades: readonly string[]
   help: {
     terms: readonly SchoolTerm[]
     services: readonly PublicService[]
-    /** Todas as fontes citadas acima, na ordem em que aparecem na tela. */
+    /** Every source cited above, in the order they appear on the screen. */
     sources: readonly Source[]
   }
 }

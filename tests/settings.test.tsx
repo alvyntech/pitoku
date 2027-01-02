@@ -24,7 +24,7 @@ import {
   findAll,
 } from './helpers/render'
 
-// O app inteiro sobre um SQLite de verdade. A abertura cifrada, a navegação e o disco são de mentira.
+// The whole app on a real SQLite. The encrypted opening, the navigation and the disk are fake.
 const device = vi.hoisted(() => ({
   database: undefined as unknown,
   Screens: (): React.ReactNode => null,
@@ -82,7 +82,7 @@ vi.mock('expo-router', () => ({
 
 let connection: Connection
 
-/** Uma tela que ficou aberta por baixo de Ajustes. */
+/** A screen that stayed open under Settings. */
 function OtherScreen() {
   const { nickname, grade } = useProfile()
   return createElement('OtherScreen', { nickname, grade, ref: countMount })
@@ -129,7 +129,7 @@ beforeEach(async () => {
 
 afterEach(unmountAll)
 
-// O banco de teste responde em outra volta do laço de eventos.
+// The test database answers in a later turn of the event loop.
 const wait = () => act(async () => new Promise<void>((resolve) => setTimeout(resolve, 20)))
 
 async function openApp() {
@@ -170,7 +170,7 @@ describe('light or dark mode', () => {
     await act(async () => changeDeviceScheme('light'))
     expect(titleColor(app)).toBe(COLORS.dark.text)
 
-    fakeSystem.forcedScheme = 'auto' // O sistema esquece quando o app fecha.
+    fakeSystem.forcedScheme = 'auto' // The system forgets this when the app closes.
     const reopened = await openApp()
     expect(titleColor(reopened)).toBe(COLORS.dark.text)
     expect(checked(reopened)).toEqual(['Sempre escuro', 'Como no aparelho'])
@@ -307,7 +307,7 @@ describe('profile', () => {
 
   it('if it cannot be saved, keeps the previous one and says so', async () => {
     await connection.execAsync(
-      "CREATE TRIGGER failure BEFORE UPDATE ON profile BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
+      "CREATE TRIGGER failure BEFORE UPDATE ON profile BEGIN SELECT RAISE(ABORT, 'disk full'); END",
     )
     const app = await openApp()
     await press(app, 'Pressable', 'Mudar o ano escolar')

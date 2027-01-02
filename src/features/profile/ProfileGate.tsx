@@ -16,7 +16,7 @@ const EditProfileContext = createContext<EditProfileFn | null>(null)
 
 type Load = { type: 'loaded'; profile: Profile | null; attempt: number } | { type: 'failure' }
 
-/** Só mostra o app quando há um perfil. Sem nenhum, mostra as boas-vindas. */
+/** Shows the app only when there is a profile. Without one, shows the onboarding. */
 export function ProfileGate({ children }: { children: ReactNode }) {
   const { profiles } = useRepositories()
   const startOver = useStartOver()
@@ -43,7 +43,7 @@ export function ProfileGate({ children }: { children: ReactNode }) {
 
   const reload = () => setAttempt((previous) => previous + 1)
 
-  /** O arquivo abriu, mas uma parte dele não pode ser lida. Pode ter sido passageiro. */
+  /** The file opened, but part of it cannot be read. It may have been temporary. */
   async function stillWontOpen(): Promise<boolean> {
     try {
       await profiles.current()
@@ -57,7 +57,7 @@ export function ProfileGate({ children }: { children: ReactNode }) {
 
   if (load === null) return null
 
-  // Uma falha não é “sem perfil”: as boas-vindas criariam outro diário por cima do que já existe.
+  // A failure is not “no profile”: the onboarding would create another diary over the existing one.
   if (load.type === 'failure') {
     return (
       <DatabaseUnavailableScreen
@@ -93,7 +93,7 @@ export function ProfileGate({ children }: { children: ReactNode }) {
     <ReloadContext value={reload}>
       <EditProfileContext value={edit}>
         <ProfileContext value={profile}>
-          {/* Depois de trocar o diário, as telas abertas são refeitas: nenhuma fica com os dados antigos. */}
+          {/* After the diary is replaced, the open screens are recreated: none of them keeps the old data. */}
           <Fragment key={load.attempt}>{children}</Fragment>
         </ProfileContext>
       </EditProfileContext>
@@ -101,26 +101,26 @@ export function ProfileGate({ children }: { children: ReactNode }) {
   )
 }
 
-/** O perfil do diário aberto. Só funciona dentro de `ProfileGate`. */
+/** The profile of the open diary. Only works inside `ProfileGate`. */
 export function useProfile(): Profile {
   const profile = use(ProfileContext)
-  if (!profile) throw new Error('usePerfil precisa estar dentro de PortaDoPerfil')
+  if (!profile) throw new Error('useProfile must be used inside ProfileGate')
   return profile
 }
 
 /**
- * Guarda uma mudança no perfil. As telas abertas mostram o valor novo na hora, sem serem refeitas.
- * Rejeita se não der para guardar.
+ * Saves a change to the profile. The open screens show the new value at once, without being
+ * recreated. Rejects if it could not be saved.
  */
 export function useEditProfile(): EditProfileFn {
   const edit = use(EditProfileContext)
-  if (!edit) throw new Error('useEditarPerfil precisa estar dentro de PortaDoPerfil')
+  if (!edit) throw new Error('useEditProfile must be used inside ProfileGate')
   return edit
 }
 
-/** Lê tudo de novo. Chame depois de trocar o diário inteiro por outro. */
+/** Reads everything again. Call it after replacing the whole diary with another one. */
 export function useReloadDiary(): () => void {
   const reload = use(ReloadContext)
-  if (!reload) throw new Error('useRecarregarDiario precisa estar dentro de PortaDoPerfil')
+  if (!reload) throw new Error('useReloadDiary must be used inside ProfileGate')
   return reload
 }

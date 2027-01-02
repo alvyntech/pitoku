@@ -10,7 +10,7 @@ import { useTexts } from '@/features/region/RegionProvider'
 
 type Props = { edit: EntryEdit; today: IsoDate; onChange: (changes: Partial<EntryEdit>) => void }
 
-/** A resposta da escola em uma conversa que já está no diário, com o dia em que chegou. */
+/** The school’s reply in a chat that is already in the diary, with the day it arrived. */
 export function ReplyField({ edit, today, onChange }: Props) {
   const { entry: texts, diary, dates, today: dateTexts, navigation } = useTexts()
   const status = replyStatus(edit)
@@ -20,7 +20,7 @@ export function ReplyField({ edit, today, onChange }: Props) {
     onChange(
       {
         none: { waiting: false, repliedOn: null },
-        // O dia continua aqui, para o caso de o toque ter sido sem querer.
+        // The day stays here, in case the press was by mistake.
         waiting: { waiting: true },
         replied: { waiting: false, repliedOn: day },
       }[next],
@@ -43,7 +43,7 @@ export function ReplyField({ edit, today, onChange }: Props) {
           <AppText variant="label">{diary.entry.replyDate}</AppText>
           <DatePicker
             date={day}
-            // A resposta não vem antes da conversa.
+            // The reply does not come before the chat.
             from={edit.date < today ? edit.date : today}
             to={today}
             onChange={(repliedOn) => onChange({ repliedOn })}

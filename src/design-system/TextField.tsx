@@ -7,7 +7,7 @@ import { SPACE, RADIUS, TYPOGRAPHY, MIN_TOUCH_SIZE } from './tokens'
 import { useColors } from './useColors'
 
 type Props = {
-  /** Para levar o foco ao campo, com `focus()`. */
+  /** To move the focus to the field, with `focus()`. */
   ref?: Ref<ComponentRef<typeof TextInput>>
   label: string
   value: string
@@ -16,7 +16,7 @@ type Props = {
   help?: string
   error?: string
   multiline?: boolean
-  /** O resto do teclado: tipo, preenchimento automático, tecla de envio. */
+  /** The other keyboard settings: type, autofill, submit key. */
   keyboard?: Pick<
     TextInputProps,
     | 'autoCapitalize'
@@ -54,7 +54,7 @@ export function TextField({
       <TextInput
         {...keyboard}
         ref={ref}
-        // No Android, um accessibilityLabel no campo pode ser lido no lugar do que a pessoa escreveu.
+        // On Android, an accessibilityLabel on the field may be read instead of what the person wrote.
         {...(Platform.OS === 'android'
           ? { accessibilityLabelledBy: labelId }
           : { accessibilityLabel: label })}

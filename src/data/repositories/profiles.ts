@@ -4,7 +4,7 @@ import { writeOne, type Runtime } from './runtime'
 
 export function profileRepository(connection: Connection, { newId, now }: Runtime) {
   return {
-    /** O perfil da v1, que mostra um só. Nulo antes das boas-vindas. */
+    /** The v1 profile: the app shows only one. Null before onboarding. */
     current: () =>
       connection.getFirstAsync<Profile>(
         `SELECT id, nickname, grade, region

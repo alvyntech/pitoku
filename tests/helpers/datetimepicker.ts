@@ -7,7 +7,7 @@ export type OpenCall = {
   onValueChange: (event: unknown, date: Date) => void
 }
 
-/** O que o app pediu ao diálogo do Android, do mais antigo ao mais recente. */
+/** What the app asked of the Android dialog, from oldest to newest. */
 export const openCalls: OpenCall[] = []
 
 export const DateTimePickerAndroid = {

@@ -1,5 +1,6 @@
-// Cores, espaços, raios e textos do app. Vêm de docs/design/branding/README.md e do protótipo.
-// Os testes ao lado conferem o contraste WCAG 2.2 AA de cada par nos dois modos.
+// Colors, spacing, radii and text styles of the app. They come from docs/design/branding/README.md and the
+// prototype.
+// The tests next to this file check the WCAG 2.2 AA contrast of each pair in both modes.
 
 const light = {
   background: '#f7f8fc',
@@ -7,9 +8,9 @@ const light = {
   subtle: '#f5f6fb',
   text: '#201c3e',
   textSecondary: '#676782',
-  /** Só separa e enfeita. Onde a borda mostra o que é tocável, use `outline`. */
+  /** Only separates and decorates. Where the border shows what is tappable, use `outline`. */
   separator: '#e6e6f0',
-  /** Borda de campo e marca de opção: 3:1 com o fundo, que a `separator` não alcança. */
+  /** Field border and option mark: 3:1 against the background, which `separator` does not reach. */
   outline: '#82819d',
   action: '#6237e9',
   actionPressed: '#5021d6',
@@ -28,11 +29,11 @@ const light = {
   textOnNotice: '#ffffff',
   accentOnNotice: '#e6dbff',
   iconOnNotice: '#62eed1',
-  /** Cobre a tela atrás da folha inferior. */
+  /** Covers the screen behind the bottom sheet. */
   veil: '#19133266',
 }
 
-/** A folha da reunião é papel impresso em preto e branco: igual nos dois modos. */
+/** The meeting sheet is paper printed in black and white: the same in both modes. */
 export const PAPER = { background: '#ffffff', text: '#1a1a1a', separator: '#767676' }
 
 export type Colors = typeof light
@@ -62,14 +63,14 @@ export const SPACE = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 }
 
 export const RADIUS = { field: 12, button: 13, card: 20, sheet: 22, tag: 50 }
 
-/** Em dp no Android e pt no iOS. Cobre os 48 dp e os 44 pt pedidos nas convenções. */
+/** In dp on Android and pt on iOS. Covers the 48 dp and the 44 pt that the conventions ask for. */
 export const MIN_TOUCH_SIZE = 48
 
-// Os pesos disponíveis são os que o expo-font embute, em app.json.
+// The available weights are the ones expo-font embeds, in app.json.
 //
-// Com letra grande, o Android 14 aumenta cada valor por uma curva: quanto maior o número, menos ele
-// cresce. O lineHeight, maior que o fontSize, fica para trás e aperta as linhas. Por isso títulos e
-// etiqueta usam a altura natural da fonte, e os outros têm folga para a curva. O teste ao lado confere.
+// With large text, Android 14 scales each value along a curve: the larger the number, the less it grows.
+// The lineHeight, larger than the fontSize, falls behind and squeezes the lines. So titles and the tag use
+// the natural height of the font, and the others have slack for the curve. The test next to this file checks it.
 export const TYPOGRAPHY = {
   brand: { fontFamily: 'Montserrat', fontWeight: '600', fontSize: 32 },
   title: { fontFamily: 'Inter', fontWeight: '700', fontSize: 28 },

@@ -11,14 +11,14 @@ import {
   type EntryType,
 } from './entry'
 
-/** Um registro que ainda está sendo escrito. Guarda o que a pessoa digitou, sem corrigir. */
+/** An entry that is still being written. Keeps what the person typed, without correcting it. */
 export type Draft = {
   type: EntryType
   date: IsoDate
   note: string
   role: Role | null
   channel: Channel | null
-  /** Como foi digitado, porque “1,” é um passo no meio de “1,5”. */
+  /** As it was typed, because “1,” is a step on the way to “1,5”. */
   hoursOut: string
   waiting: boolean
   supportId: string | null
@@ -35,7 +35,10 @@ export const newDraft = (type: EntryType, date: IsoDate): Draft => ({
   supportId: null,
 })
 
-/** O tipo pede este campo? O resto fica no rascunho, para o caso de a pessoa voltar ao tipo anterior. */
+/**
+ * Does the type ask for this field? The rest stays in the draft, in case the person goes back to the
+ * previous type.
+ */
 export const usesField = (
   { type }: Pick<Draft, 'type'>,
   field: 'role' | 'channel' | 'hoursOut' | 'waiting' | 'supportId',
@@ -43,22 +46,28 @@ export const usesField = (
 
 const OPTIONAL_FIELDS = ['role', 'channel', 'hoursOut', 'waiting', 'supportId'] as const
 
-/** Os campos com algo escrito, mesmo os que o tipo não mostra. A nota fica de fora: todo tipo a tem. */
+/**
+ * The fields with something written, even those the type does not show. The note is left out: every type
+ * has it.
+ */
 const filledFields = (draft: Draft) =>
   OPTIONAL_FIELDS.filter((field) => {
     const value = draft[field]
     return typeof value === 'string' ? value.trim() !== '' : value === true
   })
 
-/** Há algo à vista que se perderia? O tipo e a data não contam: um toque os traz de volta. */
+/**
+ * Is there anything visible that would be lost? The type and the date do not count: one tap brings them
+ * back.
+ */
 export const hasContent = (draft: Draft): boolean =>
   draft.note.trim() !== '' || filledFields(draft).some((field) => usesField(draft, field))
 
-/** Como `hasContent`, mas conta também o que volta se a pessoa trocar de tipo outra vez. */
+/** Like `hasContent`, but also counts what comes back if the person changes the type again. */
 export const hasAnyText = (draft: Draft): boolean =>
   draft.note.trim() !== '' || filledFields(draft).length > 0
 
-/** Lê “1,5” ou “1.5”. Em branco é nulo. */
+/** Reads “1,5” or “1.5”. Blank is null. */
 export function parseHours(text: string): number | null {
   const clean = text.trim()
   if (clean === '') return null
@@ -67,7 +76,7 @@ export function parseHours(text: string): number | null {
   return hours
 }
 
-/** O contrário de `parseHours`: mostra 1.5 como “1,5”. */
+/** The opposite of `parseHours`: shows 1.5 as “1,5”. */
 export const formatHours = (hours: number | null): string =>
   hours === null ? '' : String(hours).replace('.', ',')
 
@@ -80,10 +89,10 @@ export function isValidHours(text: string): boolean {
   }
 }
 
-/** Só passa adiante o que a pessoa informou. Nada é deduzido da nota. */
+/** Passes on only what the person reported. Nothing is inferred from the note. */
 export const entryFromDraft = (draft: Draft): NewEntry => ({
   ...draft,
-  // Horas mal escritas antes de trocar de tipo não podem impedir de guardar.
+  // Badly written hours from before a change of type must not prevent saving.
   hoursOut: usesField(draft, 'hoursOut') ? parseHours(draft.hoursOut) : null,
 })
 
@@ -95,8 +104,8 @@ const oneOf = <T extends string>(value: unknown, list: readonly T[]): T | null =
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
 
 /**
- * Lê o que foi guardado, talvez por outra versão do app. Um campo que não serve fica vazio, para não
- * perder o resto. Sem tipo ou data não há rascunho.
+ * Reads what was saved, maybe by another version of the app. A field that is no good becomes empty, so
+ * the rest is not lost. Without a type or a date, there is no draft.
  */
 export function parseDraft(json: string): Draft | null {
   try {

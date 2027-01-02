@@ -12,14 +12,15 @@ import { useTexts } from '@/features/region/RegionProvider'
 
 type Props = ReviewItem & {
   saveFailed: boolean
-  /** Nulo tira a resposta. */
+  /** Null removes the answer. */
   onAnswer: (answer: Answer | null) => void
 }
 
 export function SupportCard({ support, answer, saveFailed, onAnswer }: Props) {
   const { weeklyReview: texts } = useTexts()
 
-  // Sem resposta, um arquivado sairia da semana na hora, sem volta pela tela. Ele só pode ser corrigido.
+  // Without an answer, an archived support would leave the week at once, with no way back on the
+  // screen. It can only be corrected.
   const status = support.archived ? texts.archived : answer === null ? texts.unanswered : null
 
   return (
@@ -31,7 +32,7 @@ export function SupportCard({ support, answer, saveFailed, onAnswer }: Props) {
         onSelect={onAnswer}
       />
       {saveFailed && <ErrorMessage text={texts.saveFailed} />}
-      {/* A linha tem a altura do botão: responder não empurra o próximo apoio sob o dedo. */}
+      {/* The row has the height of the button: answering does not push the next support under the finger. */}
       <View style={styles.footer}>
         {status === null ? (
           <Button

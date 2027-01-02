@@ -1,6 +1,6 @@
-// Troca o React Native nos testes de componentes (veja vitest.config.mts). Cada peça vira um elemento
-// com o mesmo nome e as mesmas props, o bastante para conferir estilos, papéis e toques sem simulador.
-// Não mede layout: para uma estimativa há o medir.ts, e a palavra final é do aparelho.
+// Replaces React Native in the component tests (see vitest.config.mts). Each part becomes an element with
+// the same name and props, enough to check styles, roles and presses without a simulator.
+// Does not measure layout: measure.ts gives an estimate, and the device has the final word.
 import { createElement, Fragment, useSyncExternalStore, type ReactNode } from 'react'
 
 import { hostComponent, type Props } from './host-component'
@@ -27,7 +27,7 @@ type ListProps = Props & {
   renderSectionHeader: (section: { section: unknown }) => ReactNode
   ListHeaderComponent: ReactNode
 }
-/** Monta todos os itens. A de verdade só monta os que estão perto da tela. */
+/** Mounts every item. The real one only mounts those close to the screen. */
 export const SectionList = ({
   sections,
   keyExtractor,
@@ -67,19 +67,19 @@ type AlertCall = { title: string; message?: string; buttons: AlertButton[] }
 
 export const fakeSystem = {
   scheme: 'light' as 'light' | 'dark',
-  /** O modo que o app fixou por cima do que o aparelho usa. */
+  /** The mode the app set over the one the device uses. */
   forcedScheme: 'auto' as 'auto' | 'light' | 'dark',
   fontScale: 1,
   reduceMotion: false,
   announcements: [] as string[],
-  /** O rótulo de cada campo que recebeu foco pelo código. */
+  /** The label of each field that code moved the focus to. */
   focuses: [] as string[],
-  /** A altura de cada rolagem pedida pelo código. */
+  /** The offset of each scroll requested by code. */
   scrolls: [] as number[],
   width: 360,
   alerts: [] as AlertCall[],
   openedLinks: [] as string[],
-  /** Como em um aparelho sem navegador. */
+  /** As on a device without a browser. */
   noBrowser: false,
 }
 
@@ -91,7 +91,7 @@ export const Appearance = {
     schemeListeners.forEach((listener) => listener())
   },
 }
-/** Como quando o aparelho muda de modo com o app aberto. */
+/** As when the device changes mode with the app open. */
 export const changeDeviceScheme = (scheme: typeof fakeSystem.scheme) => {
   fakeSystem.scheme = scheme
   schemeListeners.forEach((listener) => listener())
@@ -126,13 +126,13 @@ export const AppState = {
     return { remove: () => void appListeners.delete(listener) }
   },
 }
-/** Como quando a pessoa sai do app, ou volta para ele. */
+/** As when the person leaves the app, or comes back to it. */
 export const changeAppState = (state: 'active' | 'background') =>
   appListeners.forEach((listener) => listener(state))
 export const Keyboard = { dismiss: () => {} }
 type MotionListener = (reduce: boolean) => void
 const motionListeners = new Set<MotionListener>()
-/** Como quando a pessoa liga “reduzir movimento” no aparelho com o app aberto. */
+/** As when the person turns on “reduce motion” on the device with the app open. */
 export const changeDeviceMotion = (reduce: boolean) => {
   fakeSystem.reduceMotion = reduce
   motionListeners.forEach((listener) => listener(reduce))

@@ -23,7 +23,7 @@ import { EntryFacts } from './EntryFacts'
 import { useEntry } from './useEntry'
 import { PreviousVersions } from './PreviousVersions'
 
-/** Tudo o que foi guardado em um registro, com as versões anteriores, Editar e Apagar. */
+/** Everything saved in an entry, with the previous versions, Edit and Delete. */
 export function EntryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { diary, entry: entryTexts, today: todayTexts } = useTexts()
@@ -100,7 +100,7 @@ export function EntryScreen() {
 
 type ReplyProps = { chat: Entry; today: IsoDate; onMark: (day: IsoDate) => void }
 
-/** O dia já vem como hoje: quando a resposta acabou de chegar, basta um toque. */
+/** The day is already set to today: when the reply has just arrived, one press is enough. */
 function Reply({ chat, today, onMark }: ReplyProps) {
   const { diary, entry, dates, today: dateTexts, navigation } = useTexts()
   const texts = diary.entry
@@ -117,7 +117,7 @@ function Reply({ chat, today, onMark }: ReplyProps) {
         <AppText variant="label">{texts.replyDate}</AppText>
         <DatePicker
           date={day}
-          // A resposta não vem antes da conversa.
+          // The reply does not come before the chat.
           from={chat.date < today ? chat.date : today}
           to={today}
           onChange={setSelected}

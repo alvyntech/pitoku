@@ -16,7 +16,7 @@ import { meeting } from './meeting'
 import { weeklyReview } from './weeklyReview'
 import { about } from './about'
 
-// Uma linha por funcionalidade, em ordem alfabética.
+// One line per feature, in alphabetical order.
 export const ptBR = (terms: Terms) => ({
   help: help(terms),
   settings: settings(terms),

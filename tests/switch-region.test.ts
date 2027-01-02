@@ -13,7 +13,7 @@ import { useEditProfile } from '@/features/profile/ProfileGate'
 import { DEFAULT_REGION } from '@/regions'
 import { unmountAll, render, textOf } from './helpers/render'
 
-// O app sobre um SQLite de verdade. A abertura cifrada e a navegação são de mentira.
+// The app on a real SQLite. The encrypted opening and the navigation are fake.
 const device = vi.hoisted(() => ({
   database: undefined as unknown,
   Screens: (): React.ReactNode => null,
@@ -34,7 +34,7 @@ vi.mock('expo-router', () => ({
   useRouter: () => ({ navigate: () => {} }),
 }))
 
-// Um lugar inventado, só para provar a troca. Não é uma localidade do app.
+// A made-up place, only to prove the switch. It is not a region of the app.
 const FAKE_REGION: Region = {
   code: 'test',
   place: 'Lugar de teste',
@@ -50,7 +50,7 @@ const FAKE_REGION: Region = {
 
 const mounted = vi.fn()
 let connection: Connection
-/** Muda o que aparece e guarda o código no perfil, como a escolha de Ajustes vai fazer. */
+/** Changes what is shown and saves the code in the profile, as the choice in Settings will do. */
 let switchTo: (region: Region) => Promise<void>
 
 function OtherScreen() {
@@ -91,7 +91,7 @@ async function open() {
 
 const NOTE = 'O professor de apoio citou o PEI na conversa.'
 
-/** Um diário com algo em cada tabela. */
+/** A diary with something in every table. */
 async function fill() {
   let last = 0
   const { profiles, goals, supports, reviews, entries, drafts } = createRepositories(connection, {
@@ -119,7 +119,7 @@ async function fill() {
   await drafts.save(id, { ...newDraft('incident', '2026-03-10'), note: 'O sinal' })
 }
 
-/** Todas as linhas de todas as tabelas, também das que ainda vierem. */
+/** Every row of every table, including tables still to come. */
 async function snapshot() {
   const tables = await connection.getAllAsync<{ name: string }>(
     "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
@@ -165,6 +165,6 @@ it('only changes the region code in the profile: no entry, version or draft is c
 
   const { profile, ...rest } = before
   expect(await snapshot()).toEqual({ ...rest, profile: [{ ...profile![0], region: 'test' }] })
-  // O que a família escreveu continua como estava, mesmo com uma palavra do outro lugar.
+  // What the family wrote stays as it was, even with a word from the other place.
   expect(screen()).toContain(NOTE)
 })

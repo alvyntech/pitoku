@@ -48,7 +48,7 @@ describe.each(REGIONS)('$place', (region) => {
     for (const { site } of services) if (site) expect(new URL(site).protocol).toBe('https:')
   })
 
-  // Os textos explicam. Quem conclui se algo está certo ou errado não é o app (ADR 0003).
+  // The texts explain. It is not the app that concludes whether something is right or wrong (ADR 0003).
   it('no help text accuses the school', () => {
     const { help } = LANGUAGES['pt-BR'](region.terms)
     const texts = [...textsOf(terms), ...textsOf(services), ...textsOf(help)]

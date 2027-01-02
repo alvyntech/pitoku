@@ -29,7 +29,8 @@ import { NewEntryScreen } from './NewEntryScreen'
 
 type Blocker = (options: { repeat: () => void }) => void
 
-// O Expo Router entrega ao mesmo lugar o botão da tela, o Voltar do Android e o gesto do iPhone.
+// Expo Router sends the screen button, the Android Back button and the iPhone gesture to the same
+// place.
 const app = vi.hoisted(() => ({
   request: {} as { type?: string; date?: string },
   prevented: false,
@@ -73,7 +74,7 @@ let connection: Connection
 let repositories: Repositories
 let lastId = 0
 
-/** Abre o arquivo de novo sem fechar a conexão anterior, como depois de o sistema matar o app. */
+/** Opens the file again without closing the previous connection, as after the system kills the app. */
 async function relaunchApp() {
   connection = testConnection(join(folder, 'teste.db'))
   await migrate(connection)
@@ -101,10 +102,10 @@ afterEach(() => {
   rmSync(folder, { recursive: true })
 })
 
-// O banco de teste responde em outra volta do laço de eventos.
+// The test database answers on another turn of the event loop.
 const wait = () => act(async () => new Promise<void>((resolve) => setTimeout(resolve, 25)))
 
-/** Tira a tela da pilha, como o Expo Router faz depois de sair. */
+/** Removes the screen from the stack, as Expo Router does after leaving. */
 let closeScreen: () => void
 function Stack() {
   const [isOpen, setIsOpen] = useState(true)
@@ -143,7 +144,7 @@ const save = (screen: TestInstance) => pressOn(screen, 'Guardar no diário')
 const answer = (label: string) =>
   act(async () => {
     const button = fakeSystem.alerts.at(-1)!.buttons.find(({ text }) => text === label)
-    if (!button) throw new Error(`Sem a resposta “${label}”`)
+    if (!button) throw new Error(`No answer “${label}”`)
     button.onPress?.()
   })
 const saved = () => repositories.entries.list('id-1')
@@ -162,9 +163,9 @@ const withoutIds = ({ id: _, profileId: __, createdAt: ___, ...data }: Entry) =>
 
 describe.each(ENTRY_TYPES)('%s', (type) => {
   it('is saved in three steps, without filling in anything', async () => {
-    const screen = await open() // Passo 1: Registrar, na barra.
-    await pressOn(screen, NAMES[type]) // Passo 2.
-    await save(screen) // Passo 3.
+    const screen = await open() // Step 1: Registrar, in the bar.
+    await pressOn(screen, NAMES[type]) // Step 2.
+    await save(screen) // Step 3.
 
     const list = await saved()
     expect(list.map(withoutIds)).toEqual([{ type, date: TODAY, ...empty }])
@@ -364,7 +365,7 @@ describe('when the app is forced to close', () => {
 
     expect(before).toHaveLength(1)
     expect(await saved()).toEqual(before)
-    // O que já está no diário não volta como rascunho.
+    // What is already in the diary does not come back as a draft.
     expect(textOf(await open('chat'))).not.toContain('Você já tinha começado')
   })
 
@@ -424,7 +425,9 @@ describe('when the app is forced to close', () => {
     await write(await open('chat'), 'O que vocês conversaram?', 'Texto longo antigo')
     await relaunchApp()
     const load = vi.spyOn(repositories.drafts, 'load')
-    load.mockRejectedValueOnce(new Error('ilegível')).mockRejectedValueOnce(new Error('ilegível'))
+    load
+      .mockRejectedValueOnce(new Error('unreadable'))
+      .mockRejectedValueOnce(new Error('unreadable'))
 
     const screen = await open('incident')
     for (const attempt of [1, 2]) {
@@ -472,7 +475,7 @@ describe('leave', () => {
     },
   )
 
-  it.each(['na hora', 'depois de reabrir o app'])(
+  it.each(['right away', 'after reopening the app'])(
     'with only fields that the type does not show, leaves without asking and without a draft: %s',
     async (when) => {
       let screen = await open('short_day')
@@ -480,7 +483,7 @@ describe('leave', () => {
       await pressOn(screen, 'Trocar o tipo')
       await pressOn(screen, 'Dia completo')
       expect(await draft()).toMatchObject({ type: 'full_day', hoursOut: '1,5' })
-      if (when !== 'na hora') {
+      if (when !== 'right away') {
         await relaunchApp()
         screen = await open()
       }

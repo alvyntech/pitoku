@@ -1,4 +1,5 @@
-// Cada frase conta o que o código faz. Mudou o código, mude aqui, em docs/privacidade/ e na política.
+// Each sentence tells what the code does. If the code changes, change it here, in docs/privacidade/ and in
+// the privacy policy.
 export const about = () => ({
   title: 'Sobre o Pitoku',
   summary: 'Onde o diário fica, o que o app não faz, a versão e o contato.',
@@ -27,7 +28,7 @@ export const about = () => ({
     text: (email: string) =>
       `Escreva para ${email}. Não mande nome, foto nem documento da criança.`,
     open: 'Escrever um e-mail',
-    /** Para o leitor de tela. */
+    /** For the screen reader. */
     hint: 'Abre o seu app de e-mail.',
     openFailed: (email: string) => ({
       title: 'Não deu para abrir o e-mail',
@@ -43,7 +44,7 @@ export const about = () => ({
     title: 'Licenças',
     description:
       'O Pitoku usa código e letras feitos por outras pessoas. Toque em um nome para ler a licença, no texto original, quase sempre em inglês.',
-    /** Para o leitor de tela. */
+    /** For the screen reader. */
     hint: 'Mostra o texto da licença.',
   },
 })

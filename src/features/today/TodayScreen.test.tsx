@@ -20,7 +20,7 @@ import { TABS } from '@/features/navigation/tabs'
 import { TabBar } from '@/features/navigation/TabBar'
 import { TodayScreen } from './TodayScreen'
 
-// A tela sobre um SQLite de verdade. A navegação e o calendário do sistema são de mentira.
+// The screen on top of a real SQLite. The navigation and the system calendar are fake.
 const app = vi.hoisted(() => ({
   navigate: vi.fn(),
   setParams: vi.fn(),
@@ -76,7 +76,7 @@ beforeEach(async () => {
 })
 afterEach(() => vi.useRealTimers())
 
-// O banco de teste responde em outra volta do laço de eventos.
+// The test database answers on another turn of the event loop.
 const wait = () => act(async () => new Promise<void>((resolve) => setTimeout(resolve, 20)))
 
 async function open() {
@@ -170,7 +170,7 @@ describe('full day', () => {
     expect(await saved()).toEqual([])
   })
 
-  it.each(['fechar o aviso', 'sair da aba'])(
+  it.each(['closing the notice', 'leaving the tab'])(
     'the undo error does not stay on the screen after %s',
     async (path) => {
       const screen = await open()
@@ -179,7 +179,7 @@ describe('full day', () => {
       await pressOn(screen, 'Desfazer')
       expect(textOf(screen)).toContain('Não foi possível desfazer.')
 
-      if (path === 'fechar o aviso') await pressOn(screen, 'Fechar aviso')
+      if (path === 'closing the notice') await pressOn(screen, 'Fechar aviso')
       else {
         let leave: () => void
         await act(async () => void (leave = app.focus!()))
@@ -349,7 +349,7 @@ describe('another date', () => {
   })
 
   it('with the screen open at midnight, the date moves to the new day', async () => {
-    // Só a data é de mentira: o temporizador da tela corre no relógio de verdade.
+    // Only the date is fake: the screen timer runs on the real clock.
     vi.setSystemTime(new Date(2026, 11, 25, 23, 59, 59, 800))
     const screen = await open()
     find(screen, 'Pressable', 'Sexta-feira, 25 de dezembro')
@@ -421,7 +421,7 @@ describe('the entries on the screen', () => {
 
   it('if it cannot load, says so instead of looking empty, and allows a retry', async () => {
     await create({ type: 'incident', date: '2026-12-25' })
-    vi.spyOn(repositories.entries, 'list').mockRejectedValueOnce(new Error('ilegível'))
+    vi.spyOn(repositories.entries, 'list').mockRejectedValueOnce(new Error('unreadable'))
     const screen = await open()
     expect(textOf(screen)).toContain('Não foi possível abrir os registros agora.')
     expect(has(screen, 'O diário está pronto')).toBe(false)
@@ -431,7 +431,7 @@ describe('the entries on the screen', () => {
   })
 })
 
-// O último registro é de meses atrás: é aqui que uma cobrança apareceria.
+// The last entry is from months ago: this is where pressure on the family would appear.
 it('does not show a streak of days nor ask about the days without an entry', async () => {
   await create(
     { type: 'full_day', date: '2026-08-03' },
@@ -445,7 +445,7 @@ it('does not show a streak of days nor ask about the days without an entry', asy
 })
 
 describe('layout calculated with Yoga', () => {
-  /** A tela inteira, com a barra de abas, e a parte dela que rola. */
+  /** The whole screen, with the tab bar, and the part of it that scrolls. */
   async function openWithBar(width: number, height: number, fontScale = 1) {
     Object.assign(fakeSystem, { width, fontScale })
     const routes = TABS.map(({ route }) => ({ key: route, name: route }))
@@ -472,12 +472,12 @@ describe('layout calculated with Yoga', () => {
     ['Android with three buttons, 24 at the top and 48 at the bottom', { top: 24, bottom: 48 }],
   ])('at 390 × 844, the six types appear without scrolling: %s', async (_name, borders) => {
     Object.assign(insets, borders)
-    // O apelido mais longo que o campo aceita, para a pergunta ocupar mais linhas.
+    // The longest nickname that the field accepts, so that the question takes more lines.
     app.profile.nickname = 'Maria Clara Wandaw'
     const { root, calculate } = await openWithBar(390, 844)
     const { scroll, buttons, end } = calculate()
     expect(end).toBeLessThanOrEqual(scroll.bottom)
-    // Três por linha, sem sobrepor nem passar da borda.
+    // Three per row, without overlapping or going past the edge.
     expect(new Set(buttons.map(({ top }) => top)).size).toBe(2)
     for (const { left, right, top, bottom } of buttons) {
       expect(left).toBeGreaterThanOrEqual(0)
@@ -485,7 +485,7 @@ describe('layout calculated with Yoga', () => {
       expect(Math.min(right - left, bottom - top)).toBeGreaterThanOrEqual(48)
     }
 
-    // O aviso encolhe a área que rola, e mesmo assim os seis continuam à vista.
+    // The notice shrinks the scrolling area, and even so all six stay visible.
     await pressOn(root, 'Dia completo')
     const withNotice = calculate()
     expect(withNotice.scroll.bottom).toBeLessThan(scroll.bottom)
@@ -503,7 +503,7 @@ describe('layout calculated with Yoga', () => {
     const { root, calculate } = await openWithBar(390, 844)
     await pressOn(root, 'Sexta-feira, 25 de dezembro')
     await act(async () => openCalls[0]!.onValueChange(null, new Date(2025, 11, 24)))
-    // Com o ano, a mensagem é a mais longa possível.
+    // With the year, the message is as long as it can be.
     await pressOn(root, 'Dia completo')
     expect(has(root, 'Dia completo de 24 de dez de 2025 guardado.')).toBe(true)
     find(root, 'Pressable', 'Voltar para hoje')

@@ -6,7 +6,7 @@ import { RADIUS, MIN_TOUCH_SIZE, type Color } from './tokens'
 import { useColors } from './useColors'
 
 type Props = {
-  /** Lido pelo leitor de tela. Quem enxerga vê só o ícone, então use um que todos conheçam. */
+  /** Read by the screen reader. Sighted people see only the icon, so use one that everyone knows. */
   label: string
   icon: LucideIcon
   onPress: () => void

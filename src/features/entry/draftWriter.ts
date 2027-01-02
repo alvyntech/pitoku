@@ -2,11 +2,12 @@ import type { Repositories } from '@/data/repositories'
 import { hasAnyText, hasContent, type Draft } from '@/domain/draft'
 
 /**
- * Guarda o rascunho a cada mudança, porque o sistema pode fechar o app sem avisar, como em uma
- * ligação. Uma escrita por vez: o que muda enquanto ela corre vira uma só, com o estado mais novo.
+ * Saves the draft on every change, because the system can close the app without warning, as during
+ * a call. One write at a time: whatever changes while it runs becomes a single write, with the
+ * newest state.
  */
 export function createDraftWriter(drafts: Repositories['drafts'], profileId: string) {
-  /** O que está na tela. Nulo quando não há nada a apagar ao sair. */
+  /** What is on the screen. Null when there is nothing to delete on leaving. */
   let current: Draft | null = null
   let pending: Draft | null = null
   let writing = false
@@ -20,14 +21,14 @@ export function createDraftWriter(drafts: Repositories['drafts'], profileId: str
       try {
         await (hasAnyText(draft) ? drafts.save(profileId, draft) : drafts.remove(profileId))
       } catch {
-        // O texto continua na tela, e a próxima mudança tenta de novo.
+        // The text stays on the screen, and the next change tries again.
       }
     }
     writing = false
   }
 
   return {
-    /** O rascunho veio do banco: não há o que gravar. */
+    /** The draft came from the database: there is nothing to write. */
     recover(draft: Draft) {
       current = draft
     },
@@ -36,19 +37,19 @@ export function createDraftWriter(drafts: Repositories['drafts'], profileId: str
       pending = draft
       void write()
     },
-    /** Esquece o que ainda não começou a gravar. Chame antes de guardar ou descartar o registro. */
+    /** Forgets what has not started to be written yet. Call it before saving or discarding the entry. */
     stop() {
       current = null
       pending = null
     },
     /**
-     * A tela fechou. Se saiu sem pergunta, só restavam campos que o tipo não mostra: eles não
-     * voltam depois como um rascunho que a pessoa não reconhece.
+     * The screen closed. If it left without a question, only fields that the type does not show
+     * remained: they must not come back later as a draft that the person does not recognize.
      */
     close() {
       if (!current || hasContent(current)) return
       pending = null
-      // Se falhar, o rascunho aparece na próxima vez, e a pessoa pode descartar.
+      // If it fails, the draft appears next time, and the person can discard it.
       void drafts.remove(profileId).catch(() => undefined)
     },
   }

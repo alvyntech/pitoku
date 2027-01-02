@@ -2,8 +2,8 @@ import { checkDate, type IsoDate } from './date'
 import { InvalidDataError } from './invalid-data'
 import { textOrNull } from './text'
 
-// Os valores abaixo ficam no banco e na cópia. Não mudam depois de publicados. O nome que aparece
-// na tela vem dos textos e da localidade.
+// The values below are stored in the database and in the backup. From the first invited family on, they
+// cannot change. The name shown on the screen comes from the texts and the region.
 
 export const ENTRY_TYPES = [
   'full_day',
@@ -15,7 +15,7 @@ export const ENTRY_TYPES = [
 ] as const
 export type EntryType = (typeof ENTRY_TYPES)[number]
 
-/** Quem participou. É uma lista fechada, para nunca receber o nome de uma pessoa. */
+/** Who took part. It is a closed list, so that it never receives the name of a person. */
 export const ROLES = [
   'teacher',
   'specialist_teacher',
@@ -46,7 +46,7 @@ export type EntryData = {
   channel: Channel | null
   hoursOut: number | null
   waiting: boolean
-  /** O dia em que a escola respondeu à conversa, informado pela família. */
+  /** The day the school replied to the chat, as reported by the family. */
   repliedOn: IsoDate | null
   supportId: string | null
 }
@@ -54,24 +54,24 @@ export type EntryData = {
 export type Entry = EntryData & {
   id: string
   profileId: string
-  /** O instante em que foi guardado, em ISO 8601 e UTC. */
+  /** The instant it was saved, in ISO 8601 and UTC. */
   createdAt: string
 }
 
-/** Como o registro estava antes de uma edição. */
+/** What the entry was like before an edit. */
 export type EntryVersion = {
   id: string
-  /** O instante da edição que substituiu esta versão, em ISO 8601 e UTC. */
+  /** The instant of the edit that replaced this version, in ISO 8601 and UTC. */
   changedAt: string
   data: EntryData
 }
 
-/** O tipo vem do botão tocado. A data é o único campo que a família precisa preencher. */
+/** The type comes from the button tapped. The date is the only field the family has to fill in. */
 export type NewEntry = Pick<EntryData, 'type' | 'date'> & Partial<EntryData>
 
 type TypeField = Exclude<keyof EntryData, 'type' | 'date' | 'note'>
 
-/** O que cada tipo aceita, além da data e da nota. */
+/** What each type accepts, besides the date and the note. */
 export const FIELDS_BY_TYPE: Record<EntryType, readonly TypeField[]> = {
   full_day: [],
   short_day: ['hoursOut', 'role'],
@@ -87,8 +87,8 @@ function oneOf<T extends string>(value: T | null, list: readonly T[], field: str
 }
 
 /**
- * Confere e completa os dados antes de guardar. Um campo que não é do tipo fica vazio: ao trocar uma
- * conversa por um incidente, o meio sai do registro e continua na versão anterior.
+ * Checks and completes the data before saving. A field that does not belong to the type becomes empty: when a
+ * chat becomes an incident, the channel leaves the entry and remains in the previous version.
  */
 export function prepareEntry(data: NewEntry): EntryData {
   const { type } = data
@@ -117,7 +117,7 @@ export function prepareEntry(data: NewEntry): EntryData {
   }
 }
 
-/** Informar só o dia da resposta já basta para a conversa deixar de aguardar. */
+/** Reporting the day of the reply is enough for the chat to stop waiting. */
 export function changeEntry(before: EntryData, changes: Partial<EntryData>): EntryData {
   const replied = changes.repliedOn != null ? { waiting: false } : {}
   return prepareEntry({ ...before, ...replied, ...changes })

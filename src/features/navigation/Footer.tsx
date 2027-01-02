@@ -2,14 +2,14 @@ import type { ReactNode } from 'react'
 import { ScrollView, StyleSheet } from 'react-native'
 
 /**
- * O que fica depois da área que rola, como o aviso com Desfazer. Com a letra no maior tamanho, um aviso
- * passa da altura da tela: aqui ele ocupa no máximo metade dela e rola por dentro, para o conteúdo não
- * sumir nem o Desfazer ficar atrás das abas.
+ * What comes after the scrolling area, such as the notice with Undo. At the largest text size, a
+ * notice is taller than the screen: here it takes at most half of it and scrolls inside, so that
+ * the content does not disappear and Undo does not end up behind the tabs.
  */
 export function Footer({ children }: { children: ReactNode }) {
   return (
     <ScrollView
-      // No Android, a barra de rolagem sempre à vista mostra que há mais para baixo.
+      // On Android, the scroll bar that is always visible shows that there is more below.
       persistentScrollbar
       keyboardShouldPersistTaps="handled"
       style={styles.footer}

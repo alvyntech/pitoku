@@ -15,20 +15,23 @@ import { useColors } from '@/design-system/useColors'
 import { useTexts } from '@/features/region/RegionProvider'
 import { Footer } from './Footer'
 
-/** A partir daqui, o menu rola com a tela: preso no topo, deixaria pouco espaço entre ele e as abas. */
+/**
+ * From here on, the menu scrolls with the screen: fixed at the top, it would leave little room
+ * between it and the tabs.
+ */
 const LARGE_TEXT = 1.5
 
 type Props = {
   title: string
-  /** Fica depois da área que rola, como o aviso com Desfazer. */
+  /** Comes after the scrolling area, such as the notice with Undo. */
   footer?: ReactNode
 } & (
   | { children: ReactNode; list?: undefined }
-  /** Para uma lista longa, que rola sozinha. Ela recebe o título para pôr no começo. */
+  /** For a long list, which scrolls on its own. It receives the title to put at the start. */
   | { list: (title: ReactElement) => ReactNode; children?: undefined }
 )
 
-/** A moldura das quatro abas: menu no topo, título e conteúdo que rola. */
+/** The frame of the four tabs: menu at the top, title and scrolling content. */
 export function TabScreen({ title, children, list, footer }: Props) {
   const colors = useColors()
   const router = useRouter()

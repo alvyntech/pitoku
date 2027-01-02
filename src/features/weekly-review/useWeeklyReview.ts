@@ -8,22 +8,22 @@ import { withAnswer, weekHistory, weekReview } from '@/domain/review'
 import { useRepositories } from '@/features/database/useRepositories'
 import { useProfile } from '@/features/profile/ProfileGate'
 
-/** Antes de qualquer resposta possível: a tela lê o histórico inteiro. */
+/** Before any possible answer: the screen reads the whole history. */
 const SINCE_EVER: IsoDate = '1970-01-01'
 
 const currentDay = () => dateOf(new Date())
 const failureKey = (week: IsoDate, supportId: string) => `${week} ${supportId}`
 
-/** A semana à vista, as respostas dela e as semanas anteriores. */
+/** The week in view, its answers and the previous weeks. */
 export function useWeeklyReview() {
   const { id: profileId } = useProfile()
   const { supports: supportRepository, reviews: reviewRepository } = useRepositories()
   const [today, setToday] = useState(currentDay)
-  /** Nula acompanha a semana atual, mesmo quando ela vira com a tela aberta. */
+  /** Null follows the current week, even when it changes with the screen open. */
   const [selected, setSelected] = useState<IsoDate | null>(null)
   const [data, setData] = useState<{ supports: Support[]; reviews: WeeklyReview[] } | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
-  /** As respostas que não deu para guardar, por semana e apoio. */
+  /** The answers that could not be saved, by week and support. */
   const [failures, setFailures] = useState<readonly string[]>([])
   const lastLoad = useRef(0)
 
@@ -32,7 +32,7 @@ export function useWeeklyReview() {
 
   const load = useCallback(async () => {
     const loadId = ++lastLoad.current
-    // Uma leitura que começou antes de guardar não pode trazer de volta a resposta antiga.
+    // A read that started before saving must not bring back the old answer.
     const isCurrent = () => loadId === lastLoad.current
     try {
       const [supports, reviews] = await Promise.all([
@@ -76,7 +76,7 @@ export function useWeeklyReview() {
     return () => subscription.remove()
   }, [refresh])
 
-  /** Os toques entram na fila do banco e nenhum se perde. Nulo deixa o apoio sem resposta. */
+  /** The presses enter the database queue and none is lost. Null leaves the support without an answer. */
   async function saveAnswer(supportId: string, answer: Answer | null) {
     const key = failureKey(week, supportId)
     const clearFailure = () => setFailures((current) => current.filter((other) => other !== key))
@@ -84,7 +84,7 @@ export function useWeeklyReview() {
     try {
       if (answer === null) await reviewRepository.clear(supportId, week)
       else await reviewRepository.answer(supportId, week, answer)
-      // Em toques seguidos, o anterior pode ter falhado depois que este começou.
+      // With quick presses, the previous one may have failed after this one started.
       clearFailure()
       lastLoad.current++
       setData(
@@ -106,11 +106,11 @@ export function useWeeklyReview() {
     goToPrevious: () => goTo(addDays(week, -7)),
     goToNext: () => goTo(addDays(week, 7)),
     backToThisWeek: () => goTo(currentWeek),
-    /** Nulos enquanto lê. */
+    /** Null while reading. */
     items: data && weekReview(data.supports, data.reviews, week),
     history: data && weekHistory(data.supports, data.reviews, today),
     saveAnswer,
-    /** Se a última resposta deste apoio, na semana à vista, não foi guardada. */
+    /** Whether the last answer for this support, in the week in view, was not saved. */
     saveFailed: (supportId: string) => failures.includes(failureKey(week, supportId)),
     loadFailed,
     load,

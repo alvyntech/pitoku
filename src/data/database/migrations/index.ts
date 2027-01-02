@@ -2,7 +2,8 @@ import { initial } from './0001-initial'
 import { draft } from './0002-draft'
 
 /**
- * Em ordem: a posição é a versão do banco. Só acrescente no fim. Uma migração que já saiu em uma
- * versão do app não muda mais, porque não roda de novo em quem já passou por ela.
+ * In order: the position is the database version. Only add to the end. From the first invited family on,
+ * a migration that shipped in a version of the app never changes, because it does not run again for
+ * anyone who already went through it.
  */
 export const MIGRATIONS: readonly string[] = [initial, draft]

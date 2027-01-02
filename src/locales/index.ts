@@ -1,7 +1,7 @@
 import type { Terms } from '@/domain/region'
 import { ptBR } from './pt-BR'
 
-/** O português define as chaves. Outro idioma que esqueça uma delas não compila. */
+/** Portuguese defines the keys. Another language that misses one of them does not compile. */
 export type Texts = ReturnType<typeof ptBR>
 
 export const LANGUAGES = {

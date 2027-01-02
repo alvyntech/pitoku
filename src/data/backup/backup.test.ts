@@ -12,7 +12,7 @@ import { open, close } from './cipher'
 import { openBackup, createBackup } from './backup'
 import { checkDiary, dumpDiary, summarizeDiary, replaceDiary } from './diary'
 
-// A cifra continua de verdade. Só dá para saber se a derivação, que é a parte cara, foi chamada.
+// The encryption stays real. The mock only tells whether the derivation, the expensive part, was called.
 vi.mock('react-native-quick-crypto', async (original) => {
   const library = await original<typeof import('node:crypto')>()
   return { ...library, scrypt: vi.fn(library.scrypt) }
@@ -22,7 +22,7 @@ const PASSWORD = 'girafa azul no telhado'
 const NOW = new Date('2026-03-10T15:00:00.000Z')
 const openMemory = async () => testConnection()
 
-/** Outro aparelho, com um diário fictício diferente. */
+/** Another device, with a different fictional diary. */
 let source: Connection
 let destination: Connection
 
@@ -42,7 +42,7 @@ async function leoDiary() {
   const { id } = await profiles.create({ nickname: 'Léo', grade: 8, region: 'br' })
   await goals.create(id, { text: 'Pedir uma pausa', criterion: 'Em 3 de 5 vezes' })
   await goals.archive((await goals.create(id, { text: 'Participar em grupo' })).id)
-  // Criados no mesmo instante: só a ordem no banco diz qual veio antes.
+  // Created at the same instant: only the order in the database tells which came first.
   const visualSchedule = await supports.create(id, { text: 'Roteiro visual 🗺️' })
   await supports.create(id, { text: 'Tempo extra' })
   await reviews.answer(visualSchedule.id, '2026-03-04', 'partly')
@@ -89,13 +89,13 @@ it('takes the whole diary to another device, with versions, links and order', as
     createdAt: NOW.toISOString(),
     summary: { nickname: 'Léo', entries: 3, goals: 2, supports: 2 },
   })
-  // Conferir não troca nada.
+  // Checking replaces nothing.
   expect(await snapshot(destination)).toEqual(before)
 
   await replaceDiary(destination, backup)
   expect(await snapshot(destination)).toEqual(await snapshot(source))
   expect((await snapshot(source)).every((rows) => rows.length > 0)).toBe(true)
-  // As chaves estrangeiras continuam ligadas depois da troca.
+  // Foreign keys are still enforced after the replacement.
   await expect(
     destination.runAsync("INSERT INTO goal VALUES ('m', 'nenhum', 'x', NULL, 0, 'x')", []),
   ).rejects.toThrow('FOREIGN KEY')
@@ -199,7 +199,7 @@ describe('a backup that is no good', () => {
     ).rejects.toEqual(failure('damaged'))
     expect(scrypt).not.toHaveBeenCalled()
 
-    // O mesmo caminho, com o custo certo, passa pela derivação.
+    // The same path, with the right cost, goes through the derivation.
     await open(file, PASSWORD)
     expect(scrypt).toHaveBeenCalledOnce()
   })
@@ -210,7 +210,7 @@ describe('a backup that is no good', () => {
       PASSWORD,
       'newer',
     )
-    // Um formato novo pode ter um cabeçalho menor que o de hoje.
+    // A new format may have a smaller header than the current one.
     await reject(change(6, () => 2).slice(0, 20), PASSWORD, 'newer')
   })
 
@@ -285,9 +285,9 @@ it.each(['DELETE ON entry', 'INSERT ON profile', 'INSERT ON entry_version'])(
     const before = await snapshot(destination)
     const backup = await checkDiary(await dumpDiary(source, NOW), openMemory)
     await destination.execAsync(
-      `CREATE TRIGGER failure AFTER ${moment} BEGIN SELECT RAISE(ABORT, 'disco cheio'); END`,
+      `CREATE TRIGGER failure AFTER ${moment} BEGIN SELECT RAISE(ABORT, 'disk full'); END`,
     )
-    await expect(replaceDiary(destination, backup)).rejects.toThrow('disco cheio')
+    await expect(replaceDiary(destination, backup)).rejects.toThrow('disk full')
     expect(await snapshot(destination)).toEqual(before)
 
     await destination.execAsync('DROP TRIGGER failure')
@@ -305,7 +305,7 @@ it('if the link only breaks at the end, the current diary stays whole', async ()
 })
 
 it('all the columns of the database fit in JSON', async () => {
-  // Um BLOB viraria um objeto, e a falha só apareceria ao restaurar.
+  // A BLOB would become an object, and the failure would only show up when restoring.
   const types = await source.getAllAsync<{ type: string }>(
     `SELECT DISTINCT c.type FROM pragma_table_list t JOIN pragma_table_info(t.name) c
      WHERE t.schema = 'main' AND t.type = 'table' AND t.name NOT LIKE 'sqlite_%'`,

@@ -8,7 +8,7 @@ import { SPACE } from '@/design-system/tokens'
 import { useTexts } from '@/features/region/RegionProvider'
 
 type Props = {
-  /** O período da semana, já por extenso. */
+  /** The period of the week, already written out. */
   period: string
   isCurrent: boolean
   onBack: () => void
@@ -16,7 +16,7 @@ type Props = {
   onBackToThisWeek: () => void
 }
 
-/** A semana à vista e os botões para ir a outra. Não passa da semana atual. */
+/** The week in view and the buttons to go to another one. Does not go past the current week. */
 export function WeekSwitcher({ period, isCurrent, ...actions }: Props) {
   const { weeklyReview: texts } = useTexts()
 

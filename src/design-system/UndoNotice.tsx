@@ -12,15 +12,16 @@ import { useColors } from './useColors'
 type Props = {
   message: string
   undoText: string
-  /** Sem ele, o aviso só informa. */
+  /** Without it, the notice only informs. */
   onUndo?: () => void
   closeText: string
   onClose: () => void
 }
 
 /**
- * Confirma o que foi feito e deixa voltar atrás. Não some sozinho: quem precisa de mais tempo para ler
- * não perde o Desfazer. Coloque depois da área que rola, para não cobrir o conteúdo com letra grande.
+ * Confirms what was done and allows undoing it. It does not go away by itself: people who need more time to
+ * read do not lose the Desfazer button. Place it after the scrolling area, so that it does not cover the
+ * content with large text.
  */
 export function UndoNotice({ message, undoText, onUndo, closeText, onClose }: Props) {
   const colors = useColors()

@@ -34,8 +34,8 @@ import { Platform, fakeSystem } from './helpers/react-native'
 import { insets } from './helpers/react-native-safe-area-context'
 import { find, unmountAll, styleOf, nameOf, render, textOf, press, findAll } from './helpers/render'
 
-// As telas de verdade, com dados, conferidas como o leitor de tela e a letra grande as encontram.
-// Não substitui um aparelho: o roteiro está em docs/design/conventions/leitor-de-tela.md.
+// The real screens, with data, checked the way a screen reader and large text find them.
+// Does not replace a device: the script is in docs/design/conventions/leitor-de-tela.md.
 const device = vi.hoisted(() => ({
   database: undefined as unknown,
   params: {} as Record<string, string>,
@@ -69,7 +69,7 @@ async function saveExamples() {
     now: () => new Date(),
   })
   const { profiles, entries, goals, supports } = repositories
-  // O apelido mais longo que o campo aceita.
+  // The longest nickname the field accepts.
   const profile = (
     await profiles.create({ nickname: 'Maria Clara Wandaw', grade: 8, region: 'br' })
   ).id
@@ -112,7 +112,7 @@ afterEach(async () => {
   vi.useRealTimers()
 })
 
-// O banco de teste responde em outra volta do laço de eventos.
+// The test database answers in a later turn of the event loop.
 const wait = () => act(async () => new Promise<void>((resolve) => setTimeout(resolve, 20)))
 const pressButton = (name: string) => async (screen: TestInstance) => {
   await press(screen, 'Pressable', name)
@@ -224,11 +224,11 @@ const mount = async (screen: ReactElement, steps: Step[] = []) => {
   return root
 }
 
-/** A folha aberta cobre a tela e prende o leitor de tela. Sem folha, a tela inteira. */
+/** An open sheet covers the screen and traps the screen reader. Without a sheet, the whole screen. */
 const inView = (root: TestInstance) => findAll(root, 'Modal')[0] ?? root
 const targets = (root: TestInstance) =>
   findAll(inView(root), 'Pressable', 'TextInput').filter((node) => !isVeil(node))
-/** A folha da prévia é o desenho de um A4, e a letra dela não segue o sistema. */
+/** The sheet of paper in the preview is a drawing of an A4 page, and its text does not follow the system. */
 const isOnPaper = (node: TestInstance) => node.props.allowFontScaling === false
 
 const withOnboarding: Scenario[] = [
@@ -265,7 +265,7 @@ describe.each(ALL)('$name', ({ screen, steps, withData }) => {
         const name = nameOf(target)
         expect(name.trim(), 'control without a name').not.toBe('')
         if (target.type === 'Pressable') expect(target.props.accessibilityRole, name).toBeTruthy()
-        // As respostas se repetem em cada apoio, que dá nome ao grupo.
+        // The answers repeat in every support, which names the group.
         const group = ancestors(target).find(
           (node) => node.props.accessibilityRole === 'radiogroup',
         )
@@ -280,7 +280,7 @@ describe.each(ALL)('$name', ({ screen, steps, withData }) => {
     },
   )
 
-  // O maior tamanho do iPhone vale 3,571 no React Native. O do Android vale 2.
+  // The largest iPhone text size is 3.571 in React Native. The largest on Android is 2.
   it.each([
     [320, 568, 3.571],
     [667, 375, 3.571],
@@ -337,7 +337,7 @@ describe('leaving with the VoiceOver gesture', () => {
     await saveExamples()
     const root = await mount(screen)
     const [frame] = findAll(root, 'KeyboardAvoidingView')
-    // Sem isso, o React Native não cria a view no iPhone, e o gesto não chega a ninguém.
+    // Without this, React Native does not create the view on iPhone, and the gesture reaches no one.
     expect(frame!.props.collapsable).toBe(false)
     await act(async () => (frame!.props.onAccessibilityEscape as () => void)())
     expect(device.back).toHaveBeenCalledOnce()

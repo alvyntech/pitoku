@@ -1,5 +1,5 @@
 import { COLORS } from '@/design-system/tokens'
 
-// O fundo da tela de abertura, em app.json, usa estes mesmos valores: é o que evita o clarão ao entrar
-// no app. Um teste em tests/brand.test.ts confere.
+// The splash screen background, in app.json, uses these same values: that is what avoids a flash
+// when entering the app. A test in tests/brand.test.ts checks it.
 export const BACKGROUND = { light: COLORS.light.background, dark: COLORS.dark.background }

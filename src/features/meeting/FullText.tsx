@@ -13,12 +13,12 @@ import { useIosAnnouncement } from '@/design-system/useIosAnnouncement'
 import { summaryText, type Summary } from '@/domain/summary'
 import { useTexts } from '@/features/region/RegionProvider'
 
-/** Tudo o que o resumo tem, com a letra do sistema e sem os cortes da folha. */
+/** Everything in the summary, at the system text size and without the cuts of the page. */
 export function FullText({ summary, onClose }: { summary: Summary; onClose: () => void }) {
   const { meeting, navigation } = useTexts()
   const { copy } = meeting
   const text = summaryText(summary)
-  // Se o diário mudar com a folha aberta, o que está copiado já não é este texto.
+  // If the diary changes with the sheet open, what was copied is no longer this text.
   const [copied, setCopied] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const alreadyCopied = copied === text
@@ -27,7 +27,7 @@ export function FullText({ summary, onClose }: { summary: Summary; onClose: () =
   async function onCopy() {
     setFailed(false)
     try {
-      // Sem mostrar o texto no aviso do Android nem mandar para os outros aparelhos da Apple.
+      // Without showing the text in the Android notice or sending it to other Apple devices.
       await setStringAsync(text, { android: { isSensitive: true }, ios: { localOnly: true } })
       setCopied(text)
     } catch {
@@ -48,7 +48,7 @@ export function FullText({ summary, onClose }: { summary: Summary; onClose: () =
           onPress={() => void onCopy()}
         />
       </View>
-      {/* Os itens têm uma linha só. No texto, uma linha em branco sempre separa duas partes. */}
+      {/* The items have only one line. In the text, a blank line always separates two parts. */}
       {text.split('\n\n').map((part, i) => {
         const [title, ...lines] = part.split('\n')
         return (

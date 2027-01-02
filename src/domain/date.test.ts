@@ -9,14 +9,14 @@ it.each(['2026-03-02', '2024-02-29', '2026-12-31'])('accepts %s', (date) => {
 it.each(['', '02/03/2026', '2026-3-2', '2026-02-29', '2026-13-01', '2026-03-02T10:00:00Z'])(
   'rejects %j',
   (date) => {
-    expect(() => checkDate(date)).toThrow('Dados inválidos: date')
+    expect(() => checkDate(date)).toThrow('Invalid data: date')
   },
 )
 
 it.each([
-  ['2026-03-02', '2026-03-02'], // segunda
+  ['2026-03-02', '2026-03-02'], // Monday
   ['2026-03-05', '2026-03-02'],
-  ['2026-03-08', '2026-03-02'], // domingo
+  ['2026-03-08', '2026-03-02'], // Sunday
   ['2026-03-01', '2026-02-23'],
   ['2027-01-01', '2026-12-28'],
 ])('the week of %s starts on %s', (date, monday) => {
@@ -24,7 +24,7 @@ it.each([
 })
 
 it('does not calculate the week of a date that does not exist', () => {
-  expect(() => startOfWeek('2026-02-30')).toThrow('Dados inválidos: week')
+  expect(() => startOfWeek('2026-02-30')).toThrow('Invalid data: week')
 })
 
 it('the day is the one on the device, even close to midnight', () => {
@@ -36,7 +36,7 @@ it('the day is the one on the device, even close to midnight', () => {
 it('a date goes to the calendar of the device and comes back the same', () => {
   expect(dateOf(instantOf('2026-03-02'))).toBe('2026-03-02')
   expect(instantOf('2026-03-02').getHours()).toBe(12)
-  expect(() => instantOf('2026-02-30')).toThrow('Dados inválidos: date')
+  expect(() => instantOf('2026-02-30')).toThrow('Invalid data: date')
 })
 
 it.each([

@@ -26,7 +26,7 @@ vi.mock('expo-router', () => ({
   useFocusEffect: (effect: () => void) => useEffect(effect, [effect]),
 }))
 
-// As abas leem o banco. Cada uma tem o próprio teste.
+// The tabs read the database. Each one has its own test.
 const repositories = vi.hoisted(() => ({
   entries: { list: async () => [] },
   goals: { list: async () => [] },
@@ -48,8 +48,8 @@ const open = (TestedScreen: () => React.ReactNode) =>
     </RegionProvider>,
   )
 
-// Cada arquivo em app/ vira um endereço que um link abre. Voz do jovem, Perfis da família e Preparar
-// um e-mail são da fase 2: uma tela nova só entra nesta lista se for da v1.
+// Each file in app/ becomes an address that a link can open. Voz do jovem, Perfis da família and Preparar
+// um e-mail belong to phase 2: a new screen only goes in this list if it is part of v1.
 it('the app only has the v1 routes', () => {
   const routes = readdirSync(`${root}app`, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.tsx'))
@@ -61,7 +61,7 @@ it('the app only has the v1 routes', () => {
       ...['help', 'settings', 'erase-all', 'weekly-review', 'save-backup'],
       ...['licenses', 'new-entry', 'about', 'restore-backup'],
       ...['entry/[id]', 'entry/[id]/edit'],
-      'components', // Só em desenvolvimento.
+      'components', // Development only.
     ].sort(),
   )
 })
@@ -90,7 +90,7 @@ it.each([
     const titles = findAll(screen, 'Text').filter(
       (node) => node.props.accessibilityRole === 'header',
     )
-    // Depois do nome da tela podem vir os títulos das seções.
+    // The section titles may come after the screen name.
     expect(textOf(titles[0]!)).toBe(title)
 
     for (const [name, route] of [

@@ -1,16 +1,16 @@
 export const THEMES = ['system', 'light', 'dark'] as const
 export type Theme = (typeof THEMES)[number]
 
-/** Só dá para pedir menos movimento que o aparelho, e nunca mais. */
+/** It can only ask for less motion than the device, never more. */
 export const MOTIONS = ['system', 'reduced'] as const
 export type Motion = (typeof MOTIONS)[number]
 
-/** Como a pessoa prefere ver o app. Não diz nada do estudante nem do diário. */
+/** How the person prefers to see the app. It says nothing about the student or the diary. */
 export type AppearancePreference = { theme: Theme; motion: Motion }
 
 export const DEFAULT_APPEARANCE: AppearancePreference = { theme: 'system', motion: 'system' }
 
-/** Aproveita o que der do que estava guardado. O que faltar ou não existir segue o aparelho. */
+/** Keeps what it can from what was saved. Anything missing or unknown follows the device. */
 export function parseAppearance(stored: unknown): AppearancePreference {
   const { theme, motion } = Object(stored) as Record<string, unknown>
   return {

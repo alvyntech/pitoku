@@ -1,7 +1,7 @@
 import { parseDraft, type Draft } from '@/domain/draft'
 import { inTransaction, type Connection } from '../database/connection'
 
-/** O registro que ainda está sendo escrito. Para guardá-lo no diário, use `registros.criar`. */
+/** The entry still being written. To save it in the diary, use `entries.create`. */
 export function draftRepository(connection: Connection) {
   return {
     async load(profileId: string): Promise<Draft | null> {
@@ -12,7 +12,7 @@ export function draftRepository(connection: Connection) {
       return row && parseDraft(row.content)
     },
 
-    /** Fica no lugar do anterior. */
+    /** Replaces the previous one. */
     save: (profileId: string, draft: Draft): Promise<void> =>
       inTransaction(connection, async () => {
         await connection.runAsync(
@@ -22,7 +22,7 @@ export function draftRepository(connection: Connection) {
         )
       }),
 
-    /** Não ter o que apagar não é erro. */
+    /** Having nothing to remove is not an error. */
     remove: (profileId: string): Promise<void> =>
       inTransaction(connection, async () => {
         await connection.runAsync('DELETE FROM draft WHERE profile_id = ?', [profileId])

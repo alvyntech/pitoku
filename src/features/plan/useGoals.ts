@@ -2,7 +2,7 @@ import { prepareGoal, type GoalData, type Goal } from '@/domain/plan'
 import { useRepositories } from '@/features/database/useRepositories'
 import { usePlanList } from './usePlanList'
 
-/** As metas do perfil, com as arquivadas. */
+/** The goals of the profile, including the archived ones. */
 export function useGoals() {
   const { goals: repository } = useRepositories()
   const { profileId, items, reload, add, replace } = usePlanList<Goal>(repository)
@@ -20,7 +20,7 @@ export function useGoals() {
       replace(id, prepareGoal(data))
     },
 
-    /** `false` devolve a meta ao plano. */
+    /** `false` puts the goal back in the plan. */
     async archive(id: string, archived = true) {
       await repository.archive(id, archived)
       replace(id, { archived })

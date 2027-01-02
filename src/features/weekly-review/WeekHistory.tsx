@@ -9,7 +9,7 @@ import type { IsoDate } from '@/domain/date'
 import type { HistoryWeek } from '@/domain/review'
 import { useTexts } from '@/features/region/RegionProvider'
 
-/** Uns dois meses por vez. */
+/** About two months at a time. */
 const WEEKS_PER_PAGE = 8
 
 type Props = {
@@ -18,7 +18,7 @@ type Props = {
   onReview: (week: IsoDate) => void
 }
 
-/** Só as palavras que a família marcou, semana a semana. */
+/** Only the words that the family marked, week by week. */
 export function WeekHistory({ weeks, today, onReview }: Props) {
   const { weeklyReview: texts, dates } = useTexts()
   const [count, setCount] = useState(WEEKS_PER_PAGE)

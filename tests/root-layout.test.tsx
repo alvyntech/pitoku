@@ -6,7 +6,7 @@ import { fakeSystem } from './helpers/react-native'
 import { render, findAll } from './helpers/render'
 
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id-1' }))
-// Já com perfil: sem ele, o app abre nas boas-vindas.
+// Already with a profile: without one, the app opens on onboarding.
 const database = {
   getFirstAsync: async () => ({ id: 'p1', nickname: 'Léo', grade: 8, region: 'br' }),
 }

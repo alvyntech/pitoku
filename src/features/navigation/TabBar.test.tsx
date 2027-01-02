@@ -90,7 +90,7 @@ it.each(['light', 'dark'] as const)('AA contrast in %s mode', async (scheme) => 
     }
     for (const icon of findAll(bar, 'Svg')) {
       const color = icon.props.stroke as string
-      expect(contrast(color, backgroundOf(icon, pressed)), 'ícone').toBeGreaterThanOrEqual(3)
+      expect(contrast(color, backgroundOf(icon, pressed)), 'icon').toBeGreaterThanOrEqual(3)
     }
   }
 })
