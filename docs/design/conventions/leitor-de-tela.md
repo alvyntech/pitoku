@@ -55,6 +55,11 @@ Faça cada um só pelo leitor de tela, com a cortina de tela ligada ou sem olhar
 
 - **Primeira leitura:** ao abrir uma tela, o que é lido antes, o título ou **Voltar**?
 - **Cabeçalho:** **Ajustes**, **Registrar**, **Filtrar registros** e **Compartilhar** são lidos como botões, com o nome em português? E **Voltar**, nos dois sistemas?
+- **Abas:** o leitor diz o nome, a posição e qual está aberta, em português, nos dois sistemas?
+- **Voltar ao topo:** tocar na aba aberta sobe a tela nas quatro abas, também no Diário? Dentro de Ajustes, volta primeiro à aba?
+- **Vidro do iPhone:** no iOS 26, o conteúdo passa por baixo da barra? Com **Reduzir Transparência**, os nomes das abas continuam legíveis, no modo claro e no escuro?
+- **Fim das telas:** no iPhone, a última linha de cada aba sobe acima da barra, e o aviso com **Desfazer** fica inteiro entre o conteúdo e ela? Veja também em um iPhone antes do iOS 26 e em um iPad, que põe as abas no alto.
+- **Folhas no iPhone:** uma folha aberta em uma aba, como a de filtrar, termina sem espaço sobrando embaixo?
 - **Título grande no iPhone:** ele encolhe ao rolar nas quatro abas, também no Diário, que é uma lista longa?
 - **iPhone antes do iOS 26:** ao rolar, o título e os botões do alto continuam fáceis de ler, no modo claro e no escuro?
 - **Título no Android:** o TalkBack lê o título do cabeçalho como título, e dá para chegar a ele pela navegação por títulos?
@@ -78,11 +83,11 @@ Repita os percursos sem o leitor de tela, com a maior letra, em pé e deitado, n
 
 - Nenhum texto termina no meio. Uma palavra longa pode ir para a linha de baixo, mas não sumir.
 - Com um aviso na tela, dá para rolar o conteúdo, rolar o aviso e chegar ao **Desfazer**.
-- As quatro abas estão à vista, e **Registrar** está no alto.
+- As quatro abas estão à vista, com o nome inteiro, e **Registrar** está no alto. No Android, o nome cresce e a barra é do sistema: veja se ele cabe. No iPhone, o nome não cresce: veja se segurar o dedo na aba o mostra maior.
 - O título do cabeçalho pode terminar no meio, porque o sistema usa uma linha só. Anote em quais telas isso acontece.
 - A folha da prévia é pequena de propósito. **Ampliar a folha** e **Ver o texto completo** resolvem.
 
-Por fim, ligue os tons de cinza do aparelho. Continua dando para saber qual aba está aberta, qual opção está marcada, o que aguarda resposta e onde há erro.
+Por fim, ligue os tons de cinza do aparelho. Continua dando para saber qual aba está aberta, também em Plano e antes do iOS 26, qual opção está marcada, o que aguarda resposta e onde há erro.
 
 ## Anotar o resultado
 

@@ -32,7 +32,7 @@ flowchart LR
     subgraph Abas
         H["Hoje"]
         D["Diário"]
-        P["Plano escolar"]
+        P["Plano"]
         R["Reunião"]
     end
     H -->|outros cinco tipos| N["Novo registro"]

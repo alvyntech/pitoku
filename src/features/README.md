@@ -14,8 +14,9 @@ O cabeçalho é o do sistema. O que vai embaixo dele vem pronto de [`navigation/
 | `TabActions` | Ajustes e **Registrar** no alto das quatro abas. A ação que só uma tela tem entra por `action` e fica antes deles |
 | `CloseButton` | O **Fechar** de uma rota `modal`. As outras telas usam o botão de voltar do sistema |
 | `HeaderButtons` | Os botões de um lado do cabeçalho: os do sistema no iPhone e `IconButton` no Android |
+| `TabsLayout` | A barra de abas do sistema. Os nomes dos ícones ficam em `tabs.ts` |
 | `useStackOptions` | O que a pilha do app e a de cada aba têm em comum |
-| `Footer` | O que `Screen` usa em volta do `footer`: com letra grande, o aviso rola em vez de tomar a tela |
+| `Footer` | O que `Screen` usa em volta do `footer`: com letra grande, o aviso rola em vez de tomar a tela. No iPhone, ele para antes da barra de abas |
 | `useConfirmLeave` | Pergunta antes de sair com texto não guardado |
 
 ```tsx
@@ -33,6 +34,8 @@ O título só encolhe se a área que rola for a primeira view nativa da tela. `S
 | `app/(tabs)/(today)/` e as outras três | A primeira tela de cada aba |
 | `app/(tabs)/(today,diary,plan,meeting)/` | Dentro da aba em que a pessoa está, e a barra continua à vista. É o lugar do que só se lê ou se escolhe, como Ajustes e Ajuda |
 | `app/` | Por cima das abas. É o lugar de quem tem texto a guardar. Passe `overTabs` ao `Screen`, que deixa livre a margem de baixo |
+
+As quatro abas são montadas ao abrir o app, mesmo as que ninguém visitou. Uma leitura demorada do banco espera a aba abrir, com `useFocusEffect`.
 
 Cada aba tem a própria pilha. Por isso, para levar a pessoa a outra aba, use `router.dismissTo`: `navigate` abriria a tela por cima do que ficou aberto lá.
 
