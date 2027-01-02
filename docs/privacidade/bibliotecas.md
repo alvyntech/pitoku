@@ -88,6 +88,27 @@ Isso foi lido no código deles. **Falta abrir um build de lançamento e conferir
 
 No iPhone, o `expo-constants` ainda traz uma classe antiga que criaria um número único da instalação e o guardaria no cofre, onde o “Apagar tudo” não chega. Nenhum código instalado chama essa classe. Se um dia chamar, esse número precisa entrar no [apagar tudo](../adr/0009-apagar-tudo-com-marca.md).
 
+## Motivos declarados no iPhone
+
+A Apple pede um motivo para cada uso de certas funções do sistema, como ler a data de um arquivo. O app declara os das bibliotecas em `ios.privacyManifests`, no `app.json`, porque a Apple [nem sempre lê o arquivo de cada uma](https://docs.expo.dev/guides/apple-privacy/).
+
+| Motivo | Para quê | Quem declara |
+|---|---|---|
+| `C617.1` | Ler a data e o tamanho de arquivos do próprio app | `react-native` |
+| `3B52.1` | O mesmo, em arquivos que a pessoa escolheu | `expo-file-system` |
+| `0A2A.1` | O mesmo, quando a biblioteca só repassa a função ao app | `expo-file-system` |
+| `E174.1` | Ver se há espaço antes de gravar | `expo-file-system` |
+| `85F4.1` | Mostrar à pessoa o espaço livre | `expo-file-system` |
+| `CA92.1` | Guardar preferências que só o app lê | `expo-constants`, `expo-system-ui` e `react-native` |
+| `35F9.1` | Medir o tempo entre dois eventos do app | `react-native` |
+
+Um teste lê o arquivo de cada biblioteca ligada ao app e falha se faltar um motivo. Ele não resolve tudo:
+
+- **Dois motivos não descrevem o Pitoku ao pé da letra.** A Apple reserva o `0A2A.1` a bibliotecas de terceiros, e o app não mostra o espaço livre. Eles estão aqui porque o `expo-file-system` os declara. Se a Apple reclamar, comece por eles.
+- **Biblioteca sem arquivo não aparece no teste.** O `expo-sqlite` não traz um, mas o código do SQLCipher consulta datas de arquivos e espaço em disco. `C617.1` e `E174.1` cobrem isso.
+- **O `expo-sharing` também não traz.** Ele só usa essas funções para receber arquivos de outros apps, o que o Pitoku não faz. Se um dia fizer, veja se falta o `1C8F.1`.
+- **Os binários prontos não foram abertos**, como o OpenSSL e o Hermes. A conferência final é o envio ao App Store Connect.
+
 ## Permissões no Android
 
 O manifesto final junta o do projeto, os dos pacotes e os das bibliotecas que o Gradle baixa. **Ele ainda não foi gerado**, porque isso pede o Android SDK. As tabelas vêm da leitura de cada parte.

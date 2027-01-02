@@ -137,8 +137,9 @@ As credenciais ficam no EAS, nunca no repositório.
 
 ### App Store
 
+- [ ] Confirmar a resposta de [criptografia](05-fichas-das-lojas.md#criptografia), que já vai no app
 - [ ] Enviar com `npx eas-cli@latest submit --platform ios`
-- [ ] Responder à pergunta de [criptografia](05-fichas-das-lojas.md#criptografia)
+- [ ] Conferir que o envio não trouxe pergunta de criptografia nem e-mail da Apple sobre privacidade
 - [ ] Testar primeiro com a equipe, como teste interno
 - [ ] Criar um grupo externo e preencher a descrição do teste e o contato. A Apple [revisa a primeira versão](https://developer.apple.com/testflight/) antes de liberar
 - [ ] Convidar por **link**, com limite de vagas. Assim o nome e o e-mail da família não aparecem para nós

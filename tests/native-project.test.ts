@@ -11,6 +11,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import plist from '@expo/plist'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // Generates the native projects as the build does, in a copy, and reads the result. This is what catches
@@ -20,13 +21,13 @@ const DO_NOT_COPY = ['.git', '.claude', '.expo', 'node_modules', 'android', 'ios
 let project: string
 /** What each command answered. They run in the setup: each one starts Node, which is slow on a busy machine. */
 let fromExpo: Record<'android' | 'ios', Linked>
-let fromReactNative: LinkedToReactNative
+let fromReactNative: Record<'android' | 'ios', LinkedToReactNative>
 let loadedVersion: string
 const read = (path: string) => readFileSync(join(project, path), 'utf8')
 
 type Linked = {
   configuration: { buildFromSource: string[] }
-  modules: { projects: { sourceDir: string }[] }[]
+  modules: { packageName: string; projects: { sourceDir: string }[] }[]
 }
 type LinkedToReactNative = {
   dependencies: Record<string, { platforms: { android?: { sourceDir: string } | null } }>
@@ -72,7 +73,10 @@ beforeAll(() => {
     { cwd: project, env: { ...process.env, CI: '1', EXPO_NO_TELEMETRY: '1' }, stdio: 'pipe' },
   )
   fromExpo = { android: linked('resolve', 'android'), ios: linked('resolve', 'ios') }
-  fromReactNative = linked('react-native-config', 'android')
+  fromReactNative = {
+    android: linked('react-native-config', 'android'),
+    ios: linked('react-native-config', 'ios'),
+  }
   loadedVersion = readVersion()
 }, 180_000)
 
@@ -146,6 +150,60 @@ it('does not ask for Face ID, which the app does not use', () => {
   expect(read('ios/Pitoku/Info.plist')).not.toContain('NSFaceIDUsageDescription')
 })
 
+describe('App Store declarations', () => {
+  type PrivacyManifest = {
+    NSPrivacyAccessedAPITypes?: {
+      NSPrivacyAccessedAPIType: string
+      NSPrivacyAccessedAPITypeReasons: string[]
+    }[]
+  }
+  const reasonsIn = (path: string) =>
+    (plist.parse(readFileSync(path, 'utf8')) as PrivacyManifest).NSPrivacyAccessedAPITypes?.flatMap(
+      (api) =>
+        api.NSPrivacyAccessedAPITypeReasons.map(
+          (reason) => `${api.NSPrivacyAccessedAPIType} ${reason}`,
+        ),
+    ) ?? []
+
+  // Without the key, App Store Connect asks at every upload. Before changing the answer, read
+  // "Criptografia" in docs/drafts/05-fichas-das-lojas.md.
+  it('answers the encryption question', () => {
+    expect(plist.parse(read('ios/Pitoku/Info.plist'))).toHaveProperty(
+      'ITSAppUsesNonExemptEncryption',
+      false,
+    )
+  })
+
+  // Apple does not read the manifest of every static library, so the app repeats their reasons.
+  // Failed? Update app.json and docs/privacidade/bibliotecas.md together.
+  it('the app manifest has the reasons of every linked library', () => {
+    const packages = new Set([
+      'react-native',
+      ...fromExpo.ios.modules.map(({ packageName }) => packageName),
+      ...Object.keys(fromReactNative.ios.dependencies),
+    ])
+    const manifests = [...packages]
+      .map((name) => join(root, 'node_modules', name))
+      .flatMap((folder) =>
+        readdirSync(folder, { recursive: true, encoding: 'utf8' })
+          .filter((path) => path.endsWith('.xcprivacy'))
+          .map((path) => join(folder, path)),
+      )
+    // Without this, a change in autolinking would let the test pass without reading any package.
+    expect(manifests.some((path) => path.includes('expo-file-system'))).toBe(true)
+
+    expect(reasonsIn(join(project, 'ios/Pitoku/PrivacyInfo.xcprivacy'))).toEqual(
+      expect.arrayContaining(manifests.flatMap(reasonsIn)),
+    )
+  })
+
+  it('the app manifest goes in the app', () => {
+    expect(read('ios/Pitoku.xcodeproj/project.pbxproj')).toContain(
+      'PrivacyInfo.xcprivacy in Resources',
+    )
+  })
+})
+
 // Did this change? Review docs/privacidade/bibliotecas.md. This reads the generated project and the packages
 // linked to it. Libraries that Gradle downloads also bring permissions, seen only in the APK or the AAB.
 describe('Android permissions', () => {
@@ -160,7 +218,7 @@ describe('Android permissions', () => {
       ...fromExpo.android.modules.flatMap(({ projects }) =>
         projects.map(({ sourceDir }) => sourceDir),
       ),
-      ...Object.values(fromReactNative.dependencies).flatMap(
+      ...Object.values(fromReactNative.android.dependencies).flatMap(
         ({ platforms }) => platforms.android?.sourceDir ?? [],
       ),
     ]
