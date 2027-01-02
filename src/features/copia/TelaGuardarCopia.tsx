@@ -5,7 +5,7 @@ import Smartphone from 'lucide-react-native/icons/smartphone'
 import { useState } from 'react'
 import { Platform, View } from 'react-native'
 
-import { criarCopia } from '@/data/backup/backup'
+import { createBackup } from '@/data/backup/backup'
 import { Botao } from '@/design-system/Botao'
 import { Cartao } from '@/design-system/Cartao'
 import { MensagemDeErro } from '@/design-system/MensagemDeErro'
@@ -46,7 +46,7 @@ export function TelaGuardarCopia() {
     setSituacao('criando')
     try {
       const agora = new Date()
-      setCopia({ bytes: await criarCopia(banco, senha, agora), nome: backupFileName(agora) })
+      setCopia({ bytes: await createBackup(banco, senha, agora), nome: backupFileName(agora) })
       setSenha('')
       setRepetida('')
       setSituacao('parada')

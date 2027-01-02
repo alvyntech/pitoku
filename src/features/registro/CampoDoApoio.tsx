@@ -11,13 +11,13 @@ type Props = { escolhido: string | null; aoEscolher: (id: string | null) => void
 /** Os apoios do plano. Sem nenhum, ou se não der para ler, o campo não aparece: ele é opcional. */
 export function CampoDoApoio({ escolhido, aoEscolher }: Props) {
   const { id: perfilId } = usePerfil()
-  const { apoios: repositorio } = useRepositorios()
+  const { supports: repositorio } = useRepositorios()
   const { entry: registro } = useTextos()
   const [apoios, setApoios] = useState<Support[]>([])
 
   useEffect(() => {
     let montado = true
-    repositorio.listar(perfilId).then(
+    repositorio.list(perfilId).then(
       (lista) => montado && setApoios(lista),
       () => undefined,
     )

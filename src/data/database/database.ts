@@ -1,154 +1,154 @@
 import { getRandomBytesAsync } from 'expo-crypto'
 import { File, FileMode } from 'expo-file-system'
-import * as Cofre from 'expo-secure-store'
+import * as SecureStore from 'expo-secure-store'
 import { defaultDatabaseDirectory, openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite'
 
-import * as apagamento from '../erase/erase'
-import * as arquivos from '../erase/files'
-import { abrirBancoCifrado, type Abertura, type Partes } from './opening'
-import { estadoPeloInicio, TAMANHO_DO_INICIO } from './file'
-import { comandoDaChave, GRAVAR_PRIMEIRA_PAGINA, PROVAR_LEITURA, VERSAO_DA_CIFRA } from './commands'
-import { emTransacao } from './connection'
-import { migrar } from './migrate'
+import * as erase from '../erase/erase'
+import * as files from '../erase/files'
+import { openEncryptedDatabase, type OpenResult, type DatabaseDeps } from './opening'
+import { stateFromHead, HEAD_SIZE } from './file'
+import { keyCommand, WRITE_FIRST_PAGE, PROVE_READ, CIPHER_VERSION } from './commands'
+import { inTransaction } from './connection'
+import { migrate } from './migrate'
 
-export type Banco = SQLiteDatabase
+export type Database = SQLiteDatabase
 
-const NOME_DO_BANCO = 'pitoku.db'
-const NOME_DA_CHAVE = 'pitoku.chave-do-banco'
+const DATABASE_NAME = 'pitoku.db'
+const KEY_NAME = 'pitoku.database-key'
 
 // A chave não sai deste aparelho, nem em backup, e só é lida com a tela desbloqueada.
-const OPCOES_DO_COFRE: Cofre.SecureStoreOptions = {
-  keychainAccessible: Cofre.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+const SECURE_STORE_OPTIONS: SecureStore.SecureStoreOptions = {
+  keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
 }
 
-async function abrirCom(chave: string): Promise<Banco> {
-  const banco = await openDatabaseAsync(NOME_DO_BANCO)
+async function openWith(key: string): Promise<Database> {
+  const database = await openDatabaseAsync(DATABASE_NAME)
   try {
-    await banco.execAsync(comandoDaChave(chave))
-    await banco.getFirstAsync(PROVAR_LEITURA)
-    return banco
-  } catch (erro) {
-    await banco.closeAsync()
-    throw erro
+    await database.execAsync(keyCommand(key))
+    await database.getFirstAsync(PROVE_READ)
+    return database
+  } catch (error) {
+    await database.closeAsync()
+    throw error
   }
 }
 
-const partes: Partes<Banco> = {
-  async versaoDaCifra() {
-    const memoria = await openDatabaseAsync(':memory:')
+const deps: DatabaseDeps<Database> = {
+  async cipherVersion() {
+    const memory = await openDatabaseAsync(':memory:')
     try {
-      const linha = await memoria.getFirstAsync<{ cipher_version: string }>(VERSAO_DA_CIFRA)
-      return linha?.cipher_version ?? null
+      const row = await memory.getFirstAsync<{ cipher_version: string }>(CIPHER_VERSION)
+      return row?.cipher_version ?? null
     } finally {
-      await memoria.closeAsync()
+      await memory.closeAsync()
     }
   },
 
-  lerChave: () => Cofre.getItemAsync(NOME_DA_CHAVE, OPCOES_DO_COFRE),
+  loadKey: () => SecureStore.getItemAsync(KEY_NAME, SECURE_STORE_OPTIONS),
 
-  guardarChave: (chave) => Cofre.setItemAsync(NOME_DA_CHAVE, chave, OPCOES_DO_COFRE),
+  saveKey: (key) => SecureStore.setItemAsync(KEY_NAME, key, SECURE_STORE_OPTIONS),
 
   // A versão síncrona, getRandomBytes, cai em Math.random com o depurador remoto.
-  async gerarChave() {
+  async generateKey() {
     const bytes = await getRandomBytesAsync(32)
     return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
   },
 
   // Só é chamada sem conexão aberta: fechar outro acesso ao mesmo arquivo solta as travas do SQLite.
-  async estadoDoArquivo() {
-    const arquivo = new File(`file://${defaultDatabaseDirectory}`, NOME_DO_BANCO)
-    if (!arquivo.exists) return estadoPeloInicio(null)
-    const leitura = arquivo.open(FileMode.ReadOnly)
+  async fileState() {
+    const file = new File(`file://${defaultDatabaseDirectory}`, DATABASE_NAME)
+    if (!file.exists) return stateFromHead(null)
+    const reader = file.open(FileMode.ReadOnly)
     try {
-      return estadoPeloInicio(await leitura.readBytes(TAMANHO_DO_INICIO))
+      return stateFromHead(await reader.readBytes(HEAD_SIZE))
     } finally {
-      leitura.close()
+      reader.close()
     }
   },
 
-  async criarBanco(chave) {
-    const banco = await abrirCom(chave)
+  async createDatabase(key) {
+    const database = await openWith(key)
     try {
-      await banco.execAsync(GRAVAR_PRIMEIRA_PAGINA)
+      await database.execAsync(WRITE_FIRST_PAGE)
     } finally {
-      await banco.closeAsync()
+      await database.closeAsync()
     }
   },
 
-  abrirBanco: abrirCom,
+  openDatabase: openWith,
 
-  migrarBanco: (banco) => migrar(banco),
+  migrateDatabase: (database) => migrate(database),
 
-  fecharBanco: (banco) => banco.closeAsync(),
+  closeDatabase: (database) => database.closeAsync(),
 }
 
 /** O diário aberto. Fica aqui até fechar, para que uma nova tentativa de apagar ainda o alcance. */
-let aberto: Banco | null = null
+let opened: Database | null = null
 
-const partesDoApagamento: apagamento.PartesDoApagamento = {
-  marcar: arquivos.marcar,
-  marcado: arquivos.marcado,
-  desmarcar: arquivos.desmarcar,
+const eraseDeps: erase.EraseDeps = {
+  mark: files.mark,
+  isMarked: files.isMarked,
+  unmark: files.unmark,
 
-  async fecharBanco() {
-    if (!aberto) return
+  async closeDatabase() {
+    if (!opened) return
     // Espera a escrita que estiver na fila. Fechar no meio dela daria erro.
-    await emTransacao(aberto, async () => undefined).catch(() => undefined)
-    await aberto.closeAsync()
-    aberto = null
+    await inTransaction(opened, async () => undefined).catch(() => undefined)
+    await opened.closeAsync()
+    opened = null
   },
 
-  async apagarChave() {
-    await Cofre.deleteItemAsync(NOME_DA_CHAVE, OPCOES_DO_COFRE)
-    if ((await partes.lerChave()) !== null) throw new Error('A chave continua no cofre')
+  async eraseKey() {
+    await SecureStore.deleteItemAsync(KEY_NAME, SECURE_STORE_OPTIONS)
+    if ((await deps.loadKey()) !== null) throw new Error('A chave continua no cofre')
   },
 
-  apagarBanco: () => arquivos.apagarArquivosDoBanco(NOME_DO_BANCO),
+  eraseDatabase: () => files.eraseDatabaseFiles(DATABASE_NAME),
 
-  apagarTemporarios: arquivos.apagarTemporarios,
+  eraseTempFiles: files.eraseTempFiles,
 }
 
 /** O apagamento terminou, e o diário novo ainda não abriu. Vale também nas próximas tentativas. */
-let apagouSemReabrir = false
+let erasedWithoutReopening = false
 
 // Termina antes o que ficou pela metade: sem a chave, o resto pareceria um diário que não abre.
-async function abrir(): Promise<Abertura<Banco>> {
-  const fim = await apagamento.terminarApagamento(partesDoApagamento)
-  if (fim === 'sobrou') return { tipo: 'falha', falha: 'apagar-incompleto' }
-  if (fim === 'apagou') apagouSemReabrir = true
+async function open(): Promise<OpenResult<Database>> {
+  const outcome = await erase.finishErase(eraseDeps)
+  if (outcome === 'leftover') return { type: 'failure', failure: 'erase-incomplete' }
+  if (outcome === 'erased') erasedWithoutReopening = true
 
-  const abertura = await abrirBancoCifrado(partes)
-  if (abertura.tipo === 'falha') return { ...abertura, depoisDeApagar: apagouSemReabrir }
-  aberto = abertura.banco
-  apagouSemReabrir = false
-  return abertura
+  const opening = await openEncryptedDatabase(deps)
+  if (opening.type === 'failure') return { ...opening, afterErase: erasedWithoutReopening }
+  opened = opening.database
+  erasedWithoutReopening = false
+  return opening
 }
 
-let emAndamento: Promise<Abertura<Banco>> | null = null
+let inProgress: Promise<OpenResult<Database>> | null = null
 
 /**
  * O único jeito de chegar ao banco. Chamadas ao mesmo tempo dividem a mesma abertura, para não
  * criar duas chaves. Depois de uma falha, a próxima chamada tenta de novo.
  */
-export function abrirBanco(): Promise<Abertura<Banco>> {
-  emAndamento ??= abrir().then(
-    (abertura) => {
-      if (abertura.tipo === 'falha') emAndamento = null
-      return abertura
+export function openDatabase(): Promise<OpenResult<Database>> {
+  inProgress ??= open().then(
+    (opening) => {
+      if (opening.type === 'failure') inProgress = null
+      return opening
     },
-    (erro: unknown) => {
-      emAndamento = null
-      throw erro
+    (error: unknown) => {
+      inProgress = null
+      throw error
     },
   )
-  return emAndamento
+  return inProgress
 }
 
 /**
- * Registra que a família confirmou apagar tudo. Quem apaga é a próxima chamada de `abrirBanco`, que
+ * Registra que a família confirmou apagar tudo. Quem apaga é a próxima chamada de `openDatabase`, que
  * depois cria um diário vazio. Se rejeitar, nada mudou.
  */
-export async function pedirApagamento(): Promise<void> {
-  await apagamento.pedirApagamento(partesDoApagamento)
-  emAndamento = null
+export async function requestErase(): Promise<void> {
+  await erase.requestErase(eraseDeps)
+  inProgress = null
 }

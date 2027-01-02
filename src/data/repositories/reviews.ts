@@ -1,40 +1,40 @@
 import { startOfWeek, type IsoDate } from '@/domain/date'
 import type { Answer, WeeklyReview } from '@/domain/plan'
-import { emTransacao, type Conexao } from '../database/connection'
-import { escreverUma } from './runtime'
+import { inTransaction, type Connection } from '../database/connection'
+import { writeOne } from './runtime'
 
 /** Aceita qualquer dia da semana e guarda pela segunda-feira. */
-export function repositorioDeRevisoes(conexao: Conexao) {
+export function reviewRepository(connection: Connection) {
   return {
     /**
      * As respostas das semanas que tocam o período, com as de apoios arquivados. Para uma semana só,
      * passe o mesmo dia duas vezes.
      */
-    listar: async (perfilId: string, de: IsoDate, ate: IsoDate): Promise<WeeklyReview[]> =>
-      conexao.getAllAsync<WeeklyReview>(
-        `SELECT r.apoio_id AS supportId, r.semana AS week, r.resposta AS answer
-         FROM revisao_semanal r JOIN apoio a ON a.id = r.apoio_id
-         WHERE a.perfil_id = ? AND r.semana BETWEEN ? AND ?
-         ORDER BY r.semana DESC, a.criado_em, a.rowid`,
-        [perfilId, startOfWeek(de), startOfWeek(ate)],
+    list: async (profileId: string, from: IsoDate, to: IsoDate): Promise<WeeklyReview[]> =>
+      connection.getAllAsync<WeeklyReview>(
+        `SELECT r.support_id AS supportId, r.week, r.answer
+         FROM weekly_review r JOIN support a ON a.id = r.support_id
+         WHERE a.profile_id = ? AND r.week BETWEEN ? AND ?
+         ORDER BY r.week DESC, a.created_at, a.rowid`,
+        [profileId, startOfWeek(from), startOfWeek(to)],
       ),
 
     /** Responder de novo troca a resposta da semana. */
-    responder: async (apoioId: string, dia: IsoDate, resposta: Answer): Promise<void> =>
-      escreverUma(
-        conexao,
-        `INSERT INTO revisao_semanal (apoio_id, semana, resposta) VALUES (?, ?, ?)
-         ON CONFLICT (apoio_id, semana) DO UPDATE SET resposta = excluded.resposta`,
-        [apoioId, startOfWeek(dia), resposta],
+    answer: async (supportId: string, day: IsoDate, answer: Answer): Promise<void> =>
+      writeOne(
+        connection,
+        `INSERT INTO weekly_review (support_id, week, answer) VALUES (?, ?, ?)
+         ON CONFLICT (support_id, week) DO UPDATE SET answer = excluded.answer`,
+        [supportId, startOfWeek(day), answer],
       ),
 
     /** Deixa a semana sem resposta. */
-    limpar: async (apoioId: string, dia: IsoDate): Promise<void> => {
-      const semana = startOfWeek(dia)
-      await emTransacao(conexao, () =>
-        conexao.runAsync('DELETE FROM revisao_semanal WHERE apoio_id = ? AND semana = ?', [
-          apoioId,
-          semana,
+    clear: async (supportId: string, day: IsoDate): Promise<void> => {
+      const week = startOfWeek(day)
+      await inTransaction(connection, () =>
+        connection.runAsync('DELETE FROM weekly_review WHERE support_id = ? AND week = ?', [
+          supportId,
+          week,
         ]),
       )
     },

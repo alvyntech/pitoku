@@ -12,10 +12,10 @@ import {
   tocar,
   todos,
 } from '../../../tests/apoio/renderizar'
-import type { Conexao } from '@/data/database/connection'
-import { conexaoDeTeste } from '@/data/database/test-connection'
-import { migrar } from '@/data/database/migrate'
-import { criarRepositorios, type Repositorios } from '@/data/repositories'
+import type { Connection } from '@/data/database/connection'
+import { testConnection } from '@/data/database/test-connection'
+import { migrate } from '@/data/database/migrate'
+import { createRepositories, type Repositories } from '@/data/repositories'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { TelaSemana } from './TelaSemana'
 
@@ -33,27 +33,27 @@ vi.mock('@/features/perfil/PortaDoPerfil', () => ({ usePerfil: () => app.perfil 
 
 const NAO_GUARDOU = 'Não foi possível guardar agora. Tente de novo.'
 const ESTA = '28 de dezembro de 2026 a 3 de janeiro de 2027'
-let conexao: Conexao
-let repositorios: Repositorios
+let conexao: Connection
+let repositorios: Repositories
 let tempo: string
 let pausa: string
 
 beforeEach(async () => {
   // Uma sexta-feira, em uma semana que começou no ano anterior.
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 1, 15) })
-  conexao = conexaoDeTeste()
-  await migrar(conexao)
+  conexao = testConnection()
+  await migrate(conexao)
   let ultimoId = 0
-  repositorios = criarRepositorios(conexao, {
-    novoId: () => `id-${++ultimoId}`,
-    agora: () => new Date(),
+  repositorios = createRepositories(conexao, {
+    newId: () => `id-${++ultimoId}`,
+    now: () => new Date(),
   })
   const perfil = { nickname: 'Léo', grade: 8, region: 'br' }
-  const { id } = await repositorios.perfis.criar(perfil)
+  const { id } = await repositorios.profiles.create(perfil)
   app.perfil = { id, nickname: 'Léo' }
   app.repositorios = repositorios
-  tempo = (await repositorios.apoios.criar(id, { text: 'Tempo extra' })).id
-  pausa = (await repositorios.apoios.criar(id, { text: 'Pausa' })).id
+  tempo = (await repositorios.supports.create(id, { text: 'Tempo extra' })).id
+  pausa = (await repositorios.supports.create(id, { text: 'Pausa' })).id
   Object.assign(sistema, { anuncios: [] })
   Platform.OS = 'ios'
 })
@@ -90,7 +90,7 @@ const marcadas = (tela: TestInstance, apoio: string) =>
   todos(grupo(tela, apoio), 'Pressable').filter(estaMarcada).map(textoDe)
 const guardadas = () =>
   conexao.getAllAsync(
-    'SELECT apoio_id AS id, semana, resposta FROM revisao_semanal ORDER BY semana, apoio_id',
+    'SELECT support_id AS id, week, answer FROM weekly_review ORDER BY week, support_id',
     [],
   )
 const tem = (tela: TestInstance, texto: string) =>
@@ -100,8 +100,8 @@ const cartao = (tela: TestInstance, periodo: string) =>
   textoDe(achar(tela, 'Pressable', `Rever ou corrigir: ${periodo}`).parent!)
 
 it('lista os apoios ativos e guarda cada resposta com um toque, na segunda-feira', async () => {
-  const antigo = await repositorios.apoios.criar(app.perfil.id, { text: 'Lugar na frente' })
-  await repositorios.apoios.arquivar(antigo.id)
+  const antigo = await repositorios.supports.create(app.perfil.id, { text: 'Lugar na frente' })
+  await repositorios.supports.archive(antigo.id)
   const tela = await abrir()
   expect(tem(tela, ESTA)).toBe(true)
   expect(tem(tela, 'Esta semana')).toBe(true)
@@ -117,8 +117,8 @@ it('lista os apoios ativos e guarda cada resposta com um toque, na segunda-feira
   await responder(tela, 'Tempo extra', 'Em parte')
   await responder(tela, 'Pausa', 'Não sei')
   expect(await guardadas()).toEqual([
-    { id: tempo, semana: '2026-12-28', resposta: 'partly' },
-    { id: pausa, semana: '2026-12-28', resposta: 'not_sure' },
+    { id: tempo, week: '2026-12-28', answer: 'partly' },
+    { id: pausa, week: '2026-12-28', answer: 'not_sure' },
   ])
   expect(marcadas(tela, 'Tempo extra')).toEqual(['Em parte'])
   expect(marcadas(await abrir(), 'Pausa')).toEqual(['Não sei'])
@@ -129,7 +129,7 @@ it('outro toque troca a resposta, e dá para tirar', async () => {
   await responder(tela, 'Pausa', 'Sim')
   await responder(tela, 'Pausa', 'Não')
   expect(marcadas(tela, 'Pausa')).toEqual(['Não'])
-  expect(await guardadas()).toMatchObject([{ resposta: 'no' }])
+  expect(await guardadas()).toMatchObject([{ answer: 'no' }])
 
   await botao(tela, 'Tirar resposta: Pausa')
   expect(marcadas(tela, 'Pausa')).toEqual([])
@@ -150,8 +150,8 @@ it('toques seguidos, sem esperar, são todos guardados', async () => {
     async () => {
       await esperar(0)
       expect(await guardadas()).toMatchObject([
-        { id: tempo, resposta: 'yes' },
-        { id: pausa, resposta: 'partly' },
+        { id: tempo, answer: 'yes' },
+        { id: pausa, answer: 'partly' },
       ])
       expect(marcadas(tela, 'Pausa')).toEqual(['Em parte'])
     },
@@ -175,7 +175,7 @@ it.each([1, 2])(
 )
 
 it('volta e corrige outra semana, e não passa da atual', async () => {
-  await repositorios.revisoes.responder(pausa, '2026-12-23', 'yes')
+  await repositorios.reviews.answer(pausa, '2026-12-23', 'yes')
   const tela = await abrir()
   expect(achar(tela, 'Pressable', 'Semana seguinte').props.disabled).toBe(true)
 
@@ -184,7 +184,7 @@ it('volta e corrige outra semana, e não passa da atual', async () => {
   expect(tem(tela, 'Esta semana')).toBe(false)
   expect(marcadas(tela, 'Pausa')).toEqual(['Sim'])
   await responder(tela, 'Pausa', 'Em parte')
-  expect(await guardadas()).toEqual([{ id: pausa, semana: '2026-12-21', resposta: 'partly' }])
+  expect(await guardadas()).toEqual([{ id: pausa, week: '2026-12-21', answer: 'partly' }])
   expect(cartao(tela, '21 a 27 de dezembro de 2026')).toContain('Pausa: Em parte')
 
   await botao(tela, 'Semana seguinte')
@@ -200,7 +200,7 @@ it('volta e corrige outra semana, e não passa da atual', async () => {
 })
 
 it('abrir uma semana pelo histórico também avisa no VoiceOver', async () => {
-  await repositorios.revisoes.responder(tempo, '2026-12-07', 'yes')
+  await repositorios.reviews.answer(tempo, '2026-12-07', 'yes')
   const tela = await abrir()
   await botao(tela, 'Rever ou corrigir: 7 a 13 de dezembro de 2026')
   expect(marcadas(tela, 'Tempo extra')).toEqual(['Sim'])
@@ -211,8 +211,8 @@ it('abrir uma semana pelo histórico também avisa no VoiceOver', async () => {
 })
 
 it('o histórico conta em palavras, e uma semana vazia aparece como não respondida', async () => {
-  await repositorios.revisoes.responder(tempo, '2026-12-07', 'yes')
-  await repositorios.revisoes.responder(pausa, '2026-12-23', 'not_sure')
+  await repositorios.reviews.answer(tempo, '2026-12-07', 'yes')
+  await repositorios.reviews.answer(pausa, '2026-12-23', 'not_sure')
   const tela = await abrir()
   const semanas = todos(tela, 'Pressable').flatMap(
     (no) => /^Rever ou corrigir: (.+)/.exec(String(no.props.accessibilityLabel))?.[1] ?? [],
@@ -231,7 +231,7 @@ it('o histórico conta em palavras, e uma semana vazia aparece como não respond
 })
 
 it('mostra oito semanas por vez', async () => {
-  await repositorios.revisoes.responder(tempo, '2026-10-05', 'yes')
+  await repositorios.reviews.answer(tempo, '2026-10-05', 'yes')
   const tela = await abrir()
   const quantas = () =>
     todos(tela, 'Pressable').filter((no) => textoDe(no) === 'Rever ou corrigir').length
@@ -243,8 +243,8 @@ it('mostra oito semanas por vez', async () => {
 
 // Meses sem responder: é aqui que uma cobrança ou uma nota apareceria.
 it('não cobra, não soma e não dá nota', async () => {
-  await repositorios.revisoes.responder(tempo, '2026-10-05', 'yes')
-  await repositorios.revisoes.responder(pausa, '2026-10-05', 'no')
+  await repositorios.reviews.answer(tempo, '2026-10-05', 'yes')
+  await repositorios.reviews.answer(pausa, '2026-10-05', 'no')
   const texto = textoDe(await abrir())
   expect(texto).not.toMatch(
     /%|por cento|\d+ de \d+|\d+\/\d+|nota\b|pontu|média|faltam?\b|pendente|atrasad|esquec|cumpri|lembrete/i,
@@ -252,8 +252,8 @@ it('não cobra, não soma e não dá nota', async () => {
 })
 
 it('um apoio arquivado continua na semana respondida e só pode ser corrigido', async () => {
-  await repositorios.revisoes.responder(pausa, '2026-12-23', 'yes')
-  await repositorios.apoios.arquivar(pausa)
+  await repositorios.reviews.answer(pausa, '2026-12-23', 'yes')
+  await repositorios.supports.archive(pausa)
   const tela = await abrir()
   expect(grupo(tela, 'Pausa')).toBeUndefined()
 
@@ -261,12 +261,12 @@ it('um apoio arquivado continua na semana respondida e só pode ser corrigido', 
   expect(tem(tela, 'Apoio arquivado')).toBe(true)
   expect(() => achar(tela, 'Pressable', 'Tirar resposta: Pausa')).toThrow()
   await responder(tela, 'Pausa', 'Em parte')
-  expect(await guardadas()).toMatchObject([{ resposta: 'partly' }])
+  expect(await guardadas()).toMatchObject([{ answer: 'partly' }])
 })
 
 it('sem apoios, explica de onde eles vêm', async () => {
-  await repositorios.apoios.arquivar(tempo)
-  await repositorios.apoios.arquivar(pausa)
+  await repositorios.supports.archive(tempo)
+  await repositorios.supports.archive(pausa)
   const tela = await abrir()
   expect(textoDe(tela)).toContain('Nenhum apoio no plano agora.')
   expect(tem(tela, 'Semanas anteriores')).toBe(false)
@@ -274,7 +274,7 @@ it('sem apoios, explica de onde eles vêm', async () => {
 
 it('se não der para guardar, avisa no apoio, não marca, e outro toque tenta de novo', async () => {
   const tela = await abrir()
-  vi.spyOn(repositorios.revisoes, 'responder').mockRejectedValueOnce(new Error('full'))
+  vi.spyOn(repositorios.reviews, 'answer').mockRejectedValueOnce(new Error('full'))
   await responder(tela, 'Pausa', 'Sim')
   expect(marcadas(tela, 'Pausa')).toEqual([])
   expect(textoDe(grupo(tela, 'Pausa').parent!)).toContain(NAO_GUARDOU)
@@ -289,7 +289,7 @@ it('se não der para guardar, avisa no apoio, não marca, e outro toque tenta de
 
 it('em toques seguidos, o aviso some se só o primeiro não foi guardado', async () => {
   const tela = await abrir()
-  vi.spyOn(repositorios.revisoes, 'responder').mockRejectedValueOnce(new Error('full'))
+  vi.spyOn(repositorios.reviews, 'answer').mockRejectedValueOnce(new Error('full'))
   await act(async () => {
     for (const resposta of ['Sim', 'Não']) {
       const { onPress } = achar(grupo(tela, 'Pausa'), 'Pressable', resposta).props
@@ -298,12 +298,12 @@ it('em toques seguidos, o aviso some se só o primeiro não foi guardado', async
   })
   await esperar()
   expect(marcadas(tela, 'Pausa')).toEqual(['Não'])
-  expect(await guardadas()).toMatchObject([{ resposta: 'no' }])
+  expect(await guardadas()).toMatchObject([{ answer: 'no' }])
   expect(tem(tela, NAO_GUARDOU)).toBe(false)
 })
 
 it('se não der para ler, avisa em vez de parecer vazio, e deixa tentar de novo', async () => {
-  vi.spyOn(repositorios.revisoes, 'listar').mockRejectedValueOnce(new Error('ilegível'))
+  vi.spyOn(repositorios.reviews, 'list').mockRejectedValueOnce(new Error('ilegível'))
   const tela = await abrir()
   expect(textoDe(tela)).toContain('Não foi possível mostrar as semanas agora.')
   expect(textoDe(tela)).not.toContain('Nenhum apoio no plano')
@@ -323,7 +323,7 @@ it('na virada de domingo para segunda com a tela aberta, passa para a nova seman
   expect(marcadas(tela, 'Pausa')).toEqual([])
   expect(cartao(tela, ESTA)).toContain('Pausa: Sim')
   await responder(tela, 'Pausa', 'Não')
-  expect(await guardadas()).toMatchObject([{ semana: '2026-12-28' }, { semana: '2027-01-04' }])
+  expect(await guardadas()).toMatchObject([{ week: '2026-12-28' }, { week: '2027-01-04' }])
 })
 
 it('ao voltar ao app em outra semana, mantém a semana antiga que a pessoa estava vendo', async () => {

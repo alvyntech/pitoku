@@ -2,11 +2,11 @@ import { act, createElement, Fragment } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TestInstance } from 'test-renderer'
 
-import type { Conexao } from '@/data/database/connection'
-import { conexaoDeTeste } from '@/data/database/test-connection'
-import { migrar } from '@/data/database/migrate'
-import { criarCopia } from '@/data/backup/backup'
-import { criarRepositorios } from '@/data/repositories'
+import type { Connection } from '@/data/database/connection'
+import { testConnection } from '@/data/database/test-connection'
+import { migrate } from '@/data/database/migrate'
+import { createBackup } from '@/data/backup/backup'
+import { createRepositories } from '@/data/repositories'
 import type { sistema as Sistema } from './apoio/react-native'
 import { achar, renderizar, textoDe, tocar, todos } from './apoio/renderizar'
 
@@ -37,14 +37,14 @@ const router = vi.hoisted(() => ({ navigate: vi.fn(), dismissTo: vi.fn() }))
 const CASA = '/app'
 const PASTA = `${CASA}/Documents/SQLite`
 const BANCO = `${PASTA}/pitoku.db`
-const APARENCIA = `${PASTA}/pitoku.aparencia.json`
-const MARCA = `${PASTA}/pitoku.apagando`
+const APARENCIA = `${PASTA}/pitoku.appearance.json`
+const MARCA = `${PASTA}/pitoku.erasing`
 const CACHE = `${CASA}/Library/Caches`
 
 vi.mock('@/features/copia/arquivos', () => ({ escolherArquivo }))
 vi.mock('@/data/backup/memory', async () => {
-  const { conexaoDeTeste } = await import('@/data/database/test-connection')
-  return { abrirMemoria: async () => conexaoDeTeste() }
+  const { testConnection: conexaoDeTeste } = await import('@/data/database/test-connection')
+  return { openMemory: async () => conexaoDeTeste() }
 })
 vi.mock('expo-crypto', async () => {
   const { randomBytes, randomUUID } = await import('node:crypto')
@@ -67,8 +67,8 @@ vi.mock('expo-secure-store', () => ({
   },
 }))
 vi.mock('expo-sqlite', async () => {
-  const { conexaoDeTeste } = await import('@/data/database/test-connection')
-  type Arquivo = { chave?: string; conexao: Conexao }
+  const { testConnection: conexaoDeTeste } = await import('@/data/database/test-connection')
+  type Arquivo = { chave?: string; conexao: Connection }
   const caminho = (nome: string) => `/app/Documents/SQLite/${nome}`
   return {
     defaultDatabaseDirectory: '/app/Documents/SQLite',
@@ -266,7 +266,7 @@ const confirmar = async (app: TestInstance) => {
 }
 
 const caminhos = () => [...aparelho.disco.keys()].sort()
-const chave = () => aparelho.cofre.get('pitoku.chave-do-banco')
+const chave = () => aparelho.cofre.get('pitoku.database-key')
 const guardado = () => ({ caminhos: caminhos(), chave: chave() })
 
 /** Só o banco novo, com uma chave que não é a de antes, e sem nenhum perfil. */
@@ -274,8 +274,8 @@ async function esperaAparelhoVazio(chaveAntiga: string | undefined) {
   expect(chaveAntiga).toBeDefined()
   expect(caminhos()).toEqual([BANCO])
   expect(chave()).not.toBe(chaveAntiga)
-  const { conexao } = aparelho.disco.get(BANCO) as { conexao: Conexao }
-  expect(await conexao.getAllAsync('SELECT * FROM perfil', [])).toEqual([])
+  const { conexao } = aparelho.disco.get(BANCO) as { conexao: Connection }
+  expect(await conexao.getAllAsync('SELECT * FROM profile', [])).toEqual([])
 }
 
 it('explica, oferece a cópia antes e só apaga depois de dois toques', async () => {
@@ -461,20 +461,20 @@ describe('quando o diário não abre', () => {
   const SENHA = 'girafa azul no telhado'
   const SAIDAS = ['Trazer uma cópia', 'Começar de novo']
   const botoes = (app: TestInstance) => todos(app, 'Pressable').map(textoDe)
-  type Arquivo = { chave?: string; conexao: Conexao }
+  type Arquivo = { chave?: string; conexao: Connection }
   const arquivo = () => aparelho.disco.get(BANCO) as Arquivo
 
   async function copiaDaBia() {
-    const conexao = conexaoDeTeste()
-    await migrar(conexao)
+    const conexao = testConnection()
+    await migrate(conexao)
     let id = 0
-    const { perfis, registros } = criarRepositorios(conexao, {
-      novoId: () => `bia-${++id}`,
-      agora: () => new Date(2026, 2, 10, 15),
+    const { profiles: perfis, entries: registros } = createRepositories(conexao, {
+      newId: () => `bia-${++id}`,
+      now: () => new Date(2026, 2, 10, 15),
     })
-    const perfil = await perfis.criar({ nickname: 'Bia', grade: 8, region: 'br' })
-    await registros.criar(perfil.id, { type: 'worked', date: '2026-03-09', note: 'A pausa.' })
-    return criarCopia(conexao, SENHA, new Date(2026, 2, 10, 15))
+    const perfil = await perfis.create({ nickname: 'Bia', grade: 8, region: 'br' })
+    await registros.create(perfil.id, { type: 'worked', date: '2026-03-09', note: 'A pausa.' })
+    return createBackup(conexao, SENHA, new Date(2026, 2, 10, 15))
   }
 
   const FALHAS: [string, string, () => unknown][] = [
@@ -484,7 +484,7 @@ describe('quando o diário não abre', () => {
     [
       'quando abre, mas o perfil não pode ser lido',
       'Não foi possível abrir',
-      () => arquivo().conexao.execAsync('ALTER TABLE perfil RENAME COLUMN apelido TO ilegivel'),
+      () => arquivo().conexao.execAsync('ALTER TABLE profile RENAME COLUMN nickname TO unreadable'),
     ],
   ]
 
@@ -649,7 +649,7 @@ describe('quando o diário não abre', () => {
       const app = await appQueNaoAbre(FALHAS[3])
       await tocar(app, 'Pressable', 'Começar de novo')
       await tocar(app, 'Pressable', 'Apagar e começar de novo')
-      await arquivo().conexao.execAsync('ALTER TABLE perfil RENAME COLUMN ilegivel TO apelido')
+      await arquivo().conexao.execAsync('ALTER TABLE profile RENAME COLUMN unreadable TO nickname')
       await responder('Apagar e começar de novo')
       await ate(app, 'O diário de Léo')
       expect(caminhos()).not.toContain(MARCA)
@@ -829,7 +829,7 @@ describe('quando o diário não abre', () => {
         if (caminho === BANCO && novo.conexao) {
           const { runAsync } = novo.conexao
           novo.conexao.runAsync = async (sql, valores) => {
-            if (sql.startsWith('INSERT INTO perfil')) throw new Error('disco cheio')
+            if (sql.startsWith('INSERT INTO profile')) throw new Error('disco cheio')
             return runAsync.call(novo.conexao, sql, valores)
           }
         }
@@ -839,7 +839,7 @@ describe('quando o diário não abre', () => {
       await ate(app, 'Já tenho uma cópia')
       vi.restoreAllMocks()
       expect(sistema.alertas.at(-1)?.titulo).toBe('A cópia não entrou')
-      expect(await arquivo().conexao.getAllAsync('SELECT * FROM registro', [])).toEqual([])
+      expect(await arquivo().conexao.getAllAsync('SELECT * FROM entry', [])).toEqual([])
     })
   })
 })

@@ -11,7 +11,7 @@ O plano previa o Drizzle ORM, como no Tralalá. Com o modelo desenhado, são sei
 - Cada migração roda em uma transação, com a troca da versão junto. Se falhar, o banco fica como estava, e o app explica.
 - As chaves estrangeiras ficam desligadas durante as migrações, porque refazer uma tabela com elas ligadas apagaria em cascata o que aponta para ela. Antes de confirmar, `PRAGMA foreign_key_check` procura ligações quebradas. Depois elas são ligadas.
 - Um banco feito por um app mais novo não é aberto nem alterado. A tela pede a versão mais recente.
-- Toda escrita passa por uma fila, em `emTransacao()`. Na mesma conexão, uma escrita solta entraria na transação de outra. O `withExclusiveTransactionAsync` do `expo-sqlite` abre outra conexão, sem a chave do SQLCipher, e por isso não serve.
+- Toda escrita passa por uma fila, em `inTransaction()`. Na mesma conexão, uma escrita solta entraria na transação de outra. O `withExclusiveTransactionAsync` do `expo-sqlite` abre outra conexão, sem a chave do SQLCipher, e por isso não serve.
 
 **Consequências**
 

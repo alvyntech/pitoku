@@ -2,10 +2,10 @@ import FileDown from 'lucide-react-native/icons/file-down'
 import { useState } from 'react'
 import { Alert, View } from 'react-native'
 
-import { abrirCopia } from '@/data/backup/backup'
-import type { DiarioConferido } from '@/data/backup/diary'
-import { lerCabecalho } from '@/data/backup/format'
-import { abrirMemoria } from '@/data/backup/memory'
+import { openBackup } from '@/data/backup/backup'
+import type { CheckedDiary } from '@/data/backup/diary'
+import { parseHeader } from '@/data/backup/format'
+import { openMemory } from '@/data/backup/memory'
 import { Botao } from '@/design-system/Botao'
 import { Cartao } from '@/design-system/Cartao'
 import { MensagemDeErro } from '@/design-system/MensagemDeErro'
@@ -24,12 +24,12 @@ type DiarioAtual = DiarySummary | 'nao-abre' | null
 type Etapa =
   | { tipo: 'arquivo' }
   | { tipo: 'senha'; arquivo: Uint8Array }
-  | { tipo: 'conferir'; diario: DiarioConferido; atual: DiarioAtual }
+  | { tipo: 'conferir'; diario: CheckedDiary; atual: DiarioAtual }
 
 type Props = {
   lerAtual: () => Promise<DiarioAtual>
   /** Põe a cópia no lugar do que está no aparelho. Se rejeitar, nada mudou. */
-  aoTrocar: (diario: DiarioConferido) => Promise<void>
+  aoTrocar: (diario: CheckedDiary) => Promise<void>
 }
 
 /**
@@ -62,21 +62,21 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
       const arquivo = await escolherArquivo()
       if (!arquivo) return
       // Avisa já que o arquivo não serve, antes de pedir a senha.
-      lerCabecalho(arquivo)
+      parseHeader(arquivo)
       setSenha('')
       setEtapa({ tipo: 'senha', arquivo })
     })
 
   const abrir = (arquivo: Uint8Array) =>
     tentar('nao-leu', async () => {
-      const diario = await abrirCopia(arquivo, senha, abrirMemoria)
+      const diario = await openBackup(arquivo, senha, openMemory)
       setEtapa({ tipo: 'conferir', diario, atual: await lerAtual() })
       setSenha('')
     })
 
-  const trocar = (diario: DiarioConferido) => tentar('nao-trocou', () => aoTrocar(diario))
+  const trocar = (diario: CheckedDiary) => tentar('nao-trocou', () => aoTrocar(diario))
 
-  function confirmarTroca(diario: DiarioConferido, sai: DiarySummary | 'nao-abre') {
+  function confirmarTroca(diario: CheckedDiary, sai: DiarySummary | 'nao-abre') {
     Alert.alert(
       trazer.confirmar.titulo,
       sai === 'nao-abre' ? trazer.confirmar.semAbrir : trazer.confirmar.mensagem(sai.nickname),
@@ -160,9 +160,9 @@ export function PassosDaCopia({ lerAtual, aoTrocar }: Props) {
           </Texto>
         </View>
         <Texto>
-          {trazer.feitaEm(datas.porExtenso(dateOf(new Date(diario.criadaEm)), dateOf(new Date())))}
+          {trazer.feitaEm(datas.porExtenso(dateOf(new Date(diario.createdAt)), dateOf(new Date())))}
         </Texto>
-        <Texto>{trazer.resumo(diario.resumo)}</Texto>
+        <Texto>{trazer.resumo(diario.summary)}</Texto>
       </Cartao>
       {atual && (
         <Cartao>

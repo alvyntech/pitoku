@@ -1,36 +1,36 @@
 import { prepareProfile, type ProfileData, type Profile } from '@/domain/profile'
-import type { Conexao } from '../database/connection'
-import { escreverUma, type Origem } from './runtime'
+import type { Connection } from '../database/connection'
+import { writeOne, type Runtime } from './runtime'
 
-export function repositorioDePerfis(conexao: Conexao, { novoId, agora }: Origem) {
+export function profileRepository(connection: Connection, { newId, now }: Runtime) {
   return {
     /** O perfil da v1, que mostra um só. Nulo antes das boas-vindas. */
-    atual: () =>
-      conexao.getFirstAsync<Profile>(
-        `SELECT id, apelido AS nickname, ano_escolar AS grade, localidade AS region
-         FROM perfil ORDER BY criado_em, rowid LIMIT 1`,
+    current: () =>
+      connection.getFirstAsync<Profile>(
+        `SELECT id, nickname, grade, region
+         FROM profile ORDER BY created_at, rowid LIMIT 1`,
         [],
       ),
 
-    async criar(dados: ProfileData): Promise<Profile> {
-      const perfil = { id: novoId(), ...prepareProfile(dados) }
-      await escreverUma(
-        conexao,
-        `INSERT INTO perfil (id, apelido, ano_escolar, localidade, criado_em)
+    async create(data: ProfileData): Promise<Profile> {
+      const profile = { id: newId(), ...prepareProfile(data) }
+      await writeOne(
+        connection,
+        `INSERT INTO profile (id, nickname, grade, region, created_at)
          VALUES (?, ?, ?, ?, ?)`,
-        [perfil.id, perfil.nickname, perfil.grade, perfil.region, agora().toISOString()],
+        [profile.id, profile.nickname, profile.grade, profile.region, now().toISOString()],
       )
-      return perfil
+      return profile
     },
 
-    async editar(id: string, dados: ProfileData): Promise<Profile> {
-      const perfil = { id, ...prepareProfile(dados) }
-      await escreverUma(
-        conexao,
-        'UPDATE perfil SET apelido = ?, ano_escolar = ?, localidade = ? WHERE id = ?',
-        [perfil.nickname, perfil.grade, perfil.region, id],
+    async edit(id: string, data: ProfileData): Promise<Profile> {
+      const profile = { id, ...prepareProfile(data) }
+      await writeOne(
+        connection,
+        'UPDATE profile SET nickname = ?, grade = ?, region = ? WHERE id = ?',
+        [profile.nickname, profile.grade, profile.region, id],
       )
-      return perfil
+      return profile
     },
   }
 }

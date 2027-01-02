@@ -5,10 +5,10 @@ import { act, useEffect, useSyncExternalStore } from 'react'
 import type { TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { Conexao } from '@/data/database/connection'
-import { conexaoDeTeste } from '@/data/database/test-connection'
-import { migrar } from '@/data/database/migrate'
-import { criarRepositorios, type Repositorios } from '@/data/repositories'
+import type { Connection } from '@/data/database/connection'
+import { testConnection } from '@/data/database/test-connection'
+import { migrate } from '@/data/database/migrate'
+import { createRepositories, type Repositories } from '@/data/repositories'
 import type { NewEntry } from '@/domain/entry'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import TelaRegistro from '../app/registro/[id]'
@@ -88,13 +88,13 @@ function Pilha() {
 }
 
 let pasta: string
-let conexao: Conexao
-let repositorios: Repositorios
+let conexao: Connection
+let repositorios: Repositories
 let ultimoId = 0
 
 /** Comandos que o banco ainda não respondeu. */
 let pendentes = 0
-const contando = (banco: Conexao): Conexao => {
+const contando = (banco: Connection): Connection => {
   const contar = async <T,>(resposta: Promise<T>) => {
     pendentes++
     return resposta.finally(() => pendentes--)
@@ -109,13 +109,13 @@ const contando = (banco: Conexao): Conexao => {
 
 /** Abre o arquivo de novo sem fechar a conexão anterior, como depois de o sistema matar o app. */
 async function religarApp() {
-  conexao = contando(conexaoDeTeste(join(pasta, 'teste.db')))
+  conexao = contando(testConnection(join(pasta, 'teste.db')))
   // O SQLCipher sempre liga isto: o que sai de uma tabela é coberto com zeros no arquivo.
   await conexao.execAsync('PRAGMA secure_delete = ON')
-  await migrar(conexao)
-  repositorios = criarRepositorios(conexao, {
-    novoId: () => `id-${++ultimoId}`,
-    agora: () => new Date(),
+  await migrate(conexao)
+  repositorios = createRepositories(conexao, {
+    newId: () => `id-${++ultimoId}`,
+    now: () => new Date(),
   })
   app.repositorios = repositorios
 }
@@ -125,7 +125,7 @@ beforeEach(async () => {
   pasta = mkdtempSync(join(tmpdir(), 'pitoku-'))
   ultimoId = 0
   await religarApp()
-  await repositorios.perfis.criar({ nickname: 'Léo', grade: 8, region: 'br' })
+  await repositorios.profiles.create({ nickname: 'Léo', grade: 8, region: 'br' })
   app.protegida = false
   aberturas.length = 0
   Object.assign(sistema, { modo: 'light', alertas: [], focos: [], anuncios: [] })
@@ -144,9 +144,9 @@ const esperar = () =>
       await new Promise((seguir) => setImmediate(seguir))
     }
   })
-const criar = (novo: NewEntry) => repositorios.registros.criar('id-1', novo)
-const porId = (id: string) => repositorios.registros.porId(id)
-const versoes = (id: string) => repositorios.registros.versoes(id)
+const criar = (novo: NewEntry) => repositorios.entries.create('id-1', novo)
+const porId = (id: string) => repositorios.entries.byId(id)
+const versoes = (id: string) => repositorios.entries.versions(id)
 
 async function abrir(id: string) {
   app.rota = { tela: 'registro', id }
@@ -254,8 +254,8 @@ describe('editar', () => {
     await guardar(encurtado)
     expect(await porId(id)).toMatchObject({ hoursOut: 2.25 })
 
-    const apoio = await repositorios.apoios.criar('id-1', { text: 'Roteiro visual' })
-    await repositorios.apoios.arquivar(apoio.id)
+    const apoio = await repositorios.supports.create('id-1', { text: 'Roteiro visual' })
+    await repositorios.supports.archive(apoio.id)
     const ajudou = await criar({ type: 'worked', date: '2026-12-10', supportId: apoio.id })
     const tela = await abrirEdicao(ajudou.id)
     await tocarEm(tela, 'Roteiro visual. Qual apoio ajudou?')
@@ -277,9 +277,9 @@ describe('editar', () => {
 
   it('mostra todas as versões, da mais recente à mais antiga', async () => {
     const { id } = await criar(incidente)
-    await repositorios.registros.editar(id, { note: 'Segunda' })
+    await repositorios.entries.edit(id, { note: 'Segunda' })
     vi.setSystemTime(new Date(2026, 11, 25, 16))
-    await repositorios.registros.editar(id, { note: 'Terceira' })
+    await repositorios.entries.edit(id, { note: 'Terceira' })
     const tela = await abrir(id)
     await tocarEm(tela, 'Ver as 2 versões anteriores')
     const texto = textoDe(tela)
@@ -345,7 +345,7 @@ describe('editar', () => {
     const registro = await criar(incidente)
     const tela = await abrirEdicao(registro.id)
     await escrever(tela, NOTA, 'Outra')
-    vi.spyOn(repositorios.registros, 'editar').mockRejectedValueOnce(new Error('full'))
+    vi.spyOn(repositorios.entries, 'edit').mockRejectedValueOnce(new Error('full'))
     await guardar(tela)
     expect(textoDe(tela)).toContain('Não foi possível guardar agora.')
     expect(achar(tela, 'TextInput', NOTA).props.value).toBe('Outra')
@@ -378,13 +378,13 @@ describe('editar', () => {
     await esperar()
     await religarApp()
     expect(await porId(registro.id)).toEqual(registro)
-    expect(await repositorios.rascunhos.ler('id-1')).toBeNull()
+    expect(await repositorios.drafts.load('id-1')).toBeNull()
   })
 
   it('se não der para ler, avisa e deixa tentar de novo', async () => {
     const { id } = await criar(incidente)
     const tela = await abrir(id)
-    vi.spyOn(repositorios.registros, 'porId').mockRejectedValueOnce(new Error('ilegível'))
+    vi.spyOn(repositorios.entries, 'byId').mockRejectedValueOnce(new Error('ilegível'))
     await tocarEm(tela, 'Editar')
     achar(tela, 'Text', 'Não foi possível abrir o registro para editar. Nada foi apagado.')
     expect(tem(tela, 'Guardar alterações')).toBe(false)
@@ -397,12 +397,12 @@ describe('apagar', () => {
   const comHistorico = async () => {
     const { id } = await criar({ ...incidente, note: 'Primeira versão inventada' })
     vi.setSystemTime(new Date(2026, 11, 25, 15, 30))
-    await repositorios.registros.editar(id, { note: 'Segunda versão inventada' })
+    await repositorios.entries.edit(id, { note: 'Segunda versão inventada' })
     return id
   }
   const retrato = async () => [
-    await conexao.getAllAsync('SELECT * FROM registro', []),
-    await conexao.getAllAsync('SELECT * FROM registro_versao', []),
+    await conexao.getAllAsync('SELECT * FROM entry', []),
+    await conexao.getAllAsync('SELECT * FROM entry_version', []),
   ]
   /** Nem nas tabelas, nem em um pedaço livre do arquivo, nem em outro arquivo ao lado. */
   const conferirQueNadaFicou = async () => {
@@ -486,7 +486,7 @@ describe('apagar', () => {
     const id = await comHistorico()
     const antes = await retrato()
     const tela = await abrir(id)
-    vi.spyOn(repositorios.registros, 'apagar').mockRejectedValueOnce(new Error('full'))
+    vi.spyOn(repositorios.entries, 'remove').mockRejectedValueOnce(new Error('full'))
     await tocarEm(tela, 'Apagar registro')
     expect(textoDe(tela)).toContain('Não foi possível apagar agora.')
     expect(tem(tela, 'Editar')).toBe(true)
@@ -498,7 +498,7 @@ describe('apagar', () => {
     const antes = await retrato()
     const tela = await abrir(id)
     const falharAoLer = () =>
-      vi.spyOn(repositorios.registros, 'porId').mockRejectedValueOnce(new Error('ilegível'))
+      vi.spyOn(repositorios.entries, 'byId').mockRejectedValueOnce(new Error('ilegível'))
 
     falharAoLer()
     await tocarEm(tela, 'Apagar registro')
@@ -522,7 +522,7 @@ describe('apagar', () => {
     const tela = await abrir(await comHistorico())
     await tocarEm(tela, 'Editar')
     let falhar = () => {}
-    vi.spyOn(repositorios.registros, 'porId').mockImplementationOnce(
+    vi.spyOn(repositorios.entries, 'byId').mockImplementationOnce(
       () => new Promise((_, recusar) => (falhar = () => recusar(new Error('ilegível')))),
     )
     await tocarEm(tela, 'Fechar')
@@ -537,7 +537,7 @@ describe('apagar', () => {
     const antes = await retrato()
     const tela = await abrir(id)
     await tocarEm(tela, 'Apagar registro')
-    vi.spyOn(repositorios.registros, 'devolver').mockRejectedValueOnce(new Error('full'))
+    vi.spyOn(repositorios.entries, 'restore').mockRejectedValueOnce(new Error('full'))
     await tocarEm(tela, 'Desfazer')
     expect(textoDe(tela)).toContain('Não foi possível trazer o registro de volta.')
     await tocarEm(tela, 'Desfazer')
@@ -549,7 +549,7 @@ describe.each(['light', 'dark'] as const)('modo %s', (modo) => {
   it.each([false, true])('contraste AA e alvos de toque, pressionados: %s', async (pressed) => {
     sistema.modo = modo
     const { id } = await criar(respondida)
-    await repositorios.registros.editar(id, { note: 'Outra' })
+    await repositorios.entries.edit(id, { note: 'Outra' })
     const conferir = (tela: TestInstance) => {
       for (const texto of todos(tela, 'Text')) {
         const cor = estiloDe(texto).color as string

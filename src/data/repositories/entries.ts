@@ -9,202 +9,199 @@ import {
   type EntryType,
   type EntryVersion,
 } from '@/domain/entry'
-import { emTransacao, type Conexao, type Valor } from '../database/connection'
-import { escreverUma, type Origem } from './runtime'
+import { inTransaction, type Connection, type SqlValue } from '../database/connection'
+import { writeOne, type Runtime } from './runtime'
 
-export type FiltroDeRegistros = {
-  tipo?: EntryType
-  aguardandoResposta?: boolean
+export type EntryFilter = {
+  type?: EntryType
+  waiting?: boolean
   /** Os dois dias entram no período. */
-  de?: IsoDate
-  ate?: IsoDate
+  from?: IsoDate
+  to?: IsoDate
   /** Só os mais recentes. */
-  limite?: number
+  limit?: number
 }
 
 /**
  * O que saiu do banco ao apagar: o registro e as versões, coluna por coluna. Existe só na memória,
- * para o Desfazer. Quem recebe não lê nem muda: devolve inteiro a `devolver`, ou esquece.
+ * para o Desfazer. Quem recebe não lê nem muda: devolve inteiro a `restore`, ou esquece.
  */
-export type RegistroApagado = {
-  readonly registro: Record<string, Valor>
-  readonly versoes: readonly Record<string, Valor>[]
+export type RemovedEntry = {
+  readonly entry: Record<string, SqlValue>
+  readonly versions: readonly Record<string, SqlValue>[]
 }
 
-type Linha = Omit<Entry, 'waiting'> & { waiting: number }
+type Row = Omit<Entry, 'waiting'> & { waiting: number }
 
-const SELECIONAR = `SELECT id, perfil_id AS profileId, tipo AS type, data AS date, nota AS note, papel AS role, meio AS channel,
-  horas_fora AS hoursOut, aguardando_resposta AS waiting,
-  respondida_em AS repliedOn, apoio_id AS supportId, criado_em AS createdAt
-  FROM registro`
+const SELECT = `SELECT id, profile_id AS profileId, type, date, note, role, channel,
+  hours_out AS hoursOut, waiting,
+  replied_on AS repliedOn, support_id AS supportId, created_at AS createdAt
+  FROM entry`
 
-const daLinha = (linha: Linha): Entry => ({
-  ...linha,
-  waiting: linha.waiting === 1,
+const fromRow = (row: Row): Entry => ({
+  ...row,
+  waiting: row.waiting === 1,
 })
 
-/** Na ordem das colunas em `criar` e em `edit`. */
-const valoresDe = (dados: EntryData): Valor[] => [
-  dados.type,
-  dados.date,
-  dados.note,
-  dados.role,
-  dados.channel,
-  dados.hoursOut,
-  dados.waiting ? 1 : 0,
-  dados.repliedOn,
-  dados.supportId,
+/** Na ordem das colunas em `create` e em `edit`. */
+const valuesOf = (data: EntryData): SqlValue[] => [
+  data.type,
+  data.date,
+  data.note,
+  data.role,
+  data.channel,
+  data.hoursOut,
+  data.waiting ? 1 : 0,
+  data.repliedOn,
+  data.supportId,
 ]
 
 /** Os nomes das colunas vêm do próprio banco, e nunca de fora. */
-const inserir = (conexao: Conexao, tabela: string, linha: Record<string, Valor>) => {
-  const colunas = Object.keys(linha)
-  return conexao.runAsync(
-    `INSERT INTO ${tabela} (${colunas.join(', ')}) VALUES (${colunas.map(() => '?').join(', ')})`,
-    Object.values(linha),
+const insert = (connection: Connection, table: string, row: Record<string, SqlValue>) => {
+  const columns = Object.keys(row)
+  return connection.runAsync(
+    `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
+    Object.values(row),
   )
 }
 
-export function repositorioDeRegistros(conexao: Conexao, { novoId, agora }: Origem) {
-  async function porId(id: string): Promise<Entry | null> {
-    const linha = await conexao.getFirstAsync<Linha>(`${SELECIONAR} WHERE id = ?`, [id])
-    return linha && daLinha(linha)
+export function entryRepository(connection: Connection, { newId, now }: Runtime) {
+  async function byId(id: string): Promise<Entry | null> {
+    const row = await connection.getFirstAsync<Row>(`${SELECT} WHERE id = ?`, [id])
+    return row && fromRow(row)
   }
 
   return {
-    porId,
+    byId,
 
     /** Do mais recente para o mais antigo. */
-    async listar(perfilId: string, filtro: FiltroDeRegistros = {}): Promise<Entry[]> {
-      const condicoes = ['perfil_id = ?']
-      const valores: Valor[] = [perfilId]
-      const filtrar = (condicao: string, valor: Valor | undefined) => {
-        if (valor === undefined) return
-        condicoes.push(condicao)
-        valores.push(valor)
+    async list(profileId: string, filter: EntryFilter = {}): Promise<Entry[]> {
+      const conditions = ['profile_id = ?']
+      const values: SqlValue[] = [profileId]
+      const filterBy = (condition: string, value: SqlValue | undefined) => {
+        if (value === undefined) return
+        conditions.push(condition)
+        values.push(value)
       }
-      filtrar('tipo = ?', filtro.tipo)
-      filtrar(
-        'aguardando_resposta = ?',
-        filtro.aguardandoResposta === undefined ? undefined : Number(filtro.aguardandoResposta),
-      )
-      filtrar('data >= ?', filtro.de)
-      filtrar('data <= ?', filtro.ate)
+      filterBy('type = ?', filter.type)
+      filterBy('waiting = ?', filter.waiting === undefined ? undefined : Number(filter.waiting))
+      filterBy('date >= ?', filter.from)
+      filterBy('date <= ?', filter.to)
 
       // No SQLite, um limite negativo é o mesmo que nenhum.
-      const linhas = await conexao.getAllAsync<Linha>(
-        `${SELECIONAR} WHERE ${condicoes.join(' AND ')}
-         ORDER BY data DESC, criado_em DESC, rowid DESC LIMIT ?`,
-        [...valores, filtro.limite ?? -1],
+      const rows = await connection.getAllAsync<Row>(
+        `${SELECT} WHERE ${conditions.join(' AND ')}
+         ORDER BY date DESC, created_at DESC, rowid DESC LIMIT ?`,
+        [...values, filter.limit ?? -1],
       )
-      return linhas.map(daLinha)
+      return rows.map(fromRow)
     },
 
-    /** `foraEste` é o registro que está sendo editado: ele não repete a si mesmo. */
-    async temDiaCompleto(perfilId: string, data: IsoDate, foraEste = ''): Promise<boolean> {
-      const linha = await conexao.getFirstAsync(
-        `SELECT 1 FROM registro
-         WHERE perfil_id = ? AND tipo = 'full_day' AND data = ? AND id <> ?`,
-        [perfilId, data, foraEste],
+    /** `exceptId` é o registro que está sendo editado: ele não repete a si mesmo. */
+    async hasFullDay(profileId: string, date: IsoDate, exceptId = ''): Promise<boolean> {
+      const row = await connection.getFirstAsync(
+        `SELECT 1 FROM entry
+         WHERE profile_id = ? AND type = 'full_day' AND date = ? AND id <> ?`,
+        [profileId, date, exceptId],
       )
-      return linha !== null
+      return row !== null
     },
 
     /**
-     * Com `doRascunho`, o rascunho sai do banco na mesma transação. Se o app fechar no meio, fica um
+     * Com `fromDraft`, o rascunho sai do banco na mesma transação. Se o app fechar no meio, fica um
      * ou outro, e nunca os dois.
      */
-    async criar(perfilId: string, novo: NewEntry, { doRascunho = false } = {}): Promise<Entry> {
-      const dados = prepareEntry(novo)
-      const registro = {
-        id: novoId(),
-        profileId: perfilId,
-        ...dados,
-        createdAt: agora().toISOString(),
+    async create(profileId: string, next: NewEntry, { fromDraft = false } = {}): Promise<Entry> {
+      const data = prepareEntry(next)
+      const entry = {
+        id: newId(),
+        profileId,
+        ...data,
+        createdAt: now().toISOString(),
       }
-      await escreverUma(
-        conexao,
-        `INSERT INTO registro (tipo, data, nota, papel, meio, horas_fora, aguardando_resposta,
-           respondida_em, apoio_id, id, perfil_id, criado_em)
+      await writeOne(
+        connection,
+        `INSERT INTO entry (type, date, note, role, channel, hours_out, waiting,
+           replied_on, support_id, id, profile_id, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [...valoresDe(dados), registro.id, perfilId, registro.createdAt],
+        [...valuesOf(data), entry.id, profileId, entry.createdAt],
         async () => {
-          if (doRascunho)
-            await conexao.runAsync('DELETE FROM rascunho WHERE perfil_id = ?', [perfilId])
+          if (fromDraft)
+            await connection.runAsync('DELETE FROM draft WHERE profile_id = ?', [profileId])
         },
       )
-      return registro
+      return entry
     },
 
     /**
      * Muda os campos recebidos e guarda como o registro estava, na mesma transação. Se nada mudou,
      * não cria versão. Marcar uma conversa como respondida também é uma edição.
      */
-    editar: (id: string, mudancas: Partial<EntryData>): Promise<Entry> =>
-      emTransacao(conexao, async () => {
-        const registro = await porId(id)
-        if (!registro) throw new Error('Nada foi guardado: o registro não existe mais')
+    edit: (id: string, changes: Partial<EntryData>): Promise<Entry> =>
+      inTransaction(connection, async () => {
+        const entry = await byId(id)
+        if (!entry) throw new Error('Nada foi guardado: o registro não existe mais')
 
-        const { id: _, profileId: perfilId, createdAt: criadoEm, ...antes } = registro
-        const depois = changeEntry(antes, mudancas)
-        if (sameData(antes, depois)) return registro
+        const { id: _, profileId, createdAt, ...before } = entry
+        const after = changeEntry(before, changes)
+        if (sameData(before, after)) return entry
 
-        await conexao.runAsync(
-          `INSERT INTO registro_versao (id, registro_id, conteudo, alterado_em)
+        await connection.runAsync(
+          `INSERT INTO entry_version (id, entry_id, content, changed_at)
            VALUES (?, ?, ?, ?)`,
-          [novoId(), id, JSON.stringify(antes), agora().toISOString()],
+          [newId(), id, JSON.stringify(before), now().toISOString()],
         )
-        await conexao.runAsync(
-          `UPDATE registro SET tipo = ?, data = ?, nota = ?, papel = ?, meio = ?, horas_fora = ?,
-             aguardando_resposta = ?, respondida_em = ?, apoio_id = ?
+        await connection.runAsync(
+          `UPDATE entry SET type = ?, date = ?, note = ?, role = ?, channel = ?, hours_out = ?,
+             waiting = ?, replied_on = ?, support_id = ?
            WHERE id = ?`,
-          [...valoresDe(depois), id],
+          [...valuesOf(after), id],
         )
-        return { id, profileId: perfilId, ...depois, createdAt: criadoEm }
+        return { id, profileId, ...after, createdAt }
       }),
 
     /** As versões anteriores, da mais recente para a mais antiga. */
-    async versoes(id: string): Promise<EntryVersion[]> {
-      const linhas = await conexao.getAllAsync<{
+    async versions(id: string): Promise<EntryVersion[]> {
+      const rows = await connection.getAllAsync<{
         id: string
-        conteudo: string
+        content: string
         changedAt: string
       }>(
-        `SELECT id, conteudo, alterado_em AS changedAt
-         FROM registro_versao WHERE registro_id = ? ORDER BY alterado_em DESC, rowid DESC`,
+        `SELECT id, content, changed_at AS changedAt
+         FROM entry_version WHERE entry_id = ? ORDER BY changed_at DESC, rowid DESC`,
         [id],
       )
-      return linhas.map(({ conteudo, ...versao }) => ({
-        ...versao,
-        data: JSON.parse(conteudo) as EntryData,
+      return rows.map(({ content, ...version }) => ({
+        ...version,
+        data: JSON.parse(content) as EntryData,
       }))
     },
 
     /**
      * Apaga na hora o registro e as versões anteriores dele. O que saiu volta para quem chamou, que
-     * pode passar a `devolver`. No banco não fica nada, nem marcado como apagado.
+     * pode passar a `restore`. No banco não fica nada, nem marcado como apagado.
      */
-    apagar: (id: string): Promise<RegistroApagado> =>
-      emTransacao(conexao, async () => {
-        const registro = await conexao.getFirstAsync<Record<string, Valor>>(
-          'SELECT * FROM registro WHERE id = ?',
+    remove: (id: string): Promise<RemovedEntry> =>
+      inTransaction(connection, async () => {
+        const entry = await connection.getFirstAsync<Record<string, SqlValue>>(
+          'SELECT * FROM entry WHERE id = ?',
           [id],
         )
-        if (!registro) throw new Error('Nada foi apagado: o registro não existe mais')
-        const versoes = await conexao.getAllAsync<Record<string, Valor>>(
-          'SELECT * FROM registro_versao WHERE registro_id = ? ORDER BY rowid',
+        if (!entry) throw new Error('Nada foi apagado: o registro não existe mais')
+        const versions = await connection.getAllAsync<Record<string, SqlValue>>(
+          'SELECT * FROM entry_version WHERE entry_id = ? ORDER BY rowid',
           [id],
         )
         // As versões saem junto, pela ligação entre as tabelas.
-        await conexao.runAsync('DELETE FROM registro WHERE id = ?', [id])
-        return { registro, versoes }
+        await connection.runAsync('DELETE FROM entry WHERE id = ?', [id])
+        return { entry, versions }
       }),
 
-    /** Desfaz `apagar`: o registro volta com o mesmo id, a mesma hora e as mesmas versões. */
-    devolver: ({ registro, versoes }: RegistroApagado): Promise<void> =>
-      emTransacao(conexao, async () => {
-        await inserir(conexao, 'registro', registro)
-        for (const versao of versoes) await inserir(conexao, 'registro_versao', versao)
+    /** Desfaz `remove`: o registro volta com o mesmo id, a mesma hora e as mesmas versões. */
+    restore: ({ entry, versions }: RemovedEntry): Promise<void> =>
+      inTransaction(connection, async () => {
+        await insert(connection, 'entry', entry)
+        for (const version of versions) await insert(connection, 'entry_version', version)
       }),
   }
 }

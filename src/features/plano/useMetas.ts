@@ -4,7 +4,7 @@ import { useListaDoPlano } from './useListaDoPlano'
 
 /** As metas do perfil, com as arquivadas. */
 export function useMetas() {
-  const { metas: repositorio } = useRepositorios()
+  const { goals: repositorio } = useRepositorios()
   const { perfilId, itens, lerDeNovo, acrescentar, trocar } = useListaDoPlano<Goal>(repositorio)
 
   return {
@@ -12,17 +12,17 @@ export function useMetas() {
     lerDeNovo,
 
     async criar(dados: GoalData) {
-      acrescentar(await repositorio.criar(perfilId, dados))
+      acrescentar(await repositorio.create(perfilId, dados))
     },
 
     async editar(id: string, dados: GoalData) {
-      await repositorio.editar(id, dados)
+      await repositorio.edit(id, dados)
       trocar(id, prepareGoal(dados))
     },
 
     /** `false` devolve a meta ao plano. */
     async arquivar(id: string, arquivada = true) {
-      await repositorio.arquivar(id, arquivada)
+      await repositorio.archive(id, arquivada)
       trocar(id, { archived: arquivada })
     },
   }

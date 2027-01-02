@@ -2,7 +2,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 
-import type { RegistroApagado } from '@/data/repositories/entries'
+import type { RemovedEntry } from '@/data/repositories/entries'
 import { dateOf, type IsoDate } from '@/domain/date'
 import type { Support } from '@/domain/plan'
 import type { Entry, EntryVersion } from '@/domain/entry'
@@ -21,14 +21,14 @@ const AUSENTE: Lido = { registro: null, versoes: [], apoios: [] }
  * ou fechar o aviso. Assim, se o app fechar antes disso, também não resta nada a apagar depois.
  */
 export function useRegistro(id: string) {
-  const { registros, apoios } = useRepositorios()
+  const { entries: registros, supports: apoios } = useRepositorios()
   const router = useRouter()
   // A tela de editar volta para cá com isto quando guardou uma mudança.
   const { editado } = useLocalSearchParams<{ editado?: string }>()
   const [lido, setLido] = useState<Lido | null>(null)
   const [falha, setFalha] = useState<Falha | null>(null)
   const [aviso, setAviso] = useState<Aviso | null>(null)
-  const [apagado, setApagado] = useState<RegistroApagado | null>(null)
+  const [apagado, setApagado] = useState<RemovedEntry | null>(null)
   const [hoje, setHoje] = useState(() => dateOf(new Date()))
   const escrevendo = useRef(false)
   const ultimaLeitura = useRef(0)
@@ -38,13 +38,13 @@ export function useRegistro(id: string) {
     // Uma leitura mais antiga que termine depois não pode trazer de volta o que já mudou.
     const valeAinda = () => leitura === ultimaLeitura.current
     try {
-      const registro = await registros.porId(id)
+      const registro = await registros.byId(id)
       const novo = registro
         ? {
             registro,
-            versoes: await registros.versoes(id),
+            versoes: await registros.versions(id),
             // Com os arquivados: mesmo assim, foram eles que ajudaram.
-            apoios: await apoios.listar(registro.profileId),
+            apoios: await apoios.list(registro.profileId),
           }
         : AUSENTE
       if (!valeAinda()) return
@@ -122,12 +122,12 @@ export function useRegistro(id: string) {
     fecharAviso,
     ler,
     marcarRespondida: (respondidaEm: IsoDate) =>
-      escrever(() => registros.editar(id, { repliedOn: respondidaEm }), 'marcada', 'naoMarcou'),
+      escrever(() => registros.edit(id, { repliedOn: respondidaEm }), 'marcada', 'naoMarcou'),
     desfazerResposta: () =>
-      escrever(() => registros.editar(id, { waiting: true }), 'desfeito', 'naoDesfez'),
+      escrever(() => registros.edit(id, { waiting: true }), 'desfeito', 'naoDesfez'),
     apagar: () =>
       escrever(
-        async () => setApagado(await registros.apagar(id)),
+        async () => setApagado(await registros.remove(id)),
         'apagado',
         'naoApagou',
         tirarDaTela,
@@ -136,7 +136,7 @@ export function useRegistro(id: string) {
       escrever(
         async () => {
           if (!apagado) return
-          await registros.devolver(apagado)
+          await registros.restore(apagado)
           setApagado(null)
           // Até a leitura terminar, a tela não sabe o que há no banco.
           setLido(null)

@@ -1,7 +1,7 @@
 import { createContext, use, useLayoutEffect, useState, type ReactNode } from 'react'
 import { Appearance } from 'react-native'
 
-import { guardarAparencia, lerAparencia } from '@/data/appearance/file'
+import { saveAppearance, loadAppearance } from '@/data/appearance/file'
 import { SemMovimento } from '@/design-system/useReduzirMovimento'
 import type { AppearancePreference } from '@/domain/appearance'
 
@@ -18,7 +18,7 @@ const Contexto = createContext<Valor | null>(null)
 const MODO = { system: 'auto', light: 'light', dark: 'dark' } as const
 
 export function AparenciaProvider({ children }: { children: ReactNode }) {
-  const [aparencia, setAparencia] = useState(lerAparencia)
+  const [aparencia, setAparencia] = useState(loadAppearance)
   const { theme: tema, motion: movimento } = aparencia
 
   // Muda o modo do app inteiro: as nossas cores, o teclado, o calendário e as perguntas do sistema.
@@ -27,12 +27,12 @@ export function AparenciaProvider({ children }: { children: ReactNode }) {
   function mudarAparencia(mudanca: Partial<AppearancePreference>) {
     const nova = { ...aparencia, ...mudanca }
     setAparencia(nova)
-    return guardarAparencia(nova)
+    return saveAppearance(nova)
   }
 
   return (
     <Contexto
-      value={{ aparencia, mudarAparencia, relerAparencia: () => setAparencia(lerAparencia()) }}
+      value={{ aparencia, mudarAparencia, relerAparencia: () => setAparencia(loadAppearance()) }}
     >
       <SemMovimento value={movimento === 'reduced'}>{children}</SemMovimento>
     </Contexto>

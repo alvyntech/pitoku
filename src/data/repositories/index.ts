@@ -1,21 +1,21 @@
-import type { Conexao } from '../database/connection'
-import { repositorioDeApoios } from './supports'
-import { repositorioDeMetas } from './goals'
-import type { Origem } from './runtime'
-import { repositorioDePerfis } from './profiles'
-import { repositorioDeRascunhos } from './drafts'
-import { repositorioDeRegistros } from './entries'
-import { repositorioDeRevisoes } from './reviews'
+import type { Connection } from '../database/connection'
+import { supportRepository } from './supports'
+import { goalRepository } from './goals'
+import type { Runtime } from './runtime'
+import { profileRepository } from './profiles'
+import { draftRepository } from './drafts'
+import { entryRepository } from './entries'
+import { reviewRepository } from './reviews'
 
-export type Repositorios = ReturnType<typeof criarRepositorios>
+export type Repositories = ReturnType<typeof createRepositories>
 
-export function criarRepositorios(conexao: Conexao, origem: Origem) {
+export function createRepositories(connection: Connection, runtime: Runtime) {
   return {
-    perfis: repositorioDePerfis(conexao, origem),
-    metas: repositorioDeMetas(conexao, origem),
-    apoios: repositorioDeApoios(conexao, origem),
-    rascunhos: repositorioDeRascunhos(conexao),
-    registros: repositorioDeRegistros(conexao, origem),
-    revisoes: repositorioDeRevisoes(conexao),
+    profiles: profileRepository(connection, runtime),
+    goals: goalRepository(connection, runtime),
+    supports: supportRepository(connection, runtime),
+    drafts: draftRepository(connection),
+    entries: entryRepository(connection, runtime),
+    reviews: reviewRepository(connection),
   }
 }

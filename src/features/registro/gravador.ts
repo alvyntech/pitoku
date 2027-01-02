@@ -1,11 +1,11 @@
-import type { Repositorios } from '@/data/repositories'
+import type { Repositories } from '@/data/repositories'
 import { hasAnyText, hasContent, type Draft } from '@/domain/draft'
 
 /**
  * Guarda o rascunho a cada mudança, porque o sistema pode fechar o app sem avisar, como em uma
  * ligação. Uma escrita por vez: o que muda enquanto ela corre vira uma só, com o estado mais novo.
  */
-export function criarGravador(rascunhos: Repositorios['rascunhos'], perfilId: string) {
+export function criarGravador(rascunhos: Repositories['drafts'], perfilId: string) {
   /** O que está na tela. Nulo quando não há nada a apagar ao sair. */
   let atual: Draft | null = null
   let pendente: Draft | null = null
@@ -19,8 +19,8 @@ export function criarGravador(rascunhos: Repositorios['rascunhos'], perfilId: st
       pendente = null
       try {
         await (hasAnyText(rascunho)
-          ? rascunhos.guardar(perfilId, rascunho)
-          : rascunhos.apagar(perfilId))
+          ? rascunhos.save(perfilId, rascunho)
+          : rascunhos.remove(perfilId))
       } catch {
         // O texto continua na tela, e a próxima mudança tenta de novo.
       }
@@ -51,7 +51,7 @@ export function criarGravador(rascunhos: Repositorios['rascunhos'], perfilId: st
       if (!atual || hasContent(atual)) return
       pendente = null
       // Se falhar, o rascunho aparece na próxima vez, e a pessoa pode descartar.
-      void rascunhos.apagar(perfilId).catch(() => undefined)
+      void rascunhos.remove(perfilId).catch(() => undefined)
     },
   }
 }

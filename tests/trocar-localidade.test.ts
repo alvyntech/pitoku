@@ -1,10 +1,10 @@
 import { act, createElement, Fragment, useEffect } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import Layout from '../app/_layout'
-import type { Conexao } from '@/data/database/connection'
-import { conexaoDeTeste } from '@/data/database/test-connection'
-import { migrar } from '@/data/database/migrate'
-import { criarRepositorios } from '@/data/repositories'
+import type { Connection } from '@/data/database/connection'
+import { testConnection } from '@/data/database/test-connection'
+import { migrate } from '@/data/database/migrate'
+import { createRepositories } from '@/data/repositories'
 import type { Region } from '@/domain/region'
 import { newDraft } from '@/domain/draft'
 import { TelaDiario } from '@/features/diario/TelaDiario'
@@ -21,7 +21,7 @@ const aparelho = vi.hoisted(() => ({
 
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' }))
 vi.mock('@/data/database/database', () => ({
-  abrirBanco: async () => ({ tipo: 'aberto', banco: aparelho.banco }),
+  openDatabase: async () => ({ type: 'open', database: aparelho.banco }),
 }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
@@ -49,7 +49,7 @@ const FICTICIA: Region = {
 }
 
 const montou = vi.fn()
-let conexao: Conexao
+let conexao: Connection
 /** Muda o que aparece e guarda o código no perfil, como a escolha de Ajustes vai fazer. */
 let trocar: (localidade: Region) => Promise<void>
 
@@ -94,20 +94,27 @@ const NOTA = 'O professor de apoio citou o PEI na conversa.'
 /** Um diário com algo em cada tabela. */
 async function preencher() {
   let ultimo = 0
-  const { perfis, metas, apoios, revisoes, registros, rascunhos } = criarRepositorios(conexao, {
-    novoId: () => `id-${++ultimo}`,
-    agora: () => new Date('2026-03-10T15:00:00.000Z'),
+  const {
+    profiles: perfis,
+    goals: metas,
+    supports: apoios,
+    reviews: revisoes,
+    entries: registros,
+    drafts: rascunhos,
+  } = createRepositories(conexao, {
+    newId: () => `id-${++ultimo}`,
+    now: () => new Date('2026-03-10T15:00:00.000Z'),
   })
-  const { id } = await perfis.criar({ nickname: 'Léo', grade: 8, region: 'br' })
-  await metas.criar(id, { text: 'Pedir uma pausa' })
-  const apoio = await apoios.criar(id, { text: 'Tempo extra' })
-  await revisoes.responder(apoio.id, '2026-03-04', 'partly')
-  await registros.criar(id, { type: 'full_day', date: '2026-03-02' })
-  await registros.criar(id, { type: 'short_day', date: '2026-03-03', hoursOut: 1.5 })
-  await registros.criar(id, { type: 'stay_home', date: '2026-03-04' })
-  await registros.criar(id, { type: 'incident', date: '2026-03-05', role: 'principal' })
-  await registros.criar(id, { type: 'worked', date: '2026-03-06', supportId: apoio.id })
-  const conversa = await registros.criar(id, {
+  const { id } = await perfis.create({ nickname: 'Léo', grade: 8, region: 'br' })
+  await metas.create(id, { text: 'Pedir uma pausa' })
+  const apoio = await apoios.create(id, { text: 'Tempo extra' })
+  await revisoes.answer(apoio.id, '2026-03-04', 'partly')
+  await registros.create(id, { type: 'full_day', date: '2026-03-02' })
+  await registros.create(id, { type: 'short_day', date: '2026-03-03', hoursOut: 1.5 })
+  await registros.create(id, { type: 'stay_home', date: '2026-03-04' })
+  await registros.create(id, { type: 'incident', date: '2026-03-05', role: 'principal' })
+  await registros.create(id, { type: 'worked', date: '2026-03-06', supportId: apoio.id })
+  const conversa = await registros.create(id, {
     type: 'chat',
     date: '2026-03-06',
     note: NOTA,
@@ -115,8 +122,8 @@ async function preencher() {
     channel: 'whatsapp',
     waiting: true,
   })
-  await registros.editar(conversa.id, { repliedOn: '2026-03-07' })
-  await rascunhos.guardar(id, { ...newDraft('incident', '2026-03-10'), note: 'O sinal' })
+  await registros.edit(conversa.id, { repliedOn: '2026-03-07' })
+  await rascunhos.save(id, { ...newDraft('incident', '2026-03-10'), note: 'O sinal' })
 }
 
 /** Todas as linhas de todas as tabelas, também das que ainda vierem. */
@@ -133,8 +140,8 @@ async function retrato() {
 }
 
 beforeEach(async () => {
-  conexao = conexaoDeTeste()
-  await migrar(conexao)
+  conexao = testConnection()
+  await migrate(conexao)
   await preencher()
   aparelho.banco = conexao
   aparelho.Telas = Telas
@@ -159,12 +166,12 @@ it('só muda o código do lugar no perfil: nenhum registro, versão ou rascunho 
   const tela = await abrir()
   const antes = await retrato()
   expect(Object.values(antes).every((linhas) => linhas.length > 0)).toBe(true)
-  expect(antes.registro).toHaveLength(6)
+  expect(antes.entry).toHaveLength(6)
 
   await act(async () => trocar(FICTICIA))
 
-  const { perfil, ...resto } = antes
-  expect(await retrato()).toEqual({ ...resto, perfil: [{ ...perfil![0], localidade: 'teste' }] })
+  const { profile, ...resto } = antes
+  expect(await retrato()).toEqual({ ...resto, profile: [{ ...profile![0], region: 'teste' }] })
   // O que a família escreveu continua como estava, mesmo com uma palavra do outro lugar.
   expect(tela()).toContain(NOTA)
 })

@@ -15,7 +15,7 @@ type Estado = { rascunho: Draft | null; recuperado: boolean }
 /** O registro que está sendo escrito: começa do que ficou no banco ou, sem isso, do tipo pedido. */
 export function useRascunho(tipo: EntryType | null, data: IsoDate, hoje: IsoDate) {
   const { id: perfilId } = usePerfil()
-  const { rascunhos, registros } = useRepositorios()
+  const { drafts: rascunhos, entries: registros } = useRepositorios()
   const [gravador] = useState(() => criarGravador(rascunhos, perfilId))
   const [estado, setEstado] = useState<Estado | null>(null)
   const [problema, setProblema] = useState<Problema | null>(null)
@@ -27,7 +27,7 @@ export function useRascunho(tipo: EntryType | null, data: IsoDate, hoje: IsoDate
 
   useEffect(() => {
     let montado = true
-    rascunhos.ler(perfilId).then(
+    rascunhos.load(perfilId).then(
       (lido) => {
         if (!montado) return
         setNaoLeu(false)
@@ -66,7 +66,7 @@ export function useRascunho(tipo: EntryType | null, data: IsoDate, hoje: IsoDate
   function descartar() {
     gravador.parar()
     // Se falhar, o rascunho aparece na próxima vez, e a pessoa pode descartar de novo.
-    void rascunhos.apagar(perfilId).catch(() => undefined)
+    void rascunhos.remove(perfilId).catch(() => undefined)
   }
 
   function comecarOutro() {
@@ -88,15 +88,12 @@ export function useRascunho(tipo: EntryType | null, data: IsoDate, hoje: IsoDate
     setProblema(null)
     let motivo: Problema = 'naoGuardou'
     try {
-      if (
-        rascunho.type === 'full_day' &&
-        (await registros.temDiaCompleto(perfilId, rascunho.date))
-      ) {
+      if (rascunho.type === 'full_day' && (await registros.hasFullDay(perfilId, rascunho.date))) {
         motivo = 'jaGuardado'
       } else {
         gravador.parar()
         const novo = entryFromDraft(rascunho)
-        return await registros.criar(perfilId, novo, { doRascunho: true })
+        return await registros.create(perfilId, novo, { fromDraft: true })
       }
     } catch {
       // Nada mudou no diário. O rascunho volta a ser gravado abaixo.

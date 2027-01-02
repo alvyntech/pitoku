@@ -14,11 +14,11 @@ const ContextoDeRecarregar = createContext<(() => void) | null>(null)
 type EditarPerfil = (mudanca: Partial<ProfileData>) => Promise<void>
 const ContextoDeEditar = createContext<EditarPerfil | null>(null)
 
-type Leitura = { tipo: 'lida'; perfil: Profile | null; tentativa: number } | { tipo: 'falha' }
+type Leitura = { tipo: 'lida'; perfil: Profile | null; tentativa: number } | { tipo: 'failure' }
 
 /** Só mostra o app quando há um perfil. Sem nenhum, mostra as boas-vindas. */
 export function PortaDoPerfil({ children }: { children: ReactNode }) {
-  const { perfis } = useRepositorios()
+  const { profiles: perfis } = useRepositorios()
   const recomecar = useRecomecar()
   const { banco: textos } = useTextos()
   const [leitura, setLeitura] = useState<Leitura | null>(null)
@@ -32,9 +32,9 @@ export function PortaDoPerfil({ children }: { children: ReactNode }) {
       setLeitura(resultado)
       setTentando(false)
     }
-    perfis.atual().then(
+    perfis.current().then(
       (perfil) => terminar({ tipo: 'lida', perfil, tentativa }),
-      () => terminar({ tipo: 'falha' }),
+      () => terminar({ tipo: 'failure' }),
     )
     return () => {
       montado = false
@@ -46,7 +46,7 @@ export function PortaDoPerfil({ children }: { children: ReactNode }) {
   /** O arquivo abriu, mas uma parte dele não pode ser lida. Pode ter sido passageiro. */
   async function aindaNaoAbre(): Promise<boolean> {
     try {
-      await perfis.atual()
+      await perfis.current()
     } catch {
       return true
     }
@@ -58,10 +58,10 @@ export function PortaDoPerfil({ children }: { children: ReactNode }) {
   if (leitura === null) return null
 
   // Uma falha não é “sem perfil”: as boas-vindas criariam outro diário por cima do que já existe.
-  if (leitura.tipo === 'falha') {
+  if (leitura.tipo === 'failure') {
     return (
       <TelaBancoIndisponivel
-        falha="banco-ilegivel"
+        falha="unreadable-database"
         tentando={tentando}
         aoTentarDeNovo={() => {
           setTentando(true)
@@ -76,7 +76,7 @@ export function PortaDoPerfil({ children }: { children: ReactNode }) {
     return (
       <BoasVindasComCopia
         aoCriar={async (dados) =>
-          setLeitura({ tipo: 'lida', perfil: await perfis.criar(dados), tentativa })
+          setLeitura({ tipo: 'lida', perfil: await perfis.create(dados), tentativa })
         }
         aoRestaurar={recarregar}
       />
@@ -85,7 +85,7 @@ export function PortaDoPerfil({ children }: { children: ReactNode }) {
 
   const { perfil } = leitura
   const editar: EditarPerfil = async (mudanca) => {
-    const editado = await perfis.editar(perfil.id, { ...perfil, ...mudanca })
+    const editado = await perfis.edit(perfil.id, { ...perfil, ...mudanca })
     setLeitura({ ...leitura, perfil: editado })
   }
 

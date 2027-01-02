@@ -1,43 +1,43 @@
 import { prepareGoal, type Goal } from '@/domain/plan'
-import type { Conexao } from '../database/connection'
-import { escreverUma, type Origem } from './runtime'
+import type { Connection } from '../database/connection'
+import { writeOne, type Runtime } from './runtime'
 
-type Linha = Omit<Goal, 'archived'> & { archived: number }
-type Dados = Parameters<typeof prepareGoal>[0]
+type Row = Omit<Goal, 'archived'> & { archived: number }
+type Data = Parameters<typeof prepareGoal>[0]
 
-export function repositorioDeMetas(conexao: Conexao, { novoId, agora }: Origem) {
+export function goalRepository(connection: Connection, { newId, now }: Runtime) {
   return {
     /** Na ordem em que foram criadas, com as arquivadas. */
-    async listar(perfilId: string): Promise<Goal[]> {
-      const linhas = await conexao.getAllAsync<Linha>(
-        `SELECT id, perfil_id AS profileId, texto AS text, criterio AS criterion, arquivada AS archived
-         FROM meta WHERE perfil_id = ? ORDER BY criado_em, rowid`,
-        [perfilId],
+    async list(profileId: string): Promise<Goal[]> {
+      const rows = await connection.getAllAsync<Row>(
+        `SELECT id, profile_id AS profileId, text, criterion, archived
+         FROM goal WHERE profile_id = ? ORDER BY created_at, rowid`,
+        [profileId],
       )
-      return linhas.map((linha) => ({ ...linha, archived: linha.archived === 1 }))
+      return rows.map((row) => ({ ...row, archived: row.archived === 1 }))
     },
 
-    async criar(perfilId: string, dados: Dados): Promise<Goal> {
-      const meta = { id: novoId(), profileId: perfilId, ...prepareGoal(dados), archived: false }
-      await escreverUma(
-        conexao,
-        'INSERT INTO meta (id, perfil_id, texto, criterio, criado_em) VALUES (?, ?, ?, ?, ?)',
-        [meta.id, perfilId, meta.text, meta.criterion, agora().toISOString()],
+    async create(profileId: string, data: Data): Promise<Goal> {
+      const goal = { id: newId(), profileId, ...prepareGoal(data), archived: false }
+      await writeOne(
+        connection,
+        'INSERT INTO goal (id, profile_id, text, criterion, created_at) VALUES (?, ?, ?, ?, ?)',
+        [goal.id, profileId, goal.text, goal.criterion, now().toISOString()],
       )
-      return meta
+      return goal
     },
 
-    async editar(id: string, dados: Dados): Promise<void> {
-      const { text: texto, criterion: criterio } = prepareGoal(dados)
-      await escreverUma(conexao, 'UPDATE meta SET texto = ?, criterio = ? WHERE id = ?', [
-        texto,
-        criterio,
+    async edit(id: string, data: Data): Promise<void> {
+      const { text, criterion } = prepareGoal(data)
+      await writeOne(connection, 'UPDATE goal SET text = ?, criterion = ? WHERE id = ?', [
+        text,
+        criterion,
         id,
       ])
     },
 
     /** `false` devolve a meta ao plano. */
-    arquivar: (id: string, arquivada = true): Promise<void> =>
-      escreverUma(conexao, 'UPDATE meta SET arquivada = ? WHERE id = ?', [arquivada ? 1 : 0, id]),
+    archive: (id: string, archived = true): Promise<void> =>
+      writeOne(connection, 'UPDATE goal SET archived = ? WHERE id = ?', [archived ? 1 : 0, id]),
   }
 }

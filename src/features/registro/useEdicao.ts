@@ -14,7 +14,7 @@ type Estado = { original: Entry; edicao: EntryEdit } | { original: null }
  * continua como estava.
  */
 export function useEdicao(id: string) {
-  const { registros } = useRepositorios()
+  const { entries: registros } = useRepositorios()
   const [estado, setEstado] = useState<Estado | null>(null)
   const [naoLeu, setNaoLeu] = useState(false)
   const [tentativa, setTentativa] = useState(0)
@@ -24,7 +24,7 @@ export function useEdicao(id: string) {
 
   useEffect(() => {
     let montado = true
-    registros.porId(id).then(
+    registros.byId(id).then(
       (original) => {
         if (!montado) return
         setNaoLeu(false)
@@ -65,11 +65,11 @@ export function useEdicao(id: string) {
     try {
       if (
         edicao.type === 'full_day' &&
-        (await registros.temDiaCompleto(original.profileId, edicao.date, id))
+        (await registros.hasFullDay(original.profileId, edicao.date, id))
       ) {
         motivo = 'jaGuardado'
       } else {
-        const depois = await registros.editar(id, dataFromEdit(edicao))
+        const depois = await registros.edit(id, dataFromEdit(edicao))
         return sameData(original, depois) ? 'igual' : 'mudou'
       }
     } catch {

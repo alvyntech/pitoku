@@ -1,13 +1,13 @@
-import type { EstadoDoArquivo } from './opening'
+import type { FileState } from './opening'
 
 /** Todo banco SQLite sem cifra começa com estes 16 bytes. No SQLCipher, eles são o sal, aleatório. */
-const INICIO_SEM_CIFRA = 'SQLite format 3\0'
+const UNENCRYPTED_HEAD = 'SQLite format 3\0'
 
-export const TAMANHO_DO_INICIO = INICIO_SEM_CIFRA.length
+export const HEAD_SIZE = UNENCRYPTED_HEAD.length
 
 /** Recebe os primeiros bytes do arquivo, ou `null` se ele não existe. */
-export function estadoPeloInicio(inicio: Uint8Array | null): EstadoDoArquivo {
+export function stateFromHead(head: Uint8Array | null): FileState {
   // O SQLite cria o arquivo vazio ao abrir. Se o app fechou nessa hora, ainda não há diário.
-  if (inicio === null || inicio.length === 0) return 'ausente'
-  return String.fromCharCode(...inicio) === INICIO_SEM_CIFRA ? 'sem-cifra' : 'cifrado'
+  if (head === null || head.length === 0) return 'missing'
+  return String.fromCharCode(...head) === UNENCRYPTED_HEAD ? 'unencrypted' : 'encrypted'
 }

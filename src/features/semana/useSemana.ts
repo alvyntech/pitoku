@@ -17,7 +17,7 @@ const chaveDaFalha = (semana: IsoDate, apoioId: string) => `${semana} ${apoioId}
 /** A semana à vista, as respostas dela e as semanas anteriores. */
 export function useSemana() {
   const { id: perfilId } = usePerfil()
-  const { apoios: repositorioDeApoios, revisoes: repositorioDeRevisoes } = useRepositorios()
+  const { supports: repositorioDeApoios, reviews: repositorioDeRevisoes } = useRepositorios()
   const [hoje, setHoje] = useState(diaDeAgora)
   /** Nula acompanha a semana atual, mesmo quando ela vira com a tela aberta. */
   const [escolhida, setEscolhida] = useState<IsoDate | null>(null)
@@ -36,8 +36,8 @@ export function useSemana() {
     const valeAinda = () => leitura === ultimaLeitura.current
     try {
       const [apoios, revisoes] = await Promise.all([
-        repositorioDeApoios.listar(perfilId),
-        repositorioDeRevisoes.listar(perfilId, DESDE_SEMPRE, diaDeAgora()),
+        repositorioDeApoios.list(perfilId),
+        repositorioDeRevisoes.list(perfilId, DESDE_SEMPRE, diaDeAgora()),
       ])
       if (!valeAinda()) return
       setDados({ apoios, revisoes })
@@ -82,8 +82,8 @@ export function useSemana() {
     const tirarFalha = () => setFalhas((atuais) => atuais.filter((outra) => outra !== chave))
     tirarFalha()
     try {
-      if (resposta === null) await repositorioDeRevisoes.limpar(apoioId, semana)
-      else await repositorioDeRevisoes.responder(apoioId, semana, resposta)
+      if (resposta === null) await repositorioDeRevisoes.clear(apoioId, semana)
+      else await repositorioDeRevisoes.answer(apoioId, semana, resposta)
       // Em toques seguidos, o anterior pode ter falhado depois que este começou.
       tirarFalha()
       ultimaLeitura.current++

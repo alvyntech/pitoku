@@ -2,9 +2,9 @@ import { act } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { TestInstance } from 'test-renderer'
 
-import type { Conexao } from '@/data/database/connection'
-import { conexaoDeTeste } from '@/data/database/test-connection'
-import { migrar } from '@/data/database/migrate'
+import type { Connection } from '@/data/database/connection'
+import { testConnection } from '@/data/database/test-connection'
+import { migrate } from '@/data/database/migrate'
 import { PortaDoBanco } from '@/features/banco/PortaDoBanco'
 import { LocalidadeProvider } from '@/features/localidade/LocalidadeProvider'
 import { PortaDoPerfil } from '@/features/perfil/PortaDoPerfil'
@@ -17,7 +17,7 @@ const aparelho = vi.hoisted(() => ({ banco: undefined as unknown }))
 let ultimoId = 0
 vi.mock('expo-crypto', () => ({ randomUUID: () => `id-${++ultimoId}` }))
 vi.mock('@/data/database/database', () => ({
-  abrirBanco: async () => ({ tipo: 'aberto', banco: aparelho.banco }),
+  openDatabase: async () => ({ type: 'open', database: aparelho.banco }),
 }))
 const navigate = vi.hoisted(() => vi.fn())
 vi.mock('expo-router', () => ({ useRouter: () => ({ navigate }), usePreventRemove: () => {} }))
@@ -26,13 +26,13 @@ const PERGUNTA = 'Como vamos saber que esta meta foi alcançada?'
 const TEXTO = 'O que queremos alcançar?'
 const APOIO = 'Qual apoio foi combinado?'
 const CRITERIO = 'Como saber se a meta foi alcançada?'
-let conexao: Conexao
+let conexao: Connection
 
 beforeEach(async () => {
-  conexao = conexaoDeTeste()
-  await migrar(conexao)
+  conexao = testConnection()
+  await migrate(conexao)
   await conexao.runAsync(
-    "INSERT INTO perfil (id, apelido, ano_escolar, localidade, criado_em) VALUES ('p1', 'Léo', 8, 'br', '2026-03-10T15:00:00.000Z')",
+    "INSERT INTO profile (id, nickname, grade, region, created_at) VALUES ('p1', 'Léo', 8, 'br', '2026-03-10T15:00:00.000Z')",
     [],
   )
   aparelho.banco = conexao
@@ -78,10 +78,10 @@ async function adicionar(tela: TestInstance, texto: string, criterio = '') {
 const perguntas = (tela: TestInstance) =>
   todos(tela, 'Text').filter((no) => textoDe(no) === PERGUNTA).length
 const guardadas = () =>
-  conexao.getAllAsync('SELECT texto, criterio, arquivada FROM meta ORDER BY rowid', [])
+  conexao.getAllAsync('SELECT text, criterion, archived FROM goal ORDER BY rowid', [])
 const falharEm = (momento: string) =>
   conexao.execAsync(
-    `CREATE TRIGGER falha BEFORE ${momento} ON meta BEGIN SELECT RAISE(ABORT, 'disco cheio'); END`,
+    `CREATE TRIGGER failure BEFORE ${momento} ON goal BEGIN SELECT RAISE(ABORT, 'disco cheio'); END`,
   )
 
 it('toda meta ativa sem critério mostra a pergunta, e a quarta meta não é barrada', async () => {
@@ -99,10 +99,10 @@ it('toda meta ativa sem critério mostra a pergunta, e a quarta meta não é bar
   expect(todos(tela, 'Text').filter((no) => textoDe(no) === 'Em aberto')).toHaveLength(3)
   achar(tela, 'Text', 'Em 3 de 5 atividades')
   expect(await guardadas()).toEqual([
-    { texto: 'Participar em grupo', criterio: null, arquivada: 0 },
-    { texto: 'Começar a tarefa', criterio: 'Em 3 de 5 atividades', arquivada: 0 },
-    { texto: 'Pedir uma pausa', criterio: null, arquivada: 0 },
-    { texto: 'Guardar o material', criterio: null, arquivada: 0 },
+    { text: 'Participar em grupo', criterion: null, archived: 0 },
+    { text: 'Começar a tarefa', criterion: 'Em 3 de 5 atividades', archived: 0 },
+    { text: 'Pedir uma pausa', criterion: null, archived: 0 },
+    { text: 'Guardar o material', criterion: null, archived: 0 },
   ])
   expect(perguntas(await abrir())).toBe(3)
 })
@@ -118,13 +118,13 @@ it('preencher o critério retira a pergunta, e apagar o critério a traz de volt
   await botao(tela, 'Guardar meta')
   expect(perguntas(tela)).toBe(0)
   achar(tela, 'Text', 'Em 3 de 5 conversas')
-  expect(await guardadas()).toMatchObject([{ criterio: 'Em 3 de 5 conversas' }])
+  expect(await guardadas()).toMatchObject([{ criterion: 'Em 3 de 5 conversas' }])
 
   await botao(tela, 'Editar: Participar em grupo')
   await escrever(tela, CRITERIO, '')
   await botao(tela, 'Guardar meta')
   expect(perguntas(tela)).toBe(1)
-  expect(await guardadas()).toMatchObject([{ criterio: null }])
+  expect(await guardadas()).toMatchObject([{ criterion: null }])
 })
 
 it('arquivar tira a meta e a pergunta do plano, e Desfazer devolve', async () => {
@@ -135,12 +135,12 @@ it('arquivar tira a meta e a pergunta do plano, e Desfazer devolve', async () =>
   expect(textoDe(tela)).toContain('Meta arquivada.')
   expect(textoDe(tela)).not.toContain('Participar em grupo')
   expect(perguntas(tela)).toBe(0)
-  expect(await guardadas()).toMatchObject([{ arquivada: 1 }])
+  expect(await guardadas()).toMatchObject([{ archived: 1 }])
 
   await botao(tela, 'Desfazer')
   expect(textoDe(tela)).not.toContain('Meta arquivada.')
   expect(perguntas(tela)).toBe(1)
-  expect(await guardadas()).toMatchObject([{ arquivada: 0 }])
+  expect(await guardadas()).toMatchObject([{ archived: 0 }])
 })
 
 it('mostra as arquivadas sem a pergunta e deixa devolver ao plano', async () => {
@@ -155,7 +155,7 @@ it('mostra as arquivadas sem a pergunta e deixa devolver ao plano', async () => 
 
   await botao(tela, 'Devolver ao plano: Participar em grupo')
   expect(perguntas(tela)).toBe(1)
-  expect(await guardadas()).toMatchObject([{ arquivada: 0 }])
+  expect(await guardadas()).toMatchObject([{ archived: 0 }])
 })
 
 it('arquivar duas seguidas anuncia as duas', async () => {
@@ -199,7 +199,7 @@ it('se não conseguir guardar, mantém o texto; tentar de novo guarda uma vez s�
   expect(textoDe(tela)).toContain('Não foi possível guardar agora.')
   expect(achar(tela, 'TextInput', TEXTO).props.value).toBe('Participar em grupo')
 
-  await conexao.execAsync('DROP TRIGGER falha')
+  await conexao.execAsync('DROP TRIGGER failure')
   await botao(tela, 'Guardar meta')
   expect(todos(tela, 'Modal')).toEqual([])
   expect(await guardadas()).toHaveLength(1)
@@ -223,7 +223,7 @@ it.each(['criar', 'editar'])(
     await botao(tela, 'Arquivar: Participar em grupo')
     expect(textoDe(tela)).toContain('Não foi possível guardar agora.')
 
-    await conexao.execAsync('DROP TRIGGER falha')
+    await conexao.execAsync('DROP TRIGGER failure')
     if (acao === 'criar') {
       await adicionar(tela, 'Pedir uma pausa')
     } else {
@@ -242,14 +242,14 @@ it('guardar pela folha não tira o Desfazer de outra meta', async () => {
   await botao(tela, 'Arquivar: Participar em grupo')
   await adicionar(tela, 'Pedir uma pausa')
   await botao(tela, 'Desfazer')
-  expect(await guardadas()).toMatchObject([{ arquivada: 0 }, { arquivada: 0 }])
+  expect(await guardadas()).toMatchObject([{ archived: 0 }, { archived: 0 }])
 })
 
 it('se não conseguir ler as metas, avisa e deixa tentar de novo', async () => {
   let falhar = true
   aparelho.banco = {
     ...conexao,
-    getAllAsync: async (...consulta: Parameters<Conexao['getAllAsync']>) => {
+    getAllAsync: async (...consulta: Parameters<Connection['getAllAsync']>) => {
       if (falhar) throw new Error('leitura falhou')
       return conexao.getAllAsync(...consulta)
     },
@@ -264,7 +264,7 @@ it('se não conseguir ler as metas, avisa e deixa tentar de novo', async () => {
 })
 
 const apoiosGuardados = () =>
-  conexao.getAllAsync('SELECT texto, arquivado FROM apoio ORDER BY rowid', [])
+  conexao.getAllAsync('SELECT text, archived FROM support ORDER BY rowid', [])
 
 async function adicionarApoio(tela: TestInstance, texto: string) {
   await botao(tela, 'Adicionar apoio')
@@ -283,7 +283,7 @@ it('explica o que é um apoio e cria um só com o nome', async () => {
   await botao(tela, 'Guardar apoio')
 
   expect(todos(tela, 'Modal')).toEqual([])
-  expect(await apoiosGuardados()).toEqual([{ texto: 'Prova em sala separada', arquivado: 0 }])
+  expect(await apoiosGuardados()).toEqual([{ text: 'Prova em sala separada', archived: 0 }])
   achar(await abrir(), 'Text', 'Prova em sala separada')
 })
 
@@ -297,7 +297,7 @@ it('edita um apoio, sem oferecer exemplos', async () => {
   await escrever(tela, APOIO, 'Tempo extra na prova')
   await botao(tela, 'Guardar apoio')
   achar(tela, 'Text', 'Tempo extra na prova')
-  expect(await apoiosGuardados()).toEqual([{ texto: 'Tempo extra na prova', arquivado: 0 }])
+  expect(await apoiosGuardados()).toEqual([{ text: 'Tempo extra na prova', archived: 0 }])
 })
 
 it('arquivar tira o apoio do plano, e Desfazer ou Devolver o traz de volta', async () => {
@@ -306,15 +306,15 @@ it('arquivar tira o apoio do plano, e Desfazer ou Devolver o traz de volta', asy
   await botao(tela, 'Arquivar: Tempo extra')
   expect(textoDe(tela)).toContain('Apoio arquivado.')
   expect(textoDe(tela)).not.toContain('Tempo extra')
-  expect(await apoiosGuardados()).toMatchObject([{ arquivado: 1 }])
+  expect(await apoiosGuardados()).toMatchObject([{ archived: 1 }])
   await botao(tela, 'Desfazer')
-  expect(await apoiosGuardados()).toMatchObject([{ arquivado: 0 }])
+  expect(await apoiosGuardados()).toMatchObject([{ archived: 0 }])
 
   await botao(tela, 'Arquivar: Tempo extra')
   await botao(tela, 'Ver 1 apoio arquivado')
   await botao(tela, 'Devolver ao plano: Tempo extra')
   achar(tela, 'Pressable', 'Arquivar: Tempo extra')
-  expect(await apoiosGuardados()).toMatchObject([{ arquivado: 0 }])
+  expect(await apoiosGuardados()).toMatchObject([{ archived: 0 }])
 })
 
 it('um exemplo só preenche o campo: nada é guardado sem a pessoa pedir', async () => {
@@ -330,7 +330,7 @@ it('um exemplo só preenche o campo: nada é guardado sem a pessoa pedir', async
   expect(await apoiosGuardados()).toEqual([])
 
   await botao(tela, 'Guardar apoio')
-  expect(await apoiosGuardados()).toEqual([{ texto: exemplo, arquivado: 0 }])
+  expect(await apoiosGuardados()).toEqual([{ text: exemplo, archived: 0 }])
 
   await botao(tela, 'Adicionar apoio')
   expect(() => achar(tela, 'Pressable', exemplo)).toThrow()

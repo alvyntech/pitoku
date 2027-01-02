@@ -1,44 +1,44 @@
 import { expect, it } from 'vitest'
 
-import { emTransacao, type Conexao } from './connection'
-import { conexaoDeTeste } from './test-connection'
+import { inTransaction, type Connection } from './connection'
+import { testConnection } from './test-connection'
 
-async function comTabela() {
-  const conexao = conexaoDeTeste()
-  await conexao.execAsync('CREATE TABLE exemplo (texto TEXT)')
-  return conexao
+async function withTable() {
+  const connection = testConnection()
+  await connection.execAsync('CREATE TABLE example (text TEXT)')
+  return connection
 }
 
-const guardar = (conexao: Conexao, texto: string) =>
-  conexao.runAsync('INSERT INTO exemplo VALUES (?)', [texto])
+const save = (connection: Connection, text: string) =>
+  connection.runAsync('INSERT INTO example VALUES (?)', [text])
 
-const textos = async (conexao: Conexao) =>
-  (await conexao.getAllAsync<{ texto: string }>('SELECT texto FROM exemplo', [])).map(
-    ({ texto }) => texto,
+const texts = async (connection: Connection) =>
+  (await connection.getAllAsync<{ text: string }>('SELECT text FROM example', [])).map(
+    ({ text }) => text,
   )
 
-it('desfaz tudo quando uma parte falha, e avisa com o primeiro erro', async () => {
-  const conexao = await comTabela()
+it('undoes everything when one part fails, and reports the first error', async () => {
+  const connection = await withTable()
   await expect(
-    emTransacao(conexao, async () => {
-      await guardar(conexao, 'a')
+    inTransaction(connection, async () => {
+      await save(connection, 'a')
       throw new Error('falhou no meio')
     }),
   ).rejects.toThrow('falhou no meio')
-  expect(await textos(conexao)).toEqual([])
+  expect(await texts(connection)).toEqual([])
 })
 
-it('escritas ao mesmo tempo não se misturam: a que falha não leva a outra junto', async () => {
-  const conexao = await comTabela()
-  const [falha, certa] = await Promise.allSettled([
-    emTransacao(conexao, async () => {
-      await guardar(conexao, 'a')
-      await guardar(conexao, 'b')
+it('simultaneous writes do not mix: the one that fails does not take the other with it', async () => {
+  const connection = await withTable()
+  const [failure, right] = await Promise.allSettled([
+    inTransaction(connection, async () => {
+      await save(connection, 'a')
+      await save(connection, 'b')
       throw new Error('falhou no meio')
     }),
-    emTransacao(conexao, () => guardar(conexao, 'c')),
+    inTransaction(connection, () => save(connection, 'c')),
   ])
-  expect(falha.status).toBe('rejected')
-  expect(certa.status).toBe('fulfilled')
-  expect(await textos(conexao)).toEqual(['c'])
+  expect(failure.status).toBe('rejected')
+  expect(right.status).toBe('fulfilled')
+  expect(await texts(connection)).toEqual(['c'])
 })

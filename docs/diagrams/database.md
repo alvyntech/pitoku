@@ -4,73 +4,73 @@ Um perfil tem metas, apoios e registros. A revisão semanal liga um apoio a uma 
 
 ```mermaid
 erDiagram
-    PERFIL ||--o{ META : tem
-    PERFIL ||--o{ APOIO : tem
-    PERFIL ||--o{ REGISTRO : tem
-    PERFIL ||--o| RASCUNHO : "está escrevendo"
-    APOIO ||--o{ REVISAO_SEMANAL : recebe
-    APOIO |o--o{ REGISTRO : "ajudou em"
-    REGISTRO ||--o{ REGISTRO_VERSAO : guarda
+    PROFILE ||--o{ GOAL : tem
+    PROFILE ||--o{ SUPPORT : tem
+    PROFILE ||--o{ ENTRY : tem
+    PROFILE ||--o| DRAFT : "está escrevendo"
+    SUPPORT ||--o{ WEEKLY_REVIEW : recebe
+    SUPPORT |o--o{ ENTRY : "ajudou em"
+    ENTRY ||--o{ ENTRY_VERSION : guarda
 
-    PERFIL {
+    PROFILE {
         text id PK
-        text apelido
-        int ano_escolar "posição na lista da localidade"
-        text localidade "código, como br"
-        text criado_em
+        text nickname
+        int grade "posição na lista da localidade"
+        text region "código, como br"
+        text created_at
     }
-    META {
+    GOAL {
         text id PK
-        text perfil_id FK
-        text texto
-        text criterio "nulo = em aberto"
-        bool arquivada
-        text criado_em
+        text profile_id FK
+        text text
+        text criterion "nulo = em aberto"
+        bool archived
+        text created_at
     }
-    APOIO {
+    SUPPORT {
         text id PK
-        text perfil_id FK
-        text texto
-        bool arquivado
-        text criado_em
+        text profile_id FK
+        text text
+        bool archived
+        text created_at
     }
-    REVISAO_SEMANAL {
-        text apoio_id PK, FK
-        text semana PK "data da segunda-feira"
-        text resposta "sim, parte, nao, nao_sei"
+    WEEKLY_REVIEW {
+        text support_id PK, FK
+        text week PK "data da segunda-feira"
+        text answer "yes, partly, no, not_sure"
     }
-    REGISTRO {
+    ENTRY {
         text id PK
-        text perfil_id FK
-        text tipo "seis tipos"
-        text data
-        text nota
-        text papel "código, nunca um nome"
-        text meio "código"
-        real horas_fora
-        bool aguardando_resposta
-        text respondida_em "data da resposta"
-        text apoio_id FK
-        text criado_em
+        text profile_id FK
+        text type "seis tipos"
+        text date
+        text note
+        text role "código, nunca um nome"
+        text channel "código"
+        real hours_out
+        bool waiting
+        text replied_on "data da resposta"
+        text support_id FK
+        text created_at
     }
-    REGISTRO_VERSAO {
+    ENTRY_VERSION {
         text id PK
-        text registro_id FK
-        text conteudo "versão anterior, em JSON"
-        text alterado_em
+        text entry_id FK
+        text content "versão anterior, em JSON"
+        text changed_at
     }
-    RASCUNHO {
-        text perfil_id PK, FK
-        text conteudo "registro ainda não guardado, em JSON"
+    DRAFT {
+        text profile_id PK, FK
+        text content "registro ainda não guardado, em JSON"
     }
 ```
 
 - Não há nome completo, data de nascimento, foto nem diagnóstico.
-- A v1 mostra um perfil só, mas as tabelas já apontam para `perfil_id`, para que a fase 2 (RF-10) não exija refazer o banco.
+- A v1 mostra um perfil só, mas as tabelas já apontam para `profile_id`, para que a fase 2 (RF-10) não exija refazer o banco.
 - Em um registro, a família só precisa informar a data. O tipo vem do botão tocado, e o que não foi informado fica nulo.
 - Tipo, papel, meio e resposta são códigos. O nome que aparece vem dos textos e da localidade.
 - Editar um registro guarda a versão anterior na mesma transação. Apagar o registro apaga também as versões, na hora. O **Desfazer** fica na memória, e não no banco.
 - O rascunho é um por perfil e sai na mesma transação que guarda o registro.
 - Metas e apoios saem do plano por arquivamento, e não são apagados. As revisões e os registros continuam ligados a eles.
-- Datas usam AAAA-MM-DD, sem fuso. Os campos `criado_em` e `alterado_em` guardam o instante, em UTC.
+- Datas usam AAAA-MM-DD, sem fuso. Os campos `created_at` e `changed_at` guardam o instante, em UTC.
 - Preferências de tema e movimento ficam fora deste banco.

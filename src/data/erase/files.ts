@@ -1,45 +1,45 @@
 import { Directory, File, Paths } from 'expo-file-system'
 import { defaultDatabaseDirectory, deleteDatabaseAsync } from 'expo-sqlite'
 
-const NOME_DA_MARCA = 'pitoku.apagando'
+const MARKER_NAME = 'pitoku.erasing'
 
 // Ao lado do banco, que já fica fora do backup do sistema.
-export const pastaDoBanco = () => new Directory(`file://${defaultDatabaseDirectory}`)
-const marca = () => new File(pastaDoBanco(), NOME_DA_MARCA)
+export const databaseFolder = () => new Directory(`file://${defaultDatabaseDirectory}`)
+const marker = () => new File(databaseFolder(), MARKER_NAME)
 
-export async function marcar(): Promise<void> {
-  marca().create({ intermediates: true, overwrite: true })
+export async function mark(): Promise<void> {
+  marker().create({ intermediates: true, overwrite: true })
 }
 
-export async function marcado(): Promise<boolean> {
-  return marca().exists
+export async function isMarked(): Promise<boolean> {
+  return marker().exists
 }
 
-export async function desmarcar(): Promise<void> {
-  marca().delete()
+export async function unmark(): Promise<void> {
+  marker().delete()
 }
 
-const ehAMarca = (item: File | Directory) => item.name === NOME_DA_MARCA
+const isMarker = (item: File | Directory) => item.name === MARKER_NAME
 
 /** Apaga o banco e tudo o que estiver na pasta dele, como o `-wal` de uma tentativa interrompida. */
-export async function apagarArquivosDoBanco(nome: string): Promise<void> {
-  const pasta = pastaDoBanco()
-  if (!pasta.exists) return
+export async function eraseDatabaseFiles(name: string): Promise<void> {
+  const folder = databaseFolder()
+  if (!folder.exists) return
   // Recusa se ainda houver uma conexão aberta. Apagar o arquivo direto deixaria ela gravando.
-  if (new File(pasta, nome).exists) await deleteDatabaseAsync(nome)
-  for (const item of pasta.list()) {
-    if (!ehAMarca(item)) item.delete()
+  if (new File(folder, name).exists) await deleteDatabaseAsync(name)
+  for (const item of folder.list()) {
+    if (!isMarker(item)) item.delete()
   }
-  if (!pasta.list().every(ehAMarca)) throw new Error('Sobrou um arquivo na pasta do banco')
+  if (!folder.list().every(isMarker)) throw new Error('Sobrou um arquivo na pasta do banco')
 }
 
 /** O que o app escreve com dados da família fora do banco: a cópia cifrada e o PDF da reunião. */
-const TEM_DADOS = /\.(pitoku|pdf)$/i
+const FAMILY_FILE = /\.(pitoku|pdf)$/i
 
-function temDados(item: File | Directory): boolean {
-  if (item instanceof File) return TEM_DADOS.test(item.name)
+function hasFamilyData(item: File | Directory): boolean {
+  if (item instanceof File) return FAMILY_FILE.test(item.name)
   try {
-    return item.list().some(temDados)
+    return item.list().some(hasFamilyData)
   } catch {
     // Uma pasta que o app não pode ler é do sistema, e não foi ele que escreveu.
     return false
@@ -48,24 +48,24 @@ function temDados(item: File | Directory): boolean {
 
 /**
  * Esvazia as pastas de arquivos temporários. O sistema também usa essas pastas e pode não deixar apagar
- * o que é dele. Isso só conta como falha se sobrar um arquivo de `TEM_DADOS`. Imagens de tela do sistema
+ * o que é dele. Isso só conta como falha se sobrar um arquivo de `FAMILY_FILE`. Imagens de tela do sistema
  * não contam, e elas podem mostrar o diário: veja o ADR 0009.
  */
-export async function apagarTemporarios(): Promise<void> {
-  const pastas = [
+export async function eraseTempFiles(): Promise<void> {
+  const folders = [
     Paths.cache,
     // No iPhone, o arquivo escolhido em “Trazer uma cópia” é copiado para cá. No Android não existe.
     new Directory(Paths.cache, '..', '..', 'tmp'),
   ]
-  for (const pasta of pastas) {
-    if (!pasta.exists) continue
-    for (const item of pasta.list()) {
+  for (const folder of folders) {
+    if (!folder.exists) continue
+    for (const item of folder.list()) {
       try {
         item.delete()
       } catch {
         // A conferência abaixo decide se faz falta.
       }
     }
-    if (pasta.list().some(temDados)) throw new Error('Sobrou um arquivo temporário')
+    if (folder.list().some(hasFamilyData)) throw new Error('Sobrou um arquivo temporário')
   }
 }

@@ -2,86 +2,86 @@ import type { Buffer } from 'react-native-quick-crypto'
 
 import { InvalidBackupError, preparePassword } from '@/domain/backup'
 import {
-  CUSTO_ATUAL,
-  escreverCabecalho,
-  lerCabecalho,
-  TAMANHO_DO_CABECALHO,
-  TAMANHO_DO_SAL,
-  TAMANHO_DO_SELO,
-  TAMANHO_DO_VETOR,
-  type Custo,
+  CURRENT_COST,
+  writeHeader,
+  parseHeader,
+  HEADER_SIZE,
+  SALT_SIZE,
+  AUTH_TAG_SIZE,
+  IV_SIZE,
+  type Cost,
 } from './format'
 
 // Só junta peças prontas: scrypt e AES-256-GCM, do OpenSSL. Nenhuma conta de cifra é feita aqui.
 // Nos testes, a biblioteca é o `node:crypto`, que tem a mesma interface e o mesmo OpenSSL.
 
 // Só carrega ao usar: o app abre sem esperar por ela.
-const biblioteca = () => import('react-native-quick-crypto')
+const library = () => import('react-native-quick-crypto')
 
-const CIFRA = 'aes-256-gcm'
-const OPCOES = { authTagLength: TAMANHO_DO_SELO }
+const CIPHER = 'aes-256-gcm'
+const OPTIONS = { authTagLength: AUTH_TAG_SIZE }
 
 /** Roda fora da linha do JavaScript: a tela continua respondendo. */
-async function derivarChave(
-  senha: string,
-  sal: Uint8Array,
-  { log2N, r, p }: Custo,
+async function deriveKey(
+  password: string,
+  salt: Uint8Array,
+  { log2N, r, p }: Cost,
 ): Promise<Uint8Array> {
-  const { scrypt } = await biblioteca()
+  const { scrypt } = await library()
   const N = 2 ** log2N
   // A conta usa 128 * N * r bytes e mais um pouco. O dobro só evita esbarrar no limite da biblioteca.
   const maxmem = 2 * 128 * N * r
-  return new Promise((resolver, rejeitar) => {
-    scrypt(preparePassword(senha), sal, 32, { N, r, p, maxmem }, (erro, chave) => {
-      if (erro || !chave) rejeitar(erro ?? new Error('O scrypt não devolveu a chave'))
-      else resolver(chave)
+  return new Promise((resolve, reject) => {
+    scrypt(preparePassword(password), salt, 32, { N, r, p, maxmem }, (error, key) => {
+      if (error || !key) reject(error ?? new Error('O scrypt não devolveu a chave'))
+      else resolve(key)
     })
   })
 }
 
-function juntar(partes: Uint8Array[]): Uint8Array {
-  const tudo = new Uint8Array(partes.reduce((total, { length }) => total + length, 0))
-  let posicao = 0
-  for (const parte of partes) {
-    tudo.set(parte, posicao)
-    posicao += parte.length
+function join(parts: Uint8Array[]): Uint8Array {
+  const all = new Uint8Array(parts.reduce((total, { length }) => total + length, 0))
+  let offset = 0
+  for (const part of parts) {
+    all.set(part, offset)
+    offset += part.length
   }
-  return tudo
+  return all
 }
 
 /** Sal e vetor novos a cada cópia: duas cópias iguais, com a mesma senha, saem diferentes. */
-export async function fechar(conteudo: Uint8Array, senha: string): Promise<Uint8Array> {
-  const { createCipheriv, randomBytes } = await biblioteca()
-  const sal = new Uint8Array(randomBytes(TAMANHO_DO_SAL))
-  const vetor = new Uint8Array(randomBytes(TAMANHO_DO_VETOR))
-  const chave = await derivarChave(senha, sal, CUSTO_ATUAL)
+export async function close(content: Uint8Array, password: string): Promise<Uint8Array> {
+  const { createCipheriv, randomBytes } = await library()
+  const salt = new Uint8Array(randomBytes(SALT_SIZE))
+  const iv = new Uint8Array(randomBytes(IV_SIZE))
+  const key = await deriveKey(password, salt, CURRENT_COST)
   // No GCM, o conteúdo cifrado tem o tamanho do original.
-  const cabecalho = escreverCabecalho({
-    custo: CUSTO_ATUAL,
-    sal,
-    vetor,
-    tamanho: conteudo.length,
+  const header = writeHeader({
+    cost: CURRENT_COST,
+    salt,
+    iv,
+    size: content.length,
   })
 
-  const cifra = createCipheriv(CIFRA, chave, vetor, OPCOES)
-  cifra.setAAD(cabecalho as Buffer)
-  const cifrado = juntar([cifra.update(conteudo), cifra.final()])
-  return juntar([cabecalho, cifrado, cifra.getAuthTag()])
+  const cipher = createCipheriv(CIPHER, key, iv, OPTIONS)
+  cipher.setAAD(header as Buffer)
+  const encrypted = join([cipher.update(content), cipher.final()])
+  return join([header, encrypted, cipher.getAuthTag()])
 }
 
-export async function abrir(arquivo: Uint8Array, senha: string): Promise<Uint8Array> {
-  const { custo, sal, vetor, tamanho } = lerCabecalho(arquivo)
-  const { createDecipheriv } = await biblioteca()
-  const chave = await derivarChave(senha, sal, custo)
-  const fim = TAMANHO_DO_CABECALHO + tamanho
+export async function open(file: Uint8Array, password: string): Promise<Uint8Array> {
+  const { cost, salt, iv, size } = parseHeader(file)
+  const { createDecipheriv } = await library()
+  const key = await deriveKey(password, salt, cost)
+  const end = HEADER_SIZE + size
 
-  const cifra = createDecipheriv(CIFRA, chave, vetor, OPCOES)
-  cifra.setAAD(arquivo.slice(0, TAMANHO_DO_CABECALHO) as Buffer)
-  cifra.setAuthTag(arquivo.slice(fim) as Buffer)
-  const conteudo = cifra.update(arquivo.slice(TAMANHO_DO_CABECALHO, fim))
+  const cipher = createDecipheriv(CIPHER, key, iv, OPTIONS)
+  cipher.setAAD(file.slice(0, HEADER_SIZE) as Buffer)
+  cipher.setAuthTag(file.slice(end) as Buffer)
+  const content = cipher.update(file.slice(HEADER_SIZE, end))
   try {
     // É aqui que o selo é conferido. Antes disso, o que foi decifrado não vale nada.
-    return juntar([conteudo, cifra.final()])
+    return join([content, cipher.final()])
   } catch {
     throw new InvalidBackupError('wont-open')
   }

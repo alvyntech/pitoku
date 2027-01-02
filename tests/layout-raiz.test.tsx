@@ -10,7 +10,9 @@ vi.mock('expo-crypto', () => ({ randomUUID: () => 'id-1' }))
 const banco = {
   getFirstAsync: async () => ({ id: 'p1', nickname: 'Léo', grade: 8, region: 'br' }),
 }
-vi.mock('@/data/database/database', () => ({ abrirBanco: async () => ({ tipo: 'aberto', banco }) }))
+vi.mock('@/data/database/database', () => ({
+  openDatabase: async () => ({ type: 'open', database: banco }),
+}))
 const apagarPdfs = vi.hoisted(() => vi.fn())
 vi.mock('@/features/reuniao/pdf', () => ({ apagarPdfs }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))

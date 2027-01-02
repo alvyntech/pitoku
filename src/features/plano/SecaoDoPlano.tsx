@@ -15,7 +15,7 @@ import type { Tentar } from './useAvisosDoPlano'
 /** O que cada seção recebe da tela. */
 export type AvisosDaSecao = {
   tentar: Tentar
-  /** Chamado quando a folha guarda: ela mostra a própria falha e não passa por `tentar`. */
+  /** Chamado quando a folha guarda: ela mostra a própria falha e não passa por `attempt`. */
   limparFalha: () => void
 }
 
@@ -42,7 +42,7 @@ type Props<Item, Dados> = AvisosDaSecao & {
   textos: Textos
   lista: {
     /** Nulo enquanto lê. */
-    itens: Item[] | 'falha' | null
+    itens: Item[] | 'failure' | null
     lerDeNovo: () => void
     criar: (dados: Dados) => Promise<void>
     editar: (id: string, dados: Dados) => Promise<void>
@@ -75,7 +75,7 @@ export function SecaoDoPlano<Item extends { id: string; text: string }, Dados>({
 
   if (itens === null) return null
 
-  if (itens === 'falha') {
+  if (itens === 'failure') {
     return (
       <View style={estilos.secao}>
         <Texto variante="secao" cabecalho>

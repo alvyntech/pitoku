@@ -1,63 +1,63 @@
 // Datas são texto em AAAA-MM-DD, e instantes são ISO 8601 em UTC. Nulo é o que não foi informado.
-export const inicial = `
-CREATE TABLE perfil (
+export const initial = `
+CREATE TABLE profile (
   id TEXT PRIMARY KEY NOT NULL,
-  apelido TEXT NOT NULL,
-  ano_escolar INTEGER NOT NULL,
-  localidade TEXT NOT NULL,
-  criado_em TEXT NOT NULL
+  nickname TEXT NOT NULL,
+  grade INTEGER NOT NULL,
+  region TEXT NOT NULL,
+  created_at TEXT NOT NULL
 ) STRICT;
 
-CREATE TABLE meta (
+CREATE TABLE goal (
   id TEXT PRIMARY KEY NOT NULL,
-  perfil_id TEXT NOT NULL REFERENCES perfil (id) ON DELETE CASCADE,
-  texto TEXT NOT NULL,
-  criterio TEXT,
-  arquivada INTEGER NOT NULL DEFAULT 0 CHECK (arquivada IN (0, 1)),
-  criado_em TEXT NOT NULL
+  profile_id TEXT NOT NULL REFERENCES profile (id) ON DELETE CASCADE,
+  text TEXT NOT NULL,
+  criterion TEXT,
+  archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1)),
+  created_at TEXT NOT NULL
 ) STRICT;
-CREATE INDEX meta_do_perfil ON meta (perfil_id);
+CREATE INDEX goal_by_profile ON goal (profile_id);
 
-CREATE TABLE apoio (
+CREATE TABLE support (
   id TEXT PRIMARY KEY NOT NULL,
-  perfil_id TEXT NOT NULL REFERENCES perfil (id) ON DELETE CASCADE,
-  texto TEXT NOT NULL,
-  arquivado INTEGER NOT NULL DEFAULT 0 CHECK (arquivado IN (0, 1)),
-  criado_em TEXT NOT NULL
+  profile_id TEXT NOT NULL REFERENCES profile (id) ON DELETE CASCADE,
+  text TEXT NOT NULL,
+  archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1)),
+  created_at TEXT NOT NULL
 ) STRICT;
-CREATE INDEX apoio_do_perfil ON apoio (perfil_id);
+CREATE INDEX support_by_profile ON support (profile_id);
 
-CREATE TABLE revisao_semanal (
-  apoio_id TEXT NOT NULL REFERENCES apoio (id) ON DELETE CASCADE,
-  semana TEXT NOT NULL,
-  resposta TEXT NOT NULL CHECK (resposta IN ('yes', 'partly', 'no', 'not_sure')),
-  PRIMARY KEY (apoio_id, semana)
+CREATE TABLE weekly_review (
+  support_id TEXT NOT NULL REFERENCES support (id) ON DELETE CASCADE,
+  week TEXT NOT NULL,
+  answer TEXT NOT NULL CHECK (answer IN ('yes', 'partly', 'no', 'not_sure')),
+  PRIMARY KEY (support_id, week)
 ) STRICT;
 
-CREATE TABLE registro (
+CREATE TABLE entry (
   id TEXT PRIMARY KEY NOT NULL,
-  perfil_id TEXT NOT NULL REFERENCES perfil (id) ON DELETE CASCADE,
-  tipo TEXT NOT NULL CHECK (
-    tipo IN ('full_day', 'short_day', 'stay_home', 'incident', 'chat', 'worked')
+  profile_id TEXT NOT NULL REFERENCES profile (id) ON DELETE CASCADE,
+  type TEXT NOT NULL CHECK (
+    type IN ('full_day', 'short_day', 'stay_home', 'incident', 'chat', 'worked')
   ),
-  data TEXT NOT NULL,
-  nota TEXT,
-  papel TEXT,
-  meio TEXT,
-  horas_fora REAL CHECK (horas_fora BETWEEN 0 AND 24),
-  aguardando_resposta INTEGER NOT NULL DEFAULT 0 CHECK (aguardando_resposta IN (0, 1)),
-  respondida_em TEXT,
-  apoio_id TEXT REFERENCES apoio (id) ON DELETE SET NULL,
-  criado_em TEXT NOT NULL
+  date TEXT NOT NULL,
+  note TEXT,
+  role TEXT,
+  channel TEXT,
+  hours_out REAL CHECK (hours_out BETWEEN 0 AND 24),
+  waiting INTEGER NOT NULL DEFAULT 0 CHECK (waiting IN (0, 1)),
+  replied_on TEXT,
+  support_id TEXT REFERENCES support (id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL
 ) STRICT;
-CREATE INDEX registro_do_perfil ON registro (perfil_id, data);
-CREATE INDEX registro_do_apoio ON registro (apoio_id);
+CREATE INDEX entry_by_profile ON entry (profile_id, date);
+CREATE INDEX entry_by_support ON entry (support_id);
 
-CREATE TABLE registro_versao (
+CREATE TABLE entry_version (
   id TEXT PRIMARY KEY NOT NULL,
-  registro_id TEXT NOT NULL REFERENCES registro (id) ON DELETE CASCADE,
-  conteudo TEXT NOT NULL,
-  alterado_em TEXT NOT NULL
+  entry_id TEXT NOT NULL REFERENCES entry (id) ON DELETE CASCADE,
+  content TEXT NOT NULL,
+  changed_at TEXT NOT NULL
 ) STRICT;
-CREATE INDEX registro_versao_do_registro ON registro_versao (registro_id);
+CREATE INDEX entry_version_by_entry ON entry_version (entry_id);
 `

@@ -1,131 +1,125 @@
 import { describe, expect, it } from 'vitest'
 
-import { pedirApagamento, terminarApagamento, type PartesDoApagamento } from './erase'
+import { requestErase, finishErase, type EraseDeps } from './erase'
 
-const TUDO = { chave: true, banco: true, temporarios: true }
-type Passo = keyof PartesDoApagamento
+const ALL = { key: true, database: true, tempFiles: true }
+type Step = keyof EraseDeps
 
 /** Um aparelho de mentira, em que cada passo pode falhar ou ser o último antes de o app fechar. */
-class Aparelho {
-  marca = false
-  aberto = true
-  guardado = { ...TUDO }
-  feitos: Passo[] = []
-  falham = new Set<Passo>()
-  fechaAntesDe: Passo | null = null
+class FakeDevice {
+  marker = false
+  open = true
+  saved = { ...ALL }
+  done: Step[] = []
+  fail = new Set<Step>()
+  closesBefore: Step | null = null
   /** O passo que faz o trabalho, mas o app fecha antes de saber. */
-  fechaDepoisDe: Passo | null = null
+  closesAfter: Step | null = null
 
-  private passo(nome: Passo, acao: () => void) {
+  private step(name: Step, action: () => void) {
     return () => {
       // Uma promessa que nunca termina: é o que o código vê quando o sistema encerra o app.
-      const fechou = new Promise<void>(() => {})
-      if (this.fechaAntesDe === nome) return fechou
-      this.feitos.push(nome)
-      if (this.falham.has(nome)) return Promise.reject(new Error(nome))
-      acao()
-      return this.fechaDepoisDe === nome ? fechou : Promise.resolve()
+      const closed = new Promise<void>(() => {})
+      if (this.closesBefore === name) return closed
+      this.done.push(name)
+      if (this.fail.has(name)) return Promise.reject(new Error(name))
+      action()
+      return this.closesAfter === name ? closed : Promise.resolve()
     }
   }
 
-  partes: PartesDoApagamento = {
-    marcado: async () => this.marca,
-    marcar: this.passo('marcar', () => (this.marca = true)),
-    desmarcar: this.passo('desmarcar', () => (this.marca = false)),
-    fecharBanco: this.passo('fecharBanco', () => (this.aberto = false)),
-    apagarChave: this.passo('apagarChave', () => (this.guardado.chave = false)),
-    apagarBanco: this.passo('apagarBanco', () => {
-      if (this.aberto) throw new Error('ainda aberto')
-      this.guardado.banco = false
+  deps: EraseDeps = {
+    isMarked: async () => this.marker,
+    mark: this.step('mark', () => (this.marker = true)),
+    unmark: this.step('unmark', () => (this.marker = false)),
+    closeDatabase: this.step('closeDatabase', () => (this.open = false)),
+    eraseKey: this.step('eraseKey', () => (this.saved.key = false)),
+    eraseDatabase: this.step('eraseDatabase', () => {
+      if (this.open) throw new Error('ainda aberto')
+      this.saved.database = false
     }),
-    apagarTemporarios: this.passo('apagarTemporarios', () => (this.guardado.temporarios = false)),
+    eraseTempFiles: this.step('eraseTempFiles', () => (this.saved.tempFiles = false)),
   }
 
   /** O app abre de novo: a memória se foi, e o que está no aparelho continua. */
-  reabrir() {
-    this.aberto = false
-    this.feitos = []
-    this.falham.clear()
-    this.fechaAntesDe = null
-    this.fechaDepoisDe = null
+  reopen() {
+    this.open = false
+    this.done = []
+    this.fail.clear()
+    this.closesBefore = null
+    this.closesAfter = null
   }
 
-  async apagarAteFechar() {
-    const apagar = async () => {
-      await pedirApagamento(this.partes)
-      await terminarApagamento(this.partes)
+  async eraseUntilClosed() {
+    const erase = async () => {
+      await requestErase(this.deps)
+      await finishErase(this.deps)
     }
-    await Promise.race([apagar(), new Promise((seguir) => setTimeout(seguir, 5))])
+    await Promise.race([erase(), new Promise((resolve) => setTimeout(resolve, 5))])
   }
 }
 
-const VAZIO = { chave: false, banco: false, temporarios: false }
-const PASSOS = [
-  'fecharBanco',
-  'apagarChave',
-  'apagarBanco',
-  'apagarTemporarios',
-  'desmarcar',
-] as const
+const EMPTY = { key: false, database: false, tempFiles: false }
+const STEPS = ['closeDatabase', 'eraseKey', 'eraseDatabase', 'eraseTempFiles', 'unmark'] as const
 
-it('marca antes de tudo, tira a chave antes do banco e só desmarca no fim', async () => {
-  const aparelho = new Aparelho()
-  await pedirApagamento(aparelho.partes)
-  expect(await terminarApagamento(aparelho.partes)).toBe('apagou')
-  expect(aparelho.feitos).toEqual(['marcar', ...PASSOS])
-  expect(aparelho.guardado).toEqual(VAZIO)
-  expect(aparelho.marca).toBe(false)
+it('marks first, removes the key before the database and only unmarks at the end', async () => {
+  const device = new FakeDevice()
+  await requestErase(device.deps)
+  expect(await finishErase(device.deps)).toBe('erased')
+  expect(device.done).toEqual(['mark', ...STEPS])
+  expect(device.saved).toEqual(EMPTY)
+  expect(device.marker).toBe(false)
 })
 
-it('sem pedido, não toca em nada', async () => {
-  const aparelho = new Aparelho()
-  expect(await terminarApagamento(aparelho.partes)).toBe('sem-pedido')
-  expect(aparelho.feitos).toEqual([])
-  expect(aparelho.guardado).toEqual(TUDO)
+it('without a request, touches nothing', async () => {
+  const device = new FakeDevice()
+  expect(await finishErase(device.deps)).toBe('not-requested')
+  expect(device.done).toEqual([])
+  expect(device.saved).toEqual(ALL)
 })
 
-it('se a marca não ficar guardada, avisa e não apaga nada, nem na próxima abertura', async () => {
-  const aparelho = new Aparelho()
-  aparelho.falham.add('marcar')
-  await expect(pedirApagamento(aparelho.partes)).rejects.toThrow()
-  aparelho.reabrir()
-  expect(await terminarApagamento(aparelho.partes)).toBe('sem-pedido')
-  expect(aparelho.guardado).toEqual(TUDO)
+it('if the marker is not saved, it says so and erases nothing, not even on the next opening', async () => {
+  const device = new FakeDevice()
+  device.fail.add('mark')
+  await expect(requestErase(device.deps)).rejects.toThrow()
+  device.reopen()
+  expect(await finishErase(device.deps)).toBe('not-requested')
+  expect(device.saved).toEqual(ALL)
 })
 
-it('criar a marca pode falhar em silêncio: vale o que está no aparelho', async () => {
-  const aparelho = new Aparelho()
-  aparelho.partes.marcar = async () => undefined
-  await expect(pedirApagamento(aparelho.partes)).rejects.toThrow()
-  expect(aparelho.guardado).toEqual(TUDO)
+it('creating the marker can fail silently: what is on the device counts', async () => {
+  const device = new FakeDevice()
+  device.deps.mark = async () => undefined
+  await expect(requestErase(device.deps)).rejects.toThrow()
+  expect(device.saved).toEqual(ALL)
 })
 
-describe.each(PASSOS)('no passo %s', (passo) => {
-  it.each(['fechaAntesDe', 'fechaDepoisDe'] as const)(
-    'se o app fechar (%s), termina na próxima abertura',
-    async (quando) => {
-      const aparelho = new Aparelho()
-      aparelho[quando] = passo
-      await aparelho.apagarAteFechar()
-      aparelho.reabrir()
+describe.each(STEPS)('at step %s', (step) => {
+  it.each(['closesBefore', 'closesAfter'] as const)(
+    'if the app closes (%s), it finishes on the next opening',
+    async (when) => {
+      const device = new FakeDevice()
+      device[when] = step
+      await device.eraseUntilClosed()
+      device.reopen()
       // Se só faltava saber que a marca saiu, já não há pedido.
-      expect(await terminarApagamento(aparelho.partes)).not.toBe('sobrou')
-      expect(aparelho.guardado).toEqual(VAZIO)
-      expect(aparelho.marca).toBe(false)
+      expect(await finishErase(device.deps)).not.toBe('leftover')
+      expect(device.saved).toEqual(EMPTY)
+      expect(device.marker).toBe(false)
     },
   )
 
-  it('se falhar, tenta os outros, diz que sobrou e deixa tentar de novo', async () => {
-    const aparelho = new Aparelho()
-    aparelho.falham.add(passo)
-    await pedirApagamento(aparelho.partes)
-    expect(await terminarApagamento(aparelho.partes)).toBe('sobrou')
-    expect(aparelho.marca).toBe(true)
-    expect(aparelho.feitos).toContain('apagarTemporarios')
+  it('if it fails, it tries the others, says that something is left over and allows another attempt', async () => {
+    const device = new FakeDevice()
+    device.fail.add(step)
+    await requestErase(device.deps)
+    expect(await finishErase(device.deps)).toBe('leftover')
+    expect(device.marker).toBe(true)
+    expect(device.done).toContain('eraseTempFiles')
 
-    aparelho.falham.clear()
-    expect(await terminarApagamento(aparelho.partes)).toBe('apagou')
-    expect(aparelho.guardado).toEqual(VAZIO)
-    expect(aparelho.marca).toBe(false)
+    device.fail.clear()
+    expect(await finishErase(device.deps)).toBe('erased')
+    expect(device.saved).toEqual(EMPTY)
+    expect(device.marker).toBe(false)
   })
 })

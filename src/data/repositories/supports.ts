@@ -1,38 +1,43 @@
 import { prepareSupport, type Support, type SupportData } from '@/domain/plan'
-import type { Conexao } from '../database/connection'
-import { escreverUma, type Origem } from './runtime'
+import type { Connection } from '../database/connection'
+import { writeOne, type Runtime } from './runtime'
 
-type Linha = Omit<Support, 'archived'> & { archived: number }
+type Row = Omit<Support, 'archived'> & { archived: number }
 
-export function repositorioDeApoios(conexao: Conexao, { novoId, agora }: Origem) {
+export function supportRepository(connection: Connection, { newId, now }: Runtime) {
   return {
     /** Na ordem em que foram criados, com os arquivados. */
-    async listar(perfilId: string): Promise<Support[]> {
-      const linhas = await conexao.getAllAsync<Linha>(
-        `SELECT id, perfil_id AS profileId, texto AS text, arquivado AS archived
-         FROM apoio WHERE perfil_id = ? ORDER BY criado_em, rowid`,
-        [perfilId],
+    async list(profileId: string): Promise<Support[]> {
+      const rows = await connection.getAllAsync<Row>(
+        `SELECT id, profile_id AS profileId, text, archived
+         FROM support WHERE profile_id = ? ORDER BY created_at, rowid`,
+        [profileId],
       )
-      return linhas.map((linha) => ({ ...linha, archived: linha.archived === 1 }))
+      return rows.map((row) => ({ ...row, archived: row.archived === 1 }))
     },
 
-    async criar(perfilId: string, dados: SupportData): Promise<Support> {
-      const apoio = { id: novoId(), profileId: perfilId, ...prepareSupport(dados), archived: false }
-      await escreverUma(
-        conexao,
-        'INSERT INTO apoio (id, perfil_id, texto, criado_em) VALUES (?, ?, ?, ?)',
-        [apoio.id, perfilId, apoio.text, agora().toISOString()],
+    async create(profileId: string, data: SupportData): Promise<Support> {
+      const support = {
+        id: newId(),
+        profileId,
+        ...prepareSupport(data),
+        archived: false,
+      }
+      await writeOne(
+        connection,
+        'INSERT INTO support (id, profile_id, text, created_at) VALUES (?, ?, ?, ?)',
+        [support.id, profileId, support.text, now().toISOString()],
       )
-      return apoio
+      return support
     },
 
-    async editar(id: string, dados: SupportData): Promise<void> {
-      const { text: texto } = prepareSupport(dados)
-      await escreverUma(conexao, 'UPDATE apoio SET texto = ? WHERE id = ?', [texto, id])
+    async edit(id: string, data: SupportData): Promise<void> {
+      const { text } = prepareSupport(data)
+      await writeOne(connection, 'UPDATE support SET text = ? WHERE id = ?', [text, id])
     },
 
     /** `false` devolve o apoio ao plano. As revisões e os registros dele não mudam. */
-    arquivar: (id: string, arquivado = true): Promise<void> =>
-      escreverUma(conexao, 'UPDATE apoio SET arquivado = ? WHERE id = ?', [arquivado ? 1 : 0, id]),
+    archive: (id: string, archived = true): Promise<void> =>
+      writeOne(connection, 'UPDATE support SET archived = ? WHERE id = ?', [archived ? 1 : 0, id]),
   }
 }

@@ -1,79 +1,77 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { ENTRY_TYPES, type Entry } from '@/domain/entry'
-import { criarRepositorios, type Repositorios } from '.'
-import type { Conexao, Valor } from '../database/connection'
-import { conexaoDeTeste } from '../database/test-connection'
-import { migrar } from '../database/migrate'
+import { createRepositories, type Repositories } from '.'
+import type { Connection, SqlValue } from '../database/connection'
+import { testConnection } from '../database/test-connection'
+import { migrate } from '../database/migrate'
 
 // Uns três anos de registros fictícios, fora de ordem, com vários no mesmo dia.
-const QUANTOS = 1000
-const consultas: { sql: string; valores: Valor[] }[] = []
-let conexao: Conexao
-let registros: Repositorios['registros']
-let perfilId: string
-const todos: Entry[] = []
+const COUNT = 1000
+const queries: { sql: string; values: SqlValue[] }[] = []
+let connection: Connection
+let entries: Repositories['entries']
+let profileId: string
+const all: Entry[] = []
 
 beforeAll(async () => {
-  const banco = conexaoDeTeste()
-  await migrar(banco)
-  conexao = {
-    ...banco,
-    getAllAsync: (sql, valores) => {
-      consultas.push({ sql, valores })
-      return banco.getAllAsync(sql, valores)
+  const database = testConnection()
+  await migrate(database)
+  connection = {
+    ...database,
+    getAllAsync: (sql, values) => {
+      queries.push({ sql, values })
+      return database.getAllAsync(sql, values)
     },
   }
-  let passo = 0
-  const repositorios = criarRepositorios(conexao, {
-    novoId: () => `id-${++passo}`,
-    agora: () => new Date(Date.UTC(2026, 0, 1, 0, 0, passo)),
+  let step = 0
+  const repositories = createRepositories(connection, {
+    newId: () => `id-${++step}`,
+    now: () => new Date(Date.UTC(2026, 0, 1, 0, 0, step)),
   })
-  registros = repositorios.registros
-  const perfil = { nickname: 'Léo', grade: 8, region: 'br' }
-  perfilId = (await repositorios.perfis.criar(perfil)).id
-  const outro = (await repositorios.perfis.criar({ ...perfil, nickname: 'Bia' })).id
-  for (let i = 0; i < QUANTOS; i++) {
-    const tipo = ENTRY_TYPES[i % ENTRY_TYPES.length]!
-    const data = new Date(Date.UTC(2024, 0, 1 + ((i * 7) % 600))).toISOString().slice(0, 10)
-    const aguardandoResposta = tipo === 'chat' && i % 4 === 0
-    todos.push(
-      await registros.criar(perfilId, { type: tipo, date: data, waiting: aguardandoResposta }),
-    )
+  entries = repositories.entries
+  const profile = { nickname: 'Léo', grade: 8, region: 'br' }
+  profileId = (await repositories.profiles.create(profile)).id
+  const other = (await repositories.profiles.create({ ...profile, nickname: 'Bia' })).id
+  for (let i = 0; i < COUNT; i++) {
+    const type = ENTRY_TYPES[i % ENTRY_TYPES.length]!
+    const date = new Date(Date.UTC(2024, 0, 1 + ((i * 7) % 600))).toISOString().slice(0, 10)
+    const waiting = type === 'chat' && i % 4 === 0
+    all.push(await entries.create(profileId, { type, date, waiting }))
   }
-  await registros.criar(outro, { type: 'chat', date: '2025-01-01', waiting: true })
+  await entries.create(other, { type: 'chat', date: '2025-01-01', waiting: true })
 })
 
-const esperado = (passa: (registro: Entry) => boolean) =>
-  todos
-    .filter(passa)
+const expected = (matches: (entry: Entry) => boolean) =>
+  all
+    .filter(matches)
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
     .map(({ id }) => id)
 
-describe('um diário com 1.000 registros', () => {
+describe('a diary with 1,000 entries', () => {
   it.each([
-    ['sem filtro', {}, () => true],
-    ['por tipo', { tipo: 'chat' }, ({ type: tipo }: Entry) => tipo === 'chat'],
-    ['aguardando', { aguardandoResposta: true }, (r: Entry) => r.waiting],
+    ['no filter', {}, () => true],
+    ['by type', { type: 'chat' }, ({ type }: Entry) => type === 'chat'],
+    ['waiting', { waiting: true }, (r: Entry) => r.waiting],
     [
-      'os dois juntos',
-      { tipo: 'chat', aguardandoResposta: true },
+      'both together',
+      { type: 'chat', waiting: true },
       (r: Entry) => r.type === 'chat' && r.waiting,
     ],
-    ['juntos e sem resultado', { tipo: 'incident', aguardandoResposta: true }, () => false],
-  ] as const)('traz todos os que passam, em ordem: %s', async (nome, filtro, passa) => {
-    const ids = (await registros.listar(perfilId, filtro)).map(({ id }) => id)
-    expect(ids).toEqual(esperado(passa))
-    if (!nome.includes('sem')) expect(ids.length).toBeGreaterThan(20)
+    ['together with no result', { type: 'incident', waiting: true }, () => false],
+  ] as const)('returns all the ones that match, in order: %s', async (name, filter, matches) => {
+    const ids = (await entries.list(profileId, filter)).map(({ id }) => id)
+    expect(ids).toEqual(expected(matches))
+    if (!name.includes('no ')) expect(ids.length).toBeGreaterThan(20)
   })
 
-  it('procura pelo índice do perfil, e não na tabela inteira', async () => {
-    await registros.listar(perfilId, { tipo: 'chat', aguardandoResposta: true })
-    const { sql, valores } = consultas.at(-1)!
-    const plano = await conexao.getAllAsync<{ detail: string }>(
+  it('searches by the profile index, and not the whole table', async () => {
+    await entries.list(profileId, { type: 'chat', waiting: true })
+    const { sql, values } = queries.at(-1)!
+    const plan = await connection.getAllAsync<{ detail: string }>(
       `EXPLAIN QUERY PLAN ${sql}`,
-      valores,
+      values,
     )
-    expect(plano[0]?.detail).toContain('USING INDEX registro_do_perfil (perfil_id=?)')
+    expect(plan[0]?.detail).toContain('USING INDEX entry_by_profile (profile_id=?)')
   })
 })

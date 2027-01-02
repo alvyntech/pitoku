@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TestInstance } from 'test-renderer'
 
 import Layout from '../app/_layout'
-import type { Conexao } from '@/data/database/connection'
-import { conexaoDeTeste } from '@/data/database/test-connection'
-import { migrar } from '@/data/database/migrate'
-import { criarCopia } from '@/data/backup/backup'
-import { resumirDiario } from '@/data/backup/diary'
-import { criarRepositorios } from '@/data/repositories'
+import type { Connection } from '@/data/database/connection'
+import { testConnection } from '@/data/database/test-connection'
+import { migrate } from '@/data/database/migrate'
+import { createBackup } from '@/data/backup/backup'
+import { summarizeDiary } from '@/data/backup/diary'
+import { createRepositories } from '@/data/repositories'
 import { TelaAjustes } from '@/features/ajustes/TelaAjustes'
 import { TelaGuardarCopia } from '@/features/copia/TelaGuardarCopia'
 import { TelaTrazerCopia } from '@/features/copia/TelaTrazerCopia'
@@ -29,10 +29,10 @@ const arquivos = vi.hoisted(() => ({
 }))
 const router = vi.hoisted(() => ({ navigate: vi.fn(), dismissTo: vi.fn() }))
 vi.mock('@/features/copia/arquivos', () => arquivos)
-vi.mock('@/data/backup/memory', () => ({ abrirMemoria: async () => conexaoDeTeste() }))
+vi.mock('@/data/backup/memory', () => ({ openMemory: async () => testConnection() }))
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' }))
 vi.mock('@/data/database/database', () => ({
-  abrirBanco: async () => ({ tipo: 'aberto', banco: aparelho.banco }),
+  openDatabase: async () => ({ type: 'open', database: aparelho.banco }),
 }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
@@ -51,21 +51,21 @@ const SENHA = 'girafa azul no telhado'
 // Na hora do aparelho: a tela mostra o dia de lá, e em UTC ele mudaria com o fuso.
 const AGORA = new Date(2026, 2, 10, 15)
 
-async function diario(apelido?: string): Promise<Conexao> {
-  const conexao = conexaoDeTeste()
-  await migrar(conexao)
+async function diario(apelido?: string): Promise<Connection> {
+  const conexao = testConnection()
+  await migrate(conexao)
   if (!apelido) return conexao
-  const { perfis, registros } = criarRepositorios(conexao, {
-    novoId: () => `${apelido}-${Math.random()}`,
-    agora: () => AGORA,
+  const { profiles: perfis, entries: registros } = createRepositories(conexao, {
+    newId: () => `${apelido}-${Math.random()}`,
+    now: () => AGORA,
   })
-  const { id } = await perfis.criar({ nickname: apelido, grade: 8, region: 'br' })
-  await registros.criar(id, { type: 'full_day', date: '2026-03-09' })
+  const { id } = await perfis.create({ nickname: apelido, grade: 8, region: 'br' })
+  await registros.create(id, { type: 'full_day', date: '2026-03-09' })
   return conexao
 }
-const copiaDe = async (apelido: string) => criarCopia(await diario(apelido), SENHA, AGORA)
+const copiaDe = async (apelido: string) => createBackup(await diario(apelido), SENHA, AGORA)
 
-let conexao: Conexao
+let conexao: Connection
 
 function Perfil() {
   return createElement('Perfil', { apelido: usePerfil().nickname })
@@ -99,7 +99,7 @@ const escrever = (app: TestInstance, rotulo: string, texto: string) =>
     (achar(app, 'TextInput', rotulo).props.onChangeText as (valor: string) => void)(texto),
   )
 
-const apelidoGuardado = async () => (await resumirDiario(conexao))?.nickname
+const apelidoGuardado = async () => (await summarizeDiary(conexao))?.nickname
 
 it('Ajustes leva a guardar e a trazer uma cópia', async () => {
   const app = await abrirApp(TelaAjustes, 'Cópia do diário')
@@ -265,7 +265,7 @@ describe('trazer uma cópia', () => {
     await abrir(app, SENHA)
     await ate(app, 'Confira a cópia')
     await conexao.execAsync(
-      "CREATE TRIGGER falha BEFORE INSERT ON perfil BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
+      "CREATE TRIGGER failure BEFORE INSERT ON profile BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
     )
     await tocar(app, 'Pressable', 'Trocar pelo diário da cópia')
     await act(async () => sistema.alertas[0]!.botoes[1]!.onPress!())

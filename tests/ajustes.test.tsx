@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TestInstance } from 'test-renderer'
 
 import Layout from '../app/_layout'
-import type { Conexao } from '@/data/database/connection'
-import { conexaoDeTeste } from '@/data/database/test-connection'
-import { migrar } from '@/data/database/migrate'
+import type { Connection } from '@/data/database/connection'
+import { testConnection } from '@/data/database/test-connection'
+import { migrate } from '@/data/database/migrate'
 import { CORES } from '@/design-system/tokens'
 import { TelaAjustes } from '@/features/ajustes/TelaAjustes'
 import { TelaDeComponentes } from '@/features/componentes/TelaDeComponentes'
@@ -32,7 +32,7 @@ const aparelho = vi.hoisted(() => ({
   discoCheio: false,
   montagens: 0,
 }))
-const ARQUIVO = '/app/SQLite/pitoku.aparencia.json'
+const ARQUIVO = '/app/SQLite/pitoku.appearance.json'
 
 vi.mock('expo-sqlite', () => ({ defaultDatabaseDirectory: '/app/SQLite' }))
 vi.mock('expo-file-system', () => ({
@@ -64,7 +64,7 @@ vi.mock('expo-file-system', () => ({
 }))
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' }))
 vi.mock('@/data/database/database', () => ({
-  abrirBanco: async () => ({ tipo: 'aberto', banco: aparelho.banco }),
+  openDatabase: async () => ({ type: 'open', database: aparelho.banco }),
 }))
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }))
 vi.mock('expo-system-ui', () => ({ setBackgroundColorAsync: async () => undefined }))
@@ -80,7 +80,7 @@ vi.mock('expo-router', () => ({
   useRouter: () => ({ canGoBack: () => true, back: () => {}, navigate: () => {} }),
 }))
 
-let conexao: Conexao
+let conexao: Connection
 
 /** Uma tela que ficou aberta por baixo de Ajustes. */
 function OutraTela() {
@@ -108,10 +108,10 @@ function AjustesEComponentes() {
 }
 
 beforeEach(async () => {
-  conexao = conexaoDeTeste()
-  await migrar(conexao)
+  conexao = testConnection()
+  await migrate(conexao)
   await conexao.runAsync(
-    "INSERT INTO perfil (id, apelido, ano_escolar, localidade, criado_em) VALUES ('p1', 'Léo', 8, 'br', '2026-03-10T15:00:00.000Z')",
+    "INSERT INTO profile (id, nickname, grade, region, created_at) VALUES ('p1', 'Léo', 8, 'br', '2026-03-10T15:00:00.000Z')",
     [],
   )
   aparelho.banco = conexao
@@ -145,7 +145,7 @@ const marcadas = (app: TestInstance) =>
     .filter(estaMarcada)
     .map((no) => textoDe(todos(no, 'Text')[0]!))
 const perfilGuardado = () =>
-  conexao.getFirstAsync('SELECT apelido, ano_escolar AS ano, localidade FROM perfil', [])
+  conexao.getFirstAsync('SELECT nickname, grade, region FROM profile', [])
 const escrever = (app: TestInstance, texto: string) =>
   act(async () =>
     (achar(app, 'TextInput', 'Apelido').props.onChangeText as (valor: string) => void)(texto),
@@ -265,7 +265,7 @@ describe('perfil', () => {
     expect(textoDe(app)).toContain('Apelido: Leo')
     expect(todos(app, 'OutraTela')[0]!.props.apelido).toBe('Leo')
     expect(aparelho.montagens).toBe(1)
-    expect(await perfilGuardado()).toEqual({ apelido: 'Leo', ano: 8, localidade: 'br' })
+    expect(await perfilGuardado()).toEqual({ nickname: 'Leo', grade: 8, region: 'br' })
   })
 
   it('sem apelido, diz o que falta e não guarda', async () => {
@@ -275,7 +275,7 @@ describe('perfil', () => {
     await tocar(app, 'Pressable', 'Guardar apelido')
     expect(textoDe(app)).toContain('Escreva um apelido para guardar.')
     expect(sistema.focos).toEqual(['Apelido'])
-    expect(await perfilGuardado()).toMatchObject({ apelido: 'Léo' })
+    expect(await perfilGuardado()).toMatchObject({ nickname: 'Léo' })
   })
 
   it('fechar com o apelido mudado pergunta antes; sem mudança, não', async () => {
@@ -292,7 +292,7 @@ describe('perfil', () => {
     expect(todos(app, 'Modal')).toHaveLength(1)
     await act(async () => sistema.alertas[0]!.botoes[1]!.onPress!())
     expect(todos(app, 'Modal')).toEqual([])
-    expect(await perfilGuardado()).toMatchObject({ apelido: 'Léo' })
+    expect(await perfilGuardado()).toMatchObject({ nickname: 'Léo' })
   })
 
   it('o ano é guardado no toque', async () => {
@@ -302,12 +302,12 @@ describe('perfil', () => {
     await esperar()
     expect(textoDe(app)).toContain('Ano escolar: 9º ano')
     expect(todos(app, 'OutraTela')[0]!.props.anoEscolar).toBe(9)
-    expect(await perfilGuardado()).toEqual({ apelido: 'Léo', ano: 9, localidade: 'br' })
+    expect(await perfilGuardado()).toEqual({ nickname: 'Léo', grade: 9, region: 'br' })
   })
 
   it('se não der para guardar, mantém o de antes e avisa', async () => {
     await conexao.execAsync(
-      "CREATE TRIGGER falha BEFORE UPDATE ON perfil BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
+      "CREATE TRIGGER failure BEFORE UPDATE ON profile BEGIN SELECT RAISE(ABORT, 'disco cheio'); END",
     )
     const app = await abrirApp()
     await tocar(app, 'Pressable', 'Mudar o ano escolar')

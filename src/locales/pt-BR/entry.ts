@@ -1,7 +1,7 @@
 import type { Terms } from '@/domain/region'
 import type { Channel, Role, EntryType } from '@/domain/entry'
 
-/** `name` cabe no botão, `title` abre o registro e `quando` explica o tipo. */
+/** `name` cabe no botão, `title` abre o registro e `when` explica o tipo. */
 const tipos: Record<EntryType, { nome: string; title: string; quando: string }> = {
   full_day: {
     nome: 'Dia completo',

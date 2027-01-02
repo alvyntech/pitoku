@@ -14,10 +14,10 @@ import {
   tocar,
   todos,
 } from '../../../tests/apoio/renderizar'
-import type { Conexao } from '@/data/database/connection'
-import { conexaoDeTeste } from '@/data/database/test-connection'
-import { migrar } from '@/data/database/migrate'
-import { criarRepositorios, type Repositorios } from '@/data/repositories'
+import type { Connection } from '@/data/database/connection'
+import { testConnection } from '@/data/database/test-connection'
+import { migrate } from '@/data/database/migrate'
+import { createRepositories, type Repositories } from '@/data/repositories'
 import { instantOf } from '@/domain/date'
 import { PAGE } from '@/domain/summary-page'
 import type { NewEntry } from '@/domain/entry'
@@ -47,19 +47,19 @@ vi.mock('expo-clipboard', () => ({ setStringAsync }))
 vi.mock('@/features/banco/useRepositorios', () => ({ useRepositorios: () => app.repositorios }))
 vi.mock('@/features/perfil/PortaDoPerfil', () => ({ usePerfil: () => app.perfil }))
 
-let conexao: Conexao
-let repositorios: Repositorios
+let conexao: Connection
+let repositorios: Repositories
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 21, 15) })
-  conexao = conexaoDeTeste()
-  await migrar(conexao)
+  conexao = testConnection()
+  await migrate(conexao)
   let ultimoId = 0
-  repositorios = criarRepositorios(conexao, {
-    novoId: () => `id-${++ultimoId}`,
-    agora: () => new Date(),
+  repositorios = createRepositories(conexao, {
+    newId: () => `id-${++ultimoId}`,
+    now: () => new Date(),
   })
-  const { id } = await repositorios.perfis.criar({
+  const { id } = await repositorios.profiles.create({
     nickname: 'Léo',
     grade: 8,
     region: 'br',
@@ -86,14 +86,14 @@ async function abrir() {
   return tela
 }
 
-const criar = (novo: NewEntry) => repositorios.registros.criar(app.perfil.id, novo)
+const criar = (novo: NewEntry) => repositorios.entries.create(app.perfil.id, novo)
 const criarExemplos = async () => {
   await criar({ type: 'worked', date: '2026-12-18', note: 'O roteiro ajudou.' })
   await criar({ type: 'incident', date: '2026-12-10', note: 'O sinal tocou.' })
   await criar({ type: 'incident', date: '2026-10-05', note: 'Sala trocada.' })
   await criar({ type: 'incident', date: '2025-11-03', note: 'Do ano passado.' })
   await criar({ type: 'full_day', date: '2026-12-16' })
-  await repositorios.metas.criar(app.perfil.id, { text: 'Participar em grupo', criterion: null })
+  await repositorios.goals.create(app.perfil.id, { text: 'Participar em grupo', criterion: null })
 }
 
 const tocarEm = (tela: TestInstance, nome: string) => tocar(tela, 'Pressable', nome)
@@ -156,7 +156,7 @@ describe('a prévia', () => {
   it('muda na hora com o período, sem ler o banco de novo, e anuncia', async () => {
     await criarExemplos()
     const tela = await abrir()
-    const listar = vi.spyOn(repositorios.registros, 'listar')
+    const listar = vi.spyOn(repositorios.entries, 'list')
     await escolherPeriodo(tela, 'Últimas 4 semanas', 'Últimas 12 semanas')
     expect(folha(tela)).toContain('29/09/2026 a 21/12/2026')
     expect(folha(tela)).toContain('05/10 · Sala trocada.')
@@ -228,7 +228,7 @@ describe('a prévia', () => {
 
   it('se não der para ler, avisa, não mostra folha nenhuma e deixa tentar de novo', async () => {
     await criarExemplos()
-    vi.spyOn(repositorios.metas, 'listar').mockRejectedValueOnce(new Error('ilegível'))
+    vi.spyOn(repositorios.goals, 'list').mockRejectedValueOnce(new Error('ilegível'))
     const tela = await abrir()
     expect(textoDe(tela)).toContain('Não foi possível montar o resumo agora. Nada foi apagado.')
     expect(linhas(tela)).toEqual([])
@@ -450,8 +450,8 @@ describe('os ajustes de um item', () => {
     await tocarEm(tela, 'Ver os itens: Incidentes')
     await editar(tela, SINAL, 'Outro texto')
 
-    const [registro] = await repositorios.registros.listar(app.perfil.id, { tipo: 'incident' })
-    await repositorios.registros.editar(registro!.id, { note: 'O alarme tocou.' })
+    const [registro] = await repositorios.entries.list(app.perfil.id, { type: 'incident' })
+    await repositorios.entries.edit(registro!.id, { note: 'O alarme tocou.' })
     await act(async () => app.foco!())
     await esperar()
     expect(folha(tela)).toContain('10/12 · O alarme tocou.')

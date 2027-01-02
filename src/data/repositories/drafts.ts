@@ -1,31 +1,31 @@
 import { parseDraft, type Draft } from '@/domain/draft'
-import { emTransacao, type Conexao } from '../database/connection'
+import { inTransaction, type Connection } from '../database/connection'
 
 /** O registro que ainda está sendo escrito. Para guardá-lo no diário, use `registros.criar`. */
-export function repositorioDeRascunhos(conexao: Conexao) {
+export function draftRepository(connection: Connection) {
   return {
-    async ler(perfilId: string): Promise<Draft | null> {
-      const linha = await conexao.getFirstAsync<{ conteudo: string }>(
-        'SELECT conteudo FROM rascunho WHERE perfil_id = ?',
-        [perfilId],
+    async load(profileId: string): Promise<Draft | null> {
+      const row = await connection.getFirstAsync<{ content: string }>(
+        'SELECT content FROM draft WHERE profile_id = ?',
+        [profileId],
       )
-      return linha && parseDraft(linha.conteudo)
+      return row && parseDraft(row.content)
     },
 
     /** Fica no lugar do anterior. */
-    guardar: (perfilId: string, rascunho: Draft): Promise<void> =>
-      emTransacao(conexao, async () => {
-        await conexao.runAsync(
-          `INSERT INTO rascunho (perfil_id, conteudo) VALUES (?, ?)
-           ON CONFLICT (perfil_id) DO UPDATE SET conteudo = excluded.conteudo`,
-          [perfilId, JSON.stringify(rascunho)],
+    save: (profileId: string, draft: Draft): Promise<void> =>
+      inTransaction(connection, async () => {
+        await connection.runAsync(
+          `INSERT INTO draft (profile_id, content) VALUES (?, ?)
+           ON CONFLICT (profile_id) DO UPDATE SET content = excluded.content`,
+          [profileId, JSON.stringify(draft)],
         )
       }),
 
     /** Não ter o que apagar não é erro. */
-    apagar: (perfilId: string): Promise<void> =>
-      emTransacao(conexao, async () => {
-        await conexao.runAsync('DELETE FROM rascunho WHERE perfil_id = ?', [perfilId])
+    remove: (profileId: string): Promise<void> =>
+      inTransaction(connection, async () => {
+        await connection.runAsync('DELETE FROM draft WHERE profile_id = ?', [profileId])
       }),
   }
 }
