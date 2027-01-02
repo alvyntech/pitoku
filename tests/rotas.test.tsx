@@ -58,10 +58,10 @@ it('o app só tem as rotas da v1', () => {
     [
       ...['_layout', '+not-found', '(tabs)/_layout'],
       ...TABS.map(({ route: rota }) => `(tabs)/${rota}`),
-      ...['ajuda', 'ajustes', 'erase-all', 'weekly-review', 'save-backup'],
-      ...['licencas', 'new-entry', 'sobre', 'restore-backup'],
+      ...['help', 'settings', 'erase-all', 'weekly-review', 'save-backup'],
+      ...['licenses', 'new-entry', 'about', 'restore-backup'],
       ...['entry/[id]', 'entry/[id]/edit'],
-      'componentes', // Só em desenvolvimento.
+      'components', // Só em desenvolvimento.
     ].sort(),
   )
 })

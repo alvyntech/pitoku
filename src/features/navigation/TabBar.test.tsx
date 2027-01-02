@@ -26,7 +26,7 @@ beforeEach(() => {
 })
 
 function open(index: number) {
-  const routes = TABS.map(({ route }) => ({ key: `chave-${route}`, name: route }))
+  const routes = TABS.map(({ route }) => ({ key: `key-${route}`, name: route }))
   return renderizar(
     <RegionProvider>
       <TabBar state={{ index, routes }} emitter={{ emit } as never} navigateToTab={navigateToTab} />
@@ -69,7 +69,7 @@ it('on iPhone, the label says the position, because the tab role is not announce
 it('pressing another tab goes to it, and pressing the current one does not', async () => {
   const bar = await open(0)
   await tocar(bar, 'Pressable', 'Reunião')
-  expect(navigateToTab).toHaveBeenCalledExactlyOnceWith('chave-reuniao')
+  expect(navigateToTab).toHaveBeenCalledExactlyOnceWith('key-meeting')
   await tocar(bar, 'Pressable', 'Hoje')
   expect(navigateToTab).toHaveBeenCalledOnce()
   expect(emit).toHaveBeenCalledTimes(2)

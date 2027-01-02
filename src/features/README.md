@@ -42,12 +42,12 @@ Rota nova entra também na lista de [`tests/rotas.test.tsx`](../../tests/rotas.t
 | Peça | Para quê |
 |---|---|
 | `EntryButtons` | Os seis tipos, com o número de colunas que a letra permite |
-| `EntryRow` | Um registro em uma lista. O toque abre `/registro/[id]` |
+| `EntryRow` | Um registro em uma lista. O toque abre `/entry/[id]` |
 | `TypeImage` | Só o desenho do tipo |
 
-A rota `/novo-registro` recebe `tipo` e `data` quando a pessoa vem de Hoje. Depois de guardar, ela volta para `/` com o id em `saved`, e Hoje mostra o aviso com Desfazer.
+A rota `/new-entry` recebe `type` e `date` quando a pessoa vem de Hoje. Depois de guardar, ela volta para `/` com o id em `saved`, e Hoje mostra o aviso com Desfazer.
 
-A rota `/registro/[id]/editar` usa o mesmo `EntryForm`. Quando algo mudou, ela volta para o registro com `edited`, e ele confirma.
+A rota `/entry/[id]/edit` usa o mesmo `EntryForm`. Quando algo mudou, ela volta para o registro com `edited`, e ele confirma.
 
 Os campos de cada tipo vêm de `FIELDS_BY_TYPE`, em `src/domain/entry.ts`. `useDraft` guarda no banco cifrado o que está sendo escrito.
 

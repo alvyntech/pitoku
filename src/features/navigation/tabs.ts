@@ -6,7 +6,7 @@ import Target from 'lucide-react-native/icons/target'
 /** As abas, na ordem da barra. `route` é o nome do arquivo em `app/(tabs)/`. */
 export const TABS = [
   { route: 'index', name: 'today', icon: House },
-  { route: 'diario', name: 'diary', icon: BookOpen },
-  { route: 'plano', name: 'plan', icon: Target },
-  { route: 'reuniao', name: 'meeting', icon: FileText },
+  { route: 'diary', name: 'diary', icon: BookOpen },
+  { route: 'plan', name: 'plan', icon: Target },
+  { route: 'meeting', name: 'meeting', icon: FileText },
 ] as const
